@@ -390,6 +390,7 @@ import { injectAppDialog } from '../../shared/app-dialog/app-dialog.service';
         </div>
         <button type="button" class="team-delete-button" [disabled]="deletingTeam || busy || brandingSaving || featureSaving"
           (click)="deleteTeam()">{{deletingTeam ? ('A eliminar…' | t) : ('Eliminar equipa' | t)}}</button>
+        <p *ngIf="deleteFeedback" role="alert" class="team-danger-feedback">{{deleteFeedback}}</p>
       </section>
       </section>
       <section *ngIf="activeTab === 'FEED'" class="team-feature">
@@ -572,7 +573,7 @@ export class SportsTeamDetailComponent implements OnInit, OnDestroy {
     this.communitySearchVersion++;
     this.communityResults=[];this.communitySearchComplete=false;this.searchingCommunities=false;
   }
-  isOwner=false;busy=false;featureSaving=false;deletingTeam=false;feedback='';
+  isOwner=false;busy=false;featureSaving=false;deletingTeam=false;feedback='';deleteFeedback='';
   kitPrimary='#16caba';kitSecondary='#f2fafc';kitPattern:TeamKitPattern='PLAIN';brandingSaving=false;
   kitGarment='jersey';
   kitAccent='#FFFFFF';
@@ -768,7 +769,7 @@ export class SportsTeamDetailComponent implements OnInit, OnDestroy {
     void this.appDialog.confirm(appTranslate('Eliminar definitivamente a equipa "{{name}}"?',{name:current.name})+'\n\n'
       +appTranslate('Esta ação não pode ser anulada. Se houver jogadores, convites, mensagens, competições ou histórico, o servidor não permitirá a eliminação.'),{danger:true}).then(ok=>{
     if(!ok||!this.team)return;
-    this.deletingTeam=true;this.feedback='';
+    this.deletingTeam=true;this.feedback='';this.deleteFeedback='';
     this.api.deleteEmptyTeam(current.id).pipe(timeout(15000)).subscribe({
       next:()=>{
         if(this.rosterSubscriptions.closed)return;
@@ -778,7 +779,7 @@ export class SportsTeamDetailComponent implements OnInit, OnDestroy {
       error:(failure:unknown)=>{
         if(this.rosterSubscriptions.closed)return;
         this.deletingTeam=false;
-        this.feedback=failure instanceof HttpErrorResponse && failure.status===409
+        this.deleteFeedback=failure instanceof HttpErrorResponse && failure.status===409
           ? appTranslate('Não é possível eliminar esta equipa porque tem jogadores, convites, publicações, mensagens ou ligações históricas. Estes dados ficam protegidos.')
           : appTranslate('Não foi possível confirmar a eliminação. Consulta a equipa antes de tentares novamente.');
         this.render();
