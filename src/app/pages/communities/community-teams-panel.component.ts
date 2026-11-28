@@ -1,7 +1,7 @@
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { SportsTeamsService, SportsTeam } from '../../services/sports-teams.service';
@@ -9,6 +9,7 @@ import { TeamCommunityMembership,TeamCommunityMembershipsService } from '../../s
 
 @Component({
   standalone:true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector:'app-community-teams-panel',
   imports:[TranslatePipe, CommonModule,FormsModule,RouterLink],
   template:`
@@ -45,7 +46,9 @@ import { TeamCommunityMembership,TeamCommunityMembershipsService } from '../../s
           <button type="button" [disabled]="busy||hasRelation(team.id)"
              (click)="invite(team.id)">{{hasRelation(team.id)?('Pedido existente' | t):('Convidar equipa' | t)}}</button>
         </li></ul>
+        <p *ngIf="searched && !busy && matches.length===0" role="status">{{ 'Nenhuma equipa encontrada com esse nome.' | t }}</p>
         <h4>{{ 'Pedidos e convites pendentes' | t }}</h4>
+        <p *ngIf="!loading && pending.length===0" class="muted">{{ 'Sem pedidos pendentes.' | t }}</p>
         <ul><li *ngFor="let membership of pending">
           <span>{{membership.teamName}} · {{membership.status==='PENDING_COMMUNITY'?('Pediu adesão' | t):('Convite enviado' | t)}}</span>
           <ng-container *ngIf="membership.status==='PENDING_COMMUNITY'">
@@ -65,14 +68,14 @@ import { TeamCommunityMembership,TeamCommunityMembershipsService } from '../../s
     .form-row{display:flex;flex-wrap:wrap;gap:.5rem}
     input{padding:.65rem;min-width:150px;flex:1;border:1px solid #779780;border-radius:8px;color:inherit;background:transparent}
     button{padding:.5rem .7rem;border:1px solid #6aab7d;border-radius:8px;background:transparent;color:inherit;cursor:pointer}
-    button:disabled{opacity:.5}.error{color:#e89696}
+    button:disabled{opacity:.5}.error{color:#e89696}.muted{opacity:.75}
   `]
 })
 export class CommunityTeamsPanelComponent implements OnChanges {
   @Input({required:true}) communityId!:number;
   @Input() canManage=false;
   rows:TeamCommunityMembership[]=[];matches:SportsTeam[]=[];mine:SportsTeam[]=[];query='';
-  loading=false;busy=false;error='';notice='';private revision=0;
+  loading=false;busy=false;searched=false;error='';notice='';private revision=0;
   get active(){return this.rows.filter(r=>r.status==='ACTIVE');}
   get pending(){return this.rows.filter(r=>r.status==='PENDING_COMMUNITY'||r.status==='PENDING_TEAM');}
   constructor(private readonly service:TeamCommunityMembershipsService,
@@ -94,7 +97,7 @@ export class CommunityTeamsPanelComponent implements OnChanges {
     if(this.busy||!this.query.trim())return;
     const revision=this.revision;this.busy=true;this.error='';
     this.teams.discover(this.query).subscribe({
-      next:rows=>{if(revision===this.revision){this.matches=rows;this.busy=false;}},
+      next:rows=>{if(revision===this.revision){this.matches=rows;this.busy=false;this.searched=true;}},
       error:()=>{if(revision===this.revision){this.error=appTranslate('Pesquisa indisponível.');this.busy=false;}}
     });
   }

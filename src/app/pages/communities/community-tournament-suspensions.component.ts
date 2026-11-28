@@ -37,6 +37,10 @@ import { CommunityDisciplineService, CommunityTournamentSuspension } from '../..
                   </button>
                 }
               </div>
+            } @else if (memberSearchOpen && !targetProfileId) {
+              <small class="discipline-member-empty" role="status">{{ (eligibleMembers.length === 0
+                ? 'Ainda não há membros na comunidade além dos administradores. Convida jogadores primeiro.'
+                : 'Nenhum membro com esse nome.') | t }}</small>
             }
           </div>
           <label for="suspension-days">{{ 'Duração (dias)' | t }}</label>
@@ -95,6 +99,7 @@ import { CommunityDisciplineService, CommunityTournamentSuspension } from '../..
     .suspension-form button { justify-self: start; padding: .65rem 1rem; border-radius: 8px; }
     .discipline-member-picker { position: relative; width: 100%; }
     .discipline-member-picker input { width: 100%; }
+    .discipline-member-empty { display: block; margin-top: 6px; opacity: .8; }
     .discipline-member-suggestions { position: relative; z-index: 3; max-height: 210px; overflow-y: auto; border: 1px solid var(--border-color,#77889955); border-radius: 10px; background: var(--surface,#0b2d36); margin-top: 4px; }
     .discipline-member-suggestions .discipline-member-option { display: flex; gap: .55rem; align-items: baseline; justify-content: space-between; width: 100%; padding: .65rem .75rem; background: transparent; border: 0; border-radius: 0; color: inherit; text-align: left; cursor: pointer; }
     .discipline-member-suggestions .discipline-member-option:hover, .discipline-member-suggestions .discipline-member-option:focus-visible { background: rgba(34,197,154,.16); outline: 2px solid transparent; }
@@ -126,7 +131,6 @@ export class CommunityTournamentSuspensionsComponent implements OnChanges {
 
   get suggestedMembers() {
     const q = this.memberQuery.trim().replace(/^@/, '').toLocaleLowerCase();
-    if (q.length < 1) return [];
     return this.eligibleMembers
       .filter(member => member.username.toLocaleLowerCase().includes(q)
         || (member.fullName || '').toLocaleLowerCase().includes(q))

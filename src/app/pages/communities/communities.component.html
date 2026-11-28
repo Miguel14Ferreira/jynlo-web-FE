@@ -5555,6 +5555,9 @@
                       <p class="invite-success" role="status">{{ inviteMessage }}</p>
                     }
 
+                    @if (inviteUsername.trim().length === 1) {
+                      <p class="invite-search-empty" role="status">{{ 'Escreve pelo menos 2 letras para pesquisar.' | t }}</p>
+                    }
                     @if (inviteSearchLoading) {
                       <p class="invite-search-empty" role="status">{{ 'A procurar perfis semelhantes…' | t }}</p>
                     }

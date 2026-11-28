@@ -8880,4 +8880,9 @@ export const EN: Record<string, string> = {
   "Os administradores desta comunidade não permitem mudar nomes": "This community's admins do not allow changing names",
   "Escreve um nome": "Type a name",
   "O nome pode ter até 40 caracteres": "The name can have up to 40 characters",
+  "Nenhuma equipa encontrada com esse nome.": "No team found with that name.",
+  "Sem pedidos pendentes.": "No pending requests.",
+  "Ainda não há membros na comunidade além dos administradores. Convida jogadores primeiro.": "There are no members in the community besides the admins yet. Invite players first.",
+  "Nenhum membro com esse nome.": "No member with that name.",
+  "Escreve pelo menos 2 letras para pesquisar.": "Type at least 2 letters to search.",
 };
