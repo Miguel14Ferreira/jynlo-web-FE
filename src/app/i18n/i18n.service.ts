@@ -670,7 +670,7 @@ const PT: Dictionary = {
   'publicRanking.winRateLong': 'Percentagem de vitórias',
   'publicRanking.empty': 'Ainda não há jogos registados nesta época.',
   'publicRanking.shareTitle': 'Classificação pública da época',
-  'publicRanking.shareOn': 'Qualquer pessoa com o link vê a classificação (só @nomes de utilizador e resultados).',
+  'publicRanking.shareOn': 'Qualquer pessoa com o link vê a classificação (só os nomes da tabela e os resultados).',
   'publicRanking.shareOff': 'Ativa para partilhares a classificação no WhatsApp ou nas redes, sem obrigar a ter conta.',
   'publicRanking.enable': 'Ativar classificação pública',
   'sessionLevel.label': 'Nível',

@@ -664,7 +664,7 @@ export const EN: Record<string, string> = {
   'publicRanking.winRateLong': 'Win percentage',
   'publicRanking.empty': 'No games recorded this season yet.',
   'publicRanking.shareTitle': 'Public season table',
-  'publicRanking.shareOn': 'Anyone with the link sees the table (only @usernames and results).',
+  'publicRanking.shareOn': 'Anyone with the link sees the standings (only the table names and results).',
   'publicRanking.shareOff': 'Turn on to share the table on WhatsApp or social media, no account needed.',
   'publicRanking.enable': 'Turn on public table',
   'sessionLevel.label': 'Level',
