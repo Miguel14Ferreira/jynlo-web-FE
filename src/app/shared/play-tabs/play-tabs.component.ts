@@ -20,7 +20,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
       </div>
       <form class="play-search" role="search" (ngSubmit)="search()">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" name="q" [(ngModel)]="query" autocomplete="off"
+        <input type="search" name="q" class="jynlo-form-exempt" [(ngModel)]="query" autocomplete="off"
           [placeholder]="'Desporto, cidade, recinto ou pessoa' | t" [attr.aria-label]="'Procurar' | t">
       </form>
       <nav class="play-tabs" [attr.aria-label]="'Jogar' | t">
