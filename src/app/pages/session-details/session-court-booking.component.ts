@@ -61,7 +61,6 @@ export interface CourtBooking {
         @if (error) { <small role="alert">{{ error }}</small> }
       </section>
     } }
-    }
   `,
   styles: [`
     .court-booking { display:grid; gap:.6rem; margin:.75rem 0; padding:1rem; border-radius:16px;
