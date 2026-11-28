@@ -1,3 +1,6 @@
+import { StoryStickersLayerComponent } from '../../shared/story-stickers/story-stickers-layer.component';
+import { StoryStickerPickerComponent } from '../../shared/story-stickers/story-sticker-picker.component';
+import { StorySticker, parseStickers } from '../../shared/story-stickers/story-stickers';
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { ProtectedMediaDirective } from '../../shared/protected-media.directive';
@@ -35,7 +38,8 @@ interface StoryGroup {
   changeDetection: ChangeDetectionStrategy.Eager,
 selector: 'app-social-stories',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe, MovableTextComponent, ProtectedMediaDirective],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe, MovableTextComponent, ProtectedMediaDirective,
+    StoryStickersLayerComponent, StoryStickerPickerComponent],
   templateUrl: './social-stories.component.html',
   styleUrls: ['./social-stories.component.css', './story-create-editor.css']
 })
@@ -111,6 +115,8 @@ export class SocialStoriesComponent implements OnInit, OnDestroy {
   }
   storyTextPlacement: TextPlacement = {x:50,y:74,rotation:0,scale:1};
   storyAltText = '';
+  storyStickers: StorySticker[] = [];
+  readonly parseStickers = parseStickers;
   storyShowTime = false;
   storyLocation = '';
   private readonly realPlaceSearch = inject(RealPlaceSearchService);
@@ -825,7 +831,8 @@ export class SocialStoriesComponent implements OnInit, OnDestroy {
       altText: this.storyAltText.trim(),
       showTime: this.storyShowTime,
       locationLabel: this.storyLocation.trim(),
-      taggedUsernames: this.storyTaggedProfiles.map(profile => profile.username).join(',')
+      taggedUsernames: this.storyTaggedProfiles.map(profile => profile.username).join(','),
+      ...(this.storyStickers.length ? { stickers: this.storyStickers } : {})
     }, teamId).pipe(
       timeout(90000),
       finalize(() => this.uploading = false),
@@ -852,6 +859,7 @@ export class SocialStoriesComponent implements OnInit, OnDestroy {
         this.storyLocation = '';
         this.storyLocationVerified = false;
         this.storyTaggedProfiles = [];
+        this.storyStickers = [];
         this.storyTagOpen = false;
         this.communityId = '';
         this.composerOpen = false;

@@ -46,6 +46,7 @@ export class SocialStoriesService {
     showTime?: boolean;
     locationLabel?: string;
     taggedUsernames?: string;
+    stickers?: unknown[];
   }, teamId?: number | null): Observable<SocialStory> {
     const body = new FormData();
     body.append('caption', caption.trim());
@@ -68,6 +69,7 @@ export class SocialStoriesService {
       body.append('showTime', String(!!options.showTime));
       if (options.locationLabel?.trim()) body.append('locationLabel', options.locationLabel.trim());
       if (options.taggedUsernames?.trim()) body.append('taggedUsernames', options.taggedUsernames.trim());
+      if (options.stickers?.length) body.append('stickers', JSON.stringify(options.stickers.slice(0, 8)));
     }
     return this.http.post<SocialStory>(this.url, body);
   }

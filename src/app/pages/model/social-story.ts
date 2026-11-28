@@ -29,4 +29,6 @@ export interface SocialStory {
   showTime?: boolean;
   locationLabel?: string | null;
   taggedUsernames?: string | null;
+  /** JSON list of stickers (see shared/story-stickers). */
+  stickers?: string | null;
 }

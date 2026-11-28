@@ -1,3 +1,5 @@
+import { StoryStickersLayerComponent } from '../../shared/story-stickers/story-stickers-layer.component';
+import { StorySticker, parseStickers } from '../../shared/story-stickers/story-stickers';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, HostListener, Input, OnDestroy, Output } from '@angular/core';
@@ -10,7 +12,7 @@ import { SocialStoriesService } from '../../services/social-stories.service';
   changeDetection: ChangeDetectionStrategy.Eager,
 selector:'app-profile-story-viewer',
   standalone:true,
-  imports:[TranslatePipe, CommonModule,RouterModule,ProtectedMediaDirective],
+  imports:[TranslatePipe, CommonModule,RouterModule,ProtectedMediaDirective,StoryStickersLayerComponent],
   template:`
     <div class="profile-story-backdrop" (click)="closed.emit()">
       <section role="dialog" aria-modal="true" class="profile-story-dialog"
@@ -43,6 +45,7 @@ selector:'app-profile-story-viewer',
                 [style.color]="fontColor(story)" [style.background]="captionBackground(story)"
                 [style.font-family]="fontFamily(story)">{{story.caption}}</span>
             }
+            <app-story-stickers-layer [stickers]="stickersOf(story)" (opened)="closed.emit()"></app-story-stickers-layer>
             @if(story.locationLabel){
               <a class="profile-story-location" target="_blank" rel="noopener noreferrer"
                 [href]="'https://www.google.com/maps/search/?api=1&query=' + encode(story.locationLabel)">
@@ -108,6 +111,7 @@ export class ProfileStoryViewerComponent implements OnDestroy {
   @Input({required:true}) stories:SocialStory[]=[];
   @Input({required:true}) username='';
   @Output() closed=new EventEmitter<void>();
+  stickersOf(story:{stickers?:string|null}):StorySticker[]{return parseStickers(story.stickers);}
   index=0;
   progress=0;
   @HostListener('document:keydown.escape')

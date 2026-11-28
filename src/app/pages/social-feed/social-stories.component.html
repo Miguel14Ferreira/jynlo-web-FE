@@ -91,6 +91,9 @@
                     [placement]="storyTextPlacement"
                     (placementChange)="storyTextPlacement = $event"></app-movable-text>
                 }
+                <app-story-stickers-layer [stickers]="storyStickers" [editable]="true"
+                  (stickersChange)="storyStickers = $event"
+                  (remove)="storyStickers = storyStickers.filter((_, i) => i !== $event)"></app-story-stickers-layer>
               </div>
             } @else {
               <div class="story-create-empty-stage">
@@ -133,6 +136,10 @@
             <label for="storyCaption">{{ 'stories.caption' | t }}</label>
             <textarea id="storyCaption" [(ngModel)]="caption" maxlength="180" rows="3"
               [disabled]="uploading" [placeholder]="'stories.captionHint' | t"></textarea>
+            @if (filePreview) {
+              <app-story-sticker-picker [stickers]="storyStickers" [disabled]="uploading"
+                (added)="storyStickers = [...storyStickers, $event]"></app-story-sticker-picker>
+            }
             <div class="story-text-options" [attr.aria-label]="'Personalizar a legenda' | t">
               <button type="button" [disabled]="uploading" (click)="toggleTextStyle()">
                 {{ storyTextStyle === 'pill' ? ('Texto simples' | t) : ('Texto destacado' | t) }}
@@ -287,6 +294,7 @@
             (click)="previous()"></button>
           <button class="story-tap-target story-tap-right" type="button"
             [attr.aria-label]="'stories.next' | t" (click)="next()"></button>
+          <app-story-stickers-layer [stickers]="parseStickers(story.stickers)" (opened)="close()"></app-story-stickers-layer>
           @if (story.showTime) {
             <span class="story-time-overlay story-viewer-time">{{ story.createdAt | date:'dd/MM/yyyy · HH:mm' }}</span>
           }
