@@ -1,7 +1,7 @@
 import { JynloDateInputDirective } from '../date-input.directive';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize, timeout } from 'rxjs';
@@ -38,7 +38,8 @@ export function localDateTimeValue(date: Date): string {
 
 /** "Quem pode?" in a private group or a community (members only; the server checks). */
 @Component({
-  selector: 'app-availability-panel',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-availability-panel',
   standalone: true,
   imports: [JynloDateInputDirective, CommonModule, FormsModule, TranslatePipe],
   templateUrl: './availability-panel.component.html',

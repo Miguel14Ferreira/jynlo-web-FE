@@ -1,13 +1,14 @@
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, HostListener, Input, OnDestroy, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, HostListener, Input, OnDestroy, Output } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { ProtectedMediaDirective } from '../../shared/protected-media.directive';
 import { SocialStory } from '../model/social-story';
 import { SocialStoriesService } from '../../services/social-stories.service';
 
 @Component({
-  selector:'app-profile-story-viewer',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector:'app-profile-story-viewer',
   standalone:true,
   imports:[TranslatePipe, CommonModule,RouterModule,ProtectedMediaDirective],
   template:`

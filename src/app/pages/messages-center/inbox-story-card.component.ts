@@ -1,6 +1,6 @@
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges, OnDestroy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Subscription, timeout } from 'rxjs';
 import { SocialStory } from '../model/social-story';
@@ -8,7 +8,8 @@ import { SocialStoriesService } from '../../services/social-stories.service';
 
 /** Media and access come from the authenticated Story API, never from the pasted URL. */
 @Component({
-  selector:'app-inbox-story-card',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector:'app-inbox-story-card',
   standalone:true,
   imports:[TranslatePipe, CommonModule,RouterLink],
   template:`

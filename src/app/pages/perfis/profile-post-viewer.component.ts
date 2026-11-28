@@ -1,7 +1,7 @@
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, HostListener, Input, OnChanges, Output, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, HostListener, Input, OnChanges, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ProtectedMediaDirective } from '../../shared/protected-media.directive';
@@ -11,7 +11,8 @@ import { SocialFeedService } from '../../services/social-feed.service';
 
 /** Full-sized profile publication. One dialog for photographs, videos and albums. */
 @Component({
-  selector: 'app-profile-post-viewer',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-profile-post-viewer',
   standalone: true,
   imports: [TranslatePipe, CommonModule, FormsModule, RouterModule, ProtectedMediaDirective],
   template: `

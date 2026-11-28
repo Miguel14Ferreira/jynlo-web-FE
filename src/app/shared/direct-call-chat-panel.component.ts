@@ -3,7 +3,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { appTranslate } from '../i18n/i18n.service';
 import {CommonModule} from '@angular/common';
 import {HttpErrorResponse} from '@angular/common/http';
-import {Component,Input,OnChanges,OnDestroy,OnInit} from '@angular/core';
+import { ChangeDetectionStrategy,Component,Input,OnChanges,OnDestroy,OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {Subscription,timeout} from 'rxjs';
 import {reportSlowSend} from './slow-send-report';
@@ -17,7 +17,8 @@ import {DirectChatMessage} from '../pages/model/direct-chat';
  * Socket payloads only invalidate the history; data comes from the API.
  */
 @Component({
- selector:'app-direct-call-chat-panel',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector:'app-direct-call-chat-panel',
  standalone:true,
  imports:[TranslatePipe, CommonModule,FormsModule,EmojiQuickComponent],
  template:`

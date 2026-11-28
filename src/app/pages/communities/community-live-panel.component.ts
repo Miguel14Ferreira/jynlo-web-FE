@@ -2,7 +2,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ElementRef, Input, OnChanges, OnDestroy, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Input, OnChanges, OnDestroy, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Room, RoomEvent, Track, RemoteTrack, RemoteParticipant } from 'livekit-client';
 import { Subscription, EMPTY, finalize, firstValueFrom, interval, startWith, switchMap, catchError, of, timeout } from 'rxjs';
@@ -14,7 +14,8 @@ import { I18nService, appTranslate } from '../../i18n/i18n.service';
  * only. Unlike the private-call client this component never alters call state.
  */
 @Component({
-  selector: 'app-community-live-panel',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-community-live-panel',
   standalone: true,
   imports: [TranslatePipe, CommonModule, FormsModule],
   template: `

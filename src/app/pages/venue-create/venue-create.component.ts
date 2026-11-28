@@ -1,6 +1,6 @@
 import { appTranslate } from '../../i18n/i18n.service';
 import { sportMatchesQuery } from '../../shared/venue-catalogue-display';
-import { Component, OnInit, Optional } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, Optional } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize, timeout } from 'rxjs';
@@ -12,7 +12,8 @@ import { SPORTS_CATALOG } from '../../shared/sports-catalog';
 import { CreateVenueRequest, VenueEnvironmentType, VenueOwnershipType } from '../model/venue';
 
 @Component({
-  selector: 'app-venue-create',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-venue-create',
   templateUrl: './venue-create.component.html',
   styleUrls: ['./venue-create.component.css'],
   standalone: false

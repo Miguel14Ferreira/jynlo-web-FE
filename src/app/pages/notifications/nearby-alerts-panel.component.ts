@@ -1,7 +1,7 @@
 import { sportMatchesQuery } from '../../shared/venue-catalogue-display';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { finalize, timeout } from 'rxjs';
 import { environment } from '../../../environment/environment';
@@ -45,7 +45,8 @@ export function emptyNearbyPreference(): NearbyAlertPreference {
 
 /** "Novos jogos perto de ti", the same settings as the app (opt-in, max 2 alerts a day). */
 @Component({
-  selector: 'app-nearby-alerts-panel',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-nearby-alerts-panel',
   standalone: true,
   imports: [SportNamePipe, CommonModule, FormsModule, TranslatePipe],
   templateUrl: './nearby-alerts-panel.component.html',

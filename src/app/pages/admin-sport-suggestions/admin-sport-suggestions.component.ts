@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { environment } from 'src/environment/environment';
@@ -14,7 +14,8 @@ interface SportSuggestion {
 }
 
 @Component({
-  selector: 'app-admin-sport-suggestions',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-admin-sport-suggestions',
   standalone: true,
   imports: [CommonModule],
   template: `

@@ -2,7 +2,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { GlobalTeamEnrollmentComponent } from './global-team-enrollment.component';
-import { Component, Input, OnChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { SportsTeam, SportsTeamsService } from '../../services/sports-teams.service';
@@ -11,7 +11,8 @@ import { CompetitionTeamInvitation, CompetitionTeamInvitationType,
   TeamCompetitionInvitationsService } from '../../services/team-competition-invitations.service';
 
 @Component({
-  standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
+standalone: true,
   selector: 'app-competition-team-search',
   imports: [TranslatePipe, CommonModule, FormsModule, GlobalTeamEnrollmentComponent],
   template: `

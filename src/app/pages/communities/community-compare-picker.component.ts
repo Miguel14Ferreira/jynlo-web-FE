@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, HostListener, Input, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, HostListener, Input, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { CommunityStanding } from '../model/community-group';
@@ -17,7 +17,8 @@ interface PlayerChoice {
  * A future global design system can adopt its visual treatment once approved.
  */
 @Component({
-  selector: 'app-community-compare-picker',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-community-compare-picker',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './community-compare-picker.component.html',

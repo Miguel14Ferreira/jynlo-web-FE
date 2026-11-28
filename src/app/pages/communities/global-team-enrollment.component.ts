@@ -1,12 +1,13 @@
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges } from '@angular/core';
 import { TeamCompetitionEnrollmentsService,GlobalTeamCompetitionEntry,
  GlobalTeamRosterCandidate,EnrollmentCompetitionType } from '../../services/team-competition-enrollments.service';
 
 @Component({
-  standalone:true,
+  changeDetection: ChangeDetectionStrategy.Eager,
+standalone:true,
   selector:'app-global-team-enrollment',
   imports:[TranslatePipe, CommonModule],
   template:`
