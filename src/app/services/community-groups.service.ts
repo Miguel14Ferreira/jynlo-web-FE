@@ -395,6 +395,15 @@ export class CommunityGroupsService {
     }>>(this.url + '/' + id + '/sessions/' + sessionId + '/competition-result/roster');
   }
 
+  sessionResultOutsiders(id: number, sessionId: number): Observable<string[]> {
+    return this.http.get<string[]>(this.url + '/' + id + '/sessions/' + sessionId + '/competition-result/outsiders');
+  }
+
+  /** player: username, or "guest:<id>" for someone who confirmed through the WhatsApp link. days null = until lifted. */
+  blockPlayer(id: number, player: string, days: number | null): Observable<unknown> {
+    return this.http.post(this.url + '/' + id + '/player-blocks', { player, days });
+  }
+
   recordedSessionResults(id: number): Observable<number[]> {
     return this.http.get<number[]>(this.url + '/' + id + '/sessions/competition-results');
   }

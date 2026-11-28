@@ -191,6 +191,8 @@ export class Events2Component implements OnInit, OnDestroy {
   pickedSlot: PickedVenueSlot | null = null;
   private readonly venueBookings = inject(VenueBookingService);
   seasonGame = false;
+  /** Season game open to everyone (still counts for the community's season). */
+  seasonOpenToEveryone = false;
   seasonGameCommunityId: number | null = null;
   confirmActivateRankings = false;
   seasonOverview: CommunityCompetitionOverview | null = null;
@@ -1208,6 +1210,7 @@ export class Events2Component implements OnInit, OnDestroy {
         ? this.seasonCommunities[0].id : null,
       confirmActivateRankings: this.seasonGame && this.canMarkSeasonGame
         && this.confirmActivateRankings,
+      openToEveryone: this.seasonGame && this.canMarkSeasonGame && this.seasonOpenToEveryone,
       priceAmount: this.hasPrice ? Number(this.priceAmount ?? 0) : 0,
       privateGame: this.findPlayersMode ? false : this.privateGame,
       // Private games are invite-only: shared via the invitation link, no password.

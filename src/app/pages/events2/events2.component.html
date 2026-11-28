@@ -199,6 +199,11 @@
             <span><strong>{{ 'createSession.seasonGameToggle' | t }}</strong></span>
           </label>
           @if (seasonGame) {
+            <label class="create-share-community" [class.selected]="seasonOpenToEveryone">
+              <input type="checkbox" name="seasonOpenToEveryone" [(ngModel)]="seasonOpenToEveryone" [disabled]="loading">
+              <span><strong>{{ 'Aberto a outros jogadores' | t }}</strong>
+                <small>{{ 'Se faltar malta na comunidade: qualquer pessoa se pode inscrever e o jogo conta na mesma para a época.' | t }}</small></span>
+            </label>
             <p class="create-share-members-note" role="note">
               {{ 'createSession.seasonGameBalanceTeamsHint' | t }}
             </p>

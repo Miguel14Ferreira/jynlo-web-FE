@@ -25,6 +25,8 @@ export interface CreateSessionRequest {
   communityId?: number | null;
   communityShareIds?: number[];
   seasonCompetitionCommunityId?: number | null;
+  /** Season game open to everyone (still counts for the season). */
+  openToEveryone?: boolean;
   confirmActivateRankings?: boolean;
   venueId?: number | null;
   recurrence?: 'NONE' | 'WEEKLY' | 'BIWEEKLY';

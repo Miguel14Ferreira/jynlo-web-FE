@@ -1301,6 +1301,51 @@
                             </button>
                           }
                         </div>
+                        @if (afterResult?.sessionId === session.id && (afterResult!.absentees.length || afterResult!.outsiders.length)) {
+                          <section class="community-after-result" [attr.aria-label]="'Depois do resultado' | t">
+                            @if (afterResult!.absentees.length) {
+                              <h4>{{ 'Quem faltou' | t }}</h4>
+                              @for (p of afterResult!.absentees; track p.key) {
+                                <div class="community-after-result-row">
+                                  <strong>{{ p.label }}</strong>
+                                  @if (p.done) { <span role="status">{{ p.done }}</span> } @else {
+                                    <span class="community-after-result-actions">
+                                      <select [(ngModel)]="afterResultBlockDays[p.key]" [attr.aria-label]="'Durante quanto tempo' | t">
+                                        <option value="14">{{ '2 semanas' | t }}</option>
+                                        <option value="30">{{ '1 mês' | t }}</option>
+                                        <option value="forever">{{ 'Até desbloquear' | t }}</option>
+                                      </select>
+                                      <button type="button" class="jynlo-action jynlo-action--neutral jynlo-action--compact"
+                                        [disabled]="!!afterResultBusy" (click)="blockAbsentee(p)">{{ 'Bloquear inscrições' | t }}</button>
+                                      @if (p.account) {
+                                        <button type="button" class="jynlo-action jynlo-action--danger jynlo-action--compact"
+                                          [disabled]="!!afterResultBusy" (click)="removeAbsenteeFromCommunity(p)">{{ 'Remover da comunidade' | t }}</button>
+                                      }
+                                      <button type="button" class="jynlo-action jynlo-action--compact" (click)="markAfterResult(p, 'Sem alterações.')">{{ 'Não fazer nada' | t }}</button>
+                                    </span>
+                                  }
+                                </div>
+                              }
+                            }
+                            @if (afterResult!.outsiders.length) {
+                              <h4>{{ 'Jogaram pessoas de fora da comunidade' | t }}</h4>
+                              <p class="community-after-result-help">{{ 'O resultado já conta para elas. Queres convidá-las para a comunidade?' | t }}</p>
+                              @for (o of afterResult!.outsiders; track o.username) {
+                                <div class="community-after-result-row">
+                                  <strong>&#64;{{ o.username }}</strong>
+                                  @if (o.done) { <span role="status">{{ o.done }}</span> } @else {
+                                    <span class="community-after-result-actions">
+                                      <button type="button" class="jynlo-action jynlo-action--primary jynlo-action--compact"
+                                        [disabled]="!!afterResultBusy" (click)="inviteOutsider(o)">{{ 'Convidar' | t }}</button>
+                                      <button type="button" class="jynlo-action jynlo-action--compact" (click)="markAfterResult(o, 'Não convidado.')">{{ 'Não' | t }}</button>
+                                    </span>
+                                  }
+                                </div>
+                              }
+                            }
+                            <button type="button" class="jynlo-action jynlo-action--neutral jynlo-action--compact" (click)="afterResult = null">{{ 'Fechar' | t }}</button>
+                          </section>
+                        }
                         @if (sessionResultSession?.id === session.id) {
                           <section class="community-session-result-editor" aria-labelledby="community-session-result-heading">
                             <div class="community-session-result-header">
@@ -1317,6 +1362,7 @@
                             @if (sessionResultLoading) {
                               <p role="status">{{ 'communities.sessionsLoading' | t }}</p>
                             } @else {
+                              <p class="community-session-result-absence">{{ 'Quem estava nas equipas já conta como tendo jogado. Alguém faltou? Desmarca-o aqui.' | t }}</p>
                               <div class="community-session-result-roster">
                                 @for (player of sessionResultPlayers; track player.username) {
                                   <div class="community-session-result-player">

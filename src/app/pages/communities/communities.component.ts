@@ -3658,6 +3658,63 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
       && included.every(p => p.team === 'A' || p.team === 'B');
   }
 
+  afterResult: {
+    sessionId: number;
+    absentees: { key: string; label: string; account: boolean; done: string }[];
+    outsiders: { username: string; done: string }[];
+  } | null = null;
+  afterResultBusy = '';
+  afterResultBlockDays: Record<string, string> = {};
+
+  private loadResultOutsiders(communityId: number, sessionId: number): void {
+    this.communityService.sessionResultOutsiders(communityId, sessionId).pipe(timeout(10_000)).subscribe({
+      next: usernames => {
+        if (this.afterResult?.sessionId === sessionId)
+          this.afterResult.outsiders = usernames.map(username => ({ username, done: '' }));
+      },
+      error: () => { /* optional follow-up: the result is already saved */ }
+    });
+  }
+
+  /** Stop someone who missed the game from joining this community's games (for a while or until lifted). */
+  blockAbsentee(player: { key: string; label: string; done: string }): void {
+    if (!this.selected || this.afterResultBusy) return;
+    const choice = this.afterResultBlockDays[player.key] ?? '14';
+    const days = choice === 'forever' ? null : Number(choice);
+    this.afterResultBusy = player.key;
+    this.communityService.blockPlayer(this.selected.id, player.key, days)
+      .pipe(timeout(10_000), finalize(() => this.afterResultBusy = ''))
+      .subscribe({
+        next: () => { player.done = days === null ? t('Inscrições bloqueadas até levantares o bloqueio.')
+          : t('Inscrições bloqueadas durante {{days}} dias.', { days: String(days) }); },
+        error: error => { player.done = error?.error?.message || t('Não foi possível bloquear.'); }
+      });
+  }
+
+  removeAbsenteeFromCommunity(player: { key: string; done: string }): void {
+    if (!this.selected || this.afterResultBusy) return;
+    this.afterResultBusy = player.key;
+    this.communityService.removeMember(this.selected.id, player.key)
+      .pipe(timeout(10_000), finalize(() => this.afterResultBusy = ''))
+      .subscribe({
+        next: () => { player.done = t('Removido da comunidade.'); },
+        error: error => { player.done = error?.error?.message || t('Não foi possível remover.'); }
+      });
+  }
+
+  markAfterResult(row: { done: string }, text: string): void { row.done = t(text); }
+
+  inviteOutsider(player: { username: string; done: string }): void {
+    if (!this.selected || this.afterResultBusy) return;
+    this.afterResultBusy = player.username;
+    this.communityService.invite(this.selected.id, player.username)
+      .pipe(timeout(10_000), finalize(() => this.afterResultBusy = ''))
+      .subscribe({
+        next: () => { player.done = t('Convite enviado. Entra quando aceitar.'); },
+        error: error => { player.done = error?.error?.message || t('Não foi possível enviar o convite.'); }
+      });
+  }
+
   confirmCommunitySessionResult(): void {
     if (!this.selected || !this.canConfirmCommunitySessionResult
         || !this.canRecordCommunitySession(this.sessionResultSession!)
@@ -3679,6 +3736,14 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
         next: () => {
           if (this.selected?.id !== communityId || this.sessionResultRevision !== version) return;
           this.recordedCommunitySessionIds = new Set([...this.recordedCommunitySessionIds, sessionId]);
+          // "Alguém faltou?" and "Jogaram pessoas de fora": follow-up choices for the admins.
+          this.afterResult = {
+            sessionId,
+            absentees: this.sessionResultPlayers.filter(p => !p.included)
+              .map(p => ({ key: p.username, label: p.label, account: !p.username.startsWith('guest:'), done: '' })),
+            outsiders: []
+          };
+          this.loadResultOutsiders(communityId, sessionId);
           this.closeCommunitySessionResult();
           this.sessionResultSuccess = t('communities.sessionResult.saved');
           this.loadCompetition(this.selected, this.selectedSeasonId);
