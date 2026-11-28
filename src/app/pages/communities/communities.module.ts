@@ -10,6 +10,7 @@ import { CommunityCreateComponent } from '../community-create/community-create.c
 import { CommunityHabitualVenuePickerComponent } from './community-habitual-venue-picker.component';
 import { TournamentPublicShareComponent } from './tournament-public-share.component';
 import { CommunityPublicRankingShareComponent } from './community-public-ranking-share.component';
+import { CommunityPlayerNamesComponent } from './community-player-names.component';
 import { CommunityInviteStepComponent } from '../community-create/community-invite-step.component';
 import { CommunitiesComponent } from './communities.component';
 import { CommunityDiscoveryPitchComponent } from './community-discovery-pitch.component';
@@ -72,6 +73,6 @@ const routes: Routes = [
   imports: [JynloDateInputDirective, CommunityMonthLeadersComponent, SportNamePipe, CommonModule, FormsModule, RouterModule.forChild(routes), TranslatePipe, ChatReactionsComponent, KartingPodiumComponent, KartingPalmaresComponent, KartingRaceTableComponent,
     CompetitionGuideComponent, CompetitionFormatChooserComponent, CommunityLivePanelComponent, CommunityDiscoveryPitchComponent, CommunityPerformanceInsightsComponent, CommunityTabsComponent, CommunitySessionCardComponent, CommunityOverviewStatsComponent, AvailabilityPanelComponent, CommunityLeaderHighlightComponent, CommunityFeatureSettingsComponent, CommunityDisciplinePanelComponent, CommunityTournamentSuspensionsComponent, CommunityTournamentEligibilityPanelComponent, CommunityWhatsAppShareComponent, CommunitySportManagementComponent, CommunityActiveSeasonCardComponent, CommunitySeasonTrophiesComponent, CommunityStatLeadersComponent, CommunitySpecializedStatsComponent, CommunityStatsTableComponent, CommunityRankingTableComponent, CommunityPendingInvitesComponent, CommunitySwitchComponent, CommunityCompetitionSettingsComponent, CommunityOverallStandingsComponent, CommunityRankingVisibilityComponent, CommunitySeasonCreateFormComponent, CommunitySeasonFilterComponent, CommunityPhotoCoverComponent,
     TournamentClassificationNoteComponent, RaceStandingsCardComponent,
-    MessagesCenterComponent, CommunityHabitualVenuePickerComponent, CompetitionTeamSearchComponent, TeamCompetitionApplicationsComponent, CommunityTeamsPanelComponent, GlobalTeamEnrollmentComponent, TournamentPublicShareComponent, CommunityPublicRankingShareComponent, EventRankingPanelComponent]
+    MessagesCenterComponent, CommunityHabitualVenuePickerComponent, CompetitionTeamSearchComponent, TeamCompetitionApplicationsComponent, CommunityTeamsPanelComponent, GlobalTeamEnrollmentComponent, TournamentPublicShareComponent, CommunityPublicRankingShareComponent, CommunityPlayerNamesComponent, EventRankingPanelComponent]
 })
 export class CommunitiesModule {}

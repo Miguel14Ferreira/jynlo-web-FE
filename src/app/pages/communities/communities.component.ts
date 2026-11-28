@@ -4719,6 +4719,10 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
     return 'communities.trackCycling.bracketStatus.' + status.toLowerCase();
   }
 
+  onTableNamesChanged(): void {
+    if (this.selected) this.loadCompetition(this.selected, this.selectedSeasonId ?? undefined);
+  }
+
   loadCompetition(
     community: CommunityGroup = this.selected as CommunityGroup,
     seasonId: number | null = this.selectedSeasonId
