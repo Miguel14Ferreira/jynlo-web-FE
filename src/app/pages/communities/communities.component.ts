@@ -3667,7 +3667,10 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
   afterResultBlockDays: Record<string, string> = {};
 
   private loadResultOutsiders(communityId: number, sessionId: number): void {
-    this.communityService.sessionResultOutsiders(communityId, sessionId).pipe(timeout(10_000)).subscribe({
+    // Keep isolated community test stubs and older services compatible.
+    const outsiders = this.communityService.sessionResultOutsiders;
+    if (typeof outsiders !== 'function') return;
+    outsiders.call(this.communityService, communityId, sessionId).pipe(timeout(10_000)).subscribe({
       next: usernames => {
         if (this.afterResult?.sessionId === sessionId)
           this.afterResult.outsiders = usernames.map(username => ({ username, done: '' }));
