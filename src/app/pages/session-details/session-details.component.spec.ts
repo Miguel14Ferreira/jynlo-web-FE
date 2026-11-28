@@ -1000,16 +1000,15 @@ describe('SessionDetailsComponent', () => {
     fixture.detectChanges();
     expect(component.canReviewPostGame()).toBeTrue();
     expect(fixture.nativeElement.querySelector('#post-game-review')?.textContent)
-      .toContain('Depois do jogo');
+      .toContain('DEPOIS DO JOGO');
     expect(fixture.nativeElement.querySelector('#post-game-review')?.textContent)
-      .toContain('Registar presenças');
-    expect(fixture.nativeElement.querySelector('#post-game-review')?.textContent)
-      .not.toContain('Sim, aconteceu');
+      .toContain('Não aconteceu');
+    expect(fixture.nativeElement.querySelectorAll('#post-game-review').length).toBe(1);
 
     component.session = { ...component.session, status: 'COMPLETED' };
     fixture.detectChanges();
     expect(component.canReviewPostGame()).toBeFalse();
-    expect(fixture.nativeElement.querySelector('#post-game-review')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#post-game-review')?.textContent ?? '').not.toContain('Não aconteceu');
 
     component.session = { ...session, joined: true, gameDate: new Date().toISOString() };
     expect(component.canReviewPostGame()).toBeFalse();

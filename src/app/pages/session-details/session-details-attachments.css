@@ -169,3 +169,5 @@ input:focus-visible + .session-chat-attach, .session-chat-attach:focus-within { 
 .session-problem-report textarea{min-height:110px;resize:vertical}
 .session-problem-report small{justify-self:end;color:#9fc3c7}
 .session-problem-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.session-after-game-not-happened{justify-self:start;background:none;border:0;padding:6px 2px;color:#f2a19b;font-weight:800;text-decoration:underline;cursor:pointer;min-height:44px}
+.session-after-game-not-happened:disabled{opacity:.5;cursor:default}

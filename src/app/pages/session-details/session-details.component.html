@@ -159,8 +159,8 @@
             </div>
           }
 
-          @if (showAfterGame()) {
-            <section class="session-after-game" aria-labelledby="session-after-game-title">
+          @if (showAfterGame() || canReviewPostGame()) {
+            <section id="post-game-review" class="session-after-game" aria-labelledby="session-after-game-title">
               <span class="section-kicker">{{ 'DEPOIS DO JOGO' | t }}</span>
               <h2 id="session-after-game-title">{{ 'Como correu o jogo?' | t }}</h2>
               <p>{{ 'Regista o resultado para a classificação, confirma quem pagou e marca já o próximo.' | t }}</p>
@@ -170,6 +170,10 @@
               }
               <a class="jynlo-action jynlo-action--neutral" routerLink="/menu/createEvent"
                 [queryParams]="repeatParams()">{{ 'Marcar o próximo jogo' | t }}</a>
+              @if (canReviewPostGame()) {
+                <button type="button" class="session-after-game-not-happened"
+                  [disabled]="actionLoading" (click)="confirmGameDidNotHappen()">{{ 'sessionDetail.postGameNo' | t }}</button>
+              }
             </section>
           }
 
@@ -805,26 +809,6 @@
             </div>
           </div>
 
-          @if (canReviewPostGame()) {
-            <section id="post-game-review" class="post-game-review" aria-labelledby="post-game-review-title">
-              <div>
-                <span class="post-game-review-kicker">{{ 'sessionDetail.postGameKicker' | t }}</span>
-                <h2 id="post-game-review-title">{{ 'sessionDetail.postGameTitle' | t }}</h2>
-                <p>{{ 'sessionDetail.postGameDescription' | t }}</p>
-              </div>
-              <div class="post-game-review-actions">
-                <button type="button" class="primary-action jynlo-action jynlo-action--primary"
-                        [disabled]="actionLoading" (click)="openPostGameAttendance()">
-                  {{ 'sessionDetail.postGameYes' | t }}
-                </button>
-                <button type="button" class="secondary-action jynlo-action jynlo-action--neutral"
-                        [disabled]="actionLoading" (click)="confirmGameDidNotHappen()">
-                  {{ 'sessionDetail.postGameNo' | t }}
-                </button>
-              </div>
-              <small>{{ 'sessionDetail.postGameAttendanceHint' | t }}</small>
-            </section>
-          }
 
           @if (canRatePostGame() && !ratingDismissed && !ratingCollapsedByExisting) {
             <section class="overall-rating-panel" aria-labelledby="overall-rating-title">

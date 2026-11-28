@@ -37,7 +37,8 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
     .play-head h1 { margin: 0; color: #f3fffc; font-size: clamp(1.5rem, 2vw, 1.9rem); font-weight: 900; line-height: 1.2; }
     .play-search { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 14px;
       border: 1px solid rgba(96, 176, 182, .35); background: rgba(10, 41, 55, .7); color: #9fb8c0; }
-    .play-search:focus-within { border-color: #5ee6c8; }
+    .play-search:focus-within { border-color: rgba(94,230,200,.55); }
+    .play-search input, .play-search input:focus, .play-search input:focus-visible, .play-search input:hover { outline: none !important; border: 0 !important; box-shadow: none !important; background: none !important; border-radius: 0 !important; }
     .play-search input { flex: 1; min-width: 0; min-height: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: #f3fffc; font: inherit; font-size: 1rem; outline: none; }
     .play-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: rgba(10, 41, 55, .7); max-width: 520px; }
     .play-tabs a { display: flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 10px; color: #e7f4f5;
