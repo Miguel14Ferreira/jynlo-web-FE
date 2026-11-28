@@ -8831,4 +8831,5 @@ export const EN: Record<string, string> = {
   "Equipas para o jogo de {{sport}} · {{when}}": "Teams for the {{sport}} game · {{when}}",
   "Formar equipas": "Make teams",
   "Não foi possível criar o link das equipas.": "Could not create the teams link.",
+  "Ver perfil de": "View profile of",
 };

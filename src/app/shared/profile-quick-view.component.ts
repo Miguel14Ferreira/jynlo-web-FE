@@ -11,6 +11,16 @@ import { ProfileQuickViewService } from '../services/profile-quick-view.service'
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { VenueSportsBadgesComponent } from './venue-sports-badges/venue-sports-badges.component';
 
+/** Username from the stored sign-in token (no extra request). */
+function readSignedInUsername():string|null{
+ try{
+   const token=localStorage.getItem('t');if(!token)return null;
+   const part=token.split('.')[1];if(!part)return null;
+   const json=JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/')));
+   return typeof json?.sub==='string'?json.sub:null;
+ }catch{return null;}
+}
+
 @Component({
  selector:'app-profile-quick-view',standalone:true,
  imports:[CommonModule,RouterLink,TranslatePipe,VenueSportsBadgesComponent],
@@ -57,6 +67,7 @@ import { VenueSportsBadgesComponent } from './venue-sports-badges/venue-sports-b
          <div class="contact-actions">
            <a [routerLink]="['/menu/profiles', person.username]"
               (click)="close()" class="contact-primary">{{ 'profile.openFullProfile' | t }}</a>
+           @if (!isSelf(person.username)) {
            <a routerLink="/menu/messages" [queryParams]="{kind:'direct',id:person.username}"
               (click)="close()" class="contact-secondary">{{ 'friends.chatAction' | t }}</a>
            <a routerLink="/menu/groups" [queryParams]="{from:person.username}"
@@ -64,6 +75,7 @@ import { VenueSportsBadgesComponent } from './venue-sports-badges/venue-sports-b
            @if (calls?.available$ | async) {
              <button type="button" class="contact-secondary" (click)="call(person.username,'voice')">{{ 'calls.voice' | t }}</button>
              <button type="button" class="contact-secondary" (click)="call(person.username,'video')">{{ 'calls.video' | t }}</button>
+           }
            }
          </div>
        }
@@ -110,6 +122,11 @@ import { VenueSportsBadgesComponent } from './venue-sports-badges/venue-sports-b
 export class ProfileQuickViewComponent implements OnDestroy {
  @ViewChild('closeControl') closeControl?: ElementRef<HTMLButtonElement>;
  person:CommunityProfile|null=null;
+ /** Your own card: no chat, call or "add members" with yourself. */
+ isSelf(username:string|null|undefined):boolean{
+   const me=readSignedInUsername();
+   return !!me&&!!username&&me.toLowerCase()===username.toLowerCase();
+ }
  loading=false; error=false;
  private current=0;
  private subscription=new Subscription();

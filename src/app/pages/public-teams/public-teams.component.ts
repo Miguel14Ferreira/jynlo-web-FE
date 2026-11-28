@@ -8,6 +8,7 @@ import { environment } from 'src/environment/environment';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 import { appTranslate } from '../../i18n/i18n.service';
+import { ProfileQuickViewService } from '../../services/profile-quick-view.service';
 
 export interface PublicTeamPlayer { name: string; hasAccount: boolean; username?: string | null; photoUrl?: string | null; }
 
@@ -49,8 +50,10 @@ export interface PublicTeamsPage {
             <h2><span class="pteams__dot pteams__dot--a" aria-hidden="true"></span>{{ 'Equipa A' | t }}</h2>
             <ul class="pteams__list">
               @for (p of page.teamA; track $index) {
-                <li class="pteams__player">
-                  <span class="pteams__avatar pteams__avatar--a" aria-hidden="true">
+                <li class="pteams__player" [class.is-clickable]="canOpen(p)">
+                  @if (canOpen(p)) { <button type="button" class="pteams__open" (click)="open(p)"
+                    [attr.aria-label]="('Ver perfil de' | t) + ' ' + p.name"></button> }
+                  <span class="pteams__avatar" aria-hidden="true">
                     @if (p.photoUrl && !failed.has(p.photoUrl)) {
                       <img [src]="p.photoUrl" alt="" loading="lazy" referrerpolicy="no-referrer" (error)="failed.add(p.photoUrl)">
                     } @else { {{ initial(p.name) }} }
@@ -67,8 +70,10 @@ export interface PublicTeamsPage {
             <h2><span class="pteams__dot pteams__dot--b" aria-hidden="true"></span>{{ 'Equipa B' | t }}</h2>
             <ul class="pteams__list">
               @for (p of page.teamB; track $index) {
-                <li class="pteams__player">
-                  <span class="pteams__avatar pteams__avatar--b" aria-hidden="true">
+                <li class="pteams__player" [class.is-clickable]="canOpen(p)">
+                  @if (canOpen(p)) { <button type="button" class="pteams__open" (click)="open(p)"
+                    [attr.aria-label]="('Ver perfil de' | t) + ' ' + p.name"></button> }
+                  <span class="pteams__avatar" aria-hidden="true">
                     @if (p.photoUrl && !failed.has(p.photoUrl)) {
                       <img [src]="p.photoUrl" alt="" loading="lazy" referrerpolicy="no-referrer" (error)="failed.add(p.photoUrl)">
                     } @else { {{ initial(p.name) }} }
@@ -95,12 +100,21 @@ export class PublicTeamsComponent implements OnInit, OnDestroy {
   page: PublicTeamsPage | null = null;
   readonly failed = new Set<string>();
 
+  /** Signed-in visitors can open the player's profile card, like in the rest of Jynlo. */
+  canOpen(p: PublicTeamPlayer): boolean {
+    if (!p.username) return false;
+    try { return !!localStorage.getItem('t'); } catch { return false; }
+  }
+
+  open(p: PublicTeamPlayer): void { if (p.username) this.quick.open(p.username); }
+
   initial(name: string): string { return (name || '?').replace(/^@/, '').charAt(0).toUpperCase(); }
   loading = true;
   private sub?: Subscription;
 
   constructor(private readonly route: ActivatedRoute, private readonly http: HttpClient,
-              private readonly title: Title, private readonly cdr: ChangeDetectorRef) {}
+              private readonly title: Title, private readonly cdr: ChangeDetectorRef,
+              private readonly quick: ProfileQuickViewService) {}
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
