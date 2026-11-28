@@ -11,16 +11,6 @@ import { ProfileQuickViewService } from '../services/profile-quick-view.service'
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { VenueSportsBadgesComponent } from './venue-sports-badges/venue-sports-badges.component';
 
-/** Username from the stored sign-in token (no extra request). */
-function readSignedInUsername():string|null{
- try{
-   const token=localStorage.getItem('t');if(!token)return null;
-   const part=token.split('.')[1];if(!part)return null;
-   const json=JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/')));
-   return typeof json?.sub==='string'?json.sub:null;
- }catch{return null;}
-}
-
 @Component({
  selector:'app-profile-quick-view',standalone:true,
  imports:[CommonModule,RouterLink,TranslatePipe,VenueSportsBadgesComponent],
@@ -67,16 +57,6 @@ function readSignedInUsername():string|null{
          <div class="contact-actions">
            <a [routerLink]="['/menu/profiles', person.username]"
               (click)="close()" class="contact-primary">{{ 'profile.openFullProfile' | t }}</a>
-           @if (!isSelf(person.username)) {
-           <a routerLink="/menu/messages" [queryParams]="{kind:'direct',id:person.username}"
-              (click)="close()" class="contact-secondary">{{ 'friends.chatAction' | t }}</a>
-           <a routerLink="/menu/groups" [queryParams]="{from:person.username}"
-              (click)="close()" class="contact-secondary">{{ 'groups.addMembers' | t }}</a>
-           @if (calls?.available$ | async) {
-             <button type="button" class="contact-secondary" (click)="call(person.username,'voice')">{{ 'calls.voice' | t }}</button>
-             <button type="button" class="contact-secondary" (click)="call(person.username,'video')">{{ 'calls.video' | t }}</button>
-           }
-           }
          </div>
        }
      </section>
@@ -109,9 +89,9 @@ function readSignedInUsername():string|null{
  .contact-meta{font-size:.85rem;color:#bcdbda;margin:4px}
  .contact-sports{display:block;text-align:left;margin:10px auto;max-width:330px}
  .contact-bio{color:#e3efef;overflow-wrap:anywhere;font-size:.86rem;margin:14px 0}
- .contact-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:18px 20px;
+ .contact-actions{display:grid;grid-template-columns:1fr;gap:9px;padding:18px 20px;
    border-top:1px solid #ffffff19}
- .contact-actions a,.contact-actions button{text-align:center;padding:12px 8px;border-radius:12px;
+ .contact-actions a,.contact-actions button{width:100%;box-sizing:border-box;text-align:center;padding:12px 8px;border-radius:12px;
    font-size:.82rem;text-decoration:none;font-weight:700;border:0;cursor:pointer}
  .contact-primary{background:#35cfb2;color:#032d31}
  .contact-secondary{background:#244f58;color:#e6fff9}
@@ -122,11 +102,6 @@ function readSignedInUsername():string|null{
 export class ProfileQuickViewComponent implements OnDestroy {
  @ViewChild('closeControl') closeControl?: ElementRef<HTMLButtonElement>;
  person:CommunityProfile|null=null;
- /** Your own card: no chat, call or "add members" with yourself. */
- isSelf(username:string|null|undefined):boolean{
-   const me=readSignedInUsername();
-   return !!me&&!!username&&me.toLowerCase()===username.toLowerCase();
- }
  loading=false; error=false;
  private current=0;
  private subscription=new Subscription();
