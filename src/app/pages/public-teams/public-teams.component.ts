@@ -87,6 +87,22 @@ export interface PublicTeamsPage {
             </ul>
           </div>
         </div>
+        @if (guestCard) {
+          <div class="pteams__backdrop" (click)="guestCard = null"></div>
+          <section class="pteams__card" role="dialog" aria-modal="true" aria-labelledby="pteams-card-name">
+            <button type="button" class="pteams__card-close" (click)="guestCard = null" [attr.aria-label]="'Fechar' | t">×</button>
+            <span class="pteams__card-photo" aria-hidden="true">
+              @if (guestCard.photoUrl && !failed.has(guestCard.photoUrl)) {
+                <img [src]="guestCard.photoUrl" alt="" referrerpolicy="no-referrer" (error)="failed.add(guestCard.photoUrl)">
+              } @else { {{ initial(guestCard.name) }} }
+            </span>
+            <h2 id="pteams-card-name">{{ guestCard.name }}</h2>
+            <p class="pt-muted">@{{ guestCard.username }}</p>
+            <a class="pt-cta pteams__card-cta" routerLink="/login"
+              [queryParams]="{ returnUrl: '/menu/profiles/' + guestCard.username }">{{ 'Ver perfil na Jynlo' | t }}</a>
+            <small class="pt-muted">{{ 'Entra ou cria conta grátis para veres o perfil completo.' | t }}</small>
+          </section>
+        }
         <div class="pt-card pt-join">
           <h2>{{ 'publicTournament.joinTitle' | t }}</h2>
           <p class="pt-muted">{{ 'publicTournament.joinText' | t }}</p>
@@ -101,12 +117,17 @@ export class PublicTeamsComponent implements OnInit, OnDestroy {
   readonly failed = new Set<string>();
 
   /** Signed-in visitors can open the player's profile card, like in the rest of Jynlo. */
-  canOpen(p: PublicTeamPlayer): boolean {
-    if (!p.username) return false;
-    try { return !!localStorage.getItem('t'); } catch { return false; }
+  canOpen(p: PublicTeamPlayer): boolean { return !!p.username; }
+
+  /** Signed in: the usual profile card. Without an account: a small card that leads to sign in. */
+  open(p: PublicTeamPlayer): void {
+    if (!p.username) return;
+    let signedIn = false;
+    try { signedIn = !!localStorage.getItem('t'); } catch { signedIn = false; }
+    if (signedIn) this.quick.open(p.username); else this.guestCard = p;
   }
 
-  open(p: PublicTeamPlayer): void { if (p.username) this.quick.open(p.username); }
+  guestCard: PublicTeamPlayer | null = null;
 
   initial(name: string): string { return (name || '?').replace(/^@/, '').charAt(0).toUpperCase(); }
   loading = true;

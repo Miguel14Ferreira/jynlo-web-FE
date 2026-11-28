@@ -16,3 +16,13 @@
 .pteams__player.is-clickable:hover{border-color:rgba(125,244,217,.55)}
 .pteams__open{position:absolute;inset:0;border:0;background:none;border-radius:14px;cursor:pointer}
 .pteams__open:focus-visible{outline:2px solid #7df4d9;outline-offset:2px}
+.pteams__backdrop{position:fixed;inset:0;background:rgba(2,12,18,.72);z-index:50}
+.pteams__card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:51;width:min(340px,calc(100vw - 32px));
+  display:grid;justify-items:center;gap:8px;padding:28px 20px 20px;border-radius:20px;border:1px solid rgba(97,174,190,.35);
+  background:linear-gradient(160deg,#0f3a47,#071f2b);text-align:center}
+.pteams__card h2{margin:6px 0 0}
+.pteams__card-photo{width:96px;height:96px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:2rem;font-weight:800;
+  color:#b9d4d6;border:2px solid #3fd8b4;background:#0e3a48}
+.pteams__card-photo img{width:100%;height:100%;object-fit:cover}
+.pteams__card-cta{width:100%;text-align:center;box-sizing:border-box}
+.pteams__card-close{position:absolute;top:10px;right:12px;border:0;background:none;color:#cfe9ea;font-size:1.5rem;cursor:pointer;min-width:40px;min-height:40px}

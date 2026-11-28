@@ -8835,4 +8835,6 @@ export const EN: Record<string, string> = {
   "Como correu o jogo?": "How did the game go?",
   "Regista o resultado para a classificação, confirma quem pagou e marca já o próximo.": "Record the result for the standings, confirm who paid and schedule the next one.",
   "Registar resultado": "Record result",
+  "Ver perfil na Jynlo": "See profile on Jynlo",
+  "Entra ou cria conta grátis para veres o perfil completo.": "Sign in or create a free account to see the full profile.",
 };
