@@ -2576,6 +2576,35 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   /** "Jogar outra vez": same sport, city and time next week, then invite the same players. */
+  teamsShareBusy = false;
+  teamsShareError = '';
+
+  /** Opens WhatsApp with a link to the teams page (game details and both teams, no account needed). */
+  shareTeamsOnWhatsApp(): void {
+    const session = this.session;
+    if (!session || this.teamsShareBusy) return;
+    // Open the window now (inside the click) so pop-up blockers allow it; fill the address when the link arrives.
+    const win = typeof window !== 'undefined' ? window.open('', '_blank') : null;
+    this.teamsShareBusy = true;
+    this.teamsShareError = '';
+    this.sessionService.shareTeams(session.id)
+      .pipe(timeout(10_000), finalize(() => { this.teamsShareBusy = false; }))
+      .subscribe({
+        next: link => {
+          const when = session.gameDate ? new Date(session.gameDate).toLocaleString('pt-PT',
+            { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+          const text = t('Equipas para o jogo de {{sport}} · {{when}}', { sport: session.sport || '', when })
+            + '\n' + location.origin + link.path;
+          const url = 'https://wa.me/?text=' + encodeURIComponent(text);
+          if (win) win.location.href = url; else location.href = url;
+        },
+        error: error => {
+          win?.close();
+          this.teamsShareError = error?.error?.message || t('Não foi possível criar o link das equipas.');
+        }
+      });
+  }
+
   repeatParams(): Record<string, string | number> {
     const session = this.session;
     if (!session) return {};

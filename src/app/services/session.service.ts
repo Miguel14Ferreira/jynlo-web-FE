@@ -249,6 +249,11 @@ export class SessionService {
   }
 
   /** Private, authenticated scoreboard: server verifies organiser/participant. */
+  /** Organiser: link to the public teams page (same link every time). */
+  shareTeams(id: number): Observable<{ sessionId: number; token: string; path: string }> {
+    return this.http.post<{ sessionId: number; token: string; path: string }>(this.baseUrl + '/' + id + '/teams/share', {});
+  }
+
   officialResult(id: number): Observable<import('../shared/session-result-share').OfficialGameScore> {
     return this.http.get<import('../shared/session-result-share').OfficialGameScore>(
       this.baseUrl + '/' + id + '/official-result');

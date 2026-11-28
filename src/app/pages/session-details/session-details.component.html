@@ -1613,6 +1613,12 @@
               @if (!sessionParticipantsLoading && !sessionParticipantsError) {
                 @if (hasConfirmedTeams()) {
                   <p class="confirmed-teams-status">{{ 'sessionDetail.teamsConfirmed' | t }}</p>
+                  @if (isCreator()) {
+                    <button type="button" class="jynlo-action jynlo-action--primary confirmed-teams-share"
+                      [disabled]="teamsShareBusy" (click)="shareTeamsOnWhatsApp()">
+                      {{ 'Partilhar equipas no WhatsApp' | t }}</button>
+                    @if (teamsShareError) { <p class="action-message error-message" role="alert">{{ teamsShareError }}</p> }
+                  }
                   <div class="confirmed-teams">
                     <div>
                       <strong>{{ 'sessionDetail.teamA' | t }}</strong>

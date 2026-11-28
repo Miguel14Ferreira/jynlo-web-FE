@@ -34,6 +34,7 @@ const routes: Routes = [
   {path:'jogos/:sport/:city',loadComponent:() => import('./pages/sport-city/sport-city.component').then(m => m.SportCityComponent),data:{seo:{index:true}}},
   {path:'sessions/:id',loadComponent:() => import('./pages/public-session-preview/public-session-preview.component').then(m => m.PublicSessionPreviewComponent),data:{seo:{index:false}}},
   // Opt-in shareable tournament table and results, readable without an account.
+  {path:'equipas/:id',loadComponent:() => import('./pages/public-teams/public-teams.component').then(m => m.PublicTeamsComponent),data:{seo:{index:false}}},
   {path:'rankings/:id',loadComponent:() => import('./pages/public-ranking/public-ranking.component').then(m => m.PublicRankingComponent),data:{seo:{index:false}}},
   {path:'tournaments/:id',loadComponent:() => import('./pages/public-tournament/public-tournament.component').then(m => m.PublicTournamentComponent),data:{seo:{index:false}}},
   // The same venue details page can be read by visitors. The authenticated route

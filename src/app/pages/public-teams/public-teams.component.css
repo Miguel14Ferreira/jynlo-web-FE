@@ -1,0 +1,6 @@
+.pteams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pteams__team h2{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.pteams__team ol{margin:0;padding-left:22px;display:grid;gap:8px;font-weight:700;color:#e9fffb}
+.pteams__dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.pteams__dot--a{background:#3fd8b4}.pteams__dot--b{background:#f2c46b}
+@media (max-width:560px){.pteams{grid-template-columns:1fr}}
