@@ -430,7 +430,7 @@ import { injectAppDialog } from '../../shared/app-dialog/app-dialog.service';
   </main>
   <ng-template #state><main class="team-detail"><p role="alert">{{ error || ('A carregar equipa…' | t) }}</p><a routerLink="/menu/teams">{{ 'Voltar às equipas' | t }}</a></main></ng-template>
   `,
-  styleUrls: ['./sports-team-detail.component.css']
+  styleUrls: ['./sports-team-detail.component.css','./sports-team-roster.css']
 })
 export class SportsTeamDetailComponent implements OnInit, OnDestroy {
   private readonly appDialog = injectAppDialog();
