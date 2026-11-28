@@ -24,13 +24,13 @@ export interface CourtBooking {
   imports: [FormsModule, RouterLink, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (data; as booking) {
+    @if (data; as booking) { @if (!past || booking.booked) {
       <section class="court-booking" [class.is-booked]="booking.booked" aria-labelledby="court-booking-title">
         <div class="court-booking__head">
           <h2 id="court-booking-title">{{ 'Campo' | t }}</h2>
           <span class="court-booking__state">{{ (booking.booked ? '✓ Campo reservado' : 'Campo por reservar') | t }}</span>
         </div>
-        @if (booking.editable) {
+        @if (booking.editable && !past) {
           <p class="court-booking__hint">{{ 'Reserva no site do clube e depois marca aqui. Os jogadores veem que o campo está garantido.' | t }}</p>
           <label class="court-booking__field">
             <span>{{ 'Link de reserva do clube' | t }}</span>
@@ -60,6 +60,7 @@ export interface CourtBooking {
         }
         @if (error) { <small role="alert">{{ error }}</small> }
       </section>
+    } }
     }
   `,
   styles: [`
@@ -84,6 +85,8 @@ export class SessionCourtBookingComponent implements OnChanges {
   @Input() allowed = false;
   /** Venue of the game: when it takes Jynlo bookings the organiser books it here. */
   @Input() venueId: number | null = null;
+  /** After kick-off a booking reminder makes no sense: hide it unless the court was booked. */
+  @Input() past = false;
   jynloBookable = false;
   private readonly bookingsApi = inject(VenueBookingService, { optional: true });
 

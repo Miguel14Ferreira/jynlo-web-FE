@@ -31,6 +31,7 @@ class SessionCourtBookingStubComponent {
   @NgInput() sessionId: number | null = null;
   @NgInput() allowed = false;
   @NgInput() venueId: number | null = null;
+  @NgInput() past = false;
 }
 
 @NgComponent({ selector: 'app-previous-unpaid-warning', standalone: true, template: '' })
