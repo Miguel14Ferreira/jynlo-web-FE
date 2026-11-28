@@ -35,6 +35,8 @@ interface ConfirmedSessionPlayer {
   key: string;
   name: string;
   hasAccount: boolean;
+  /** "A"/"B" once the organiser confirmed the teams. */
+  team?: 'A' | 'B' | null;
 }
 
 @Component({
@@ -739,6 +741,15 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
         this.loadPreview();
       }
     });
+  }
+
+  /** Confirmed teams, shown on the invite page as soon as the organiser saves them. */
+  teamPlayers(team: 'A' | 'B'): ConfirmedSessionPlayer[] {
+    return this.confirmedPlayers.filter(player => player.team === team);
+  }
+
+  hasTeams(): boolean {
+    return this.teamPlayers('A').length > 0 && this.teamPlayers('B').length > 0;
   }
 
   /** This endpoint checks the signed invitation before revealing participant names. */

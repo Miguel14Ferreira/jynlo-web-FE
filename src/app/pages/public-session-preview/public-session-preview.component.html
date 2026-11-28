@@ -100,7 +100,22 @@
               @if (confirmedPlayersError) {
                 <p class="guest-confirmed-roster-error" role="alert">{{ 'publicSession.confirmedRosterError' | t }}</p>
               }
-              @if (confirmedPlayers.length) {
+              @if (hasTeams()) {
+                <div class="guest-teams" [attr.aria-label]="'Equipas do jogo' | t">
+                  @for (team of ['A', 'B']; track team) {
+                    <div class="guest-team">
+                      <h3><span class="guest-team-dot" [class.guest-team-dot--b]="team === 'B'" aria-hidden="true"></span>
+                        {{ (team === 'A' ? 'Equipa A' : 'Equipa B') | t }}</h3>
+                      @for (player of teamPlayers($any(team)); track player.key) {
+                        <div class="guest-team-player">
+                          <span class="guest-team-avatar" aria-hidden="true">{{ (player.name || '?').charAt(0).toUpperCase() }}</span>
+                          <strong>{{ player.hasAccount ? '@' + player.name : player.name }}</strong>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              } @else if (confirmedPlayers.length) {
                 <div class="guest-confirmed-roster-chips">
                   @for (player of confirmedPlayers; track player.key) {
                     <span class="guest-confirmed-player" [class.guest-confirmed-player--account]="player.hasAccount">
