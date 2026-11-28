@@ -157,3 +157,15 @@ input:focus-visible + .session-chat-attach, .session-chat-attach:focus-within { 
 .participation-panel .team-generator-actions{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr))}
 .participation-panel .team-generator-actions .jynlo-action{width:100% !important;white-space:normal}
 @media (max-width:640px){.participation-panel .team-generator-actions{grid-template-columns:1fr}}
+
+/* Report a problem: its own full-width card, fields stacked, actions at the end. */
+.participation-panel:has(.session-problem-report){display:grid !important;grid-template-columns:minmax(0,1fr) !important;gap:16px}
+.participation-panel .session-problem-report{display:grid !important;grid-template-columns:minmax(0,1fr) !important;gap:12px;width:100%;
+  padding:16px;border-radius:16px;border:1px solid rgba(242,161,155,.35);background:rgba(40,12,16,.25)}
+.session-problem-title{margin:0;font-size:1.05rem;color:#f2fffc}
+.session-problem-report > label{display:grid;gap:6px;width:100%;margin:0}
+.session-problem-report > label > span{font-size:.8125rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#a9c7cb}
+.session-problem-report select,.session-problem-report textarea{width:100% !important;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:12px}
+.session-problem-report textarea{min-height:110px;resize:vertical}
+.session-problem-report small{justify-self:end;color:#9fc3c7}
+.session-problem-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}

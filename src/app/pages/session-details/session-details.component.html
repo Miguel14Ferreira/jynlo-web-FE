@@ -170,9 +170,6 @@
               }
               <a class="jynlo-action jynlo-action--neutral" routerLink="/menu/createEvent"
                 [queryParams]="repeatParams()">{{ 'Marcar o próximo jogo' | t }}</a>
-              @if (session.communityId) {
-                <app-community-public-ranking-share [communityId]="session.communityId" [canManage]="true"></app-community-public-ranking-share>
-              }
             </section>
           }
 
@@ -1434,8 +1431,9 @@
               }
 
               @if (canReportProblem()) {
-                <div class="join-controls">
+                <div class="join-controls" [class.session-problem-report]="showProblemReport">
                   @if (showProblemReport) {
+                    <h3 class="session-problem-title">{{ 'sessionDetail.reportProblem' | t }}</h3>
                     <label>
                       <span>{{ 'sessionDetail.problemType' | t }}</span>
                       <select [(ngModel)]="selectedProblemType" [disabled]="actionLoading">
@@ -1455,13 +1453,7 @@
                         [placeholder]="'sessionDetail.problemDetailsPlaceholder' | t"></textarea>
                       <small>{{ problemDetails.length }}/500</small>
                     </label>
-                    <button
-                      type="button"
-                      class="danger-action jynlo-action jynlo-action--danger"
-                      [disabled]="actionLoading || !selectedProblemType"
-                      (click)="reportProblem()">
-                      {{ actionLoading ? ('common.processing' | t) : ('sessionDetail.sendProblem' | t) }}
-                    </button>
+                    <div class="session-problem-actions">
                     <button
                       type="button"
                       class="secondary-action jynlo-action jynlo-action--neutral"
@@ -1469,6 +1461,14 @@
                       (click)="toggleProblemReport()">
                       {{ 'common.cancel' | t }}
                     </button>
+                    <button
+                      type="button"
+                      class="danger-action jynlo-action jynlo-action--danger"
+                      [disabled]="actionLoading || !selectedProblemType"
+                      (click)="reportProblem()">
+                      {{ actionLoading ? ('common.processing' | t) : ('sessionDetail.sendProblem' | t) }}
+                    </button>
+                    </div>
                   } @else {
                     <button
                       type="button"
