@@ -159,12 +159,16 @@
             </div>
           }
 
-          @if (session.status === 'COMPLETED' && isCreator()) {
+          @if (showAfterGame()) {
             <section class="session-after-game" aria-labelledby="session-after-game-title">
               <span class="section-kicker">{{ 'DEPOIS DO JOGO' | t }}</span>
-              <h2 id="session-after-game-title">{{ 'Correu bem? Marca já o próximo.' | t }}</h2>
-              <p>{{ 'Fica com as mesmas definições e podes convidar os mesmos jogadores.' | t }}</p>
-              <a class="jynlo-action jynlo-action--primary" routerLink="/menu/createEvent"
+              <h2 id="session-after-game-title">{{ 'Como correu o jogo?' | t }}</h2>
+              <p>{{ 'Regista o resultado para a classificação, confirma quem pagou e marca já o próximo.' | t }}</p>
+              @if (session.communityId) {
+                <a class="jynlo-action jynlo-action--primary" [routerLink]="['/menu/communities', session.communityId]"
+                  [queryParams]="{tab: 'sessions', resultado: session.id}">{{ 'Registar resultado' | t }}</a>
+              }
+              <a class="jynlo-action jynlo-action--neutral" routerLink="/menu/createEvent"
                 [queryParams]="repeatParams()">{{ 'Marcar o próximo jogo' | t }}</a>
               @if (session.communityId) {
                 <app-community-public-ranking-share [communityId]="session.communityId" [canManage]="true"></app-community-public-ranking-share>

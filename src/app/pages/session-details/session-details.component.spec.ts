@@ -3765,6 +3765,7 @@ describe('SessionDetailsComponent', () => {
       communityId: 9, sport: 'Futebol', teamBalanceSupported: false,
       participantCount: 4, maxParticipants: 4, status: 'FULL'
     };
+    component.session = { ...component.session!, gameDate: new Date(Date.now() + 86_400_000).toISOString() };
     const player = (username: string) => ({
       username, strengthScore: 0, statsAvailable: false,
       games: 0, wins: 0, goals: 0, assists: 0
@@ -3814,6 +3815,7 @@ describe('SessionDetailsComponent', () => {
       maxParticipants: 4,
       status: 'FULL'
     };
+    component.session = { ...component.session!, gameDate: new Date(Date.now() + 86_400_000).toISOString() };
 
     expect(component.canGenerateTeams()).toBeTrue();
 
@@ -3836,6 +3838,7 @@ describe('SessionDetailsComponent', () => {
       maxParticipants: 4,
       status: 'FULL'
     };
+    component.session = { ...component.session!, gameDate: new Date(Date.now() + 86_400_000).toISOString() };
     component.teamSuggestion = {
       teamA: [
         { username: 'creator-user', strengthScore: 2.8, statsAvailable: true, games: 8, wins: 5, goals: 6, assists: 2 }
@@ -3881,6 +3884,7 @@ describe('SessionDetailsComponent', () => {
       ...session, joined: true, creatorUsername: 'creator-user',
       communityId: 9, sport: 'Futebol', teamBalanceSupported: true, participantCount: 10, maxParticipants: 10, status: 'FULL'
     };
+    component.session = { ...component.session!, gameDate: new Date(Date.now() + 86_400_000).toISOString() };
     const preview = {
       teamA: [{ username: 'creator-user', strengthScore: 20, statsAvailable: true,
         games: 0, wins: 0, goals: 0, assists: 0 }],
@@ -3907,6 +3911,7 @@ describe('SessionDetailsComponent', () => {
       ...session, joined: true, creatorUsername: 'creator-user',
       communityId: 9, sport: 'Futebol', teamBalanceSupported: true, participantCount: 10, maxParticipants: 10, status: 'FULL'
     };
+    component.session = { ...component.session!, gameDate: new Date(Date.now() + 86_400_000).toISOString() };
     component.generateTeams('EXCEL_POINTS');
     component.confirmTeams();
     expect(sessionService.confirmTeams).toHaveBeenCalledWith(7, 'EXCEL_POINTS', component.teamSuggestion);
@@ -3972,6 +3977,7 @@ describe('SessionDetailsComponent', () => {
         teamBalanceSupported: false, communityId: 9,
         participantCount: 10, maxParticipants: 10, status: 'FULL'
       };
+    component.session = { ...component.session!, gameDate: new Date(Date.now() + 86_400_000).toISOString() };
       fixture.detectChanges();
       expect(component.canGenerateTeams()).withContext(sport).toBeFalse();
       expect(fixture.nativeElement.querySelector('.team-generator')).toBeNull();
@@ -3987,11 +3993,14 @@ describe('SessionDetailsComponent', () => {
         teamBalanceSupported: true, communityId: 9,
         participantCount: size, maxParticipants: size, status: 'FULL'
       };
+    component.session = { ...component.session!, gameDate: new Date(Date.now() + 86_400_000).toISOString() };
       expect(component.canGenerateTeams()).withContext(String(size)).toBeTrue();
     }
     component.session = { ...component.session!, participantCount: 9, maxParticipants: 10 };
+    component.session = { ...component.session!, gameDate: new Date(Date.now() + 86_400_000).toISOString() };
     expect(component.canGenerateTeams()).toBeFalse();
     component.session = { ...component.session!, participantCount: 10, maxParticipants: 10, teamBalanceSupported: false };
+    component.session = { ...component.session!, gameDate: new Date(Date.now() + 86_400_000).toISOString() };
     expect(component.canGenerateTeams()).toBeTrue();
   });
 
@@ -4616,6 +4625,7 @@ describe('SessionDetailsComponent', () => {
       communityId: 9, sport: 'Futebol', teamBalanceSupported: false,
       participantCount: 10, maxParticipants: 10, status: 'FULL'
     };
+    component.session = { ...component.session!, gameDate: new Date(Date.now() + 86_400_000).toISOString() };
     fixture.detectChanges();
     expect(component.canGenerateTeams()).toBeTrue();
     const panel: HTMLElement = fixture.nativeElement.querySelector('.team-generator');

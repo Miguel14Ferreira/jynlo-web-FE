@@ -8832,4 +8832,7 @@ export const EN: Record<string, string> = {
   "Formar equipas": "Make teams",
   "Não foi possível criar o link das equipas.": "Could not create the teams link.",
   "Ver perfil de": "View profile of",
+  "Como correu o jogo?": "How did the game go?",
+  "Regista o resultado para a classificação, confirma quem pagou e marca já o próximo.": "Record the result for the standings, confirm who paid and schedule the next one.",
+  "Registar resultado": "Record result",
 };

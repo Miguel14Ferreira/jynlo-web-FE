@@ -2796,7 +2796,19 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       && this.isFull()
       && this.session.status !== 'CANCELLED'
       && this.session.status !== 'COMPLETED'
+      && !this.hasStarted()
     );
+  }
+
+  /** The game's start time has passed. */
+  hasStarted(): boolean {
+    const start = Date.parse(this.session?.gameDate ?? '');
+    return Number.isFinite(start) && start <= Date.now();
+  }
+
+  /** "Depois do jogo" on the game screen: from kick-off on, for the organiser, unless cancelled. */
+  showAfterGame(): boolean {
+    return !!this.session && this.isCreator() && this.hasStarted() && this.session.status !== 'CANCELLED';
   }
 
   generateTeams(source: SessionTeamScoreSource = 'AUTO'): void {
@@ -3708,7 +3720,8 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
           } else {
             this.postGameCommunities = [];
           }
-          if (this.canShareGuestInvites()
+          // The organiser keeps seeing who confirmed through the link after kick-off (teams, payments).
+          if (this.isCreator()
               && this.guestRequestsLoadedForSession !== session.id) {
             this.guestRequestsLoadedForSession = session.id;
             this.loadGuestRequests();

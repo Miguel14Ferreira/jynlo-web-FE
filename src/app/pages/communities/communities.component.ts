@@ -3573,6 +3573,17 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
       && Date.parse(session.gameDate) < Date.now();
   }
 
+  /** "Registar resultado" from the game screen: /menu/communities/:id?tab=sessions&resultado=:sessionId */
+  private openRequestedSessionResult(): void {
+    const requested = Number(this.route.snapshot.queryParamMap.get('resultado'));
+    if (!Number.isSafeInteger(requested) || requested <= 0 || this.sessionResultSession) return;
+    const session = this.communitySessions.find(item => item.id === requested);
+    if (!session || this.recordedCommunitySessionIds.has(session.id)) return;
+    this.openCommunitySessionResult(session);
+    setTimeout(() => document.querySelector('.community-session-result-roster')
+      ?.closest('section, .community-session-result, div')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400);
+  }
+
   loadRecordedCommunitySessionResults(communityId: number): void {
     // Keep isolated community test stubs and gradually upgraded services compatible.
     const list = this.communityService.recordedSessionResults;
@@ -3583,6 +3594,7 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
         next: ids => {
           if (this.selected?.id === communityId) {
             this.recordedCommunitySessionIds = new Set(ids);
+            this.openRequestedSessionResult();
           }
         },
         error: () => {
@@ -3625,7 +3637,8 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
               username: p.username,
               label: p.guest ? (p.displayName || p.username) : '@' + p.username,
               // Players without an account have no attendance check-in: they played if they were in a team.
-              included: p.attendanceStatus === 'ATTENDED' || (!!p.guest && (p.teamCode === 'A' || p.teamCode === 'B')),
+              // Everyone placed in a confirmed team played, unless marked absent (already filtered out above).
+              included: p.attendanceStatus === 'ATTENDED' || p.teamCode === 'A' || p.teamCode === 'B',
               team: p.teamCode === 'A' || p.teamCode === 'B' ? p.teamCode : '' as const
             }));
         },
