@@ -3575,7 +3575,7 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
 
   /** "Registar resultado" from the game screen: /menu/communities/:id?tab=sessions&resultado=:sessionId */
   private openRequestedSessionResult(): void {
-    const requested = Number(this.route.snapshot.queryParamMap.get('resultado'));
+    const requested = Number(this.route?.snapshot?.queryParamMap?.get('resultado'));
     if (!Number.isSafeInteger(requested) || requested <= 0 || this.sessionResultSession) return;
     const session = this.communitySessions.find(item => item.id === requested);
     if (!session || this.recordedCommunitySessionIds.has(session.id)) return;
