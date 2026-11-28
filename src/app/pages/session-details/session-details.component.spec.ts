@@ -423,7 +423,7 @@ describe('SessionDetailsComponent', () => {
   });
 
   it('gives back navigation and membership blocks consistent Premium breathing room', () => {
-    component.session = { ...session, joined: true };
+    component.session = { ...session, joined: true, gameDate: new Date(Date.now() + 86400000).toISOString() };
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     const back = root.querySelector<HTMLElement>('.jynlo-session-detail-premium .detail-shell > .back-link');
@@ -438,8 +438,14 @@ describe('SessionDetailsComponent', () => {
     expect(getComputedStyle(actions!).marginTop).toBe(expected);
   });
 
+  it('hides "Já estás dentro" once the game has started', () => {
+    component.session = { ...session, joined: true, gameDate: new Date(Date.now() - 3600000).toISOString() };
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#session-membership')).toBeNull();
+  });
+
   it('retains confirmed and waitlisted membership badges with Premium styling', () => {
-    component.session = { ...session, joined: true, waitlisted: false };
+    component.session = { ...session, joined: true, waitlisted: false, gameDate: new Date(Date.now() + 86400000).toISOString() };
     fixture.detectChanges();
     let membership: HTMLElement = fixture.nativeElement.querySelector('.jynlo-session-detail-premium .membership-status');
     expect(membership).toBeTruthy();
@@ -3317,7 +3323,7 @@ describe('SessionDetailsComponent', () => {
     expect(component.canSendChat()).toBeFalse();
     expect(fixture.nativeElement.querySelector('.chat-panel')).toBeNull();
     expect(fixture.nativeElement.querySelector('.message-composer')).toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('Chat indisponível');
+    expect(fixture.nativeElement.textContent).toContain('Chat encerrado');
     expect(sessionService.messages).not.toHaveBeenCalled();
     expect(component.messages).toEqual([]);
 
@@ -3336,7 +3342,7 @@ describe('SessionDetailsComponent', () => {
 
     expect(component.canSendChat()).toBeFalse();
     expect(fixture.nativeElement.querySelector('.message-composer')).toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('Chat indisponível');
+    expect(fixture.nativeElement.textContent).toContain('Chat encerrado');
   });
 
   it('immediately closes chat when the game is completed, cancelled or did not occur', () => {
@@ -3364,7 +3370,7 @@ describe('SessionDetailsComponent', () => {
 
     expect(fixture.nativeElement.querySelector('.empty-chat')).toBeNull();
     expect(fixture.nativeElement.querySelector('.message-composer')).toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('Chat indisponível');
+    expect(fixture.nativeElement.textContent).toContain('Chat encerrado');
   });
 
   it('should send a chat message and append it locally', () => {
@@ -3487,7 +3493,7 @@ describe('SessionDetailsComponent', () => {
     };
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.session-inline-chat-toggle')).toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('Chat indisponível');
+    expect(fixture.nativeElement.textContent).toContain('Chat encerrado');
     component.toggleInlineSessionChat();
     expect(component.sessionChatOpen).toBeFalse();
     expect(sessionService.messages).not.toHaveBeenCalled();

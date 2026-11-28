@@ -219,7 +219,7 @@
             <p class="session-post-game-community-error" role="alert">{{ postGameCommunityError }}</p>
           }
 
-          @if (session.joined) {
+          @if (session.joined && !hasStarted()) {
             <div id="session-membership" class="membership-status" role="status">
               <strong>{{ 'sessionDetail.joinedTitle' | t }}</strong>
               <button type="button" class="participants-shortcut"
@@ -245,7 +245,7 @@
                   {{ (sessionChatOpen ? 'sessionDetail.hideChat' : 'sessionDetail.openChat') | t }}
                 </button>
               } @else {
-                <span class="jynlo-action jynlo-action--neutral" role="status">{{ 'sessionDetail.chatUnavailable' | t }}</span>
+                <p class="session-chat-closed-note" role="status">{{ 'sessionDetail.chatClosedShort' | t }}</p>
               }
             }
             @if (canJoinSession()) {
