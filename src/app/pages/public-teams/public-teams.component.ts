@@ -37,7 +37,7 @@ export interface PublicTeamsPage {
           <span class="pt-status is-live">{{ 'Equipas do jogo' | t }}</span>
           <h1>{{ page.sport ? (page.sport | sportName) : ('Jogo' | t) }}</h1>
           <p class="pt-muted">
-            @if (page.gameDate) { {{ page.gameDate | date:'EEEE, d MMM · HH:mm' }} }
+            @if (page.gameDate) { {{ when(page.gameDate) }} }
             @if (page.venueName || page.city) { · {{ page.venueName || page.city }} }
           </p>
           @if (page.communityName) { <p class="pt-muted">{{ page.communityName }}</p> }
@@ -84,6 +84,15 @@ export class PublicTeamsComponent implements OnInit, OnDestroy {
       },
       error: () => { this.page = null; this.loading = false; this.cdr.markForCheck(); }
     });
+  }
+
+  /** Day and time in the visitor's language (Portuguese by default). */
+  when(iso: string): string {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '';
+    let lang = 'pt-PT';
+    try { if (localStorage.getItem('d24-language') === 'en') lang = 'en-GB'; } catch { /* storage disabled */ }
+    return date.toLocaleString(lang, { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   }
 
   ngOnDestroy(): void { this.sub?.unsubscribe(); }
