@@ -9,10 +9,12 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 import { appTranslate } from '../../i18n/i18n.service';
 
+export interface PublicTeamPlayer { name: string; hasAccount: boolean; username?: string | null; photoUrl?: string | null; }
+
 export interface PublicTeamsPage {
   sessionId: number; sport: string | null; gameDate: string | null; venueName: string | null; city: string | null;
   communityName: string | null;
-  teamA: { name: string; hasAccount: boolean }[]; teamB: { name: string; hasAccount: boolean }[];
+  teamA: PublicTeamPlayer[]; teamB: PublicTeamPlayer[];
 }
 
 /** /equipas/:id?t=… — the two teams of a game, opened from the organiser's WhatsApp message (no account). */
@@ -45,11 +47,39 @@ export interface PublicTeamsPage {
         <div class="pteams">
           <div class="pt-card pteams__team">
             <h2><span class="pteams__dot pteams__dot--a" aria-hidden="true"></span>{{ 'Equipa A' | t }}</h2>
-            <ol>@for (p of page.teamA; track $index) { <li>{{ p.name }}</li> }</ol>
+            <ul class="pteams__list">
+              @for (p of page.teamA; track $index) {
+                <li class="pteams__player">
+                  <span class="pteams__avatar pteams__avatar--a" aria-hidden="true">
+                    @if (p.photoUrl && !failed.has(p.photoUrl)) {
+                      <img [src]="p.photoUrl" alt="" loading="lazy" referrerpolicy="no-referrer" (error)="failed.add(p.photoUrl)">
+                    } @else { {{ initial(p.name) }} }
+                  </span>
+                  <span class="pteams__who">
+                    <strong>{{ p.name }}</strong>
+                    @if (p.username && p.name !== '@' + p.username) { <small>@{{ p.username }}</small> }
+                  </span>
+                </li>
+              }
+            </ul>
           </div>
           <div class="pt-card pteams__team">
             <h2><span class="pteams__dot pteams__dot--b" aria-hidden="true"></span>{{ 'Equipa B' | t }}</h2>
-            <ol>@for (p of page.teamB; track $index) { <li>{{ p.name }}</li> }</ol>
+            <ul class="pteams__list">
+              @for (p of page.teamB; track $index) {
+                <li class="pteams__player">
+                  <span class="pteams__avatar pteams__avatar--b" aria-hidden="true">
+                    @if (p.photoUrl && !failed.has(p.photoUrl)) {
+                      <img [src]="p.photoUrl" alt="" loading="lazy" referrerpolicy="no-referrer" (error)="failed.add(p.photoUrl)">
+                    } @else { {{ initial(p.name) }} }
+                  </span>
+                  <span class="pteams__who">
+                    <strong>{{ p.name }}</strong>
+                    @if (p.username && p.name !== '@' + p.username) { <small>@{{ p.username }}</small> }
+                  </span>
+                </li>
+              }
+            </ul>
           </div>
         </div>
         <div class="pt-card pt-join">
@@ -63,6 +93,9 @@ export interface PublicTeamsPage {
 })
 export class PublicTeamsComponent implements OnInit, OnDestroy {
   page: PublicTeamsPage | null = null;
+  readonly failed = new Set<string>();
+
+  initial(name: string): string { return (name || '?').replace(/^@/, '').charAt(0).toUpperCase(); }
   loading = true;
   private sub?: Subscription;
 
