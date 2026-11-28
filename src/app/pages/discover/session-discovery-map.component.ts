@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../i18n/translate.pipe';
-import { AfterViewInit, Component, EventEmitter, HostListener, Input, OnChanges, Output } from '@angular/core';
+import { ChangeDetectionStrategy, AfterViewInit, Component, EventEmitter, HostListener, Input, OnChanges, Output } from '@angular/core';
 import { SessionSummary } from '../model/session-summary';
 
 export interface SessionMapSearchArea { latitude: number; longitude: number; radiusKm: number; }
@@ -15,7 +15,8 @@ type MapArea = 'mainland' | 'azores' | 'madeira';
  * OSM tiles are shown using a lightweight slippy-map implementation.
  */
 @Component({
-  selector: 'app-session-discovery-map',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-session-discovery-map',
   standalone: true,
   imports: [CommonModule, RouterLink, TranslatePipe],
   template: `

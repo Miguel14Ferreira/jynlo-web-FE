@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 
 /** "O que vamos criar?" — the web counterpart of the app's + menu. */
 @Component({
-  selector: 'app-create-hub',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-create-hub',
   standalone: true,
   imports: [RouterLink, TranslatePipe],
   template: `

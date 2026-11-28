@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { Subscription, TimeoutError, finalize, timeout } from 'rxjs';
 import { environment } from 'src/environment/environment';
 
@@ -104,7 +104,8 @@ interface GrowthChart {
 }
 
 @Component({
-  selector: 'app-admin-audit',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-admin-audit',
   templateUrl: './admin-audit.component.html',
   styleUrls: ['./admin-audit.component.css'],
   standalone: false

@@ -1,14 +1,15 @@
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommunityGroup } from '../model/community-group';
 import { CommunityDisciplineService, CommunityTournamentSuspension } from '../../services/community-discipline.service';
 
 /** Tournament-only bans; does not affect ordinary sessions, other communities or accounts. */
 @Component({
-  selector: 'app-community-tournament-suspensions',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-community-tournament-suspensions',
   standalone: true,
   imports: [TranslatePipe, CommonModule, FormsModule],
   template: `

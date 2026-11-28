@@ -3,7 +3,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subscription, interval, fromEvent, merge, timeout, retry, timer, throwError } from 'rxjs';
@@ -19,7 +19,8 @@ import { ConversationMuteService, isConversationMuted } from '../../services/con
 import { injectAppDialog } from '../../shared/app-dialog/app-dialog.service';
 
 @Component({
-  selector: 'app-sports-team-content',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-sports-team-content',
   standalone: true,
   imports: [TranslatePipe, CommonModule, FormsModule, RouterLink, PollComposerComponent, InboxPollCardComponent, AutoGrowDirective],
   template: `

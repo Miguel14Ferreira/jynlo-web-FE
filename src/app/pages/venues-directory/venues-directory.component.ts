@@ -2,7 +2,7 @@ import { PlayTabsComponent } from '../../shared/play-tabs/play-tabs.component';
 import { VenueBookingService } from '../../services/venue-booking.service';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, Optional } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Optional } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subject, takeUntil, timeout } from 'rxjs';
@@ -16,7 +16,8 @@ import { Venue } from '../model/venue';
 import { VenueSportsBadgesComponent } from '../../shared/venue-sports-badges/venue-sports-badges.component';
 
 @Component({
-  selector: 'app-venues-directory',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-venues-directory',
   standalone: true,
   imports: [PlayTabsComponent, SportNamePipe, CommonModule, FormsModule, RouterLink, TranslatePipe, VenueSportsBadgesComponent],
   templateUrl: './venues-directory.component.html',

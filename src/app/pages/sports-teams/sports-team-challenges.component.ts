@@ -2,7 +2,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { timeout } from 'rxjs';
@@ -12,7 +12,8 @@ import { SessionSummary } from '../model/session-summary';
 import { SportsTeamChallengesService, TeamChallenge } from '../../services/sports-team-challenges.service';
 
 @Component({
-  standalone:true,
+  changeDetection: ChangeDetectionStrategy.Eager,
+standalone:true,
   selector:'app-sports-team-challenges',
   imports:[TranslatePipe, CommonModule,FormsModule,RouterLink],
   template:`
@@ -89,6 +90,7 @@ import { SportsTeamChallengesService, TeamChallenge } from '../../services/sport
         <button type="button" (click)="findTeams()" [disabled]="busy||searching||query.trim().length<2">
           {{searching?('A procurar…' | t):('Pesquisar' | t)}}</button>
       </div>
+      <p *ngIf="query.trim().length === 1" role="status">{{ 'Escreve pelo menos 2 letras para pesquisar.' | t }}</p>
       <div class="candidates" *ngIf="candidates.length">
         <button type="button" *ngFor="let team of candidates" [disabled]="busy"
           [class.selected]="selectedTeamId===team.id" [attr.aria-pressed]="selectedTeamId===team.id"

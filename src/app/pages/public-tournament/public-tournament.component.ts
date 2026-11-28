@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { Subscription, timeout } from 'rxjs';
@@ -11,7 +11,8 @@ interface Round { round: number; group: number | null; games: PublicTournamentGa
 
 /** /tournaments/:id — shareable table and results, readable without an account. */
 @Component({
-  selector: 'app-public-tournament',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-public-tournament',
   standalone: true,
   imports: [SportNamePipe, CommonModule, RouterModule, TranslatePipe],
   templateUrl: './public-tournament.component.html',

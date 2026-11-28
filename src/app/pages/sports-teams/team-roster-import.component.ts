@@ -115,6 +115,7 @@ import { SportsTeamMember, SportsTeamPlayerCandidate, SportsTeamsService, TeamRo
                 <div class="team-roster-import__link">
                   <input type="search" [(ngModel)]="linkQuery" maxlength="80" [placeholder]="'Nome ou utilizador' | t" (keyup.enter)="searchLink()">
                   <button type="button" class="jynlo-action jynlo-action--compact" [disabled]="busy || linkQuery.trim().length < 2" (click)="searchLink()">{{ 'Pesquisar' | t }}</button>
+                  @if (linkQuery.trim().length === 1) { <small role="status">{{ 'Escreve pelo menos 2 letras para pesquisar.' | t }}</small> }
                   @for (c of linkCandidates; track c.profileId) {
                     <button type="button" class="jynlo-action jynlo-action--compact" [disabled]="busy" (click)="link(entry, c)">{{ c.fullName || c.username }} · &#64;{{ c.username }}</button>
                   }

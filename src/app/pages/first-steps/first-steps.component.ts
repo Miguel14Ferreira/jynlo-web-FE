@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { forkJoin, of, catchError, finalize } from 'rxjs';
@@ -11,7 +11,8 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 
 @Component({
-  selector: 'app-first-steps',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-first-steps',
   standalone: true,
   imports: [SportNamePipe, CommonModule, FormsModule, TranslatePipe, RouterLink],
   templateUrl: './first-steps.component.html',

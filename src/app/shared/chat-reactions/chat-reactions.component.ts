@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { skip, Subscription } from 'rxjs';
 import {
   CHAT_REACTION_EMOJIS, ChatReactionKind,
@@ -14,7 +14,8 @@ let reactionPickerSequence = 0;
 
 /** Reusable compact emoji reactions; the store coalesces sibling messages into one GET. */
 @Component({
-  selector: 'app-chat-reactions',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-chat-reactions',
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   // The bubble can reserve room only when reaction badges exist.

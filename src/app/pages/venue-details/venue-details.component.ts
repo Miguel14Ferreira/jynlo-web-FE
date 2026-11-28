@@ -1,5 +1,5 @@
 import { venueBookingAction, type VenueBookingAction } from '../../shared/venue-booking-action';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, Optional } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Optional } from '@angular/core';
 import { AuthenticationService } from '../../services/authethication.service';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -15,7 +15,8 @@ import { venueOfficialContactPage, venueOfficialContactPageNeedsIdentityCheck } 
 import { SeoService } from '../../shared/seo.service';
 
 @Component({
-  selector: 'app-venue-details',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-venue-details',
   templateUrl: './venue-details.component.html',
   styleUrls: ['./venue-details.component.css', './venue-details-v3-finish.css'],
   standalone: false

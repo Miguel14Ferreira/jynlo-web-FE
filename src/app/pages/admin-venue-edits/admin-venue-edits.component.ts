@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subject, finalize, takeUntil, timeout } from 'rxjs';
@@ -10,7 +10,8 @@ import {
 } from '../../services/venue-edit-suggestions.service';
 
 @Component({
-  selector: 'app-admin-venue-edits',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-admin-venue-edits',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './admin-venue-edits.component.html',

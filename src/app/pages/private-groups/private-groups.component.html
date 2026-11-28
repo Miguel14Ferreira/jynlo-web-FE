@@ -92,6 +92,7 @@
              <button type="submit" [disabled]="searching || searchTerm.trim().length < 2">{{ 'groups.search' | t }}</button>
              <button type="button" (click)="closeSearch()">{{ 'common.close' | t }}</button>
            </form>
+           @if (searchTerm.trim().length === 1) { <p role="status">{{ 'Escreve pelo menos 2 letras para pesquisar.' | t }}</p> }
            @for (hit of searchResults; track hit.id) {
              <p class="group-search-hit"><strong>{{ hit.sender }}</strong> · {{ hit.createdAt | date:'dd/MM HH:mm' }} — {{ hit.text }}</p>
            }

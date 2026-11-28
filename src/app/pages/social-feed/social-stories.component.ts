@@ -1,7 +1,7 @@
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { ProtectedMediaDirective } from '../../shared/protected-media.directive';
-import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, Optional, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, Optional, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -32,7 +32,8 @@ interface StoryGroup {
 }
 
 @Component({
-  selector: 'app-social-stories',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-social-stories',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, TranslatePipe, MovableTextComponent, ProtectedMediaDirective],
   templateUrl: './social-stories.component.html',

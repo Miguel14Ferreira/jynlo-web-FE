@@ -1,6 +1,6 @@
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, Output } from '@angular/core';
 
 export interface TextPlacement {
   x: number; y: number; rotation: number; scale: number;
@@ -9,7 +9,8 @@ export interface TextPlacement {
 /** Shared direct-manipulation control for post and story text. Pointer events
  * support mouse, touch and pen, and all calculations use stage-relative units. */
 @Component({
-  selector: 'app-movable-text',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-movable-text',
   standalone: true,
   imports: [TranslatePipe, CommonModule],
   template: `

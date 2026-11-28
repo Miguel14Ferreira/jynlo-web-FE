@@ -23,7 +23,7 @@ import { CommunityChampionshipsService, ChampionshipOwnedEvent, ChampionshipOwne
 import { championshipTeamProfile, ChampionshipTeamProfile } from './community-championship-team-profile';
 import { compareTeamSeasons, comparableTeamSeasons, TeamSeasonComparison } from './community-championship-team-comparison';
 import { teamRankingChart, teamRankingSports, TeamRankingChart } from './community-championship-team-ranking-chart';
-import { ChangeDetectorRef, Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { finalize, firstValueFrom, forkJoin, Observable, timeout } from 'rxjs';
 import { CommunityGroup } from '../model/community-group';
 import { HistoricalMatchArchive } from '../../services/community-groups.service';
@@ -64,7 +64,8 @@ interface TournamentTeamAdministrationState {
 }
 
 @Component({
-  selector: 'app-community-tournaments',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-community-tournaments',
   templateUrl: './community-tournaments.component.html',
   styleUrls: ['./community-tournaments.component.css', './community-tournaments-v3-finish.css', './community-tournaments-team-journey.css', './community-team-honours-timeline.css', './community-competitions-dashboard.css', './community-team-autonomy.css', './community-championship-round-centre.css'],
   standalone: true,

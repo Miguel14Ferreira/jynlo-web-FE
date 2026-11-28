@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate as t } from '../../i18n/i18n.service';
@@ -7,7 +7,8 @@ import { encodePoll, POLL_TEMPLATES, POLL_MAX_OPTION, POLL_MAX_OPTIONS, POLL_MAX
 
 /** Small poll editor for group chats outside the messages centre (private groups, team chat). */
 @Component({
-  selector: 'app-poll-composer',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-poll-composer',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslatePipe],
   template: `

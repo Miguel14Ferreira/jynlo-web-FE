@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, QueryList, ViewChildren, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, QueryList, ViewChildren, inject } from '@angular/core';
 import { CALL_BACKGROUND_IMAGES } from './call-backgrounds';
 import { Router } from '@angular/router';
 import { CommunityService } from '../services/community.service';
@@ -19,7 +19,8 @@ import { DirectCallClientService } from '../services/direct-call-client.service'
  * clock, connection diagnostics and in-call media device recovery.
  */
 @Component({
-  selector: 'app-direct-call-overlay',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-direct-call-overlay',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslatePipe, CallParticipantTileComponent, DirectCallChatPanelComponent],
   template: `

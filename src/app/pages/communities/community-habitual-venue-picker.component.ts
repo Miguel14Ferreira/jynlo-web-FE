@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Input, NgZone, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, NgZone, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -16,7 +16,8 @@ import { appTranslate as t } from '../../i18n/i18n.service';
 /** Reusable, admin-only venue selector for community setup and settings.
  * Opening a result is read-only. Saving requires a second explicit action. */
 @Component({
-  selector: 'app-community-habitual-venue-picker',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-community-habitual-venue-picker',
   templateUrl: './community-habitual-venue-picker.component.html',
   styleUrls: ['./community-habitual-venue-picker.component.css'],
   standalone: true,

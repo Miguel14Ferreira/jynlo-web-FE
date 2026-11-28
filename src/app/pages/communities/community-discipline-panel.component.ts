@@ -1,14 +1,15 @@
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommunityGroup } from '../model/community-group';
 import { CommunityDisciplineService, CommunityDisciplinaryWarning, CommunityWarningAppeal, CommunityWarningAppealDecision } from '../../services/community-discipline.service';
 
 /** Community-only warnings. Suspensions and competition eligibility are not part of this phase. */
 @Component({
-  selector: 'app-community-discipline-panel',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-community-discipline-panel',
   standalone: true,
   imports: [TranslatePipe, CommonModule, FormsModule],
   template: `

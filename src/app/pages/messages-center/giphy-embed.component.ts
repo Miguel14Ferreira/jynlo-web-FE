@@ -1,10 +1,11 @@
 import { TranslatePipe } from '../../i18n/translate.pipe';
-import { Component, Input, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 /** Provider-hosted GIPHY player. Jynlo does not cache, rehost or proxy GIF assets. */
 @Component({
-  selector: 'app-giphy-embed',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-giphy-embed',
   standalone: true, imports: [TranslatePipe],
   template: `
     @if (safeEmbedUrl; as url) {

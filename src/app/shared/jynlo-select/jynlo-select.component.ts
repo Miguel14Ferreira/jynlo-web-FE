@@ -1,6 +1,6 @@
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, forwardRef, HostListener, Input, OnDestroy, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, forwardRef, HostListener, Input, OnDestroy, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 export interface JynloSelectOption {
@@ -16,7 +16,8 @@ export interface JynloSelectOption {
  * Never translates labels into values or changes required/disabled semantics.
  */
 @Component({
-  selector: 'app-jynlo-select',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-jynlo-select',
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './jynlo-select.component.html',

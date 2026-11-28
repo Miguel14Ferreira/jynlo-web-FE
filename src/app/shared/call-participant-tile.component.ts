@@ -1,4 +1,4 @@
-import { AfterViewChecked, Component, ElementRef, Input, OnDestroy, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, AfterViewChecked, Component, ElementRef, Input, OnDestroy, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { LocalParticipant, RemoteParticipant, Track } from 'livekit-client';
@@ -6,7 +6,8 @@ import { LocalParticipant, RemoteParticipant, Track } from 'livekit-client';
 /** Each remote participant owns a separate audio element, preventing a third
  * caller from replacing the first caller's microphone playback. */
 @Component({
-  standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
+standalone: true,
   selector: 'app-call-participant-tile',
   imports: [CommonModule, TranslatePipe],
   template: `

@@ -2,7 +2,7 @@ import { appTranslate } from '../../i18n/i18n.service';
 import { sportMatchesQuery } from '../../shared/venue-catalogue-display';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { timeout } from 'rxjs';
@@ -19,7 +19,8 @@ import { SportNamePipe } from '../../i18n/sport-name.pipe';
 type Draft = Record<VenueEditField, string>;
 
 @Component({
-  selector: 'app-venue-suggest-edit',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-venue-suggest-edit',
   standalone: true,
   imports: [SportNamePipe, CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './venue-suggest-edit.component.html',

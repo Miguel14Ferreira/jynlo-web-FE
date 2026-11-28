@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthenticationService } from '../../services/authethication.service';
 import { FirstStepsService } from '../../services/first-steps.service';
@@ -7,7 +7,8 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 
 /** Small card at the top of the feed until the person picks sports, or says "not now". */
 @Component({
-  selector: 'app-first-steps-prompt',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-first-steps-prompt',
   standalone: true,
   imports: [CommonModule, RouterLink, TranslatePipe],
   template: `

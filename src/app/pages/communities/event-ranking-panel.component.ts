@@ -1,6 +1,6 @@
 import { JynloDateInputDirective } from '../../shared/date-input.directive';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable, Subscription, timeout } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
@@ -37,7 +37,8 @@ export function formatEventValue(value: number | null, kind: EventRankingKind): 
 
 /** "Classificação por provas": events, results and the points table of an EVENT_RANKING tournament. */
 @Component({
-  selector: 'app-event-ranking-panel',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-event-ranking-panel',
   standalone: true,
   imports: [JynloDateInputDirective, CommonModule, FormsModule, TranslatePipe],
   templateUrl: './event-ranking-panel.component.html',

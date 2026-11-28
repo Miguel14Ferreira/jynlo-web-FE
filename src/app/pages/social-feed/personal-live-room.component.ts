@@ -2,7 +2,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild, inject } from '@angular/core';
 import { firstValueFrom, interval, Subscription, timeout, finalize, Subject, takeUntil } from 'rxjs';
 import { Room, RoomEvent, RemoteTrack, Track } from 'livekit-client';
 import { I18nService, appTranslate } from '../../i18n/i18n.service';
@@ -11,7 +11,8 @@ import { PersonalLiveEvent, PersonalLiveService, PersonalLiveChatMessage,
   PersonalLiveControls, PersonalLiveGuestRequest } from '../../services/personal-live.service';
 
 @Component({
-  selector:'app-personal-live-room',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector:'app-personal-live-room',
   standalone:true,
   imports:[TranslatePipe, CommonModule,FormsModule],
   template:`

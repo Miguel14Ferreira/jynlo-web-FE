@@ -1,7 +1,7 @@
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 /** Each layer is locally rendered SVG/canvas text, never untrusted HTML or external assets. */
@@ -21,7 +21,8 @@ export interface TeamCrestDesign {
 }
 /** Sport-neutral badge designer. Exports a PNG and its editable model atomically. */
 @Component({
-  standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
+standalone: true,
   selector: 'app-team-crest-editor',
   imports: [TranslatePipe, CommonModule, FormsModule],
   template: `

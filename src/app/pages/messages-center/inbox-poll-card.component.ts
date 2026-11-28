@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, Optional, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, Optional, SimpleChanges } from '@angular/core';
 import { Subscription, timeout } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { ChatPollKind, ChatPollResult, ChatPollService, ChatPollVoter } from '../../services/chat-poll.service';
@@ -12,7 +12,8 @@ import { ChatPollContent } from './poll-message';
  * remove the vote. Shows who voted for each option (votes cast since 25 Nov 2026).
  */
 @Component({
-  selector: 'app-inbox-poll-card',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-inbox-poll-card',
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   template: `

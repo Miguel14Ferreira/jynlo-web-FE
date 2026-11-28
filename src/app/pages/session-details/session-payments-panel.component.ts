@@ -1,6 +1,6 @@
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subscription, timeout } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
@@ -11,7 +11,8 @@ import { OnlinePaymentStatus, SessionPayments, SessionPaymentService } from '../
  * outside Jynlo; this panel shows where to pay and keeps the list.
  */
 @Component({
-  selector: 'app-session-payments-panel',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-session-payments-panel',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslatePipe],
   template: `

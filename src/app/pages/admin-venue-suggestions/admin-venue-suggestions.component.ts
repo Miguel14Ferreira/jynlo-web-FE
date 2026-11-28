@@ -1,11 +1,12 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, Optional } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Optional } from '@angular/core';
 import { Subject, takeUntil, timeout, finalize } from 'rxjs';
 import {
   AdminVenueSuggestion, AdminVenueSuggestionsService
 } from '../../services/admin-venue-suggestions.service';
 
 @Component({
-  selector: 'app-admin-venue-suggestions',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-admin-venue-suggestions',
   templateUrl: './admin-venue-suggestions.component.html',
   styleUrls: ['./admin-venue-suggestions.component.css'],
   standalone: false

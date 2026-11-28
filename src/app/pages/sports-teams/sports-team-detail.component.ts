@@ -171,6 +171,7 @@ import { injectAppDialog } from '../../shared/app-dialog/app-dialog.service';
             <button type="button" [disabled]="busy || searchingPlayers || playerQuery.trim().length < 2 || !invitationsVerified"
               (click)="searchPlayers()">{{ searchingPlayers ? ('A procurar…' | t) : ('Pesquisar jogadores' | t) }}</button>
           </div>
+          <p *ngIf="playerQuery.trim().length === 1" class="team-empty-hint" role="status">{{ 'Escreve pelo menos 2 letras para pesquisar.' | t }}</p>
           <p *ngIf="playerSearchComplete && availablePlayers.length === 0" class="team-empty-hint" role="status">{{ 'Não encontrámos jogadores disponíveis nesta pesquisa.' | t }}</p>
           <div *ngFor="let candidate of availablePlayers; trackBy: trackCandidate" class="team-candidate team-player-result">
             <a class="team-candidate-avatar team-member-profile-link" [routerLink]="['/menu/profiles',candidate.username]" [attr.aria-label]="('Abrir perfil de @{{username}}' | t:{username: candidate.username})">{{(candidate.username || 'J').slice(0,1).toUpperCase()}}</a>
@@ -248,6 +249,7 @@ import { injectAppDialog } from '../../shared/app-dialog/app-dialog.service';
             <button type="button" [disabled]="busy || searchingCommunities || communityQuery.trim().length < 2"
               (click)="searchCommunities()">{{searchingCommunities?('A pesquisar…' | t):('Pesquisar' | t)}}</button>
           </div>
+          <p *ngIf="communityQuery.trim().length === 1" class="team-empty-hint" role="status">{{ 'Escreve pelo menos 2 letras para pesquisar.' | t }}</p>
           <p *ngIf="communitySearchComplete && !communityResults.length" role="status" class="team-empty-hint">
             {{ 'Não encontramos comunidades para esta pesquisa.' | t }}
           </p>

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { I18nService } from '../../i18n/i18n.service';
 import { TranslatePipe } from '../../i18n/translate.pipe';
@@ -19,7 +19,8 @@ export function parseVenueSports(value: string | null | undefined): string[] {
 
 /** Same presentation for the venue directory, detail and community picker. */
 @Component({
-  selector: 'app-venue-sports-badges',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-venue-sports-badges',
   standalone: true,
   imports: [TranslatePipe],
   template: `

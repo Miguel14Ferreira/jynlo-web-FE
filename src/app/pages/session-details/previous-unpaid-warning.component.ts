@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { Subscription, timeout } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
@@ -10,7 +10,8 @@ import { PreviousUnpaid, SessionPaymentService } from '../../services/session-pa
  * game. Informative only; opening the list stays the organiser's decision.
  */
 @Component({
-  selector: 'app-previous-unpaid-warning',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-previous-unpaid-warning',
   standalone: true,
   imports: [CommonModule, RouterModule, TranslatePipe],
   template: `

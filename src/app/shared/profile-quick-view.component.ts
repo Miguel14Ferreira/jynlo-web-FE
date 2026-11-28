@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DirectCallClientService } from '../services/direct-call-client.service';
 import { Optional } from '@angular/core';
@@ -12,7 +12,8 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { VenueSportsBadgesComponent } from './venue-sports-badges/venue-sports-badges.component';
 
 @Component({
- selector:'app-profile-quick-view',standalone:true,
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector:'app-profile-quick-view',standalone:true,
  imports:[CommonModule,RouterLink,TranslatePipe,VenueSportsBadgesComponent],
  template:`
  @if (quick.username$ | async; as username) {

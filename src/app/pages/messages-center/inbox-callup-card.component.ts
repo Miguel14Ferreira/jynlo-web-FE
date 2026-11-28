@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Subscription, timeout } from 'rxjs';
 import { SessionDetail } from '../model/session-detail';
@@ -12,7 +12,8 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
  * so capacity, waitlist and privacy rules stay on the server.
  */
 @Component({
-  selector: 'app-inbox-callup-card',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-inbox-callup-card',
   standalone: true,
   imports: [CommonModule, RouterLink, TranslatePipe],
   template: `

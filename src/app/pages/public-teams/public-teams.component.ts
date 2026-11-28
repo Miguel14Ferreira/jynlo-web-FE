@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { Subscription, timeout } from 'rxjs';
@@ -20,7 +20,8 @@ export interface PublicTeamsPage {
 
 /** /equipas/:id?t=… — the two teams of a game, opened from the organiser's WhatsApp message (no account). */
 @Component({
-  selector: 'app-public-teams',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-public-teams',
   standalone: true,
   imports: [CommonModule, RouterModule, TranslatePipe, SportNamePipe],
   styleUrls: ['../public-tournament/public-tournament.component.css', './public-teams.component.css'],

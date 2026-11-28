@@ -1,11 +1,12 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 
 export type LocationMethod = 'venue' | 'maps' | 'gps';
 
 /** One location-source switcher for session creation and habitual community location. */
 @Component({
-  selector: 'app-location-method-selector',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-location-method-selector',
   standalone: true,
   imports: [TranslatePipe],
   template: `

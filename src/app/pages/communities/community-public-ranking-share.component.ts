@@ -1,13 +1,14 @@
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy } from '@angular/core';
 import { Subscription, timeout } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { PublicRankingService, PublicRankingSetting } from '../../services/public-ranking.service';
 
 /** Owner/Admin turns the public season ranking on; everyone then gets a link to share. */
 @Component({
-  selector: 'app-community-public-ranking-share',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-community-public-ranking-share',
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   template: `

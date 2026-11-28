@@ -1,6 +1,6 @@
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { Subscription, timeout } from 'rxjs';
@@ -10,7 +10,8 @@ import { SportNamePipe } from '../../i18n/sport-name.pipe';
 
 /** /rankings/:id — the community's season ranking, readable without an account. */
 @Component({
-  selector: 'app-public-ranking',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-public-ranking',
   standalone: true,
   imports: [SportNamePipe, CommonModule, RouterModule, TranslatePipe],
   templateUrl: './public-ranking.component.html',

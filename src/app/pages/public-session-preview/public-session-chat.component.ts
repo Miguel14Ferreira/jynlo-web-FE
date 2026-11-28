@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, NgZone, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, NgZone, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -19,7 +19,8 @@ import { DirectChatRealtimeService } from '../../services/direct-chat-realtime.s
  * Do not put receipts in URLs, logs or public realtime subscriptions.
  */
 @Component({
-  selector: 'app-public-session-chat',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-public-session-chat',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, TranslatePipe],
   templateUrl: './public-session-chat.component.html',

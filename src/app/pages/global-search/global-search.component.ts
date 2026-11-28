@@ -1,6 +1,6 @@
 import { venueCatalogueDisplayLabel } from '../../shared/venue-catalogue-display';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -30,7 +30,8 @@ export function sessionFilters(query: string, sports: readonly string[]): { spor
 }
 
 @Component({
-  selector: 'app-global-search',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-global-search',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './global-search.component.html',

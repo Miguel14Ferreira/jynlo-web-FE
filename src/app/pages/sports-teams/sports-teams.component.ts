@@ -1,7 +1,7 @@
 import { appTranslate } from '../../i18n/i18n.service';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { timeout } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -11,7 +11,8 @@ import { CompetitionTeamInvitation, TeamCompetitionInvitationsService } from '..
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 
 @Component({
-  selector: 'app-sports-teams',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-sports-teams',
   standalone: true,
   imports: [TranslatePipe, SportNamePipe, CommonModule, FormsModule, RouterLink],
   templateUrl: './sports-teams.component.html',

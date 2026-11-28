@@ -1,13 +1,14 @@
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy } from '@angular/core';
 import { Subscription, timeout } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { PublicTournamentService, PublicTournamentSetting } from '../../services/public-tournament.service';
 
 /** Owner/Admin turns the public page on; everyone then gets a link to share. */
 @Component({
-  selector: 'app-tournament-public-share',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-tournament-public-share',
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   template: `

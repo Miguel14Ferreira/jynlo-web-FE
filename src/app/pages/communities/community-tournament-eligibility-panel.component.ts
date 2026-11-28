@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
 import { Subscription, timeout } from 'rxjs';
 import { CommunityGroup } from '../model/community-group';
 import { TranslatePipe } from '../../i18n/translate.pipe';
@@ -7,7 +7,8 @@ import { CommunityTournamentEligibilityService, TournamentEligibilityOverview } 
 
 /** Management alert: pre-existing registrations must be checked before kickoff. */
 @Component({
-  selector: 'app-community-tournament-eligibility-panel',
+  changeDetection: ChangeDetectionStrategy.Eager,
+selector: 'app-community-tournament-eligibility-panel',
   standalone: true,
   imports: [CommonModule, TranslatePipe],
   template: `
