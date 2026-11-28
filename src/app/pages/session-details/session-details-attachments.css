@@ -151,3 +151,9 @@ input:focus-visible + .session-chat-attach, .session-chat-attach:focus-within { 
 .session-details-editor-fields > label > :is(input,select){height:48px;min-height:48px;box-sizing:border-box;margin:0}
 .participation-panel .team-generator-actions .jynlo-action--primary{order:-1}
 .confirmed-teams-share{margin:4px 0 12px}
+/* Team choices use the whole width: text across, the three options side by side. */
+.participation-panel .team-generator p{max-width:none !important}
+.participation-panel .team-generator > div:first-child{max-width:none;width:100%}
+.participation-panel .team-generator-actions{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr))}
+.participation-panel .team-generator-actions .jynlo-action{width:100% !important;white-space:normal}
+@media (max-width:640px){.participation-panel .team-generator-actions{grid-template-columns:1fr}}
