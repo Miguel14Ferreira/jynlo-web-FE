@@ -1284,7 +1284,7 @@
                   </div>
                 } @else {
                   <div class="community-sessions-list">
-                    @for (session of communitySessions; track session.id) {
+                    @for (session of activeCommunitySessions; track session.id) {
                       <div class="community-session-entry">
                       <app-community-session-card
                         [session]="session"
@@ -1367,24 +1367,64 @@
                             @if (sessionResultLoading) {
                               <p role="status">{{ 'communities.sessionsLoading' | t }}</p>
                             } @else {
-                              <p class="community-session-result-absence">{{ 'Quem estava nas equipas já conta como tendo jogado. Alguém faltou? Desmarca-o aqui.' | t }}</p>
-                              <div class="community-session-result-roster">
-                                @for (player of sessionResultPlayers; track player.username) {
-                                  <div class="community-session-result-player">
-                                    <label class="community-session-result-attendance">
-                                      <input type="checkbox" [(ngModel)]="player.included"
-                                        [disabled]="sessionResultSaving">
-                                      <span>{{ player.label }}</span>
-                                    </label>
-                                    <select [(ngModel)]="player.team"
-                                      [disabled]="!player.included || sessionResultSaving"
-                                      [attr.aria-label]="player.label + ' — ' + ('communities.sessionResult.team' | t)">
-                                      <option value="">{{ 'communities.sessionResult.selectTeam' | t }}</option>
-                                      <option value="A">{{ 'communities.sessionResult.teamA' | t }}</option>
-                                      <option value="B">{{ 'communities.sessionResult.teamB' | t }}</option>
-                                    </select>
+                              <p class="community-session-result-absence">{{ 'Toca num jogador para o trocar de equipa, ou arrasta-o. Quem não apareceu vai para "Faltou".' | t }}</p>
+                              <div class="srt" [class.is-busy]="sessionResultSaving">
+                                <div class="srt__tools">
+                                  <button type="button" class="jynlo-action jynlo-action--neutral jynlo-action--compact"
+                                    [disabled]="sessionResultSaving || resultPlayersIn('A').length + resultPlayersIn('B').length + resultPlayersIn('NONE').length < 2"
+                                    (click)="shuffleSessionResultTeams()">🔀 {{ 'Equipas aleatórias' | t }}</button>
+                                </div>
+                                <div class="srt__cols">
+                                  @for (side of resultTeamSides; track side) {
+                                    <div class="srt__col" [class.srt__col--a]="side === 'A'" [class.srt__col--b]="side === 'B'"
+                                      (dragover)="$event.preventDefault()" (drop)="dropResultPlayer($event, side)"
+                                      [attr.aria-label]="(side === 'A' ? 'communities.sessionResult.teamA' : 'communities.sessionResult.teamB') | t">
+                                      <div class="srt__head">
+                                        <strong>{{ (side === 'A' ? 'communities.sessionResult.teamA' : 'communities.sessionResult.teamB') | t }}</strong>
+                                        <span>{{ (resultPlayersIn(side).length === 1 ? '1 jogador' : '{{n}} jogadores') | t:{ n: resultPlayersIn(side).length } }}</span>
+                                      </div>
+                                      @for (player of resultPlayersIn(side); track player.username) {
+                                        <div class="srt__card" draggable="true" (dragstart)="dragResultPlayer($event, player)">
+                                          <button type="button" class="srt__name" [disabled]="sessionResultSaving"
+                                            [attr.aria-label]="('Passar {{name}} para a outra equipa' | t:{ name: player.label })"
+                                            (click)="moveResultPlayer(player, side === 'A' ? 'B' : 'A')">{{ player.label }} <span aria-hidden="true">⇄</span></button>
+                                          <button type="button" class="srt__absent-btn" [disabled]="sessionResultSaving"
+                                            [attr.aria-label]="('Marcar {{name}} como faltou' | t:{ name: player.label })"
+                                            (click)="moveResultPlayer(player, 'ABSENT')">{{ 'Faltou' | t }}</button>
+                                        </div>
+                                      } @empty {
+                                        <p class="srt__empty">{{ 'Arrasta jogadores para aqui.' | t }}</p>
+                                      }
+                                    </div>
+                                  }
+                                </div>
+                                @if (resultPlayersIn('NONE').length) {
+                                  <div class="srt__zone" (dragover)="$event.preventDefault()" (drop)="dropResultPlayer($event, 'NONE')">
+                                    <strong>{{ 'Sem equipa' | t }} ({{ resultPlayersIn('NONE').length }})</strong>
+                                    <div class="srt__chips">
+                                      @for (player of resultPlayersIn('NONE'); track player.username) {
+                                        <div class="srt__chip" draggable="true" (dragstart)="dragResultPlayer($event, player)">
+                                          <span>{{ player.label }}</span>
+                                          <button type="button" [disabled]="sessionResultSaving" (click)="moveResultPlayer(player, 'A')">A</button>
+                                          <button type="button" [disabled]="sessionResultSaving" (click)="moveResultPlayer(player, 'B')">B</button>
+                                          <button type="button" [disabled]="sessionResultSaving" (click)="moveResultPlayer(player, 'ABSENT')">{{ 'Faltou' | t }}</button>
+                                        </div>
+                                      }
+                                    </div>
                                   </div>
                                 }
+                                <div class="srt__zone srt__zone--absent" (dragover)="$event.preventDefault()" (drop)="dropResultPlayer($event, 'ABSENT')">
+                                  <strong>{{ 'Faltou' | t }} ({{ resultPlayersIn('ABSENT').length }})</strong>
+                                  <div class="srt__chips">
+                                    @for (player of resultPlayersIn('ABSENT'); track player.username) {
+                                      <button type="button" class="srt__chip srt__chip--absent" draggable="true" (dragstart)="dragResultPlayer($event, player)"
+                                        [disabled]="sessionResultSaving" [attr.aria-label]="('{{name}} afinal jogou' | t:{ name: player.label })"
+                                        (click)="moveResultPlayer(player, player.team || 'NONE')">{{ player.label }} ↩</button>
+                                    } @empty {
+                                      <span class="srt__empty">{{ 'Ninguém faltou.' | t }}</span>
+                                    }
+                                  </div>
+                                </div>
                                 @if (!sessionResultPlayers.length && !sessionResultError) {
                                   <p>{{ 'communities.sessionResult.noPlayers' | t }}</p>
                                 }
@@ -1426,7 +1466,7 @@
                                   (click)="confirmCommunitySessionResult()">
                                   {{ (sessionResultSaving
                                       ? 'communities.sessionResult.saving'
-                                      : 'communities.sessionResult.confirm') | t }}
+                                      : (sessionResultEditing ? 'Guardar alterações' : 'communities.sessionResult.confirm')) | t }}
                                 </button>
                               </div>
                             }
@@ -1489,6 +1529,25 @@
                       </div>
                     }
                   </div>
+                  @if (pastCommunitySessions.length) {
+                    <details class="community-past-sessions">
+                      <summary>{{ 'Jogos anteriores' | t }} ({{ pastCommunitySessions.length }})</summary>
+                      <div class="community-sessions-list">
+                        @for (session of pastCommunitySessions; track session.id) {
+                          <div class="community-session-entry">
+                            <app-community-session-card
+                              [session]="session"
+                              [formattedDate]="formatSessionDate(session.gameDate)"
+                              [seasonGame]="session.seasonCommunityId === selected.id"
+                            ></app-community-session-card>
+                            @if (recordedCommunitySessionIds.has(session.id)) {
+                              <span class="community-session-result-counted">{{ 'communities.sessionResult.alreadyRecorded' | t }}</span>
+                            }
+                          </div>
+                        }
+                      </div>
+                    </details>
+                  }
                 }
 
                 <section class="competition-results-section">
@@ -2554,9 +2613,23 @@
                         <div class="section-heading">
                           <div>
                             <span class="section-kicker">{{ 'communities.newRoundKicker' | t }}</span>
-                            <h3>{{ 'communities.newRound' | t }}</h3>
+                            <h3>{{ (editingRoundId != null ? 'Editar jornada' : 'communities.newRound') | t }}</h3>
                           </div>
                         </div>
+
+                        @if (!roundFormOpen && editingRoundId == null) {
+                          <p class="round-editor-intro">{{ 'Os jogos marcados na Jynlo registam-se no próprio jogo, em "Registar resultado". Usa isto para jornadas passadas que não foram marcadas aqui (por exemplo, sem Excel para importar).' | t }}</p>
+                          <button type="button" class="jynlo-action jynlo-action--neutral" (click)="roundFormOpen = true">
+                            ＋ {{ 'Registar jornada passada' | t }}</button>
+                        } @else {
+                        @if (editingRoundId != null) {
+                          <div class="season-round-hint">
+                            {{ 'Estás a editar uma jornada. Ao guardar, substitui a anterior e a classificação é recalculada.' | t }}
+                            <button type="button" class="jynlo-action jynlo-action--neutral jynlo-action--compact" (click)="cancelRoundEdit()">{{ 'Cancelar edição' | t }}</button>
+                          </div>
+                        } @else {
+                          <button type="button" class="jynlo-action jynlo-action--neutral jynlo-action--compact round-editor-close" (click)="roundFormOpen = false">{{ 'Fechar' | t }}</button>
+                        }
 
                         @if (activeSeason()) {
                           <div class="season-round-hint">
@@ -3293,7 +3366,8 @@
                             ? ('communities.savingRound' | t)
                             : ('communities.saveRound' | t) }}
                         </button>
-                      </section>
+                                              }
+</section>
                     }
 
                     @if ((raceRankingGroups.length || 0) > 0) {
@@ -3575,6 +3649,10 @@
 
                             @if (canManage()) {
                               @if (roundDeleteConfirmId !== round.id) {
+                                <button type="button"
+                                  class="secondary-action small jynlo-action jynlo-action--neutral jynlo-action--compact"
+                                  [disabled]="roundSaving || sessionResultSaving"
+                                  (click)="editRound(round)">{{ 'Editar' | t }}</button>
                                 <button
                                   type="button"
                                   class="danger-action small jynlo-action jynlo-action--danger jynlo-action--compact"

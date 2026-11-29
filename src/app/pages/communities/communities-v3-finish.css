@@ -286,3 +286,29 @@
 
 /* Non-member view: the outer frame hugs the community card instead of leaving an empty box below. */
 :host main.community-detail:has(> .community-presentation-header){min-height:0;height:auto;align-self:start}
+/* Game result: two team columns, a "no team" strip and a "Faltou" zone. */
+:host .srt{display:grid;gap:12px}
+:host .srt__tools{display:flex;justify-content:flex-end}
+:host .srt__cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:host .srt__col{display:grid;align-content:start;gap:8px;min-height:120px;padding:12px;border-radius:14px;border:1px dashed rgba(98,230,196,.28);background:rgba(2,29,39,.45)}
+:host .srt__col--a{border-color:rgba(46,230,197,.5)}
+:host .srt__col--b{border-color:rgba(130,170,255,.5)}
+:host .srt__head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+:host .srt__head strong{color:#f2fffc}
+:host .srt__head span{color:#a9c9ce;font-size:.82rem}
+:host .srt__card{display:flex;align-items:center;gap:6px;border-radius:11px;background:rgba(98,230,196,.08);border:1px solid rgba(98,230,196,.18);cursor:grab}
+:host .srt__name{flex:1;min-height:42px;padding:0 12px;text-align:left;border:0;background:transparent;color:#eafff9;font-weight:700;cursor:pointer}
+:host .srt__name span{color:#7ae5c5;margin-left:4px}
+:host .srt__absent-btn{min-height:32px;margin-right:6px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,170,170,.35);background:transparent;color:#ffc2c2;font-size:.78rem;cursor:pointer}
+:host .srt__empty{margin:0;color:#8fb5bb;font-size:.85rem}
+:host .srt__zone{display:grid;gap:8px;padding:12px;border-radius:14px;border:1px dashed rgba(255,255,255,.18)}
+:host .srt__zone--absent{border-color:rgba(255,150,150,.35);background:rgba(120,30,40,.12)}
+:host .srt__chips{display:flex;flex-wrap:wrap;gap:6px}
+:host .srt__chip{display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#eafff9}
+:host .srt__chip button{min-height:30px;min-width:30px;border-radius:999px;border:1px solid rgba(98,230,196,.35);background:transparent;color:#9ff5dc;cursor:pointer}
+:host .srt__chip--absent{cursor:pointer;min-height:36px;padding:0 12px}
+@media (max-width:640px){:host .srt__cols{grid-template-columns:1fr}}
+:host .community-past-sessions{margin-top:14px;border-top:1px solid rgba(98,230,196,.16);padding-top:10px}
+:host .community-past-sessions > summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#9ff5dc;font-weight:800}
+:host .round-editor-intro{margin:0 0 10px;color:#a9c9ce;line-height:1.5}
+:host .round-editor-close{margin-bottom:10px}

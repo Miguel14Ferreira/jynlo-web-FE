@@ -413,6 +413,22 @@ export class CommunityGroupsService {
     return this.http.get<number[]>(this.url + '/' + id + '/sessions/competition-results');
   }
 
+  /** The result already recorded for a game, to edit it. */
+  recordedSessionResult(id: number, sessionId: number): Observable<{
+    roundId: number; outcome: 'A' | 'B' | 'DRAW'; scoreA: number | null; scoreB: number | null;
+    players: Array<{ username: string | null; name: string | null; team: string | null; goals: number; assists: number }>;
+  } | null> {
+    return this.http.get<any>(this.url + '/' + id + '/sessions/' + sessionId + '/competition-result');
+  }
+
+  /** "Editar jornada" of a game: replaces its recorded result; standings follow. */
+  replaceSessionResult(id: number, sessionId: number, request: {
+    outcome: 'A' | 'B' | 'DRAW';
+    players: Array<{ username: string; team: 'A' | 'B' }>;
+  }): Observable<unknown> {
+    return this.http.put(this.url + '/' + id + '/sessions/' + sessionId + '/competition-result', request);
+  }
+
   recordSessionResult(id: number, sessionId: number, request: {
     outcome: 'A' | 'B' | 'DRAW';
     players: Array<{ username: string; team: 'A' | 'B' }>;
@@ -935,6 +951,11 @@ export class CommunityGroupsService {
       this.url + '/' + id + '/rounds',
       request
     );
+  }
+
+  /** "Editar jornada": replaces a round (result, teams, absences) in one go. */
+  updateRound(communityId: number, roundId: number, request: Parameters<CommunityGroupsService['createRound']>[1]): Observable<unknown> {
+    return this.http.put(this.url + '/' + communityId + '/rounds/' + roundId, request);
   }
 
   deleteRound(communityId: number, roundId: number): Observable<void> {

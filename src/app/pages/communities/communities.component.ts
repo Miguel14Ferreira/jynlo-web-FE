@@ -3628,6 +3628,7 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
 
   closeCommunitySessionResult(): void {
     ++this.sessionResultRevision;
+    this.sessionResultEditing = false;
     this.sessionResultSession = undefined;
     this.sessionResultPlayers = [];
     this.sessionResultWinner = '';
@@ -3635,10 +3636,11 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
     this.sessionResultLoading = false;
   }
 
-  openCommunitySessionResult(session: SessionSummary): void {
+  openCommunitySessionResult(session: SessionSummary, edit = false): void {
     if (!this.selected || !this.canRecordCommunitySession(session)
-        || this.recordedCommunitySessionIds.has(session.id) || this.sessionResultSaving) return;
+        || (!edit && this.recordedCommunitySessionIds.has(session.id)) || this.sessionResultSaving) return;
     this.closeCommunitySessionResult();
+    this.sessionResultEditing = edit;
     const version = this.sessionResultRevision;
     const communityId = this.selected.id;
     this.sessionResultSession = session;
@@ -3661,6 +3663,7 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
               included: p.attendanceStatus === 'ATTENDED' || p.teamCode === 'A' || p.teamCode === 'B',
               team: p.teamCode === 'A' || p.teamCode === 'B' ? p.teamCode : '' as const
             }));
+          if (edit) this.prefillRecordedSessionResult(communityId, session.id, version, players);
         },
         error: () => {
           if (this.sessionResultRevision === version && this.selected?.id === communityId) {
@@ -3668,6 +3671,66 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
           }
         }
       });
+  }
+
+  private communitySessionEnded(session: SessionSummary): boolean {
+    const start = Date.parse(session.gameDate);
+    return Number.isFinite(start) && start < Date.now();
+  }
+  /** Games still to play, and played games the admins still have to record (or are editing now). */
+  get activeCommunitySessions(): SessionSummary[] {
+    return this.communitySessions.filter(session => !this.isPastCommunitySession(session));
+  }
+  /** Played games with a recorded result (or, for members, any played game): folded under "Jogos anteriores". */
+  get pastCommunitySessions(): SessionSummary[] {
+    return this.communitySessions.filter(session => this.isPastCommunitySession(session));
+  }
+  private isPastCommunitySession(session: SessionSummary): boolean {
+    if (!this.communitySessionEnded(session)) return false;
+    if (this.sessionResultSession?.id === session.id || this.afterResult?.sessionId === session.id) return false;
+    if (this.canRecordCommunitySession(session)) return this.recordedCommunitySessionIds.has(session.id);
+    return true;
+  }
+
+  readonly resultTeamSides: ('A' | 'B')[] = ['A', 'B'];
+  /** "Editar jornada" of a game: the form opens prefilled and saving replaces the recorded round. */
+  sessionResultEditing = false;
+  private draggedResultPlayer: string | null = null;
+
+  resultPlayersIn(zone: 'A' | 'B' | 'NONE' | 'ABSENT') {
+    return this.sessionResultPlayers.filter(p => zone === 'ABSENT' ? !p.included
+      : p.included && (zone === 'NONE' ? p.team !== 'A' && p.team !== 'B' : p.team === zone));
+  }
+
+  moveResultPlayer(player: { included: boolean; team: '' | 'A' | 'B' }, zone: 'A' | 'B' | 'NONE' | 'ABSENT'): void {
+    if (this.sessionResultSaving) return;
+    if (zone === 'ABSENT') { player.included = false; return; }
+    player.included = true;
+    player.team = zone === 'NONE' ? '' : zone;
+  }
+
+  dragResultPlayer(event: DragEvent, player: { username: string }): void {
+    this.draggedResultPlayer = player.username;
+    event.dataTransfer?.setData('text/plain', player.username);
+  }
+
+  dropResultPlayer(event: DragEvent, zone: 'A' | 'B' | 'NONE' | 'ABSENT'): void {
+    event.preventDefault();
+    const key = event.dataTransfer?.getData('text/plain') || this.draggedResultPlayer;
+    this.draggedResultPlayer = null;
+    const player = this.sessionResultPlayers.find(p => p.username === key);
+    if (player) this.moveResultPlayer(player, zone);
+  }
+
+  /** Everyone who played, split into two teams of (almost) the same size. */
+  shuffleSessionResultTeams(): void {
+    if (this.sessionResultSaving) return;
+    const playing = this.sessionResultPlayers.filter(p => p.included);
+    for (let i = playing.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [playing[i], playing[j]] = [playing[j], playing[i]];
+    }
+    playing.forEach((p, i) => p.team = i % 2 === 0 ? 'A' : 'B');
   }
 
   get canConfirmCommunitySessionResult(): boolean {
@@ -3738,10 +3801,92 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
       });
   }
 
+  /** Editing: who played in which team and who won, as recorded. Guests are matched by their name. */
+  private prefillRecordedSessionResult(communityId: number, sessionId: number, version: number,
+                                       roster: Array<{ username: string; displayName?: string | null; guest?: boolean }>): void {
+    const recorded = this.communityService.recordedSessionResult;
+    if (typeof recorded !== 'function') return;
+    recorded.call(this.communityService, communityId, sessionId).pipe(timeout(10_000)).subscribe({
+      next: result => {
+        if (!result || this.sessionResultRevision !== version) return;
+        const byUsername = new Map<string, 'A' | 'B'>();
+        const byName = new Map<string, 'A' | 'B'>();
+        for (const p of result.players) {
+          const team = p.team === 'A' || p.team === 'B' ? p.team : null;
+          if (!team) continue;
+          if (p.username) byUsername.set(p.username.toLowerCase(), team);
+          if (p.name) byName.set(p.name.trim().toLowerCase(), team);
+        }
+        for (const player of this.sessionResultPlayers) {
+          const info = roster.find(r => r.username === player.username);
+          const team = byUsername.get(player.username.toLowerCase())
+            ?? (info?.guest ? byName.get((info.displayName || '').trim().toLowerCase()) : undefined);
+          player.included = !!team;
+          player.team = team ?? '';
+        }
+        this.sessionResultWinner = result.outcome === 'A' || result.outcome === 'B' || result.outcome === 'DRAW' ? result.outcome : '';
+      },
+      error: () => { /* the form stays as the roster shows it */ }
+    });
+  }
+
+  /** "Editar" on a round: a game's round reopens that game's result; other rounds fill the round form. */
+  editRound(round: CommunityRound): void {
+    if (!this.canManage()) return;
+    if (round.sourceSessionId) {
+      const session = this.communitySessions.find(item => item.id === round.sourceSessionId);
+      if (session) {
+        this.openCommunitySessionResult(session, true);
+        setTimeout(() => document.getElementById('community-session-result-heading')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+        return;
+      }
+    }
+    // Rounds with table players (no Jynlo account, e.g. imported from Excel) cannot be shown in this form:
+    // saving would drop them, so they are not edited here.
+    if (round.entries.some(entry => !entry.username)) {
+      this.errorMessage = t('Esta jornada tem jogadores sem conta Jynlo e não pode ser editada aqui sem os perder.');
+      return;
+    }
+    this.editingRoundId = round.id;
+    this.roundFormOpen = true;
+    this.roundName = round.name;
+    const when = new Date(round.playedAt);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    this.roundPlayedAt = Number.isNaN(when.getTime()) ? '' :
+      `${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}T${pad(when.getHours())}:${pad(when.getMinutes())}`;
+    for (const entry of this.roundEntries) {
+      const recorded = round.entries.find(e => e.username && e.username.toLowerCase() === entry.username.toLowerCase());
+      entry.included = !!recorded;
+      if (recorded) {
+        entry.team = recorded.team ?? '';
+        entry.result = recorded.result;
+        entry.goals = recorded.goals ?? 0;
+        entry.assists = recorded.assists ?? 0;
+        entry.mvp = !!recorded.mvp;
+        entry.cleanSheet = !!recorded.cleanSheet;
+      }
+    }
+    this.roundEditSkipped = round.entries.filter(e => !e.username).length;
+    setTimeout(() => document.querySelector('.community-round-form, form.round-form, #community-round-name')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  }
+  editingRoundId: number | null = null;
+  /** The past-round form stays folded until asked for: games booked in Jynlo are recorded from the game itself. */
+  roundFormOpen = false;
+  roundEditSkipped = 0;
+  cancelRoundEdit(): void {
+    this.editingRoundId = null;
+    this.roundEditSkipped = 0;
+    this.roundName = '';
+    this.roundPlayedAt = '';
+    this.prepareRoundEntries();
+  }
+
   confirmCommunitySessionResult(): void {
     if (!this.selected || !this.canConfirmCommunitySessionResult
         || !this.canRecordCommunitySession(this.sessionResultSession!)
-        || this.recordedCommunitySessionIds.has(this.sessionResultSession!.id)) return;
+        || (!this.sessionResultEditing && this.recordedCommunitySessionIds.has(this.sessionResultSession!.id))) return;
     const communityId = this.selected.id;
     const sessionId = this.sessionResultSession!.id;
     const version = this.sessionResultRevision;
@@ -3753,7 +3898,11 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
     };
     this.sessionResultSaving = true;
     this.sessionResultError = '';
-    this.communityService.recordSessionResult(communityId, sessionId, request)
+    const save = this.sessionResultEditing
+      ? this.communityService.replaceSessionResult(communityId, sessionId, request)
+      : this.communityService.recordSessionResult(communityId, sessionId, request);
+    const editing = this.sessionResultEditing;
+    save
       .pipe(timeout(15_000), finalize(() => this.sessionResultSaving = false))
       .subscribe({
         next: () => {
@@ -3768,7 +3917,7 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
           };
           this.loadResultOutsiders(communityId, sessionId);
           this.closeCommunitySessionResult();
-          this.sessionResultSuccess = t('communities.sessionResult.saved');
+          this.sessionResultSuccess = editing ? t('Jornada atualizada. A classificação já foi recalculada.') : t('communities.sessionResult.saved');
           this.loadCompetition(this.selected, this.selectedSeasonId);
         },
         error: error => {
@@ -6305,7 +6454,7 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
     this.roundSaving = true;
     this.errorMessage = '';
 
-    this.communityService.createRound(this.selected.id, {
+    const roundRequest = {
       name: this.roundName.trim(),
       playedAt: playedAt.toISOString(),
       // Always tie the round to the active season, never an archived filter.
@@ -6325,13 +6474,18 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
       ...(racket ? { matchFormat: this.racketMatchFormat,
         setScores: this.racketSetScores.map(set => ({ ...set })) } : {}),
       entries
-    })
+    };
+    (this.editingRoundId != null
+      ? this.communityService.updateRound(this.selected.id, this.editingRoundId, roundRequest)
+      : this.communityService.createRound(this.selected.id, roundRequest))
       .pipe(
         timeout(10_000),
         finalize(() => this.roundSaving = false)
       )
       .subscribe({
         next: () => {
+          this.editingRoundId = null;
+          this.roundEditSkipped = 0;
           this.roundName = '';
           this.roundPlayedAt = '';
           this.roundEventTypeDraft = '';

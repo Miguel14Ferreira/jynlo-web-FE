@@ -157,6 +157,8 @@ export interface CommunityRound {
   eventDiscipline?: string | null;
   sprintSeriesKey?: string | null;
   sprintHeatNumber?: number | null;
+  /** The game this round was recorded from, if any. */
+  sourceSessionId?: number | null;
   matchFormat?: CommunityRacketMatchFormat | null;
   setScores?: CommunitySetScore[] | null;
   groupScores?: CommunityGroupRoutineScore[] | null;
