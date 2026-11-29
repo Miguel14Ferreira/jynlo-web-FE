@@ -294,7 +294,19 @@
             (click)="previous()"></button>
           <button class="story-tap-target story-tap-right" type="button"
             [attr.aria-label]="'stories.next' | t" (click)="next()"></button>
-          <app-story-stickers-layer [stickers]="parseStickers(story.stickers)" (opened)="close()"></app-story-stickers-layer>
+          <app-story-stickers-layer [stickers]="activeStickers" [results]="stickerResults" [isAuthor]="!!stickerResults?.author"
+            (opened)="close()" (vote)="voteSticker($event)" (answer)="answerSticker($event)"
+            (showAnswers)="answersIndex = $event" (focusin)="viewerPaused = true"></app-story-stickers-layer>
+          @if (stickerNotice) { <p class="story-sticker-notice" role="status">{{ stickerNotice }}</p> }
+          @if (answersIndex !== null) {
+            <div class="story-answers" role="dialog" [attr.aria-label]="'Respostas' | t" (click)="$event.stopPropagation()">
+              <header><strong>{{ activeStickers[answersIndex]?.text }}</strong>
+                <button type="button" (click)="answersIndex = null" [attr.aria-label]="'Fechar respostas' | t">×</button></header>
+              @for (a of storyAnswers(answersIndex); track $index) {
+                <p><b>{{ a.displayName }}</b> <small>&#64;{{ a.username }}</small><br>{{ a.text }}</p>
+              } @empty { <p>{{ 'Ainda não há respostas.' | t }}</p> }
+            </div>
+          }
           @if (story.showTime) {
             <span class="story-time-overlay story-viewer-time">{{ story.createdAt | date:'dd/MM/yyyy · HH:mm' }}</span>
           }

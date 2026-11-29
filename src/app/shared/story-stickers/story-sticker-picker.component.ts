@@ -8,7 +8,7 @@ import { SessionService } from '../../services/session.service';
 import { SessionSummary } from '../../pages/model/session-summary';
 import { STICKER_COLORS, StorySticker } from './story-stickers';
 
-type Kind = 'TEXT' | 'COUNTDOWN' | 'GAME' | 'MENTION';
+type Kind = 'TEXT' | 'COUNTDOWN' | 'GAME' | 'MENTION' | 'POLL' | 'QUESTION';
 const MAX = 8;
 
 /** Adds stickers to a Story: extra text, countdown, a Jynlo game, or an @mention (same as the app). */
@@ -38,6 +38,25 @@ const MAX = 8;
             }
           </div>
           <button type="button" class="ssp-add" [disabled]="!text.trim()" (click)="add({ type: 'TEXT', text: text.trim(), color, x: 50, y: nextY() })">{{ 'Adicionar' | t }}</button>
+        </div>
+      }
+      @if (open === 'POLL') {
+        <div class="ssp-form">
+          <input [(ngModel)]="text" maxlength="60" [placeholder]="'Ex.: Quem ganha no sábado?' | t" [attr.aria-label]="'Pergunta da sondagem' | t">
+          <div class="ssp-row">
+            <input [(ngModel)]="optionA" maxlength="25" [attr.aria-label]="'Opção 1' | t">
+            <input [(ngModel)]="optionB" maxlength="25" [attr.aria-label]="'Opção 2' | t">
+          </div>
+          <button type="button" class="ssp-add" [disabled]="!text.trim() || !optionA.trim() || !optionB.trim()"
+                  (click)="add({ type: 'POLL', text: text.trim(), options: [optionA.trim(), optionB.trim()], x: 50, y: nextY() })">{{ 'Adicionar' | t }}</button>
+        </div>
+      }
+      @if (open === 'QUESTION') {
+        <div class="ssp-form">
+          <input [(ngModel)]="text" maxlength="60" [placeholder]="'Ex.: Que campo preferes?' | t" [attr.aria-label]="'Pergunta' | t">
+          <small>{{ 'As respostas só aparecem para ti.' | t }}</small>
+          <button type="button" class="ssp-add" [disabled]="!text.trim()"
+                  (click)="add({ type: 'QUESTION', text: text.trim(), x: 50, y: nextY() })">{{ 'Adicionar' | t }}</button>
         </div>
       }
       @if (open === 'COUNTDOWN') {
@@ -79,6 +98,7 @@ const MAX = 8;
     .ssp-chip:disabled{opacity:.5;cursor:default}
     .ssp-form{display:grid;gap:8px;padding:10px;border-radius:12px;border:1px solid rgba(63,216,180,.25)}
     .ssp-form input{min-height:40px;padding:8px 12px;border-radius:10px}
+    .ssp-row input{flex:1 1 8rem;min-width:0}
     .ssp-swatch{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.4);cursor:pointer}
     .ssp-swatch--on{border:3px solid #3DCDA5}
     .ssp-add{min-height:40px;border-radius:20px;border:0;background:#3DCDA5;color:#04211b;font-weight:900;cursor:pointer}
@@ -95,13 +115,16 @@ export class StoryStickerPickerComponent {
   readonly colors = STICKER_COLORS;
   readonly colorKeys = Object.keys(STICKER_COLORS);
   readonly kinds: Array<{ id: Kind; icon: string; label: string }> = [
-    { id: 'TEXT', icon: 'Aa', label: 'Texto' }, { id: 'COUNTDOWN', icon: '⏱', label: 'Contagem' },
+    { id: 'TEXT', icon: 'Aa', label: 'Texto' }, { id: 'POLL', icon: '📊', label: 'Sondagem' },
+    { id: 'QUESTION', icon: '❓', label: 'Pergunta' }, { id: 'COUNTDOWN', icon: '⏱', label: 'Contagem' },
     { id: 'GAME', icon: '⚽', label: 'Jogo' }, { id: 'MENTION', icon: '@', label: 'Menção' }];
   readonly countdownOptions = [
     { label: '1 hora', hours: 1 }, { label: '3 horas', hours: 3 }, { label: 'Amanhã', hours: 24 },
     { label: '3 dias', hours: 72 }, { label: '1 semana', hours: 168 }];
   open: Kind | null = null;
   text = '';
+  optionA = appTranslate('Sim');
+  optionB = appTranslate('Não');
   color = 'white';
   hours = 24;
   games: SessionSummary[] | null = null;

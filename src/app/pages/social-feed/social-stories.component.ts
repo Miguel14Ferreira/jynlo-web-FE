@@ -1,6 +1,6 @@
 import { StoryStickersLayerComponent } from '../../shared/story-stickers/story-stickers-layer.component';
 import { StoryStickerPickerComponent } from '../../shared/story-stickers/story-sticker-picker.component';
-import { StorySticker, parseStickers } from '../../shared/story-stickers/story-stickers';
+import { StickerResults, StorySticker, hasInteractiveStickers, parseStickers } from '../../shared/story-stickers/story-stickers';
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { ProtectedMediaDirective } from '../../shared/protected-media.directive';
@@ -117,6 +117,40 @@ export class SocialStoriesComponent implements OnInit, OnDestroy {
   storyAltText = '';
   storyStickers: StorySticker[] = [];
   readonly parseStickers = parseStickers;
+  stickerResults: StickerResults | null = null;
+  answersIndex: number | null = null;
+  stickerNotice = '';
+  activeStickers: StorySticker[] = [];
+
+  private loadStickerResults(story: SocialStory): void {
+    this.activeStickers = parseStickers(story.stickers);
+    this.stickerResults = null; this.answersIndex = null; this.stickerNotice = '';
+    if (!hasInteractiveStickers(this.activeStickers)) return;
+    this.stories.stickerResults(story.id).pipe(takeUntil(this.destroyed)).subscribe({
+      next: r => { if (this.activeStory?.id === story.id) this.stickerResults = r; },
+      error: () => {}
+    });
+  }
+
+  voteSticker(event: { index: number; option: number }): void {
+    const story = this.activeStory;
+    if (!story || this.stickerResults?.author) return;
+    this.stories.vote(story.id, event.index, event.option).pipe(takeUntil(this.destroyed)).subscribe({
+      next: r => { if (this.activeStory?.id === story.id) this.stickerResults = r; },
+      error: () => this.stickerNotice = appTranslate('Não foi possível votar.')
+    });
+  }
+
+  answerSticker(event: { index: number; text: string }): void {
+    const story = this.activeStory;
+    if (!story) return;
+    this.stories.answer(story.id, event.index, event.text).pipe(takeUntil(this.destroyed)).subscribe({
+      next: r => { if (this.activeStory?.id === story.id) { this.stickerResults = r; this.stickerNotice = appTranslate('Resposta enviada. Só o autor da Story a vê.'); } },
+      error: (e: { error?: { message?: string } }) => this.stickerNotice = e?.error?.message || appTranslate('Não foi possível enviar a resposta.')
+    });
+  }
+
+  storyAnswers(index: number) { return (this.stickerResults?.answers || []).filter(a => a.index === index); }
   storyShowTime = false;
   storyLocation = '';
   private readonly realPlaceSearch = inject(RealPlaceSearchService);
@@ -382,6 +416,7 @@ export class SocialStoriesComponent implements OnInit, OnDestroy {
   private startViewer(story: SocialStory): void {
     this.stopViewerTimer();
     this.activeStory = story;
+    this.loadStickerResults(story);
     this.viewElapsedMs = 0;
     this.viewDurationMs = 7000;
     this.imageLoaded = false;
@@ -420,7 +455,7 @@ export class SocialStoriesComponent implements OnInit, OnDestroy {
   }
 
   playbackBlocked(): boolean {
-    return this.viewerPaused || this.audienceOpen || this.menuOpen || this.replyFocused || this.deleteConfirmOpen || document.hidden;
+    return this.viewerPaused || this.audienceOpen || this.menuOpen || this.replyFocused || this.deleteConfirmOpen || this.answersIndex !== null || document.hidden;
   }
 
   private syncVideo(): void {

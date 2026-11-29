@@ -1,3 +1,4 @@
+import { StickerResults } from '../shared/story-stickers/story-stickers';
 import { appTranslate } from '../i18n/i18n.service';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
@@ -86,5 +87,19 @@ export class SocialStoriesService {
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(this.url + '/' + id);
+  }
+
+  stickerResults(storyId: number): Observable<StickerResults> {
+    return this.http.get<StickerResults>(this.storyUrl(storyId) + '/stickers/results');
+  }
+  vote(storyId: number, index: number, option: number): Observable<StickerResults> {
+    return this.http.post<StickerResults>(this.storyUrl(storyId) + '/stickers/' + index + '/vote', { option });
+  }
+  answer(storyId: number, index: number, text: string): Observable<StickerResults> {
+    return this.http.post<StickerResults>(this.storyUrl(storyId) + '/stickers/' + index + '/answer', { text });
+  }
+  private storyUrl(storyId: number): string {
+    if (!Number.isSafeInteger(storyId) || storyId <= 0) throw new Error('Story inválida');
+    return environment.apiUrl + '/api/stories/' + storyId;
   }
 }

@@ -1,13 +1,21 @@
 /** Instagram-style Story stickers. Positions are percentages of the Story frame (same as the app). */
-export type StickerType = 'TEXT' | 'COUNTDOWN' | 'GAME' | 'MENTION';
+export type StickerType = 'TEXT' | 'COUNTDOWN' | 'GAME' | 'MENTION' | 'POLL' | 'QUESTION';
 export interface StorySticker {
   type: StickerType; x: number; y: number; rotation?: number; scale?: number;
-  color?: string; style?: string; text?: string; endsAt?: string; sessionId?: number; username?: string;
+  color?: string; style?: string; text?: string; endsAt?: string; sessionId?: number; username?: string; options?: string[];
+}
+
+/** Poll totals and question answers (answers are only returned to the author). */
+export interface StickerResults {
+  polls: Array<{ index: number; counts: number[]; myVote: number | null }>;
+  answered: number[];
+  answers: Array<{ index: number; username: string; displayName: string; text: string; createdAt: string }>;
+  author?: boolean;
 }
 export const STICKER_COLORS: Record<string, string> = {
   white: '#FFFFFF', black: '#111111', mint: '#3DCDA5', yellow: '#F5C542', red: '#F2564B', blue: '#4C8DF6'
 };
-const TYPES: StickerType[] = ['TEXT', 'COUNTDOWN', 'GAME', 'MENTION'];
+const TYPES: StickerType[] = ['TEXT', 'COUNTDOWN', 'GAME', 'MENTION', 'POLL', 'QUESTION'];
 
 export function parseStickers(raw: unknown): StorySticker[] {
   if (typeof raw !== 'string' || !raw) return [];
@@ -32,4 +40,8 @@ export function countdownLabel(endsAt: string | undefined, now = Date.now()): st
   const h = Math.floor(left / 3600); left -= h * 3600;
   const m = Math.floor(left / 60);
   return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+export function hasInteractiveStickers(list: StorySticker[]): boolean {
+  return list.some(s => s.type === 'POLL' || s.type === 'QUESTION');
 }

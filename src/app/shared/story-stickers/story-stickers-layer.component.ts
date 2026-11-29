@@ -2,16 +2,17 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnI
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../i18n/translate.pipe';
-import { STICKER_COLORS, StorySticker, countdownLabel } from './story-stickers';
+import { FormsModule } from '@angular/forms';
+import { STICKER_COLORS, StickerResults, StorySticker, countdownLabel } from './story-stickers';
 
 /** Draws Story stickers. Viewers open a game or a profile; in the editor they can be dragged or removed. */
 @Component({
   selector: 'app-story-stickers-layer',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [CommonModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
   template: `
-    @for (s of stickers; track $index) {
+    @for (s of stickers; track $index; let si = $index) {
       <div class="sst" [class.sst--edit]="editable" [style.left.%]="s.x" [style.top.%]="s.y"
            [style.transform]="'translate(-50%,-50%) rotate(' + (s.rotation || 0) + 'deg) scale(' + (s.scale || 1) + ')'"
            (pointerdown)="start($event, $index)" (click)="$event.stopPropagation()">
@@ -30,6 +31,35 @@ import { STICKER_COLORS, StorySticker, countdownLabel } from './story-stickers';
           @case ('MENTION') {
             @if (editable) { <span class="sst-pill sst-pill--light sst-mention">&#64;{{ s.username }}</span> }
             @else { <a class="sst-pill sst-pill--light sst-mention" [routerLink]="['/menu/profiles', s.username]" (click)="opened.emit()">&#64;{{ s.username }}</a> }
+          }
+          @case ('POLL') {
+            <div class="sst-card sst-card--light sst-poll">
+              <span class="sst-q">{{ s.text }}</span>
+              @for (option of (s.options || []).slice(0, 2); track $index; let o = $index) {
+                <button type="button" class="sst-option" [class.sst-option--mine]="myVote(si) === o"
+                        [disabled]="editable || isAuthor" (click)="vote.emit({ index: si, option: o })">
+                  @if (showTotals(si)) { <i class="sst-fill" [style.width.%]="percent(si, o)"></i> }
+                  <span>{{ option }}@if (showTotals(si)) { &nbsp;{{ percent(si, o) }}% }</span>
+                </button>
+              }
+              @if (showTotals(si) && total(si)) { <small class="sst-foot">{{ '{{n}} votos' | t:{ n: total(si) } }}</small> }
+            </div>
+          }
+          @case ('QUESTION') {
+            <div class="sst-card sst-card--light sst-poll">
+              <span class="sst-q">{{ s.text }}</span>
+              @if (isAuthor) {
+                <button type="button" class="sst-option" [disabled]="editable" (click)="showAnswers.emit(si)">
+                  {{ 'Ver respostas ({{n}})' | t:{ n: answerCount(si) } }}</button>
+              } @else if (answering === si) {
+                <textarea class="sst-answer" [(ngModel)]="answerText" maxlength="200" rows="2" [attr.aria-label]="'Resposta à pergunta' | t"></textarea>
+                <button type="button" class="sst-option sst-option--send" [disabled]="!answerText.trim()"
+                        (click)="answer.emit({ index: si, text: answerText.trim() }); answering = null; answerText = ''">{{ 'Enviar' | t }}</button>
+              } @else {
+                <button type="button" class="sst-option" [disabled]="editable" (click)="answering = si; answerText = ''">
+                  {{ (answered(si) ? 'Respondido · responder outra vez' : 'Escreve a tua resposta') | t }}</button>
+              }
+            </div>
           }
           @default {
             <span class="sst-pill" [class.sst-pill--plain]="s.style === 'plain'" [style.color]="color(s)">{{ s.text }}</span>
@@ -53,6 +83,12 @@ import { STICKER_COLORS, StorySticker, countdownLabel } from './story-stickers';
     .sst-card small{font-size:.75rem;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
     .sst-card--light{background:rgba(255,255,255,.94);color:#111}.sst-card--light strong{font-size:1.6rem}
     .sst-card--mint{background:#3DCDA5;color:#04211b}.sst-card--mint span{font-weight:800}
+    .sst-poll{min-width:210px}.sst-q{font-weight:900;font-size:1rem}
+    .sst-option{position:relative;overflow:hidden;width:100%;min-height:38px;margin-top:6px;border:0;border-radius:12px;background:#EEF1F2;color:#111;font-weight:900;cursor:pointer}
+    .sst-option:disabled{cursor:default}.sst-option span{position:relative}
+    .sst-option--mine{outline:2px solid #3DCDA5}.sst-option--send{background:#3DCDA5;color:#04211b}
+    .sst-fill{position:absolute;inset:0 auto 0 0;background:rgba(61,205,165,.35)}
+    .sst-foot{color:#555}.sst-answer{width:100%;margin-top:6px;border-radius:10px;padding:6px 8px;color:#111;background:#fff;border:1px solid #ccc;resize:none}
     .sst-remove{position:absolute;top:-10px;right:-10px;width:24px;height:24px;border-radius:50%;border:0;background:#F2564B;color:#fff;font-weight:900;cursor:pointer}
   `]
 })
@@ -62,6 +98,23 @@ export class StoryStickersLayerComponent implements OnInit, OnDestroy {
   @Output() stickersChange = new EventEmitter<StorySticker[]>();
   @Output() remove = new EventEmitter<number>();
   @Output() opened = new EventEmitter<void>();
+  @Input() results: StickerResults | null = null;
+  @Input() isAuthor = false;
+  @Output() vote = new EventEmitter<{ index: number; option: number }>();
+  @Output() answer = new EventEmitter<{ index: number; text: string }>();
+  @Output() showAnswers = new EventEmitter<number>();
+  answering: number | null = null;
+  answerText = '';
+
+  private poll(index: number) { return this.results?.polls.find(p => p.index === index) ?? null; }
+  myVote(index: number): number | null { return this.poll(index)?.myVote ?? null; }
+  showTotals(index: number): boolean { return this.isAuthor || this.myVote(index) !== null; }
+  total(index: number): number { const p = this.poll(index); return p ? (p.counts[0] || 0) + (p.counts[1] || 0) : 0; }
+  percent(index: number, option: number): number {
+    const t = this.total(index); return t ? Math.round((this.poll(index)?.counts[option] || 0) * 100 / t) : 0;
+  }
+  answered(index: number): boolean { return !!this.results?.answered.includes(index); }
+  answerCount(index: number): number { return this.results?.answers.filter(a => a.index === index).length ?? 0; }
   now = Date.now();
   private timer?: ReturnType<typeof setInterval>;
 

@@ -380,3 +380,8 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .stories-panel--empty .stories-eyebrow, .stories-panel--empty .stories-heading p, .stories-panel--empty .story-rail { display: none !important; }
 .stories-panel--empty .stories-heading { align-items: center; }
 .stories-panel--empty .stories-heading h2 { font-size: 1rem; margin: 0; }
+.story-sticker-notice{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:6;margin:0;padding:8px 12px;border-radius:12px;background:rgba(2,10,16,.85);color:#fff;font-weight:700}
+.story-answers{position:absolute;left:12px;right:12px;bottom:80px;z-index:7;max-height:55%;overflow:auto;padding:12px 14px;border-radius:16px;background:rgba(2,10,16,.94);color:#fff}
+.story-answers header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.story-answers header button{border:0;background:none;color:#fff;font-size:1.4rem;cursor:pointer}
+.story-answers p{margin:8px 0}.story-answers small{opacity:.7}

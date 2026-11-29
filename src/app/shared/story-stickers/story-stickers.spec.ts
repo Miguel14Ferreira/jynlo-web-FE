@@ -18,3 +18,17 @@ describe('story stickers', () => {
     expect(countdownLabel('2026-11-27T10:00:00Z', now)).toBe('');
   });
 });
+
+import { StoryStickersLayerComponent } from './story-stickers-layer.component';
+
+describe('story poll totals', () => {
+  it('shows percentages only after voting, or always to the author', () => {
+    const layer = new StoryStickersLayerComponent();
+    layer.results = { polls: [{ index: 0, counts: [3, 1], myVote: null }], answered: [], answers: [] };
+    expect(layer.showTotals(0)).toBeFalse();
+    layer.isAuthor = true;
+    expect(layer.showTotals(0)).toBeTrue();
+    expect(layer.percent(0, 0)).toBe(75);
+    expect(layer.total(0)).toBe(4);
+  });
+});
