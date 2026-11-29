@@ -1,6 +1,7 @@
 :host { display: block; }
-.game-summary { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; color: #e8fcfa; }
-.game-summary__back { display: inline-block; margin-bottom: 14px; color: #9fe9da; font-weight: 700; text-decoration: none; font-size: .9rem; }
+.game-summary { max-width: 1120px; margin: 0 auto; padding: 36px 16px 48px; color: #e8fcfa; }
+.game-summary__back { display: inline-flex; align-items: center; margin-bottom: 16px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(96, 176, 182, .45); background: rgba(10, 41, 55, .8); color: #e8fcfa; font-weight: 800; text-decoration: none; font-size: .88rem; position: relative; z-index: 1; }
+.game-summary__back:hover { border-color: #5fe3c0; }
 .game-summary__state { padding: 24px; border-radius: 16px; background: rgba(10, 41, 55, .65); }
 .game-summary__layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
 .game-summary__main, .game-summary__side { padding: clamp(16px, 2.4vw, 26px); border: 1px solid rgba(96, 176, 182, .25); border-radius: 20px; background: rgba(8, 26, 40, .85); }
