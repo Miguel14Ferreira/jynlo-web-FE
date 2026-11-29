@@ -325,6 +325,11 @@ export class SessionService {
     return this.http.post<void>(this.baseUrl + '/' + id + '/complete', null);
   }
 
+  /** After a game that never happened (already marked as finished): take it out of the lists. */
+  markNotPlayed(id: number): Observable<void> {
+    return this.http.post<void>(this.baseUrl + '/' + id + '/not-played', null);
+  }
+
   reportDidNotOccur(id: number): Observable<void> {
     return this.http.post<void>(
       this.baseUrl + '/' + id + '/problems/not-occurred',

@@ -1577,6 +1577,32 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       });
   }
 
+  /** Finished games (the "Não aconteceu" button only covers open ones): two taps, no browser dialog. */
+  notPlayedConfirm = false;
+  canMarkNotPlayed(): boolean {
+    return !!this.session && this.isCreator() && this.hasStarted() && this.session.status === 'COMPLETED';
+  }
+  markNotPlayed(): void {
+    if (!this.sessionId || !this.canMarkNotPlayed() || this.actionLoading) return;
+    if (!this.notPlayedConfirm) { this.notPlayedConfirm = true; return; }
+    this.actionLoading = true;
+    this.actionError = '';
+    this.sessionService.markNotPlayed(this.sessionId)
+      .pipe(timeout(10_000), finalize(() => { this.actionLoading = false; this.notPlayedConfirm = false; }))
+      .subscribe({
+        next: () => {
+          if (this.session) this.session = { ...this.session, status: 'CANCELLED' };
+          this.actionSuccess = t('Jogo marcado como não realizado. Já não aparece nas listas.');
+        },
+        error: (e: unknown) => {
+          const status = (e as { status?: number })?.status;
+          this.actionError = status === 409
+            ? t('Este jogo já tem resultado registado. Apaga a jornada primeiro.')
+            : t('Não foi possível marcar o jogo como não realizado.');
+        }
+      });
+  }
+
   confirmGameDidNotHappen(): void {
     if (!this.sessionId || !this.canReviewPostGame() || this.actionLoading) {
       return;

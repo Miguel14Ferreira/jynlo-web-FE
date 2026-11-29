@@ -28,7 +28,7 @@
                           }
                           @if (session.participantCount < session.maxParticipants) {
                             <span class="session-open-spots">
-                              {{ 'communities.spotsMissing' | t:{
+                              {{ (session.maxParticipants - session.participantCount === 1 ? 'communities.spotsMissingOne' : 'communities.spotsMissing') | t:{
                                 count: session.maxParticipants - session.participantCount
                               } }}
                             </span>
