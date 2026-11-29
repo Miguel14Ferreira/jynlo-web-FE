@@ -1,0 +1,151 @@
+<section class="game-summary">
+  <a class="game-summary__back" routerLink="/menu/my-sessions">← {{ 'Os meus jogos' | t }}</a>
+  @if (loading) {
+    <div class="game-summary__state" role="status">{{ 'A carregar o jogo…' | t }}</div>
+  } @else if (error || !session) {
+    <div class="game-summary__state" role="alert">{{ (error || 'feedback.session.loadError') | t }}</div>
+  } @else {
+    <div class="game-summary__layout">
+      <main class="game-summary__main">
+        <p class="game-summary__eyebrow">{{ eyebrow | t }}@if (communityNames) { · {{ communityNames }} }</p>
+        <h1>{{ session.sport | sportName }}</h1>
+        @if (context?.seasonGame) {
+          <p class="game-summary__season"><span>🏆 {{ 'Conta para a classificação' | t }}</span> {{ context?.seasonName }}</p>
+        }
+
+        <div class="game-summary__facts">
+          <div class="game-summary__fact game-summary__fact--wide">
+            <span>{{ 'common.location' | t }}</span>
+            <strong>{{ place }}</strong>
+            @if (session.canSeeExactAddress && session.address && session.address !== place) { <small>{{ session.address }}</small> }
+            @if (mapsUrl; as url) {
+              <a [href]="url" target="_blank" rel="noopener noreferrer">{{ 'Abrir no Google Maps' | t }} ↗</a>
+            }
+            @if (session.canSeeExactAddress && session.meetingPointInstructions) {
+              <small class="game-summary__meeting">📍 {{ session.meetingPointInstructions }}</small>
+            }
+          </div>
+          <div class="game-summary__fact">
+            <span>{{ 'Quando' | t }}</span>
+            @if (when; as w) {
+              <strong>{{ w.date }} <em>{{ w.time }}</em></strong>
+              @if (w.relative) { <b class="game-summary__chip">{{ w.relative }}</b> }
+            }
+          </div>
+          <div class="game-summary__fact">
+            <span>{{ 'Preço' | t }}</span>
+            <strong>{{ session.priceAmount > 0 ? (session.priceAmount | number:'1.2-2') + ' €' : ('common.free' | t) }}</strong>
+            @if (session.priceAmount > 0 && session.paymentMethod) {
+              <small>{{ (session.paymentMethod === 'MBWAY' ? 'MB WAY' : 'Em mão, no dia') | t }}</small>
+            }
+          </div>
+          <div class="game-summary__fact">
+            <span>{{ 'Jogadores' | t }}</span>
+            <strong>{{ session.participantCount }}/{{ session.maxParticipants }}</strong>
+            @if (session.courtBooked) { <small class="game-summary__ok">✓ {{ 'Campo reservado' | t }}</small> }
+          </div>
+        </div>
+
+        @if (session.description) { <p class="game-summary__description">{{ session.description }}</p> }
+
+        @if (insider) {
+          <section class="game-summary__box" aria-labelledby="summary-roster">
+            <h2 id="summary-roster">{{ 'Quem vai' | t }} <span>{{ rosterCount }}/{{ session.maxParticipants }}</span></h2>
+            @if (hasTeams) {
+              <div class="game-summary__teams">
+                @for (code of ['A', 'B']; track code) {
+                  <div class="game-summary__team">
+                    <h3><i [class.b]="code === 'B'"></i>{{ (code === 'A' ? 'Equipa A' : 'Equipa B') | t }}</h3>
+                    @for (p of team($any(code)); track p.key) {
+                      <div class="game-summary__player">
+                        <span class="game-summary__avatar">{{ initial(p.name) }}</span>
+                        <span class="game-summary__names">
+                          <strong>{{ p.name }}</strong>
+                          @if (p.username) { <a [routerLink]="['/menu/profiles', p.username]">{{ '@' + p.username }}</a> }
+                        </span>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="game-summary__chips">
+                @for (p of roster; track p.key) {
+                  <span class="game-summary__chip-player">
+                    <strong>{{ p.name }}</strong>
+                    @if (p.username && p.username !== p.name) { <small>{{ '@' + p.username }}</small> }
+                    @if (p.guest) { <small>{{ 'Sem conta' | t }}</small> }
+                  </span>
+                }
+              </div>
+            }
+            @if (waitlist.length) {
+              <div class="game-summary__waitlist">
+                <h3>⏳ {{ 'Lista de espera' | t }} <span>{{ waitlist.length }}</span></h3>
+                <ol>
+                  @for (w of waitlist; track w.position) {
+                    <li><b>{{ w.position }}</b> {{ w.username ? '@' + w.username : w.name }} @if (w.guest) { <small>{{ 'Sem conta' | t }}</small> }</li>
+                  }
+                </ol>
+              </div>
+            }
+          </section>
+
+          <section class="game-summary__box" aria-labelledby="summary-chat">
+            <div class="game-summary__chat-head">
+              <h2 id="summary-chat">{{ 'Chat do jogo' | t }}</h2>
+              <button type="button" class="jynlo-action jynlo-action--neutral jynlo-action--compact" (click)="showChat = !showChat">
+                {{ (showChat ? 'Fechar chat' : 'Abrir chat') | t }}</button>
+            </div>
+            @if (showChat) {
+              <app-messages-center [embeddedSessionId]="session.id"></app-messages-center>
+            }
+          </section>
+        } @else {
+          <p class="game-summary__note">{{ 'Quem vai e o chat aparecem quando entrares no jogo.' | t }}</p>
+        }
+      </main>
+
+      <aside class="game-summary__side">
+        <span class="game-summary__status" [class.closed]="!open">{{ statusKey | t }}</span>
+
+        @if (isOrganizer()) {
+          <div class="game-summary__card">
+            <h2>{{ 'És o organizador' | t }}</h2>
+            <p>{{ 'Equipas, pagamentos, convites, resultado e alterações estão em Gerir jogo.' | t }}</p>
+            <a class="jynlo-action jynlo-action--primary game-summary__cta" [routerLink]="['gerir']">{{ 'Gerir jogo' | t }}</a>
+            @if (open) {
+              <a class="jynlo-action jynlo-action--neutral game-summary__cta" [routerLink]="['gerir']" [queryParams]="{ promote: '1' }">{{ 'Convidar jogadores' | t }}</a>
+            }
+          </div>
+        } @else if (session.joined) {
+          <div class="game-summary__card game-summary__card--in">
+            <h2>✓ {{ 'Estás dentro' | t }}</h2>
+            <p>{{ 'A tua vaga está confirmada.' | t }}</p>
+            <a class="jynlo-action jynlo-action--neutral game-summary__cta" [routerLink]="['gerir']">{{ 'Mais opções (cancelar, avaliar, reportar)' | t }}</a>
+          </div>
+          @if (session.priceAmount > 0) {
+            <app-session-payments-panel [sessionId]="session.id" [priceAmount]="session.priceAmount"></app-session-payments-panel>
+          }
+        } @else if (session.waitlisted) {
+          <div class="game-summary__card">
+            <h2>⏳ {{ 'Estás na lista de espera' | t }}</h2>
+            @if (session.waitlistPosition) { <p>{{ 'Posição {{n}}. Se alguém sair, a vaga passa para ti automaticamente.' | t:{ n: session.waitlistPosition } }}</p> }
+            <a class="jynlo-action jynlo-action--neutral game-summary__cta" [routerLink]="['gerir']">{{ 'Mais opções' | t }}</a>
+          </div>
+        } @else if (open) {
+          <div class="game-summary__card">
+            <h2>{{ (full ? 'O jogo está cheio' : 'Queres jogar?') | t }}</h2>
+            <p>{{ (full ? 'Entra na lista de espera: se alguém sair, a vaga é tua.' : 'Garante já o teu lugar.') | t }}</p>
+            <a class="jynlo-action jynlo-action--primary game-summary__cta" [routerLink]="['gerir']" [queryParams]="{ join: '1' }">
+              {{ (full ? 'Entrar na lista de espera' : 'Participar') | t }}</a>
+          </div>
+        } @else {
+          <div class="game-summary__card">
+            <a class="jynlo-action jynlo-action--neutral game-summary__cta" [routerLink]="['gerir']">{{ 'Ver todos os detalhes' | t }}</a>
+          </div>
+        }
+      </aside>
+    </div>
+  }
+</section>

@@ -1,0 +1,64 @@
+:host { display: block; }
+.game-summary { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; color: #e8fcfa; }
+.game-summary__back { display: inline-block; margin-bottom: 14px; color: #9fe9da; font-weight: 700; text-decoration: none; font-size: .9rem; }
+.game-summary__state { padding: 24px; border-radius: 16px; background: rgba(10, 41, 55, .65); }
+.game-summary__layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+.game-summary__main, .game-summary__side { padding: clamp(16px, 2.4vw, 26px); border: 1px solid rgba(96, 176, 182, .25); border-radius: 20px; background: rgba(8, 26, 40, .85); }
+.game-summary__side { display: grid; gap: 12px; position: sticky; top: 16px; }
+.game-summary__eyebrow { margin: 0; color: #7dd3fc; font-weight: 800; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; }
+.game-summary__season { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 6px; color: #d6eef0; }
+.game-summary__season span { font-size: .8rem; font-weight: 800; color: #ffe08a; padding: 3px 10px; border: 1px solid rgba(255, 216, 77, .45); border-radius: 999px; background: rgba(255, 216, 77, .08); }
+.game-summary__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.game-summary__fact { display: grid; align-content: start; gap: 5px; padding: 12px 14px; border: 1px solid rgba(125, 211, 252, .14); border-radius: 14px; background: rgba(125, 211, 252, .05); min-width: 0; }
+.game-summary__fact--wide { grid-column: 1 / -1; }
+.game-summary__fact > span { color: #94a3b8; font-size: .82rem; }
+.game-summary__fact strong { overflow-wrap: anywhere; }
+.game-summary__fact strong em { font-style: normal; color: #7cf6df; font-size: 1.1rem; margin-left: 4px; }
+.game-summary__fact small { color: #b6d6dd; font-size: .8rem; }
+.game-summary__fact a { color: #7dd3fc; font-size: .85rem; font-weight: 700; }
+.game-summary__meeting { color: #ffe08a !important; }
+.game-summary__ok { color: #7ae5c5 !important; font-weight: 800; }
+.game-summary__chip { justify-self: start; font-size: .75rem; color: #7cf6df; padding: 2px 9px; border: 1px solid rgba(124, 246, 223, .4); border-radius: 999px; }
+.game-summary__description { margin: 14px 0 0; color: #d6eef0; white-space: pre-wrap; line-height: 1.5; }
+.game-summary__note { margin: 18px 0 0; color: #b6d6dd; font-size: .9rem; }
+.game-summary__box { margin-top: 18px; padding: 16px; border: 1px solid rgba(73, 194, 194, .3); border-radius: 16px; background: linear-gradient(150deg, rgba(10, 48, 62, .75), rgba(10, 31, 46, .8)); }
+.game-summary__box h2 { margin: 0 0 12px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+.game-summary__box h2 span { font-size: .8rem; color: #7cf6df; padding: 1px 8px; border-radius: 999px; background: rgba(44, 224, 198, .12); }
+.game-summary__teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.game-summary__team { display: grid; gap: 6px; align-content: start; padding: 10px; border: 1px solid rgba(96, 176, 182, .3); border-radius: 14px; }
+.game-summary__team h3 { margin: 0 0 2px; font-size: .95rem; display: flex; align-items: center; gap: 8px; }
+.game-summary__team h3 i { width: 9px; height: 9px; border-radius: 50%; background: #2ce0c6; }
+.game-summary__team h3 i.b { background: #ffd166; }
+.game-summary__player { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 10px; background: rgba(18, 59, 74, .7); border: 1px solid rgba(96, 176, 182, .25); }
+.game-summary__avatar { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid #2b6170; font-size: .8rem; font-weight: 800; }
+.game-summary__names { display: grid; min-width: 0; }
+.game-summary__names strong { overflow-wrap: anywhere; }
+.game-summary__names a { color: #9fc4c9; font-size: .75rem; text-decoration: none; }
+.game-summary__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.game-summary__chip-player { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(96, 176, 182, .4); background: rgba(18, 59, 74, .6); }
+.game-summary__chip-player small { font-size: .72rem; color: #9fc4c9; }
+.game-summary__waitlist { margin-top: 14px; padding: 10px 12px; border: 1px dashed rgba(255, 216, 77, .45); border-radius: 12px; background: rgba(255, 216, 77, .05); }
+.game-summary__waitlist h3 { margin: 0 0 6px; font-size: .95rem; }
+.game-summary__waitlist h3 span { font-size: .75rem; padding: 1px 7px; border-radius: 999px; background: rgba(255, 216, 77, .18); color: #ffe08a; }
+.game-summary__waitlist ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.game-summary__waitlist li b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #123b4a; font-size: .75rem; margin-right: 6px; }
+.game-summary__waitlist small { color: #9fc4c9; font-size: .72rem; }
+.game-summary__chat-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.game-summary__chat-head h2 { margin: 0; }
+.game-summary__box app-messages-center { display: block; margin-top: 12px; }
+.game-summary__status { justify-self: start; font-size: .82rem; font-weight: 800; color: #bbf7d0; padding: 4px 12px; border-radius: 999px; background: rgba(0, 230, 118, .1); }
+.game-summary__status.closed { color: #b6d6dd; background: rgba(148, 163, 184, .12); }
+.game-summary__card { display: grid; gap: 8px; padding: 16px; border: 1px solid rgba(44, 224, 198, .35); border-radius: 16px; background: linear-gradient(150deg, rgba(10, 60, 70, .55), rgba(10, 35, 48, .7)); }
+.game-summary__card--in { border-color: rgba(94, 230, 200, .55); }
+.game-summary__card h2 { margin: 0; font-size: 1.15rem; }
+.game-summary__card p { margin: 0; color: #c8e8ed; font-size: .9rem; line-height: 1.45; }
+.game-summary__cta { display: block; text-align: center; text-decoration: none; }
+@media (max-width: 900px) {
+  .game-summary__layout { grid-template-columns: 1fr; }
+  .game-summary__side { position: static; order: -1; }
+}
+@media (max-width: 560px) {
+  .game-summary__facts { grid-template-columns: 1fr; }
+  .game-summary__teams { grid-template-columns: 1fr; }
+}

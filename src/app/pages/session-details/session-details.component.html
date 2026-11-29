@@ -12,6 +12,9 @@
   }
   <div class="detail-shell">
     <a class="back-link" [routerLink]="backToPath" [queryParams]="backQueryParams">← {{ backLabelKey | t }}</a>
+    @if (sessionId) {
+      <a class="back-link summary-link" [routerLink]="['/menu/events', sessionId]">{{ 'Resumo do jogo' | t }}</a>
+    }
 
     @if (loading) {
       <div class="state-card">{{ 'sessionDetail.loading' | t }}</div>

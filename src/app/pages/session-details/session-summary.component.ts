@@ -1,0 +1,207 @@
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { Observable, Subscription, catchError, forkJoin, of, timeout } from 'rxjs';
+import { SessionService, SessionContext } from '../../services/session.service';
+import { SessionDetail } from '../model/session-detail';
+import { SessionParticipant } from '../model/session-participant';
+import { TranslatePipe } from '../../i18n/translate.pipe';
+import { SportNamePipe } from '../../i18n/sport-name.pipe';
+import { I18nService } from '../../i18n/i18n.service';
+import { MessagesCenterComponent } from '../messages-center/messages-center.component';
+import { SessionPaymentsPanelComponent } from './session-payments-panel.component';
+
+interface RosterPlayer { key: string; name: string; username: string | null; team: 'A' | 'B' | null; guest: boolean; }
+interface WaitEntry { position: number; name: string; username: string | null; guest: boolean; }
+
+/** Query params / fragments that belong to an action on the full game page. */
+const ACTION_PARAMS = ['join', 'promote', 'invite', 'attend', 'chat', 'membership', 'meetingPoint', 'created', 'rate', 'edit', 'payments', 'teams', 'result'];
+
+export function decodeJwtSubject(token: string | null): string | null {
+  if (!token) return null;
+  try {
+    const part = token.split('.')[1];
+    if (!part) return null;
+    const json = atob(part.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(part.length / 4) * 4, '='));
+    const sub = JSON.parse(json)?.sub;
+    return typeof sub === 'string' ? sub : null;
+  } catch {
+    return null;
+  }
+}
+
+/** "Segunda, 30/11", "21:00" and "Amanhã"/"Hoje" when it is close. */
+export function gameWhen(iso: string, en: boolean, now = new Date()): { date: string; time: string; relative: string } | null {
+  const start = new Date(iso);
+  if (Number.isNaN(start.getTime())) return null;
+  const days = en ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+    : ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const today = new Date(now); today.setHours(0, 0, 0, 0);
+  const day = new Date(start); day.setHours(0, 0, 0, 0);
+  const diff = Math.round((day.getTime() - today.getTime()) / 86400000);
+  const relative = diff === 0 ? (en ? 'Today' : 'Hoje') : diff === 1 ? (en ? 'Tomorrow' : 'Amanhã')
+    : diff > 1 && diff < 7 ? (en ? 'In ' + diff + ' days' : 'Daqui a ' + diff + ' dias') : '';
+  return { date: days[start.getDay()] + ', ' + pad(start.getDate()) + '/' + pad(start.getMonth() + 1),
+    time: pad(start.getHours()) + ':' + pad(start.getMinutes()), relative };
+}
+
+/**
+ * The game at a glance (what, where, when, price, who plays, teams, waiting list and chat).
+ * Everything that changes the game lives on the full page, opened with "Gerir jogo".
+ */
+@Component({
+  selector: 'app-session-summary',
+  standalone: true,
+  imports: [CommonModule, RouterModule, TranslatePipe, SportNamePipe, MessagesCenterComponent, SessionPaymentsPanelComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './session-summary.component.html',
+  styleUrls: ['./session-summary.component.css']
+})
+export class SessionSummaryComponent implements OnInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly sessions = inject(SessionService);
+  private readonly i18n = inject(I18nService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private subscription?: Subscription;
+
+  loading = true;
+  error = '';
+  session: SessionDetail | null = null;
+  context: SessionContext | null = null;
+  roster: RosterPlayer[] = [];
+  waitlist: WaitEntry[] = [];
+  me: string | null = null;
+  showChat = false;
+
+  ngOnInit(): void {
+    const id = Number(this.route.snapshot.paramMap.get('id') ?? this.route.parent?.snapshot.paramMap.get('id'));
+    const query = this.route.snapshot.queryParamMap;
+    // Links to an action (join, share, chat, teams…) keep opening the full page.
+    if (this.route.snapshot.fragment || ACTION_PARAMS.some(key => query.has(key))) {
+      void this.router.navigate(['gerir'], { relativeTo: this.route, queryParamsHandling: 'preserve',
+        fragment: this.route.snapshot.fragment ?? undefined, replaceUrl: true });
+      return;
+    }
+    if (!Number.isSafeInteger(id) || id <= 0) { this.loading = false; this.error = 'feedback.session.invalid'; return; }
+    try { this.me = decodeJwtSubject(localStorage.getItem('t')); } catch { this.me = null; }
+    this.load(id);
+  }
+
+  ngOnDestroy(): void { this.subscription?.unsubscribe(); }
+
+  private load(id: number): void {
+    this.subscription?.unsubscribe();
+    this.subscription = this.sessions.detail(id).pipe(timeout(12000)).subscribe({
+      next: session => {
+        this.session = session;
+        this.loading = false;
+        this.cdr.markForCheck();
+        this.loadExtras(id, session);
+      },
+      error: () => { this.loading = false; this.error = 'feedback.session.loadError'; this.cdr.markForCheck(); }
+    });
+  }
+
+  private loadExtras(id: number, session: SessionDetail): void {
+    const insider = session.joined || this.isOrganizer();
+    const context$: Observable<SessionContext | null> = this.sessions.context(id).pipe(timeout(10000), catchError(() => of(null)));
+    const participants$: Observable<SessionParticipant[]> = insider
+      ? this.sessions.participants(id).pipe(timeout(10000), catchError(() => of([] as SessionParticipant[])))
+      : of([] as SessionParticipant[]);
+    const guests$: Observable<any[]> = !insider ? of([])
+      : (this.isOrganizer() ? this.sessions.guestRequests(id) as Observable<any[]> : this.sessions.confirmedGuests(id) as Observable<any[]>)
+          .pipe(timeout(10000), catchError(() => of([] as any[])));
+    const waitlist$: Observable<WaitEntry[]> = insider || session.waitlisted
+      ? this.sessions.waitlist(id).pipe(timeout(10000), catchError(() => of([] as WaitEntry[])))
+      : of([] as WaitEntry[]);
+    forkJoin({ context: context$, participants: participants$, guests: guests$, waitlist: waitlist$ }).subscribe(result => {
+      this.context = result.context;
+      const members: RosterPlayer[] = (result.participants || []).filter(p => !p.username?.startsWith('guest:')).map(p => ({
+        key: 'm' + p.id, name: p.displayName || p.username, username: p.username,
+        team: p.teamCode === 'A' || p.teamCode === 'B' ? p.teamCode : null, guest: false }));
+      const guests: RosterPlayer[] = (result.guests || [])
+        .filter((g: any) => g && (g.status === undefined || g.status === 'APPROVED'))
+        .map((g: any) => ({ key: 'g' + g.id, name: g.name ?? g.displayName ?? '', username: null,
+          team: g.teamCode === 'A' || g.teamCode === 'B' ? g.teamCode : null, guest: true }));
+      this.roster = [...members, ...guests];
+      this.waitlist = Array.isArray(result.waitlist) ? result.waitlist : [];
+      this.cdr.markForCheck();
+    });
+  }
+
+  isOrganizer(): boolean {
+    const creator = this.session?.creatorUsername;
+    return !!creator && !!this.me && creator.toLowerCase() === this.me.toLowerCase();
+  }
+
+  get insider(): boolean { return !!this.session && (this.session.joined || this.isOrganizer()); }
+
+  get when() {
+    return this.session ? gameWhen(this.session.gameDate, this.i18n.currentLanguage === 'en') : null;
+  }
+
+  get started(): boolean {
+    return !!this.session && Date.parse(this.session.gameDate) <= Date.now();
+  }
+
+  get open(): boolean {
+    return !!this.session && (this.session.status === 'OPEN' || this.session.status === 'FULL') && !this.started;
+  }
+
+  get full(): boolean {
+    return !!this.session && (this.session.status === 'FULL' || this.session.participantCount >= this.session.maxParticipants);
+  }
+
+  get eyebrow(): string {
+    const s = this.session;
+    if (!s) return '';
+    const kind = s.privateGame ? 'Jogo privado' : s.audience === 'COMMUNITY_ONLY' ? 'Jogo da comunidade' : 'Jogo público';
+    return kind;
+  }
+
+  get communityNames(): string {
+    return (this.context?.communities || []).map(c => c.name).join(', ');
+  }
+
+  get place(): string {
+    const s = this.session;
+    if (!s) return '';
+    return s.venue?.name || (s.canSeeExactAddress && s.address) || s.city || '';
+  }
+
+  get mapsUrl(): string | null {
+    const s = this.session;
+    if (!s) return null;
+    if (s.googleMapsUrl && /^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(s.googleMapsUrl)) {
+      return s.googleMapsUrl;
+    }
+    if (s.canSeeExactAddress && s.pinLatitude != null && s.pinLongitude != null) {
+      return 'https://www.google.com/maps/search/?api=1&query=' + s.pinLatitude + ',' + s.pinLongitude;
+    }
+    const text = [s.canSeeExactAddress ? s.address : null, s.venue?.name, s.city].filter(Boolean).join(', ');
+    return text ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(text) : null;
+  }
+
+  get hasTeams(): boolean {
+    return this.roster.some(p => p.team === 'A') && this.roster.some(p => p.team === 'B');
+  }
+
+  team(code: 'A' | 'B'): RosterPlayer[] { return this.roster.filter(p => p.team === code); }
+
+  get rosterCount(): number {
+    return this.session ? Math.max(this.session.participantCount, this.roster.length) : 0;
+  }
+
+  get statusKey(): string {
+    const s = this.session;
+    if (!s) return '';
+    if (s.status === 'CANCELLED') return 'Jogo cancelado';
+    if (s.status === 'COMPLETED') return 'Jogo terminado';
+    if (this.started) return 'Jogo a decorrer ou terminado';
+    return this.full ? 'Jogo completo' : 'Inscrições abertas';
+  }
+
+  initial(name: string): string { return (name || '?').trim().charAt(0).toUpperCase(); }
+}

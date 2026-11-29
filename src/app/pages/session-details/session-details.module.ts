@@ -10,13 +10,16 @@ import { RouterModule, Routes } from '@angular/router';
 
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { SessionDetailsComponent } from './session-details.component';
+import { SessionSummaryComponent } from './session-summary.component';
 import { ChatReactionsComponent } from '../../shared/chat-reactions/chat-reactions.component';
 import { SessionPaymentsPanelComponent } from './session-payments-panel.component';
 import { PreviousUnpaidWarningComponent } from './previous-unpaid-warning.component';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 
 const routes: Routes = [
-  { path: '', component: SessionDetailsComponent }
+  // "Ver detalhes" shows the game at a glance; everything that changes it is under "Gerir jogo".
+  { path: '', component: SessionSummaryComponent },
+  { path: 'gerir', component: SessionDetailsComponent }
 ];
 
 @NgModule({
