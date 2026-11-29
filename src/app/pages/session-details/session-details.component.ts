@@ -1721,6 +1721,12 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
         next: participants => {
           if (this.sessionId !== rosterSessionId || this.participantRosterRefreshPending) return;
           this.sessionParticipants = participants;
+          // Opened from "A minha semana" (Fazer equipas / Chat): scroll there once the page has content.
+          const fragment = this.route.snapshot.fragment;
+          if (fragment && /^session-[a-z-]+$/.test(fragment) && !this.fragmentScrolled) {
+            this.fragmentScrolled = true;
+            setTimeout(() => document.getElementById(fragment)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+          }
           // The initial session load runs before the participant roster.
           // Load private rating only after the API confirms actual attendance.
           if (this.canRatePostGame() && !this.ratingDismissed) {
@@ -2805,6 +2811,8 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     return this.session.maxParticipants > 0
       && this.session.participantCount >= this.session.maxParticipants;
   }
+
+  private fragmentScrolled = false;
 
   canGenerateTeams(): boolean {
     const sport = this.session?.sport;

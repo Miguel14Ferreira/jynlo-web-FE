@@ -317,6 +317,25 @@
                     {{ 'guestRsvp.confirmedAs' | t }} <strong>{{ guestConfirmedName }}</strong>
                   </p>
                 }
+                @if ((guestStep === 'approved' || guestStep === 'linked') && guestPayment(); as pay) {
+                  <section class="guest-payment" aria-labelledby="guest-payment-title">
+                    <h3 id="guest-payment-title">💶 {{ 'Pagamento' | t }}</h3>
+                    @if (pay.paid) {
+                      <p>✅ {{ 'O organizador já marcou o teu pagamento.' | t }}</p>
+                    } @else if (pay.method === 'MBWAY' && pay.mbwayPhone) {
+                      <p>{{ 'Paga {{amount}} por MB WAY para:' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
+                      <div class="guest-payment-row">
+                        <strong class="guest-payment-phone">{{ guestPhoneLabel(pay.mbwayPhone) }}</strong>
+                        <button type="button" class="jynlo-action jynlo-action--neutral" (click)="copyGuestPhone(pay.mbwayPhone)">
+                          {{ (guestPhoneCopied ? 'Copiado' : 'Copiar número') | t }}</button>
+                      </div>
+                    } @else if (pay.method === 'IN_PERSON') {
+                      <p>{{ 'Paga {{amount}} em mão, no dia do jogo.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
+                    } @else {
+                      <p>{{ 'Custa {{amount}}. O organizador ainda não indicou como se paga.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
+                    }
+                  </section>
+                }
                 @if (guestStep === 'approved' || guestStep === 'linked') {
                   @if (guestMeetingPoint && (details.status === 'OPEN' || details.status === 'FULL')) {
                     <section class="guest-private-meeting-point"

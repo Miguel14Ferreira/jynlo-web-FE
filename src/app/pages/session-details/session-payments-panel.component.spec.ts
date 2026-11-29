@@ -4,6 +4,9 @@ import { SessionPayments, SessionPaymentService } from '../../services/session-p
 import { SessionPaymentsPanelComponent } from './session-payments-panel.component';
 
 describe('SessionPaymentsPanelComponent', () => {
+  // The organiser list is collapsible; these tests look at it open.
+  beforeEach(() => localStorage.setItem('jynlo:payments-open', '1'));
+  afterEach(() => localStorage.removeItem('jynlo:payments-open'));
   const base: SessionPayments = { priceAmount: 4, organiser: false, method: 'MBWAY', mbwayPhone: '912345678', lastReminderAt: null,
     me: { claimedAt: null, confirmedAt: null }, confirmedCount: 1, playerCount: 3, players: [] };
 
@@ -147,4 +150,12 @@ describe('PreviousUnpaidWarningComponent', () => {
     expect((fixture.nativeElement as HTMLElement).textContent?.trim()).toBe('');
   });
 
+  it('starts closed for the organiser and opens on demand', () => {
+    localStorage.setItem('jynlo:payments-open', '0');
+    const fixture = TestBed.createComponent(SessionPaymentsPanelComponent);
+    expect(fixture.componentInstance.expanded).toBeFalse();
+    fixture.componentInstance.toggle();
+    expect(fixture.componentInstance.expanded).toBeTrue();
+    expect(localStorage.getItem('jynlo:payments-open')).toBe('1');
+  });
 });

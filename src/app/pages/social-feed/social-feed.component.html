@@ -15,45 +15,69 @@
            routerLink="/menu/my-sessions">{{ 'week.allMyGames' | t }} <span aria-hidden="true">↗</span></a>
       </div>
       <div class="week-hub-grid">
-        <article class="week-hub-card" [attr.aria-label]="'Os teus próximos jogos' | t">
-          <div class="week-card-heading"><span aria-hidden="true">▦</span><h3>{{ 'week.upcoming' | t }}</h3></div>
+        <article class="week-hub-card week-next-card" [attr.aria-label]="'Os teus próximos jogos' | t">
+          <p class="week-next-kicker">{{ 'O teu próximo jogo' | t }}</p>
           @if (myWeekGamesLoading) {
             <p class="week-muted" role="status">{{ 'week.loading' | t }}</p>
           } @else if (myWeekGamesError) {
             <p class="week-muted" role="alert">{{ 'week.unavailable' | t }}</p>
-          } @else if (myWeekGames.length === 0 && myWeekWaitlist.length === 0) {
+          } @else if (!nextGame && myWeekWaitlist.length === 0) {
             <p class="week-muted">{{ 'week.noUpcoming' | t }}</p>
             <a class="week-empty-action" routerLink="/menu/events">{{ 'Encontrar um jogo esta semana' | t }} →</a>
           } @else {
-            @for (session of myWeekGames; track session.id) {
-              <a class="week-item" [routerLink]="['/menu/events', session.id]">
-                <strong>{{ session.sport | sportName }} <span aria-hidden="true">↗</span></strong>
-                <span>{{ session.city }} · {{ session.gameDate | date:'dd/MM HH:mm' }}</span>
-                <small>{{ 'week.confirmed' | t }}</small>
-              </a>
-              @if (canPromoteWeekGame(session)) {
-                <a class="week-share-action jynlo-action jynlo-action--neutral jynlo-premium-btn jynlo-premium-btn--quiet jynlo-premium-btn--small"
-                   [routerLink]="['/menu/events', session.id]"
-                   [queryParams]="{ promote: '1' }">
-                  {{ 'week.promoteVacancies' | t:{
-                    count: session.maxParticipants - session.participantCount
-                  } }}
-                  <span aria-hidden="true">↗</span>
+            @if (nextGame; as game) {
+              <div class="week-next-head">
+                <a class="week-next-title" [routerLink]="['/menu/events', game.id]">
+                  <strong>{{ game.sport | sportName }}</strong>
+                  <span>{{ nextGameInfo?.id === game.id ? nextGameInfo!.place : game.city }}</span>
                 </a>
-              }
+                <div class="week-next-when">
+                  <strong>{{ nextGameWhenLabel(game).day }}</strong>
+                  <span>{{ nextGameWhenLabel(game).time }}</span>
+                </div>
+              </div>
+              <div class="week-next-tags">
+                <span class="week-tag" [class.week-tag--ok]="game.participantCount >= game.maxParticipants">{{ game.participantCount }}/{{ game.maxParticipants }}</span>
+                @if (nextGameInfo?.id === game.id && nextGameInfo!.organizer && nextGameInfo!.teamsReady !== null) {
+                  <span class="week-tag" [class.week-tag--warn]="!nextGameInfo!.teamsReady" [class.week-tag--ok]="nextGameInfo!.teamsReady">
+                    {{ (nextGameInfo!.teamsReady ? 'Equipas feitas' : 'Equipas por fazer') | t }}</span>
+                }
+                @if (game.priceAmount > 0) {
+                  <span class="week-tag">{{ game.priceAmount | number:'1.0-2' }} €@if (nextGameInfo?.id === game.id && nextGameInfo!.inPerson) { {{ 'em mão' | t }} }</span>
+                } @else {
+                  <span class="week-tag">{{ 'common.free' | t }}</span>
+                }
+                @if (nextGameInfo?.id === game.id && nextGameInfo!.organizer) {
+                  <span class="week-tag">{{ 'És o organizador' | t }}</span>
+                }
+              </div>
+              <div class="week-next-actions">
+                @if (nextGameInfo?.id === game.id && nextGameInfo!.organizer && nextGameInfo!.teamsReady === false && nextGameInfo!.full) {
+                  <a class="jynlo-action jynlo-action--primary" [routerLink]="['/menu/events', game.id]" fragment="session-participants">{{ 'Fazer equipas' | t }}</a>
+                } @else if (canPromoteWeekGame(game)) {
+                  <a class="jynlo-action jynlo-action--primary week-share-action" [routerLink]="['/menu/events', game.id]" [queryParams]="{ promote: '1' }">
+                    {{ 'week.promoteVacancies' | t:{ count: game.maxParticipants - game.participantCount } }}</a>
+                }
+                <a class="jynlo-action jynlo-action--neutral" [routerLink]="['/menu/events', game.id]" fragment="session-inline-chat">{{ 'Chat' | t }}</a>
+                <a class="jynlo-action jynlo-action--neutral" [routerLink]="['/menu/events', game.id]">{{ 'Abrir jogo' | t }}</a>
+              </div>
+            }
+            @for (session of laterGames; track session.id) {
+              <a class="week-later" [routerLink]="['/menu/events', session.id]">
+                <span>{{ 'Depois:' | t }} {{ session.sport | sportName }} · {{ session.city }}</span>
+                <span>{{ nextGameWhenLabel(session).day }} {{ session.gameDate | date:'HH:mm' }}</span>
+              </a>
             }
             @for (session of myWeekWaitlist; track session.id) {
-              <a class="week-item" [routerLink]="['/menu/events', session.id]">
-                <strong>{{ session.sport | sportName }} <span aria-hidden="true">↗</span></strong>
-                <span>{{ session.city }} · {{ session.gameDate | date:'dd/MM HH:mm' }}</span>
-                <small class="week-waitlist">{{ 'week.waitlist' | t }}</small>
+              <a class="week-later" [routerLink]="['/menu/events', session.id]">
+                <span>{{ session.sport | sportName }} · {{ session.city }}</span>
+                <span class="week-waitlist">{{ 'week.waitlist' | t }}</span>
               </a>
             }
           }
-          <a class="week-card-link" routerLink="/menu/my-sessions">{{ 'week.allMyGames' | t }} →</a>
         </article>
         <article class="week-hub-card" [attr.aria-label]="'Jogos a precisar de jogadores' | t">
-          <div class="week-card-heading"><span aria-hidden="true">✦</span><h3>{{ 'week.openSlots' | t }}</h3></div>
+          <p class="week-next-kicker">{{ 'Jogos com vagas perto de ti' | t }}</p>
           @if ((loadingSessions || myWeekGamesLoading) && myWeekOffers.length === 0) {
             <p class="week-muted" role="status">{{ 'week.loading' | t }}</p>
           } @else if ((sessionSearchError || myWeekGamesError) && myWeekOffers.length === 0) {
@@ -62,17 +86,18 @@
             <p class="week-muted">{{ 'Ainda ninguém abriu jogos para esta semana.' | t }}</p>
             <a class="week-empty-action" routerLink="/menu/createEvent">{{ 'Sê o primeiro: cria um jogo em 1 minuto' | t }} →</a>
           } @else {
-            @for (session of myWeekOffers; track session.id) {
-              <a class="week-item" [routerLink]="['/menu/events', session.id]"
-                 [queryParams]="{ join: '1' }">
-                <strong>{{ session.sport | sportName }} <span aria-hidden="true">↗</span></strong>
-                <span>{{ session.city }} · {{ session.gameDate | date:'dd/MM HH:mm' }}</span>
-                <small>{{ 'week.needs' | t }} {{ session.maxParticipants - session.participantCount }}
-                  {{ (session.maxParticipants - session.participantCount) === 1 ? ('week.player' | t) : ('week.players' | t) }}</small>
-              </a>
+            @for (session of weekOffersShown; track session.id) {
+              <div class="week-offer">
+                <a [routerLink]="['/menu/events', session.id]">
+                  <strong>{{ session.sport | sportName }} · {{ session.city }}</strong>
+                  <span>{{ nextGameWhenLabel(session).day }} {{ session.gameDate | date:'HH:mm' }} ·
+                    {{ (session.maxParticipants - session.participantCount) === 1 ? ('falta 1' | t) : (('faltam' | t) + ' ' + (session.maxParticipants - session.participantCount)) }}</span>
+                </a>
+                <a class="jynlo-action jynlo-action--neutral" [routerLink]="['/menu/events', session.id]" [queryParams]="{ join: '1' }">{{ 'Participar' | t }}</a>
+              </div>
             }
           }
-          <a class="week-card-link" routerLink="/menu/discover">{{ 'week.discover' | t }} →</a>
+          <a class="week-card-link" routerLink="/menu/discover">{{ 'Encontrar mais jogos' | t }} →</a>
         </article>
       </div>
     </section>

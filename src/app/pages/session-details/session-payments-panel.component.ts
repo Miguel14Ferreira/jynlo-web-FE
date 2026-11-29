@@ -23,11 +23,18 @@ selector: 'app-session-payments-panel',
           <span class="session-payments__count" role="status">
             {{ 'payments.confirmedCount' | t:{ done: data.confirmedCount, total: data.playerCount } }}
           </span>
+          @if (data.organiser) {
+            <!-- The organiser's list is long: open it when needed, closed otherwise. -->
+            <button type="button" class="session-payments__toggle" [attr.aria-expanded]="expanded"
+              aria-controls="session-payments-body" (click)="toggle()">{{ (expanded ? 'Esconder' : 'Mostrar') | t }}
+              <span aria-hidden="true">{{ expanded ? '▴' : '▾' }}</span></button>
+          }
         }
       </div>
 
       @if (loading && !data) {
         <p class="session-payments__muted">{{ 'payments.loading' | t }}</p>
+      } @else if (data && data.organiser && !expanded) {
       } @else if (data) {
         @if (data.organiser) {
           <div class="session-payments__setup" role="radiogroup" [attr.aria-label]="'payments.howLabel' | t">
@@ -154,6 +161,8 @@ selector: 'app-session-payments-panel',
   styles: [`
     .session-payments{display:grid;gap:.7rem;padding:1rem 1.1rem;border-radius:18px;border:1px solid rgba(63,216,180,.28);background:rgba(7,40,49,.55);margin:1rem 0}
     .session-payments__head{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+    .session-payments__head h2{margin-right:auto}
+    .session-payments__toggle{border:1px solid rgba(95,227,192,.35);background:transparent;color:inherit;border-radius:999px;padding:4px 12px;font-size:.8rem;cursor:pointer}
     .session-payments h2{margin:0;font-size:1.05rem}
     .session-payments__count{font-size:.85rem;font-weight:800;color:#6ff0d4}
     .session-payments__setup{display:grid;gap:.35rem}
@@ -175,6 +184,12 @@ selector: 'app-session-payments-panel',
   `]
 })
 export class SessionPaymentsPanelComponent implements OnChanges, OnDestroy {
+  /** Organiser view starts closed (remembered per browser); players always see how to pay. */
+  expanded = (() => { try { return localStorage.getItem('jynlo:payments-open') === '1'; } catch { return false; } })();
+  toggle(): void {
+    this.expanded = !this.expanded;
+    try { localStorage.setItem('jynlo:payments-open', this.expanded ? '1' : '0'); } catch { /* not remembered */ }
+  }
   @Input({ required: true }) sessionId!: number;
   @Input() priceAmount: number | null = null;
 

@@ -988,6 +988,38 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
       : null;
   }
 
+  /** How a confirmed guest pays (MB WAY number or in person), fetched with their private receipt. */
+  private guestPaymentData: { priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean } | null = null;
+  private guestPaymentFor = '';
+  guestPhoneCopied = false;
+  guestPayment(): { priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean } | null {
+    const receipt = this.guestReceipt;
+    if (receipt && this.sessionId && receipt !== this.guestPaymentFor) {
+      this.guestPaymentFor = receipt;
+      this.guestPaymentData = null;
+      this.http.post<{ priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean }>(
+        environment.apiUrl + '/api/sessions/' + this.sessionId + '/guest-requests/payment', { receipt })
+        .pipe(timeout(10000)).subscribe({
+          next: data => { if (this.guestPaymentFor === receipt) { this.guestPaymentData = data; } },
+          error: () => { /* No payment info: nothing to show. */ }
+        });
+    }
+    const data = this.guestPaymentData;
+    return data && Number(data.priceAmount) > 0 ? data : null;
+  }
+  guestAmount(value: number): string {
+    return (Number(value) || 0).toFixed(2).replace('.', ',').replace(',00', '') + ' €';
+  }
+  guestPhoneLabel(phone: string): string {
+    const digits = (phone || '').replace(/\D/g, '').replace(/^351/, '');
+    return digits.length === 9 ? digits.slice(0, 3) + ' ' + digits.slice(3, 6) + ' ' + digits.slice(6) : phone;
+  }
+  copyGuestPhone(phone: string): void {
+    const digits = (phone || '').replace(/\D/g, '').replace(/^351/, '');
+    void navigator.clipboard?.writeText(digits).then(() => { this.guestPhoneCopied = true; },
+      () => undefined);
+  }
+
   /** Manually open the installed app when Android HTTPS link verification is disabled.
    * Only on a phone or tablet: on a computer there is no app to open, so the button is hidden. */
   nativeAppUrl(): string | null {

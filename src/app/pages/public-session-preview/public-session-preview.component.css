@@ -515,3 +515,10 @@ h1 {
 .guest-team-player strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .guest-team-avatar{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.875rem;color:#b9d4d6;border:1px solid rgba(125,190,200,.45);background:#0e3a48}
 @media (max-width:560px){.guest-teams{grid-template-columns:1fr}}
+
+/* How a confirmed guest pays: MB WAY number with a copy button, or in person. */
+.guest-payment{margin-top:14px;padding:14px 16px;border-radius:14px;border:1px solid rgba(95,227,192,.3);background:rgba(95,227,192,.06)}
+.guest-payment h3{margin:0 0 6px;font-size:1rem}
+.guest-payment p{margin:0 0 8px}
+.guest-payment-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.guest-payment-phone{font-size:1.25rem;letter-spacing:.04em;color:#5fe3c0}

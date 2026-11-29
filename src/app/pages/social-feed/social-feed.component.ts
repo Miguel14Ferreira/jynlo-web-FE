@@ -21,6 +21,7 @@ import { CommunityGroup } from '../model/community-group';
 import { MySessionsResponse } from '../model/my-sessions-response';
 import { nextWeekGames, nextWeekWaitlist, weekOffers } from './my-sports-week';
 import { SessionService } from '../../services/session.service';
+import { nextGameWhen } from './next-game-label';
 import { SessionSummary } from '../model/session-summary';
 import { FeedItem, SocialComment } from '../model/feed-item';
 import { sessionCancellationNotice } from '../../shared/session-cancellation-notice';
@@ -41,7 +42,7 @@ export interface PostDestination { kind: 'community' | 'team'; id: number; name:
 @Component({
   selector: 'app-social-feed',
   templateUrl: './social-feed.component.html',
-  styleUrls: ['./social-feed.component.css', './social-feed-concept-one-refresh.css', './social-feed-neon-glass.css', './social-feed-action-polish.css', './feed-create-entry.css', './social-feed-visual-redesign.css'],
+  styleUrls: ['./social-feed.component.css', './social-feed-concept-one-refresh.css', './social-feed-neon-glass.css', './social-feed-action-polish.css', './feed-create-entry.css', './social-feed-visual-redesign.css', './week-hub-v2.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
@@ -986,6 +987,44 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
 
   // A minha semana: all entries come from existing, permission-checked APIs.
   myWeekGames: SessionSummary[] = [];
+  /** "O teu próximo jogo": the first game this week, with what still needs doing. */
+  nextGameInfo: { id: number; organizer: boolean; teamsReady: boolean | null; full: boolean;
+    priceAmount: number; inPerson: boolean; place: string } | null = null;
+  private nextGameInfoId: number | null = null;
+  get nextGame(): SessionSummary | null { return this.myWeekGames[0] ?? null; }
+  get laterGames(): SessionSummary[] { return this.myWeekGames.slice(1, 3); }
+  get weekOffersShown(): SessionSummary[] { return this.myWeekOffers.slice(0, 3); }
+  nextGameWhenLabel(game: SessionSummary): { day: string; time: string } {
+    let lang: 'pt' | 'en' = 'pt';
+    try { if (localStorage.getItem('d24-language') === 'en') lang = 'en'; } catch { /* default pt */ }
+    return nextGameWhen(game.gameDate, Date.now(), lang);
+  }
+  private loadNextGameInfo(): void {
+    const game = this.nextGame;
+    if (!game) { this.nextGameInfo = null; this.nextGameInfoId = null; return; }
+    if (this.nextGameInfoId === game.id) return;
+    this.nextGameInfoId = game.id;
+    const id = game.id;
+    const detail$ = this.sessionService.detail(id);
+    if (!detail$) return;
+    detail$.pipe(timeout(10_000), catchError(() => of(null)), takeUntil(this.destroyed)).subscribe(detail => {
+      if (!detail || this.nextGameInfoId !== id) return;
+      const organizer = !!detail.creatorUsername && !!this.currentUsername
+        && detail.creatorUsername.toLowerCase() === this.currentUsername.toLowerCase();
+      this.nextGameInfo = { id, organizer, teamsReady: null,
+        full: game.participantCount >= game.maxParticipants,
+        priceAmount: Number(game.priceAmount) || 0, inPerson: detail.paymentMethod === 'IN_PERSON',
+        place: detail.venue?.name || game.city };
+      if (!organizer) return;
+      const players$ = this.sessionService.participants?.(id);
+      if (!players$) return;
+      players$.pipe(timeout(10_000), catchError(() => of(null)), takeUntil(this.destroyed)).subscribe(players => {
+        if (!players || !this.nextGameInfo || this.nextGameInfo.id !== id) return;
+        this.nextGameInfo = { ...this.nextGameInfo,
+          teamsReady: players.some(p => p.teamCode === 'A' || p.teamCode === 'B') };
+      });
+    });
+  }
 
   // Only a session in the current user's created list may be promoted.
   // The detail view rechecks ownership and canSharePublicly from the backend.
@@ -1402,6 +1441,7 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
       }
       this.myWeekMine = mine;
       this.myWeekGames = nextWeekGames(mine);
+      this.loadNextGameInfo();
       this.myWeekWaitlist = nextWeekWaitlist(mine);
       this.refreshMyWeekOffers();
     });
