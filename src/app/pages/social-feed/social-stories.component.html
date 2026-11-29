@@ -67,6 +67,7 @@
                   <video [src]="filePreview" controls playsinline preload="metadata"></video>
                 } @else {
                   <img [src]="filePreview" [alt]="'stories.preview' | t">
+                  @if (storyFilterColor) { <span class="story-filter-tint" [style.background]="storyFilterColor" aria-hidden="true"></span> }
                 }
                 @if (storyShowTime) {
                   <span class="story-time-overlay">{{ storyEditorTime | date:'dd/MM/yyyy · HH:mm' }}</span>
@@ -136,6 +137,14 @@
             <label for="storyCaption">{{ 'stories.caption' | t }}</label>
             <textarea id="storyCaption" [(ngModel)]="caption" maxlength="180" rows="3"
               [disabled]="uploading" [placeholder]="'stories.captionHint' | t"></textarea>
+            @if (filePreview && !file?.type?.startsWith('video/')) {
+              <div class="story-filters" role="group" [attr.aria-label]="'Filtros' | t">
+                @for (f of storyFilters; track f.id) {
+                  <button type="button" [class.on]="storyFilter === f.id" [attr.aria-pressed]="storyFilter === f.id"
+                          [disabled]="uploading" (click)="storyFilter = f.id">{{ f.label | t }}</button>
+                }
+              </div>
+            }
             @if (filePreview) {
               <app-story-sticker-picker [stickers]="storyStickers" [disabled]="uploading"
                 (added)="storyStickers = [...storyStickers, $event]"></app-story-sticker-picker>

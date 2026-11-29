@@ -8,7 +8,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Host
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { catchError, distinctUntilChanged, EMPTY, finalize, map, of, Subject, Subscription, takeUntil, timeout, switchMap, timer } from 'rxjs';
+import { catchError, distinctUntilChanged, EMPTY, finalize, from, map, of, Subject, Subscription, takeUntil, timeout, switchMap, timer } from 'rxjs';
 
 import { environment } from 'src/environment/environment';
 import { TranslatePipe } from '../../i18n/translate.pipe';
@@ -117,6 +117,32 @@ export class SocialStoriesComponent implements OnInit, OnDestroy {
   storyAltText = '';
   storyStickers: StorySticker[] = [];
   readonly parseStickers = parseStickers;
+  /** Same simple colour filters as the app: a tinted layer flattened into the photo before upload. */
+  readonly storyFilters: Array<{ id: string; label: string; color: string | null }> = [
+    { id: 'none', label: 'Normal', color: null }, { id: 'warm', label: 'Quente', color: 'rgba(255,140,40,0.18)' },
+    { id: 'cool', label: 'Frio', color: 'rgba(40,120,255,0.18)' }, { id: 'night', label: 'Noite', color: 'rgba(10,20,60,0.35)' },
+    { id: 'faded', label: 'Desbotado', color: 'rgba(255,255,255,0.22)' }, { id: 'gold', label: 'Dourado', color: 'rgba(230,180,40,0.22)' }];
+  storyFilter = 'none';
+  get storyFilterColor(): string | null { return this.storyFilters.find(f => f.id === this.storyFilter)?.color ?? null; }
+
+  private async filteredFile(file: File): Promise<File> {
+    const tint = this.storyFilterColor;
+    if (!tint || !file.type.startsWith('image/') || typeof document === 'undefined') return file;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width; canvas.height = bitmap.height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return file;
+      ctx.drawImage(bitmap, 0, 0);
+      ctx.fillStyle = tint;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+      return blob ? new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+    } catch {
+      return file;
+    }
+  }
   stickerResults: StickerResults | null = null;
   answersIndex: number | null = null;
   stickerNotice = '';
@@ -852,7 +878,7 @@ export class SocialStoriesComponent implements OnInit, OnDestroy {
     this.uploading = true;
     this.error = '';
     this.publishError = '';
-    this.stories.publish(this.file, this.caption, group, {
+    (this.storyFilterColor ? from(this.filteredFile(this.file)) : of(this.file)).pipe(switchMap(upload => this.stories.publish(upload, this.caption, group, {
       textPosition: this.storyTextPosition,
       textScale: this.storyTextScale,
       textStyle: this.storyTextStyle,
@@ -868,7 +894,7 @@ export class SocialStoriesComponent implements OnInit, OnDestroy {
       locationLabel: this.storyLocation.trim(),
       taggedUsernames: this.storyTaggedProfiles.map(profile => profile.username).join(','),
       ...(this.storyStickers.length ? { stickers: this.storyStickers } : {})
-    }, teamId).pipe(
+    }, teamId))).pipe(
       timeout(90000),
       finalize(() => this.uploading = false),
       takeUntil(this.destroyed)
@@ -895,6 +921,7 @@ export class SocialStoriesComponent implements OnInit, OnDestroy {
         this.storyLocationVerified = false;
         this.storyTaggedProfiles = [];
         this.storyStickers = [];
+        this.storyFilter = 'none';
         this.storyTagOpen = false;
         this.communityId = '';
         this.composerOpen = false;

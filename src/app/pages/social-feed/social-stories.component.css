@@ -385,3 +385,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .story-answers header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .story-answers header button{border:0;background:none;color:#fff;font-size:1.4rem;cursor:pointer}
 .story-answers p{margin:8px 0}.story-answers small{opacity:.7}
+.story-filter-tint{position:absolute;inset:0;pointer-events:none;z-index:1}
+.story-filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.story-filters button{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid rgba(63,216,180,.35);background:transparent;color:inherit;font-weight:800;cursor:pointer}
+.story-filters button.on{background:#3DCDA5;border-color:#3DCDA5;color:#04211b}

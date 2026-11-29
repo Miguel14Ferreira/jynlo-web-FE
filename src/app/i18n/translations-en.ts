@@ -8931,4 +8931,10 @@ export const EN: Record<string, string> = {
   "Aumentar": "Bigger",
   "Rodar para a esquerda": "Rotate left",
   "Rodar para a direita": "Rotate right",
+  "Normal": "Normal",
+  "Quente": "Warm",
+  "Frio": "Cool",
+  "Noite": "Night",
+  "Desbotado": "Faded",
+  "Dourado": "Golden",
 };
