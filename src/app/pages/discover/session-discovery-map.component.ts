@@ -50,21 +50,29 @@ selector: 'app-session-discovery-map',
             <span aria-hidden="true">{{ pin.sessions.length > 1 ? pin.sessions.length : '●' }}</span>
           </button>
         }
+        @if (selectedGroup.length && selectedPin; as pin) {
+          <div class="jynlo-session-map-popup" [class.jynlo-session-map-popup--below]="pin.top < 190"
+            [style.left.px]="popupLeft(pin.left)" [style.top.px]="pin.top"
+            (pointerdown)="$event.stopPropagation()" (dblclick)="$event.stopPropagation()" (wheel)="$event.stopPropagation()"
+            role="dialog" [attr.aria-label]="selectedGroup.length === 1 ? ('Jogo selecionado' | t) : ('{{n}} jogos nesta zona' | t:{n: selectedGroup.length})">
+            <button type="button" class="jynlo-session-map-popup-close" (click)="closePopup()" [attr.aria-label]="'Fechar' | t">×</button>
+            @if (selectedGroup.length > 1) { <strong class="jynlo-session-map-popup-title">{{ '{{n}} jogos nesta zona' | t:{n: selectedGroup.length} }}</strong> }
+            <div class="jynlo-session-map-popup-list">
+              @for (session of selectedGroup; track session.id) {
+                <div class="jynlo-session-map-popup-item">
+                  <b>{{ session.sport }}</b>
+                  <small>{{ session.city }} · {{ session.gameDate | date:('dd/MM HH:mm' | t) }}</small>
+                  @if (session.maxParticipants) {
+                    <small>{{ session.participantCount }}/{{ session.maxParticipants }} · {{ session.priceAmount > 0 ? (session.priceAmount | number:'1.2-2') + ' €' : ('common.free' | t) }}</small>
+                  }
+                  <a [routerLink]="['/menu/events', session.id]">{{ 'Ver detalhes' | t }} →</a>
+                </div>
+              }
+            </div>
+          </div>
+        }
       </div>
       <p class="jynlo-session-map-caption">{{ '© OpenStreetMap contributors · Os marcadores indicam zonas aproximadas, não pontos de encontro exatos.' | t }}</p>
-      @if (selectedGroup.length) {
-        <div class="jynlo-session-map-group" aria-live="polite">
-          <strong>{{ selectedGroup.length === 1 ? ('Jogo selecionado' | t) : ('{{n}} jogos nesta zona' | t:{n: selectedGroup.length}) }}</strong>
-          <div class="jynlo-session-map-group-list">
-            @for (session of selectedGroup; track session.id) {
-              <a [routerLink]="['/menu/events', session.id]">
-                <span><b>{{ session.sport }}</b><small>{{ session.city }} · {{ session.gameDate | date:('dd/MM HH:mm' | t) }}</small></span>
-                <span aria-hidden="true">→</span>
-              </a>
-            }
-          </div>
-        </div>
-      }
       @if (pins.length === 0) {
         <p class="jynlo-session-map-empty">{{ 'Não há jogos com localização pública nesta área. Experimenta outra região ou consulta a lista.' | t }}</p>
       }
@@ -89,6 +97,15 @@ selector: 'app-session-discovery-map',
     .jynlo-session-map-pin--cluster{width:38px;height:38px;background:#17d5c7;font-weight:900;font-size:.9rem}
     .jynlo-session-map-pin:hover,.jynlo-session-map-pin:focus-visible{background:#fff;transform:translate(-50%,-100%) scale(1.18)}
     .jynlo-session-map-caption,.jynlo-session-map-empty{font-size:.76rem;color:#bad0d7;margin:0;line-height:1.5}
+    .jynlo-session-map-popup{position:absolute;z-index:4;width:240px;transform:translate(-50%,calc(-100% - 36px));padding:.7rem .8rem;border-radius:.8rem;border:1px solid #2e7080;background:#0b2a38;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:default;color:#f4fbfd}
+    .jynlo-session-map-popup--below{transform:translate(-50%,10px)}
+    .jynlo-session-map-popup-close{position:absolute;top:4px;right:6px;border:0;background:transparent;color:#bad0d7;font-size:1.1rem;cursor:pointer}
+    .jynlo-session-map-popup-title{display:block;font-size:.85rem;margin-bottom:.4rem;padding-right:1rem}
+    .jynlo-session-map-popup-list{display:grid;gap:.5rem;max-height:220px;overflow-y:auto}
+    .jynlo-session-map-popup-item{display:grid;gap:.15rem;padding-right:1rem}
+    .jynlo-session-map-popup-item+.jynlo-session-map-popup-item{border-top:1px solid #1f4c5c;padding-top:.5rem}
+    .jynlo-session-map-popup-item small{color:#abcbd0;font-size:.78rem}
+    .jynlo-session-map-popup-item a{margin-top:.3rem;justify-self:start;padding:.35rem .7rem;border-radius:999px;background:#2ce0c6;color:#053e3c;font-weight:800;font-size:.8rem;text-decoration:none}
     .jynlo-session-map-group{display:grid;gap:.65rem;padding:.8rem;border-radius:.8rem;border:1px solid #245669;background:rgba(12,42,56,.6)}
     .jynlo-session-map-group-list{display:grid;gap:.35rem;max-height:270px;overflow-y:auto}
     .jynlo-session-map-group-list a{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.6rem;color:#f4fbfd;border-radius:.6rem;text-decoration:none;background:rgba(255,255,255,.05)}
@@ -189,6 +206,18 @@ export class SessionDiscoveryMapComponent implements OnChanges, AfterViewInit {
       Math.ceil(Math.hypot(this.width / 2, this.height / 2) * kmPerPixel)));
     this.searchArea.emit({latitude, longitude, radiusKm});
   }
+
+  get selectedPin(): MapPin | null {
+    const id = this.selected?.id;
+    return id == null ? null : this.pins.find(pin => pin.sessions.some(s => s.id === id)) ?? null;
+  }
+
+  /** Keep the card inside the map horizontally. */
+  popupLeft(left: number): number {
+    return Math.max(128, Math.min(this.width - 128, left));
+  }
+
+  closePopup(): void { this.selected = null; this.selectedGroup = []; }
 
   select(session: SessionSummary): void { this.selected = session; this.selectedGroup = [session]; }
 
