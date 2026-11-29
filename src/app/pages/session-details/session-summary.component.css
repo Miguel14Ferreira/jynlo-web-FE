@@ -1,4 +1,4 @@
-:host { display: block; }
+:host { display: block; margin-top: 0 !important; }
 .game-summary { max-width: 1120px; margin: 0 auto; padding: 36px 16px 48px; color: #e8fcfa; }
 .game-summary__back { display: inline-flex; align-items: center; margin-bottom: 16px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(96, 176, 182, .45); background: rgba(10, 41, 55, .8); color: #e8fcfa; font-weight: 800; text-decoration: none; font-size: .88rem; position: relative; z-index: 1; }
 .game-summary__back:hover { border-color: #5fe3c0; }
