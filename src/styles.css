@@ -763,3 +763,11 @@ app-alterardados .email-locked-link { min-height: 36px; padding: 0 .2rem; border
 /* Edit profile grid: keep every field at the top of its row (a hint under one field must not stretch its neighbour). */
 app-alterardados .form-grid { align-items: start; }
 app-alterardados .form-grid > label { align-content: start; align-self: start; }
+
+/* Jynlo scrollbars: thin, teal on a dark transparent track, instead of the white system bar. */
+* { scrollbar-width: thin; scrollbar-color: #2ec4a6 rgba(4, 28, 38, .55); }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: rgba(4, 28, 38, .55); border-radius: 10px; }
+*::-webkit-scrollbar-thumb { background: #2ec4a6; border-radius: 10px; border: 2px solid rgba(4, 28, 38, .9); }
+*::-webkit-scrollbar-thumb:hover { background: #5af0cf; }
+*::-webkit-scrollbar-corner { background: transparent; }

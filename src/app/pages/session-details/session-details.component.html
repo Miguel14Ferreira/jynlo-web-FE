@@ -1165,6 +1165,9 @@
               <p>{{ 'sessionDetail.addressLocked' | t }}</p>
             }
               @if (canEditCapacity()) {
+                <app-session-address-visibility [sessionId]="session.id"></app-session-address-visibility>
+              }
+              @if (canEditCapacity()) {
                 <div class="session-maps-editor">
                   @if (!googleMapsEditorOpen) {
                     <button type="button" class="jynlo-action jynlo-action--neutral"
@@ -1877,7 +1880,9 @@
           }
 
 
-          @if (session.canSharePublicly === true && currentUsername) {
+          <!-- Memories only once the game has happened; those who did not play see them only when there are some. -->
+          @if (session.canSharePublicly === true && currentUsername && hasStarted()
+               && (session.joined || isCreator() || sessionMemories.length > 0)) {
             <section class="session-memories" aria-labelledby="session-memories-heading">
               @if (shareableOfficialScore) {
                 <div class="session-social-result" [attr.aria-label]="'Resultado oficial deste jogo' | t">
@@ -1901,15 +1906,13 @@
                   <p>{{ 'Fotografias, vídeos e histórias partilhadas pelos jogadores. Nada é publicado automaticamente.' | t }}</p>
                 </div>
                 <div class="session-memories-actions">
-                  @if (session.status === 'COMPLETED' && (session.joined || isCreator())) {
+                  @if (session.joined || isCreator()) {
                     <a class="jynlo-action jynlo-action--primary" routerLink="/menu/feed"
-                      [queryParams]="{momentSession:session.id}">{{ 'Partilhar um momento' | t }}</a>
+                      [queryParams]="{momentSession:session.id}">{{ 'Adicionar foto ou vídeo' | t }}</a>
                     @if (isCreator()) {
                       <a class="jynlo-action jynlo-action--neutral" routerLink="/menu/createEvent"
                         [queryParams]="repeatParams()">{{ 'session.playAgain' | t }}</a>
                     }
-                  } @else if (session.status !== 'COMPLETED') {
-                    <span class="session-memories-hint">{{ 'A partilha das recordações abre depois do jogo.' | t }}</span>
                   }
                 </div>
               </div>
@@ -1918,7 +1921,7 @@
               } @else if (sessionMemoriesError) {
                 <p role="alert" class="session-memories-hint">{{sessionMemoriesError}}</p>
               } @else if (sessionMemories.length === 0) {
-                <p class="session-memories-hint">{{ 'Ainda não há recordações. Podes partilhar a primeira fotografia ou história.' | t }}</p>
+                <p class="session-memories-hint">{{ 'Ainda não há recordações. Podes adicionar a primeira fotografia ou vídeo.' | t }}</p>
               } @else {
                 <div class="session-memories-grid">
                   @for (memory of sessionMemories; track memory.postId) {

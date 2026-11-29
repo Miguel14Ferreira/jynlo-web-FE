@@ -26,6 +26,11 @@ class SessionPaymentsPanelStubComponent {
   @NgInput() priceAmount: number | null = null;
 }
 
+@NgComponent({ selector: 'app-session-address-visibility', standalone: true, template: '' })
+class SessionAddressVisibilityStubComponent {
+  @NgInput() sessionId: number | null = null;
+}
+
 @NgComponent({ selector: 'app-session-court-booking', standalone: true, template: '' })
 class SessionCourtBookingStubComponent {
   @NgInput() sessionId: number | null = null;
@@ -227,7 +232,7 @@ describe('SessionDetailsComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SessionDetailsComponent],
-      imports: [SportNamePipe, ...TEST_IMPORTS, ChatReactionsStubComponent, SessionPaymentsPanelStubComponent, PreviousUnpaidWarningStubComponent, SessionCourtBookingStubComponent],
+      imports: [SportNamePipe, ...TEST_IMPORTS, ChatReactionsStubComponent, SessionPaymentsPanelStubComponent, PreviousUnpaidWarningStubComponent, SessionCourtBookingStubComponent, SessionAddressVisibilityStubComponent],
       providers: [
         ...TEST_PROVIDERS,
         { provide: ChatReadSyncService, useValue: readSync },
@@ -4754,11 +4759,14 @@ describe('SessionDetailsComponent', () => {
 
   it('only offers creating a post-game memory after the game to eligible players',()=>{
     (component as any).currentUsername='player-one';
-    component.session={...session,status:'OPEN',joined:true,canSharePublicly:true};
+    // Before the game there is nothing to add, so the block is not shown at all.
+    component.session={...session,status:'OPEN',joined:true,canSharePublicly:true,gameDate:new Date(Date.now()+86400000).toISOString()} as any;
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.session-memories')).not.toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('A partilha das recordações abre depois do jogo.');
-    expect(fixture.nativeElement.querySelector('.session-memories a.jynlo-action--primary')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.session-memories')).toBeNull();
+    // Once it has happened, players can add a photo or video.
+    component.session={...session,status:'OPEN',joined:true,canSharePublicly:true,gameDate:new Date(Date.now()-3600000).toISOString()} as any;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.session-memories a.jynlo-action--primary')?.textContent).toContain('Adicionar foto ou vídeo');
   });
 
   it('shares only verified public final scores and does not expose a private game',()=>{

@@ -5773,7 +5773,7 @@ const PT: Dictionary = {
   'sessionDetail.reducedPriority': 'Prioridade reduzida',
   'sessionDetail.joinRestricted': 'Entradas restringidas',
   'sessionDetail.location': 'Local',
-  'sessionDetail.addressLocked': 'A morada exata fica disponível depois de entrares no jogo.',
+  'sessionDetail.addressLocked': 'A morada exata aparece depois de te inscreveres.',
   'sessionDetail.waitlistText': 'Estás na lista de espera',
   'sessionDetail.position': 'na posição {{position}}',
   'sessionDetail.ownTitle': 'Este jogo é teu',
