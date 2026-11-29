@@ -6,6 +6,17 @@ import { CommunityService } from '../services/community.service';
 import { DirectCallClientService, DirectCallState } from '../services/direct-call-client.service';
 import { DirectCallOverlayComponent } from './direct-call-overlay.component';
 
+import { pipCornerFor } from './direct-call-overlay.component';
+
+describe('pipCornerFor', () => {
+  it('drops your camera in the nearest corner', () => {
+    expect(pipCornerFor(10, 10, 800, 600)).toBe('tl');
+    expect(pipCornerFor(790, 20, 800, 600)).toBe('tr');
+    expect(pipCornerFor(30, 590, 800, 600)).toBe('bl');
+    expect(pipCornerFor(700, 500, 800, 600)).toBe('br');
+  });
+});
+
 describe('Global incoming call popup', () => {
   let fixture: ComponentFixture<DirectCallOverlayComponent>;
   let state: BehaviorSubject<DirectCallState | null>;
@@ -707,6 +718,8 @@ describe('Global incoming call popup', () => {
     ]),audioTrackPublications:new Map(),isSpeaking:false,isMicrophoneEnabled:true};
     calls.room = {localParticipant:local,remoteParticipants:new Map([['remote',remote]])};
     state.next({...invitation('video'),phase:'active',startedAt:Date.now()});
+    // The volume mixer lives with the other call settings so it never covers the video.
+    fixture.componentInstance.settingsOpen = true;
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     const sliders = host.querySelectorAll('.connect-share-audio input[type="range"]');
@@ -730,6 +743,7 @@ describe('Global incoming call popup', () => {
       audioTrackPublications:new Map(), isSpeaking:false, isMicrophoneEnabled:true};
     calls.room = {localParticipant:local,remoteParticipants:new Map([['remote',remote]])};
     state.next({...invitation('voice'),phase:'active',startedAt:Date.now()});
+    fixture.componentInstance.settingsOpen = true;
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('.connect-presentation-stage')).toBeNull();
@@ -755,8 +769,9 @@ describe('Global incoming call popup', () => {
       const icon = action.querySelector('.call-action-icon') as SVGElement;
       expect(icon.getAttribute('viewBox')).toBe('0 0 24 24');
       expect(icon.getAttribute('aria-hidden')).toBe('true');
-      expect(getComputedStyle(icon).width).toBe('18px');
-      expect(getComputedStyle(icon).height).toBe('18px');
+      // Round call buttons: one icon size for every action.
+      expect(getComputedStyle(icon).width).toBe('22px');
+      expect(getComputedStyle(icon).height).toBe('22px');
       expect(getComputedStyle(action).alignItems).toBe('center');
       expect(getComputedStyle(action).justifyContent).toBe('center');
     }

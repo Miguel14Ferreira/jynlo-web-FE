@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, QueryList, ViewChildren, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, QueryList, ViewChildren, inject, ChangeDetectorRef } from '@angular/core';
 import { CALL_BACKGROUND_IMAGES } from './call-backgrounds';
 import { Router } from '@angular/router';
 import { CommunityService } from '../services/community.service';
@@ -18,6 +18,11 @@ import { DirectCallClientService } from '../services/direct-call-client.service'
  * Compact, responsive call surface with persistent call controls, a duration
  * clock, connection diagnostics and in-call media device recovery.
  */
+/** The corner nearest to where your camera was dropped. */
+export function pipCornerFor(x: number, y: number, width: number, height: number): 'tl' | 'tr' | 'bl' | 'br' {
+  return ((y < height / 2 ? 't' : 'b') + (x < width / 2 ? 'l' : 'r')) as 'tl' | 'tr' | 'bl' | 'br';
+}
+
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
 selector: 'app-direct-call-overlay',
@@ -82,14 +87,23 @@ selector: 'app-direct-call-overlay',
           </div>
         </section>
       } @else if (minimized && call.phase !== 'error') {
-        <div class="connect-mini" role="group" [attr.aria-label]="'calls.title' | t">
+        <div class="connect-mini" role="group" [attr.aria-label]="'calls.title' | t"
+          [class.connect-mini--video]="!!miniVideoPerson" [style.transform]="miniOffset">
           <!-- Subscribe to LiveKit track revisions even while minimized, so
                audio-only tiles receive new microphone/screen-audio tracks. -->
           <span class="call-refresh" aria-hidden="true">{{ calls.mediaChanged$ | async }}</span>
           <!-- Remote sound stays attached even while the full call view is minimized. -->
+          @if (miniVideoPerson; as shown) {
+            <div class="connect-mini-video" (pointerdown)="startMiniDrag($event)">
+              <app-call-participant-tile [participant]="shown" [label]="participantLabel(shown)" [avatarUrl]="profilePhoto(participantUsername(shown))"
+                [volume]="volumeFor(shown.identity)" [microphoneVolume]="volumeFor(shown.identity)"
+                [screenShareVolume]="screenVolumeFor(shown.identity)"
+                [audioOutputDeviceId]="(calls.selectedDevices$ | async)?.audiooutput"/>
+            </div>
+          }
           <div class="connect-mini-audio" aria-hidden="true">
             @for (person of participants; track person.identity) {
-              @if (person !== calls.room?.localParticipant) {
+              @if (person !== calls.room?.localParticipant && person !== miniVideoPerson) {
                 <app-call-participant-tile [participant]="person" [label]="participantLabel(person)" [avatarUrl]="profilePhoto(participantUsername(person))"
                   [audioOnly]="true" [volume]="volumeFor(person.identity)"
                   [microphoneVolume]="volumeFor(person.identity)"
@@ -100,7 +114,7 @@ selector: 'app-direct-call-overlay',
           </div>
           <div class="connect-mini-name"><span class="call-incoming-pulse"></span>
             <strong>{{ call.peer }}</strong>
-            <small>{{ (call.phase === 'connecting' ? 'calls.reconnecting' : (call.startedAt ? 'calls.connected' : 'calls.ringing')) | t }}</small>
+            <small>{{ call.startedAt && call.phase === 'active' ? (elapsed$ | async) : ((call.phase === 'connecting' ? 'calls.reconnecting' : (call.startedAt ? 'calls.connected' : 'calls.ringing')) | t) }}</small>
           </div>
           <button type="button" class="connect-mini-chat" (click)="openChat(call.peer)"
             [attr.aria-label]="'calls.openChatKeepCall' | t">{{ 'Chat' | t }}</button>
@@ -110,7 +124,9 @@ selector: 'app-direct-call-overlay',
         </div>
       } @else {
       <!-- With an image background the self-view is not mirrored, otherwise its text reads backwards. -->
-      <section class="call-backdrop" role="dialog" aria-modal="true"
+      <section #callBackdrop class="call-backdrop call-fullwin" role="dialog" aria-modal="true"
+          [class.call-hud-hidden]="hudHidden && call.phase === 'active' && videoActive && !showCallChat && !settingsOpen && !inviteOpen"
+          (mousemove)="wakeHud()" (click)="wakeHud()"
           [class.call-bg-image]="isImageBackground(calls.backgroundMode$ | async)"
           [attr.aria-label]="'calls.title' | t" (keydown.escape)="minimize()">
         <div class="call-panel" [class.call-panel--chat-open]="showCallChat" tabindex="-1">
@@ -120,8 +136,13 @@ selector: 'app-direct-call-overlay',
             <div class="connect-head-actions">
               <span class="call-kind">{{ (videoActive ? 'calls.video' : 'calls.voice') | t }}</span>
               @if (call.phase !== 'error') {
+                @if (fullscreenSupported) {
+                  <button type="button" class="connect-fullscreen" (click)="toggleFullscreen(callBackdrop)"
+                    [attr.aria-pressed]="isFullscreen" [attr.aria-label]="(isFullscreen ? 'Sair do ecrã inteiro' : 'Ecrã inteiro') | t"
+                    [title]="(isFullscreen ? 'Sair do ecrã inteiro' : 'Ecrã inteiro') | t">{{ isFullscreen ? '🗗' : '⛶' }}</button>
+                }
                 <button type="button" class="connect-minimize" (click)="minimize()"
-                  [attr.aria-label]="'calls.minimize' | t">−</button>
+                  [attr.aria-label]="'calls.minimize' | t" [title]="'calls.minimize' | t">−</button>
               }
             </div>
           </header>
@@ -192,6 +213,7 @@ selector: 'app-direct-call-overlay',
                 </div>
               }
               <div class="connect-participants" [class.connect-participants--video]="videoActive"
+                [class.connect-participants--duo]="isDuo"
                 [class.connect-participants--presenting]="showPresentation"
                 [class.connect-participants--camera-focus]="!showPresentation && !!focusedCamera"
                 [class.connect-participants--camera-zoom]="!showPresentation && cameraZoomed">
@@ -281,7 +303,10 @@ selector: 'app-direct-call-overlay',
                 } @else {
                   @for (person of participants; track person.identity) {
                     <div class="connect-camera-slot"
-                      [class.is-focused]="focusedCamera?.identity === person.identity">
+                      [class.is-focused]="focusedCamera?.identity === person.identity"
+                      [class.is-self-pip]="isDuo && person === calls.room?.localParticipant"
+                      [attr.data-corner]="isDuo && person === calls.room?.localParticipant ? pipCorner : null"
+                      (pointerdown)="isDuo && person === calls.room?.localParticipant && startPipDrag($event)">
                       <app-call-participant-tile [participant]="person"
                         [label]="participantLabel(person)" [avatarUrl]="profilePhoto(participantUsername(person))" [local]="person === calls.room?.localParticipant"
                         [volume]="volumeFor(person.identity)"
@@ -307,7 +332,7 @@ selector: 'app-direct-call-overlay',
                   }
                 }
               </div>
-              @if (participantCount > 1) {
+              @if (participantCount > 1 && settingsOpen) {
                   <div class="connect-share-audio" [attr.aria-label]="'calls.shareAudioMixer' | t">
                     @for (person of participants; track person.identity) {
                       @if (person !== calls.room?.localParticipant) {
@@ -391,7 +416,7 @@ selector: 'app-direct-call-overlay',
                   } @else {
                     <svg class="call-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9v3a3 3 0 0 0 5.2 2M15 9V5a3 3 0 0 0-5.3-1.9M5 10v2a7 7 0 0 0 12 4.9M19 10v2a7 7 0 0 1-.3 2M12 19v3m-4 0h8M3 3l18 18"/></svg>
                   }
-                  {{ (call.micEnabled ? 'calls.mute' : 'calls.unmute') | t }}
+                  <span class="call-btn-label">{{ (call.micEnabled ? 'calls.mute' : 'calls.unmute') | t }}</span>
                 </button>
                 <button type="button" [disabled]="calls.busyMedia$ | async"
                     (click)="toggleCamera(!call.cameraEnabled)"
@@ -401,14 +426,14 @@ selector: 'app-direct-call-overlay',
                     } @else {
                       <svg class="call-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3M3 3l18 18"/></svg>
                     }
-                    {{ (call.cameraEnabled ? 'calls.cameraOff' : 'calls.cameraOn') | t }}
+                    <span class="call-btn-label">{{ (call.cameraEnabled ? 'calls.cameraOff' : 'calls.cameraOn') | t }}</span>
                   </button>
                 @if (calls.canShareScreen) {
                   <button type="button" [disabled]="calls.busyMedia$ | async"
                     (click)="calls.setScreenShare(!calls.screenShareEnabled$.value)"
                     [attr.aria-pressed]="calls.screenShareEnabled$ | async">
                     <svg class="call-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8M12 16v5"/></svg>
-                    {{ ((calls.screenShareEnabled$ | async) ? 'calls.stopSharing' : 'calls.shareScreen') | t }}
+                    <span class="call-btn-label">{{ ((calls.screenShareEnabled$ | async) ? 'calls.stopSharing' : 'calls.shareScreen') | t }}</span>
                   </button>
                 }
                 @if (calls.screenShareFeedback$ | async; as screenFeedback) {
@@ -427,20 +452,20 @@ selector: 'app-direct-call-overlay',
                 @if (call.phase === 'active') {
                   <button type="button" class="connect-invite-button" [attr.aria-expanded]="inviteOpen"
                     (click)="toggleInvites()">
-                    <svg class="call-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> {{ 'calls.inviteMembers' | t }}
+                    <svg class="call-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> <span class="call-btn-label">{{ 'calls.inviteMembers' | t }}</span>
                   </button>
                 }
                 <button type="button" class="connect-chat-button"
                   (click)="toggleCallChat()" [attr.aria-expanded]="showCallChat"
                    [attr.aria-label]="(showCallChat?'calls.hideCallChat':'calls.showCallChat') | t">
-                  <svg class="call-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5Z"/></svg> {{ 'Chat' | t }}
+                  <svg class="call-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5Z"/></svg> <span class="call-btn-label">{{ 'Chat' | t }}</span>
                 </button>
                 <button type="button" class="call-settings-button"
                   [attr.aria-expanded]="settingsOpen" (click)="toggleSettings();inviteOpen=false">
-                  <svg class="call-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l-1.8 1.8a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21h-2.5v-1.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-1.8-1.8a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H5v-2.5h1.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l1.8-1.8a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V3h2.5v1.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l1.8 1.8a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1H21v2.5h-1.1a1.7 1.7 0 0 0-1.5 1Z"/></svg> {{ 'calls.settings' | t }}
+                  <svg class="call-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l-1.8 1.8a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21h-2.5v-1.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-1.8-1.8a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H5v-2.5h1.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l1.8-1.8a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V3h2.5v1.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l1.8 1.8a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1H21v2.5h-1.1a1.7 1.7 0 0 0-1.5 1Z"/></svg> <span class="call-btn-label">{{ 'calls.settings' | t }}</span>
                 </button>
                 <button type="button" class="call-decline" (click)="calls.end()">
-                  <svg class="call-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg> {{ 'calls.hangUp' | t }}
+                  <svg class="call-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg> <span class="call-btn-label">{{ 'calls.hangUp' | t }}</span>
                 </button>
               }
             </div>
@@ -649,6 +674,7 @@ selector: 'app-direct-call-overlay',
         </section>
       </ng-template>
   `,
+  styleUrls: ['./direct-call-fullwin.css'],
   styles: [`
     :host{display:contents}
     /* Persistent, route-independent, non-modal incoming invitation.
@@ -1299,6 +1325,78 @@ export class DirectCallOverlayComponent implements OnDestroy {
     if (Number.isFinite(value)) this.volumes[identity]=Math.max(0,Math.min(1,value/100));
   }
 
+  /** One other person on camera: their video fills the window and yours sits in a corner. */
+  get isDuo(): boolean {
+    return this.participantCount === 2 && this.videoActive && !this.showPresentation && !this.focusedCamera;
+  }
+  pipCorner: 'tl' | 'tr' | 'bl' | 'br' = 'br';
+  private readonly cdr = inject(ChangeDetectorRef);
+  /** Drag your own camera to another corner, like WhatsApp. */
+  startPipDrag(event: PointerEvent): void {
+    if (event.button !== 0) return;
+    const slot = event.currentTarget as HTMLElement | null;
+    const stage = slot?.parentElement;
+    if (!slot || !stage) return;
+    const startX = event.clientX, startY = event.clientY;
+    let moved = false;
+    const move = (e: PointerEvent) => {
+      const dx = e.clientX - startX, dy = e.clientY - startY;
+      if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+      if (moved) slot.style.transform = `translate(${dx}px, ${dy}px)`;
+    };
+    const up = (e: PointerEvent) => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      slot.style.transform = '';
+      if (!moved) return;
+      const box = stage.getBoundingClientRect();
+      this.pipCorner = pipCornerFor(e.clientX - box.left, e.clientY - box.top, box.width, box.height);
+      this.cdr.markForCheck();
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+  /** On video the buttons and the top bar step aside after a few seconds without the mouse moving. */
+  hudHidden = false;
+  private hudTimer: ReturnType<typeof setTimeout> | null = null;
+  wakeHud(): void {
+    this.hudHidden = false;
+    if (this.hudTimer) clearTimeout(this.hudTimer);
+    this.hudTimer = setTimeout(() => { this.hudHidden = true; this.cdr.markForCheck(); }, 4000);
+  }
+  readonly fullscreenSupported = typeof document !== 'undefined' && !!document.fullscreenEnabled;
+  isFullscreen = false;
+  @HostListener('document:fullscreenchange')
+  onFullscreenChange(): void { this.isFullscreen = !!document.fullscreenElement; this.cdr.markForCheck(); }
+  toggleFullscreen(target: HTMLElement): void {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    else void target.requestFullscreen?.().catch(() => undefined);
+  }
+  /** Minimised video call: the other person's camera in a small window you can drag around. */
+  get miniVideoPerson(): RemoteParticipant | null {
+    const room = this.calls.room;
+    if (!room) return null;
+    const remotes = [...room.remoteParticipants.values()];
+    return remotes.find(person => [...person.videoTrackPublications.values()]
+      .some(pub => pub.source === Track.Source.Camera && !!pub.track && !pub.isMuted)) ?? null;
+  }
+  miniOffset: string | null = null;
+  private miniX = 0;
+  private miniY = 0;
+  startMiniDrag(event: PointerEvent): void {
+    if (event.button !== 0) return;
+    const startX = event.clientX - this.miniX, startY = event.clientY - this.miniY;
+    const move = (e: PointerEvent) => {
+      this.miniX = Math.round(e.clientX - startX);
+      this.miniY = Math.round(e.clientY - startY);
+      this.miniOffset = `translate(${this.miniX}px, ${this.miniY}px)`;
+      this.cdr.markForCheck();
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+
   get participants(): (LocalParticipant | RemoteParticipant)[] {
     const room = this.calls.room;
     return room ? [room.localParticipant, ...room.remoteParticipants.values()] : [];
@@ -1519,6 +1617,7 @@ export class DirectCallOverlayComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.hudTimer) clearTimeout(this.hudTimer);
     this.mediaSubscription.unsubscribe();
     this.memberPhotoSubscription.unsubscribe();
     this.cameraLifecycleSubscription.unsubscribe();

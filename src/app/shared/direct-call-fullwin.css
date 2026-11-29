@@ -1,0 +1,109 @@
+/* Call in the whole window (WhatsApp/Meet style): video edge to edge, your camera in a corner,
+   round buttons over the video, the chat fixed on the right and a small floating window when minimised. */
+.call-backdrop.call-fullwin{padding:0;background:#020d12;backdrop-filter:none;place-items:stretch}
+.call-fullwin .call-panel,
+.call-fullwin .call-panel.call-panel--chat-open{position:relative;width:100% !important;height:100dvh !important;max-width:none;
+  max-height:none !important;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#020d12;
+  display:flex;flex-direction:column;overflow:hidden}
+
+/* Top: who you are talking to and the call time on the left, full screen and minimise on the right. */
+.call-fullwin .call-topline{position:absolute;top:0;left:0;right:0;z-index:4;margin:0;padding:16px 18px 46px;
+  justify-content:flex-end;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0));pointer-events:none}
+.call-fullwin .call-topline > *{pointer-events:auto}
+.call-fullwin .call-brand,.call-fullwin .call-kind{display:none}
+.call-fullwin .connect-head-actions{display:flex;gap:8px}
+.call-fullwin :is(.connect-minimize,.connect-fullscreen){width:42px;height:42px;border-radius:50%;border:0;
+  background:rgba(255,255,255,.16);color:#fff;font-size:1.15rem;cursor:pointer;display:grid;place-items:center}
+.call-fullwin :is(.connect-minimize,.connect-fullscreen):hover{background:rgba(255,255,255,.28)}
+.call-fullwin :is(.connect-minimize,.connect-fullscreen):focus-visible{outline:2px solid #a7fce2;outline-offset:2px}
+.call-fullwin .call-info{position:absolute;top:12px;left:18px;z-index:5;margin:0;min-height:0;justify-content:flex-start;gap:10px}
+.call-fullwin .call-info .call-peer-name{font-size:1.05rem}
+.call-fullwin .call-metrics{position:absolute;top:62px;left:18px;z-index:5;margin:0;justify-content:flex-start}
+
+/* The stage fills everything under the overlays. */
+.call-fullwin .connect-participants{flex:1;min-height:0;height:100%;padding:0;gap:4px;margin:0}
+.call-fullwin .connect-camera-slot{min-height:0}
+.call-fullwin .connect-waiting{flex:1;justify-content:center}
+.call-fullwin .connect-waiting .connect-wait-avatar{transform:scale(1.35);margin-bottom:22px}
+.call-fullwin .connect-waiting h3{font-size:1.5rem}
+.call-fullwin .connect-camera-health{position:absolute;top:110px;left:50%;transform:translateX(-50%);z-index:5}
+
+/* One other person on camera: they fill the window, you sit in a corner you can drag. */
+.call-fullwin .connect-participants--duo{display:block !important;position:relative}
+.call-fullwin .connect-participants--duo > .connect-camera-slot{position:absolute;inset:0;height:auto}
+.call-fullwin .connect-participants--duo > .connect-camera-slot.is-self-pip{inset:auto;z-index:3;width:clamp(150px,18vw,260px);
+  aspect-ratio:16/10;height:auto;border:2px solid #fff;border-radius:14px;overflow:hidden;cursor:grab;touch-action:none;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);transition:top .18s,bottom .18s,left .18s,right .18s}
+.call-fullwin .connect-participants--duo > .is-self-pip:active{cursor:grabbing;transition:none}
+.call-fullwin .is-self-pip[data-corner="tl"]{top:96px;left:18px}
+.call-fullwin .is-self-pip[data-corner="tr"]{top:96px;right:18px}
+.call-fullwin .is-self-pip[data-corner="bl"]{bottom:118px;left:18px}
+.call-fullwin .is-self-pip[data-corner="br"]{bottom:118px;right:18px}
+.call-fullwin .is-self-pip :is(.connect-camera-focus-hit,.connect-camera-maximize),
+.call-fullwin .connect-participants--duo .connect-camera-maximize{display:none}
+
+/* Round buttons in one floating bar at the bottom; the label appears on hover. */
+.call-fullwin .call-footer{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:46px 16px 22px;
+  background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.62))}
+.call-fullwin .call-feedback{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);z-index:5;
+  width:min(560px,calc(100% - 32px));text-align:center}
+.call-fullwin .call-buttons{gap:12px;padding:0;flex-wrap:wrap}
+.call-fullwin .call-buttons > button:not(.call-enable-sound){position:relative;width:54px;height:54px;min-width:0;padding:0;
+  border-radius:50%;border:0;background:rgba(255,255,255,.17);color:#fff}
+.call-fullwin .call-buttons > button:not(.call-enable-sound):hover{background:rgba(255,255,255,.3);filter:none}
+.call-fullwin .call-buttons .call-action-icon{width:22px;height:22px;min-width:22px;flex:0 0 22px}
+.call-fullwin .call-buttons > .call-off{background:#fff;color:#0b2530}
+.call-fullwin .call-buttons > .call-off:hover{background:#dff3f0}
+.call-fullwin .call-buttons > .call-decline{background:#e24b4a;color:#fff;width:62px}
+.call-fullwin .call-buttons > .call-decline:hover{background:#c93d3c}
+.call-fullwin .call-buttons > [aria-pressed="true"]:not(.call-off),
+.call-fullwin .call-buttons > [aria-expanded="true"]{background:#2ee6c5;color:#032126}
+.call-fullwin .call-buttons > .call-enable-sound{height:44px;border-radius:22px;padding:0 18px}
+.call-fullwin .call-btn-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.call-fullwin .call-buttons > button:is(:hover,:focus-visible) .call-btn-label{clip:auto;width:auto;height:auto;overflow:visible;
+  bottom:64px;left:50%;transform:translateX(-50%);padding:5px 9px;border-radius:7px;background:#0b2530;color:#eafff9;
+  font-size:.74rem;font-weight:700;pointer-events:none}
+.call-fullwin .connect-screen-share-tip{display:none}
+.call-fullwin .connect-screen-share-feedback{flex:1 1 100%;text-align:center;margin:0}
+.call-fullwin :is(.connect-invite-panel,.call-device-panel){position:absolute;bottom:96px;left:50%;transform:translateX(-50%);
+  width:min(520px,calc(100% - 24px));max-height:min(70dvh,620px);overflow:auto;z-index:6}
+
+/* The chat is fixed on the right; the video and the overlays make room for it. */
+.call-fullwin .call-panel.call-panel--chat-open{padding-right:360px !important}
+.call-fullwin .call-panel--chat-open :is(.call-topline,.call-footer){right:360px}
+.call-fullwin .call-panel--chat-open .call-feedback{left:calc((100% - 360px) / 2)}
+.call-fullwin .call-chat-dock{position:absolute;top:0;right:0;bottom:0;left:auto;width:360px;height:auto;z-index:6;margin:0;
+  border-radius:0;border:0;border-left:1px solid #1d4a55;background:#082a3c;padding:14px;box-sizing:border-box}
+
+/* Controls fade out after a few seconds on video; any mouse movement brings them back. */
+.call-fullwin :is(.call-topline,.call-info,.call-metrics,.call-footer){transition:opacity .3s ease}
+.call-fullwin.call-hud-hidden :is(.call-topline,.call-info,.call-metrics,.call-footer){opacity:0;pointer-events:none}
+.call-fullwin.call-hud-hidden{cursor:none}
+
+@media (max-width:720px){
+  .call-fullwin .call-panel.call-panel--chat-open{padding-right:0 !important}
+  .call-fullwin .call-panel--chat-open :is(.call-topline,.call-footer){right:0}
+  .call-fullwin .call-panel--chat-open .call-footer{display:none}
+  .call-fullwin .call-chat-dock{top:38%;left:0;width:auto;border-left:0;border-top:1px solid #1d4a55;border-radius:20px 20px 0 0}
+  .call-fullwin .call-buttons{gap:8px}
+  .call-fullwin .call-buttons > button:not(.call-enable-sound){width:48px;height:48px}
+  .call-fullwin .call-buttons > .call-decline{width:54px}
+  .call-fullwin .connect-participants--duo > .connect-camera-slot.is-self-pip{width:110px;aspect-ratio:3/4}
+  .call-fullwin .call-metrics{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .call-fullwin :is(.call-topline,.call-info,.call-metrics,.call-footer),
+  .call-fullwin .connect-participants--duo > .is-self-pip{transition:none}
+}
+
+/* Minimised video call: the other person's camera in a small window you can drag anywhere. */
+.connect-mini.connect-mini--video{top:auto;bottom:20px;right:20px;left:auto;width:300px;max-width:calc(100vw - 20px);
+  flex-wrap:wrap;gap:8px}
+.connect-mini--video .connect-mini-video{flex:1 1 100%;height:170px;border-radius:11px;overflow:hidden;cursor:grab;touch-action:none;background:#021017}
+.connect-mini--video .connect-mini-video:active{cursor:grabbing}
+.connect-mini--video .connect-mini-video app-call-participant-tile{display:block;width:100%;height:100%}
+.connect-mini--video .connect-mini-name{margin-right:auto}
+@media (max-width:640px){
+  .connect-mini.connect-mini--video{left:10px;right:10px;width:auto;bottom:max(76px,env(safe-area-inset-bottom))}
+}

@@ -9008,4 +9008,6 @@ export const EN: Record<string, string> = {
   "Comunidade privada com {{n}} membros. Os jogos e os membros ficam visíveis depois de aceitarem o teu pedido.": "Private community with {{n}} members. Games and members become visible once your request is accepted.",
   "{{n}} inscritos": "{{n}} signed up",
   "Entrou com": "Signed in with",
+  "Ecrã inteiro": "Full screen",
+  "Sair do ecrã inteiro": "Exit full screen",
 };
