@@ -28,7 +28,7 @@ export function suggestionReasonText(s: PeopleSuggestion): string {
     case 'PLAYED_TOGETHER':
       return n > 1 ? t('Jogaram juntos {{n}} vezes', { n }) : d ? t('Jogaram juntos a {{d}}', { d }) : t('Já jogaram juntos');
     case 'COMMUNITY':
-      return n > 1 ? t('Está em {{n}} comunidades contigo', { n }) : t('Também está na {{c}}', { c: d });
+      return n > 1 ? t('Está em {{n}} comunidades contigo', { n }) : t('Também está na comunidade {{c}}', { c: d });
     case 'MUTUAL_FRIEND':
       return n > 1 ? t('Amigo de @{{a}} e mais {{n}}', { a: d, n: n - 1 }) : t('Amigo de @{{a}}', { a: d });
     case 'FOLLOWED_BY':

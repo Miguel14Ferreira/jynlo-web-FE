@@ -8969,7 +8969,7 @@ export const EN: Record<string, string> = {
   "Jogaram juntos a {{d}}": "Played together on {{d}}",
   "Já jogaram juntos": "You have played together",
   "Está em {{n}} comunidades contigo": "In {{n}} communities with you",
-  "Também está na {{c}}": "Also in {{c}}",
+  "Também está na comunidade {{c}}": "Also in the {{c}} community",
   "Amigo de @{{a}} e mais {{n}}": "Friends with @{{a}} and {{n}} more",
   "Amigo de @{{a}}": "Friends with @{{a}}",
   "Joga {{s}} perto de ti": "Plays {{s}} near you",
