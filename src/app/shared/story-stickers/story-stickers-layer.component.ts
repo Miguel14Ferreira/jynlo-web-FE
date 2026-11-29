@@ -66,6 +66,12 @@ import { STICKER_COLORS, StickerResults, StorySticker, countdownLabel } from './
           }
         }
         @if (editable) {
+          <div class="sst-tools" (pointerdown)="$event.stopPropagation()">
+            <button type="button" (click)="adjust(si, { scale: -0.15 })" [attr.aria-label]="'Diminuir' | t">−</button>
+            <button type="button" (click)="adjust(si, { scale: 0.15 })" [attr.aria-label]="'Aumentar' | t">+</button>
+            <button type="button" (click)="adjust(si, { rotation: -15 })" [attr.aria-label]="'Rodar para a esquerda' | t">⟲</button>
+            <button type="button" (click)="adjust(si, { rotation: 15 })" [attr.aria-label]="'Rodar para a direita' | t">⟳</button>
+          </div>
           <button type="button" class="sst-remove" (pointerdown)="$event.stopPropagation()" (click)="remove.emit($index)"
                   [attr.aria-label]="'Remover autocolante' | t">×</button>
         }
@@ -89,6 +95,8 @@ import { STICKER_COLORS, StickerResults, StorySticker, countdownLabel } from './
     .sst-option--mine{outline:2px solid #3DCDA5}.sst-option--send{background:#3DCDA5;color:#04211b}
     .sst-fill{position:absolute;inset:0 auto 0 0;background:rgba(61,205,165,.35)}
     .sst-foot{color:#555}.sst-answer{width:100%;margin-top:6px;border-radius:10px;padding:6px 8px;color:#111;background:#fff;border:1px solid #ccc;resize:none}
+    .sst-tools{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);display:flex;gap:4px}
+    .sst-tools button{width:28px;height:28px;border-radius:50%;border:0;background:rgba(2,10,16,.8);color:#fff;font-weight:900;cursor:pointer}
     .sst-remove{position:absolute;top:-10px;right:-10px;width:24px;height:24px;border-radius:50%;border:0;background:#F2564B;color:#fff;font-weight:900;cursor:pointer}
   `]
 })
@@ -120,6 +128,15 @@ export class StoryStickersLayerComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void { this.timer = setInterval(() => this.now = Date.now(), 30000); }
   ngOnDestroy(): void { if (this.timer) clearInterval(this.timer); }
+
+  adjust(index: number, delta: { scale?: number; rotation?: number }): void {
+    this.stickers = this.stickers.map((s, i) => i !== index ? s : {
+      ...s,
+      scale: Math.min(3, Math.max(0.5, +((s.scale || 1) + (delta.scale || 0)).toFixed(2))),
+      rotation: Math.max(-180, Math.min(180, (s.rotation || 0) + (delta.rotation || 0)))
+    });
+    this.stickersChange.emit(this.stickers);
+  }
 
   countdown(s: StorySticker): string { return countdownLabel(s.endsAt, this.now); }
   color(s: StorySticker): string { return STICKER_COLORS[s.color || 'white'] || '#FFFFFF'; }

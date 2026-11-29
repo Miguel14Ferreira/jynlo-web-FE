@@ -8927,4 +8927,8 @@ export const EN: Record<string, string> = {
   "Respostas": "Answers",
   "Fechar respostas": "Close answers",
   "Ainda não há respostas.": "No answers yet.",
+  "Diminuir": "Smaller",
+  "Aumentar": "Bigger",
+  "Rodar para a esquerda": "Rotate left",
+  "Rodar para a direita": "Rotate right",
 };
