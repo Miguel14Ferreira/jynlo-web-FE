@@ -3,7 +3,9 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { appTranslate } from '../i18n/i18n.service';
 import {CommonModule} from '@angular/common';
 import {HttpErrorResponse} from '@angular/common/http';
-import { ChangeDetectionStrategy,Component,Input,OnChanges,OnDestroy,OnInit} from '@angular/core';
+import { ChangeDetectionStrategy,Component,ElementRef,Input,OnChanges,OnDestroy,OnInit,ViewChild} from '@angular/core';
+import { GiphyEmbedComponent } from '../pages/messages-center/giphy-embed.component';
+import { readGiphyText } from '../pages/messages-center/gif-picker.client';
 import {FormsModule} from '@angular/forms';
 import {Subscription,timeout} from 'rxjs';
 import {reportSlowSend} from './slow-send-report';
@@ -20,7 +22,7 @@ import {DirectChatMessage} from '../pages/model/direct-chat';
   changeDetection: ChangeDetectionStrategy.Eager,
 selector:'app-direct-call-chat-panel',
  standalone:true,
- imports:[TranslatePipe, CommonModule,FormsModule,EmojiQuickComponent],
+ imports:[TranslatePipe, CommonModule,FormsModule,EmojiQuickComponent,GiphyEmbedComponent],
  template:`
   <section class="jynlo-call-chat" [attr.aria-label]="'Chat da chamada' | t">
    <header class="call-chat-head">
@@ -32,7 +34,7 @@ selector:'app-direct-call-chat-panel',
    </header>
    @if (loading) { <p class="call-chat-loading" role="status">{{ 'A abrir mensagens…' | t }}</p> }
    @if (syncWarning) { <p class="call-chat-warning" role="status">{{syncWarning}}</p> }
-   <div class="call-chat-history" role="log" [attr.aria-label]="'Mensagens durante a chamada' | t" aria-live="polite">
+   <div #history class="call-chat-history" role="log" [attr.aria-label]="'Mensagens durante a chamada' | t" aria-live="polite">
     @if (!loading && !messages.length) { <p class="call-chat-empty">{{ 'Ainda não há mensagens. Inicia a conversa!' | t }}</p> }
     @for (message of messages; track message.id) {
      <article class="call-chat-bubble" [class.is-mine]="isMine(message)">
@@ -43,10 +45,18 @@ selector:'app-direct-call-chat-panel',
       @if (message.deletedAt) {
        <p>{{ 'Mensagem removida' | t }}</p>
       } @else {
-       @if (message.text) { <p>@for (seg of linkParts(message.text); track $index) {@if (seg.url) {<a class="call-chat-link" [href]="seg.url" target="_blank" rel="noopener noreferrer">{{seg.text}}</a>} @else {{{seg.text}}}}</p> }
+       @if (gifOf(message.text); as giphy) {
+        <app-giphy-embed [id]="giphy.id" [pageUrl]="giphy.pageUrl" [caption]="giphy.caption" [creator]="giphy.creator"></app-giphy-embed>
+       } @else if (message.text && !isOnlyFileName(message)) { <p>@for (seg of linkParts(message.text); track $index) {@if (seg.url) {<a class="call-chat-link" [href]="seg.url" target="_blank" rel="noopener noreferrer">{{seg.text}}</a>} @else {{{seg.text}}}}</p> }
        @if (message.id; as messageId) {
         @for (attachment of messageAttachments(message); track attachment.index) {
-         @if (isImage(attachment.mimeType)) {
+         @if (isAudio(attachment.mimeType)) {
+          @if (attachmentUrl(messageId,attachment.index); as url) {
+           <audio class="call-chat-audio" controls preload="metadata" [src]="url" [attr.aria-label]="'Mensagem de voz' | t"></audio>
+          } @else {
+           <span class="call-chat-attachment-state">{{attachmentFailed(messageId,attachment.index)?('Áudio indisponível' | t):('A carregar áudio…' | t)}}</span>
+          }
+         } @else if (isImage(attachment.mimeType)) {
           @if (attachmentUrl(messageId,attachment.index); as url) {
            <a [href]="url" target="_blank" rel="noopener" [attr.aria-label]="('Abrir imagem {{filename}}' | t:{filename: attachment.filename})">
             <img class="call-chat-image" [src]="url" [alt]="attachment.filename" loading="lazy">
@@ -87,6 +97,7 @@ selector:'app-direct-call-chat-panel',
   </section>
  `,
  styles:[`
+  .call-chat-audio{width:100%;max-width:240px;height:36px}
   .call-chat-link{color:#a7f3e4;text-decoration:underline;word-break:break-all}
   .call-chat-bubble.is-pending{opacity:.7}
   :host{display:flex;min-height:0;min-width:0}
@@ -124,6 +135,20 @@ selector:'app-direct-call-chat-panel',
  `]
 })
 export class DirectCallChatPanelComponent implements OnInit,OnChanges,OnDestroy {
+ @ViewChild('history') history?:ElementRef<HTMLElement>;
+ /** Open at the latest message, and follow new ones unless the person scrolled up to read. */
+ private lastSeenId=0;private stickToBottom=true;
+ private scrollToLatest(force:boolean):void{
+  const el=this.history?.nativeElement;if(!el)return;
+  const last=this.messages.length?this.messages[this.messages.length-1].id||0:0;
+  const nearBottom=el.scrollHeight-el.scrollTop-el.clientHeight<80;
+  if(!force&&last===this.lastSeenId)return;
+  this.stickToBottom=force||nearBottom||this.stickToBottom&&this.lastSeenId===0;
+  this.lastSeenId=last;
+  if(!this.stickToBottom)return;
+  const go=()=>{el.scrollTop=el.scrollHeight;};
+  requestAnimationFrame(()=>{go();setTimeout(go,250);});
+ }
  @Input() peer='';
  messages:DirectChatMessage[]=[];
  draft='';
@@ -202,6 +227,7 @@ export class DirectCallChatPanelComponent implements OnInit,OnChanges,OnDestroy 
     this.messages=[...messages.values()].sort((a,b)=>(a.id||0)-(b.id||0)).slice(-60);
     this.syncAttachments();
     this.syncWarning='';
+    this.scrollToLatest(!silent);
    },
    error:(e:unknown)=>{
     if(version!==this.generation||this.peer!==peer)return;
@@ -221,6 +247,14 @@ export class DirectCallChatPanelComponent implements OnInit,OnChanges,OnDestroy 
  }
  private mediaKey(messageId:number,index:number):string { return messageId+':'+index; }
  isImage(mime:string|null|undefined):boolean { return !!mime && mime.toLowerCase().startsWith('image/'); }
+ isAudio(mime:string|null|undefined):boolean { return !!mime && mime.toLowerCase().startsWith('audio/'); }
+ /** A GIF is sent as a small JSON payload: show the GIF, never the raw text. */
+ gifOf(text:string|null|undefined){ return readGiphyText(text); }
+ /** Voice notes and files carry their own file name as text: don't show it twice. */
+ isOnlyFileName(message:DirectChatMessage):boolean {
+  const text=message.text?.trim();
+  return !!text && this.messageAttachments(message).some(file=>file.filename===text);
+ }
  messageAttachments(message:DirectChatMessage):{index:number;filename:string;mimeType:string;size:number}[] {
   if(message.deletedAt||!message.id)return [];
   if(message.attachments?.length)return message.attachments.filter(a=>Number.isSafeInteger(a.index)&&a.index>=0);
@@ -249,12 +283,12 @@ export class DirectCallChatPanelComponent implements OnInit,OnChanges,OnDestroy 
    for(const file of this.messageAttachments(message)){
     const key=this.mediaKey(message.id,file.index);
     keep.add(key);
-    if(!this.isImage(file.mimeType)||this.mediaUrls.has(key)||this.mediaFailures.has(key)||this.mediaRequests.has(key))continue;
+    if(!(this.isImage(file.mimeType)||this.isAudio(file.mimeType))||this.mediaUrls.has(key)||this.mediaFailures.has(key)||this.mediaRequests.has(key))continue;
     const peer=this.peer,epoch=this.mediaEpoch;
     const request=this.chat.downloadAttachmentAt(peer,message.id,file.index).subscribe({
      next:blob=>{
       if(epoch!==this.mediaEpoch||this.peer!==peer)return;
-      if(!blob.type.startsWith('image/')){this.mediaFailures.add(key);return;}
+      if(!(blob.type.startsWith('image/')||blob.type.startsWith('audio/')||blob.type==='video/webm')){this.mediaFailures.add(key);return;}
       const url=URL.createObjectURL(blob);
       if(epoch!==this.mediaEpoch||this.peer!==peer){URL.revokeObjectURL(url);return;}
       this.mediaUrls.set(key,url);

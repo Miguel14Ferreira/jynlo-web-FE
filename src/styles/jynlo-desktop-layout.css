@@ -128,7 +128,8 @@
   }
   body .discover-page .session-results--split .session-results__map { position: sticky; top: 84px; }
   body .discover-page .session-results--split .session-results__list .result-list { grid-template-columns: 1fr !important; }
-  body .sessions-page .ev-layout--wide .session-list { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important; }
+  /* Games are full-width rows (see events-rows.css): one per line. */
+  body .sessions-page .ev-layout--wide .session-list { grid-template-columns: minmax(0, 1fr) !important; }
 }
 @media (min-width: 1100px) {
   body .jynlo-c1 .page-header h1 { max-width: none !important; }
