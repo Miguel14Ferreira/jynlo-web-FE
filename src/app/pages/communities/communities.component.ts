@@ -3681,9 +3681,11 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
   get activeCommunitySessions(): SessionSummary[] {
     return this.communitySessions.filter(session => !this.isPastCommunitySession(session));
   }
-  /** Played games with a recorded result (or, for members, any played game): folded under "Jogos anteriores". */
+  /** Played games folded under "Jogos anteriores". Games with a recorded result are not listed at all: they are in
+   *  "Jornadas" below. */
   get pastCommunitySessions(): SessionSummary[] {
-    return this.communitySessions.filter(session => this.isPastCommunitySession(session));
+    return this.communitySessions.filter(session => this.isPastCommunitySession(session)
+      && !this.recordedCommunitySessionIds.has(session.id));
   }
   private isPastCommunitySession(session: SessionSummary): boolean {
     if (!this.communitySessionEnded(session)) return false;
