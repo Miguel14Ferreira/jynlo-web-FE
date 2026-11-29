@@ -14,9 +14,8 @@ export interface CourtBooking {
 }
 
 /**
- * "Reservar campo": the organiser opens the club's booking page, books there and
- * marks the court as booked; players see whether the court is guaranteed.
- * Jynlo only links out — it never books or charges.
+ * "Campo": one tick for the organiser ("Já está reservado"); players see whether the
+ * court is guaranteed. How it was booked (phone, club site, Jynlo) is not asked here.
  */
 @Component({
   selector: 'app-session-court-booking',
@@ -26,56 +25,34 @@ export interface CourtBooking {
   template: `
     @if (data; as booking) { @if (!past || booking.booked) {
       <section class="court-booking" [class.is-booked]="booking.booked" aria-labelledby="court-booking-title">
-        <div class="court-booking__head">
-          <h2 id="court-booking-title">{{ 'Campo' | t }}</h2>
-          <span class="court-booking__state">{{ (booking.booked ? '✓ Campo reservado' : 'Campo por reservar') | t }}</span>
-        </div>
+        <h2 id="court-booking-title">{{ 'Campo' | t }}</h2>
         @if (booking.editable && !past) {
-          <p class="court-booking__hint">{{ 'Reserva no site do clube e depois marca aqui. Os jogadores veem que o campo está garantido.' | t }}</p>
-          <label class="court-booking__field">
-            <span>{{ 'Link de reserva do clube' | t }}</span>
-            <input type="url" inputmode="url" maxlength="500" [placeholder]="'Ex.: página do clube no Playtomic ou site do clube' | t"
-              [(ngModel)]="draftUrl" [disabled]="saving">
+          <label class="court-booking__check">
+            <input type="checkbox" [checked]="booking.booked" [disabled]="saving" (change)="save(!booking.booked)">
+            <span>{{ 'Já está reservado' | t }}</span>
           </label>
-          <div class="court-booking__actions">
-            @if (jynloBookable && !booking.booked) {
-              <a class="jynlo-action jynlo-action--primary" [routerLink]="['/menu/venues', venueId]" [queryParams]="{ session: sessionId }">
-                ✓ {{ 'Reservar na Jynlo' | t }}</a>
-            }
-            @if (openUrl; as url) {
-              <a class="jynlo-action jynlo-action--primary" [href]="url" target="_blank" rel="noopener noreferrer">{{ 'Reservar campo' | t }} ↗</a>
-            }
-            <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="saving"
-              (click)="save(!booking.booked)">
-              {{ (booking.booked ? 'Desmarcar reserva' : 'Já reservei o campo') | t }}
-            </button>
-            @if (draftUrl.trim() !== (booking.bookingUrl || '')) {
-              <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="saving" (click)="save(booking.booked)">
-                {{ 'Guardar link' | t }}
-              </button>
-            }
-          </div>
-        } @else if (!booking.booked) {
-          <p class="court-booking__hint">{{ 'O organizador ainda vai reservar o campo.' | t }}</p>
+          @if (jynloBookable && !booking.booked) {
+            <a class="court-booking__link" [routerLink]="['/menu/venues', venueId]" [queryParams]="{ session: sessionId }">
+              {{ 'Reservar na Jynlo' | t }} →</a>
+          }
+        } @else {
+          <span class="court-booking__state">{{ (booking.booked ? '✓ Campo reservado' : 'O organizador ainda vai reservar o campo.') | t }}</span>
         }
         @if (error) { <small role="alert">{{ error }}</small> }
       </section>
     } }
   `,
   styles: [`
-    .court-booking { display:grid; gap:.6rem; margin:.75rem 0; padding:1rem; border-radius:16px;
-      border:1px solid rgba(96,176,182,.3); background:rgba(10,41,55,.65); }
+    .court-booking { display:flex; align-items:center; gap:.5rem 1rem; flex-wrap:wrap; margin:.75rem 0; padding:.7rem 1rem;
+      border-radius:14px; border:1px solid rgba(96,176,182,.3); background:rgba(10,41,55,.65); }
     .court-booking.is-booked { border-color:rgba(94,230,200,.55); }
-    .court-booking__head { display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap; }
-    .court-booking__head h2 { margin:0; font-size:1.05rem; }
-    .court-booking__state { font-weight:800; font-size:.85rem; color:#fcd34d; }
-    .court-booking.is-booked .court-booking__state { color:#7ae5c5; }
-    .court-booking__hint { margin:0; color:#b9d4d6; font-size:.88rem; }
-    .court-booking__field { display:grid; gap:.3rem; font-size:.82rem; font-weight:700; color:#bfe9df; }
-    .court-booking__field input { min-height:42px; padding:0 .8rem; border-radius:10px; border:1px solid rgba(63,216,180,.35);
-      background:#0a3340; color:#effffb; font:inherit; font-weight:500; }
-    .court-booking__actions { display:flex; flex-wrap:wrap; gap:.5rem; }
-    small[role=alert] { color:#ffb4b4; }
+    .court-booking h2 { margin:0; font-size:1rem; }
+    .court-booking__check { display:inline-flex; align-items:center; gap:.45rem; font-weight:700; cursor:pointer; }
+    .court-booking__check input { width:18px; height:18px; accent-color:#2ce0c6; }
+    .court-booking__state { font-size:.88rem; color:#b9d4d6; }
+    .court-booking.is-booked .court-booking__state { color:#7ae5c5; font-weight:800; }
+    .court-booking__link { margin-left:auto; color:#5fe3c0; font-weight:700; font-size:.85rem; }
+    small[role=alert] { color:#ffb4b4; width:100%; }
   `]
 })
 export class SessionCourtBookingComponent implements OnChanges {
@@ -124,7 +101,7 @@ export class SessionCourtBookingComponent implements OnChanges {
     if (!this.sessionId || this.saving) return;
     this.saving = true;
     this.error = '';
-    this.http.put<CourtBooking>(this.url(), { bookingUrl: this.draftUrl.trim() || null, booked })
+    this.http.put<CourtBooking>(this.url(), { bookingUrl: this.data?.bookingUrl ?? null, booked })
       .pipe(timeout(10000), finalize(() => { this.saving = false; this.cdr.markForCheck(); }))
       .subscribe({
         next: data => this.apply(data),

@@ -9100,4 +9100,5 @@ export const EN: Record<string, string> = {
   "Paga {{amount}} em mão, no dia do jogo.": "Pay {{amount}} in person on the day of the game.",
   "Custa {{amount}}. O organizador ainda não indicou como se paga.": "It costs {{amount}}. The organiser hasn't said how to pay yet.",
   "Mostrar": "Show",
+  "Já está reservado": "Already booked",
 };
