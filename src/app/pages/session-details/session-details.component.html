@@ -1763,6 +1763,25 @@
                   </div>
                 }
               }
+              @if (waitlistEntries.length) {
+                <div class="session-waitlist" aria-labelledby="session-waitlist-title">
+                  <h3 id="session-waitlist-title">⏳ {{ 'Lista de espera' | t }} <span>{{ waitlistEntries.length }}</span></h3>
+                  <p>{{ 'Se alguém sair, a vaga passa automaticamente para o primeiro da lista.' | t }}</p>
+                  <ol>
+                    @for (entry of waitlistEntries; track entry.position) {
+                      <li>
+                        <span class="session-waitlist__pos">{{ entry.position }}</span>
+                        @if (entry.username) {
+                          <a [routerLink]="['/menu/profiles', entry.username]">{{ '@' + entry.username }}</a>
+                        } @else {
+                          <strong>{{ entry.name }}</strong>
+                          <span class="session-player-card__badge">{{ 'guestAdmin.guestBadge' | t }}</span>
+                        }
+                      </li>
+                    }
+                  </ol>
+                </div>
+              }
             </section>
           }
 

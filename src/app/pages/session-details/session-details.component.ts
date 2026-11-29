@@ -2982,6 +2982,17 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     }));
   }
 
+  waitlistEntries: {position:number;name:string;username:string|null;guest:boolean}[] = [];
+  loadWaitlist(): void {
+    const id = this.sessionId;
+    if (!id || typeof this.sessionService.waitlist !== 'function'
+        || !(this.session?.joined || this.isCreator() || this.session?.waitlisted)) { this.waitlistEntries = []; return; }
+    this.sessionService.waitlist(id)?.pipe(timeout(10000)).subscribe({
+      next: rows => { if (this.sessionId === id) this.waitlistEntries = Array.isArray(rows) ? rows : []; },
+      error: () => { if (this.sessionId === id) this.waitlistEntries = []; }
+    });
+  }
+
   visiblePlayerCount(): number {
     return this.sessionParticipants.length + this.confirmedGuestParticipants().length;
   }
@@ -2990,6 +3001,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     this.loadSessionParticipants(silent);
     if (this.isCreator()) this.loadGuestRequests(silent);
     else this.loadMemberConfirmedGuests(silent);
+    this.loadWaitlist();
     // The confirmed count in the detail header also includes external people.
     this.loadSession(false);
   }
@@ -3784,6 +3796,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
             // minimal approved-guest display roster from a separately guarded API.
             this.loadSessionParticipants(!showPageLoader);
             if (session.joined && !this.isCreator()) this.loadMemberConfirmedGuests(!showPageLoader);
+            this.loadWaitlist();
           } else {
             this.memberConfirmedGuests=[];
             this.memberConfirmedGuestsError='';

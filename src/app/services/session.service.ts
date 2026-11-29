@@ -167,6 +167,11 @@ export class SessionService {
     return this.http.get<SessionConfirmedGuest[]>(this.baseUrl+'/'+id+'/guest-confirmed-guests');
   }
 
+  /** Waiting list in promotion order (registered players first, then invitation guests). */
+  waitlist(id:number): Observable<{position:number;name:string;username:string|null;guest:boolean}[]> {
+    return this.http.get<{position:number;name:string;username:string|null;guest:boolean}[]>(this.baseUrl+'/'+id+'/waitlist');
+  }
+
   guestRequests(id:number): Observable<SessionGuestRequest[]> {
     return this.http.get<SessionGuestRequest[]>(this.baseUrl+'/'+id+'/guest-requests');
   }

@@ -52,14 +52,11 @@
                 }
               </div>
               <div class="week-next-actions">
-                @if (nextGameInfo?.id === game.id && nextGameInfo!.organizer && nextGameInfo!.teamsReady === false && nextGameInfo!.full) {
-                  <a class="jynlo-action jynlo-action--primary" [routerLink]="['/menu/events', game.id]" fragment="session-participants">{{ 'Fazer equipas' | t }}</a>
-                } @else if (canPromoteWeekGame(game)) {
-                  <a class="jynlo-action jynlo-action--primary week-share-action" [routerLink]="['/menu/events', game.id]" [queryParams]="{ promote: '1' }">
+                <a class="jynlo-action jynlo-action--primary" [routerLink]="['/menu/events', game.id]">{{ 'Ver detalhes' | t }}</a>
+                @if (canPromoteWeekGame(game)) {
+                  <a class="jynlo-action jynlo-action--neutral week-share-action" [routerLink]="['/menu/events', game.id]" [queryParams]="{ promote: '1' }">
                     {{ 'week.promoteVacancies' | t:{ count: game.maxParticipants - game.participantCount } }}</a>
                 }
-                <a class="jynlo-action jynlo-action--neutral" [routerLink]="['/menu/events', game.id]" fragment="session-inline-chat">{{ 'Chat' | t }}</a>
-                <a class="jynlo-action jynlo-action--neutral" [routerLink]="['/menu/events', game.id]">{{ 'Abrir jogo' | t }}</a>
               </div>
             }
             @for (session of laterGames; track session.id) {
@@ -93,7 +90,7 @@
                   <span>{{ nextGameWhenLabel(session).day }} {{ session.gameDate | date:'HH:mm' }} ·
                     {{ (session.maxParticipants - session.participantCount) === 1 ? ('falta 1' | t) : (('faltam' | t) + ' ' + (session.maxParticipants - session.participantCount)) }}</span>
                 </a>
-                <a class="jynlo-action jynlo-action--neutral" [routerLink]="['/menu/events', session.id]" [queryParams]="{ join: '1' }">{{ 'Participar' | t }}</a>
+                <a class="jynlo-action jynlo-action--neutral" [routerLink]="['/menu/events', session.id]">{{ 'Ver detalhes' | t }}</a>
               </div>
             }
           }

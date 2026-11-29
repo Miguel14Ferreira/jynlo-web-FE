@@ -14,3 +14,13 @@
 :host .team-player-name{display:block;font-weight:800;color:#f2fffc}
 :host .team-player-handle{display:inline-block;font-size:.78rem;opacity:.8;text-decoration:none}
 @media (max-width:700px){:host .session-participants-teams .team-suggestion{grid-template-columns:minmax(0,1fr) !important}}
+
+/* Waiting list under "Quem vai". */
+.session-waitlist { margin-top: 14px; padding: 12px 14px; border: 1px dashed rgba(255, 216, 77, .45); border-radius: 14px; background: rgba(255, 216, 77, .05); }
+.session-waitlist h3 { margin: 0; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+.session-waitlist h3 span { font-size: .8rem; padding: 1px 8px; border-radius: 999px; background: rgba(255, 216, 77, .18); color: #ffe08a; }
+.session-waitlist p { margin: 4px 0 8px; color: #b9d4d6; font-size: .85rem; }
+.session-waitlist ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.session-waitlist li { display: flex; align-items: center; gap: 10px; }
+.session-waitlist__pos { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #123b4a; font-size: .8rem; font-weight: 800; }
+.session-waitlist a { color: #8ce8d7; font-weight: 700; text-decoration: none; }

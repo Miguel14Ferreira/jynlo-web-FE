@@ -7162,6 +7162,8 @@ export const EN: Record<string, string> = {
   "Não estás na lista? Escreve o teu nome:": "Not on the list? Type your name:",
   "Sair da lista de espera": "Leave the waiting list",
   "Ver detalhes": "See details",
+  "Lista de espera": "Waiting list",
+  "Se alguém sair, a vaga passa automaticamente para o primeiro da lista.": "If someone drops out, the place goes automatically to the first on the list.",
   "Hoje": "Today",
   "Há 1 semana": "1 week ago",
   "Há {{n}} dias": "{{n}} days ago",

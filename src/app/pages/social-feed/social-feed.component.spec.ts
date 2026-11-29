@@ -1305,9 +1305,8 @@ describe('SocialFeedComponent discovery sidebar', () => {
     expect(root.querySelector('.feed-main')?.querySelector('.composer')).not.toBeNull();
     expect(hub?.querySelector('a[href="/menu/events/4"]')).not.toBeNull();
     expect(hub?.querySelector('a[href="/menu/events/5"]')).not.toBeNull();
-    const openGame = hub?.querySelector<HTMLAnchorElement>('a[href^="/menu/events/6?"]');
-    expect(openGame).not.toBeNull();
-    expect(openGame?.getAttribute('href')).toContain('join=1');
+    // Open games nearby lead to their details ("Ver detalhes").
+    expect(hub?.querySelector('a[href="/menu/events/6"]')).not.toBeNull();
     expect(root.querySelector('.feed-v3-community-panel a[href="/menu/communities/13"]')).not.toBeNull();
     expect(hub?.querySelector('a[href="/menu/events/7"]')).toBeNull();
     expect(hub?.querySelector('a[href="/menu/events/8"]')).toBeNull();
