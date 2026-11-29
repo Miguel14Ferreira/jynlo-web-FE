@@ -194,6 +194,7 @@
               @if (session.skillLevel) {
                 <small class="session-level-tag">🎯 {{ levelLabel(session.skillLevel) }}</small>
               }
+              @if (session.courtBooked) { <small class="court-booked-badge">{{ '✓ Campo reservado' | t }}</small> }
             </div>
 
             <div class="session-fact session-fact--date">
@@ -204,7 +205,6 @@
             <div class="session-fact session-vacancies" [class.available]="vacancies(session) > 0">
               <span>👥 {{ session.participantCount }}/{{ session.maxParticipants }}</span>
               <app-friends-going [sessionId]="session.id"></app-friends-going>
-              @if (session.courtBooked) { <span class="court-booked-badge">{{ '✓ Campo reservado' | t }}</span> }
               @if (missingForGame(session) > 0) {
                 <strong class="session-missing">{{ (missingForGame(session) === 1 ? 'Falta 1 para haver jogo' : 'Faltam {{n}} para haver jogo') | t:{ n: missingForGame(session) } }}</strong>
               } @else if (vacancies(session) > 0) {
@@ -233,7 +233,8 @@
               }
             </div>
 
-            <a
+<div class="session-actions">
+                        <a
               class="session-action jynlo-action jynlo-action--neutral jynlo-premium-btn jynlo-premium-btn--quiet"
               [class.session-action--join]="canJoin(session) || canJoinWaitlist(session)"
               [routerLink]="visitor && !(canJoin(session) || canJoinWaitlist(session)) ? ['/sessions', session.id] : ['/menu/events', session.id]"
@@ -242,6 +243,10 @@
                 : (canJoinWaitlist(session) ? 'session.joinWaitlist' : 'mySessions.details')) | t }}
               <span>→</span>
             </a>
+            @if (canJoin(session) || canJoinWaitlist(session)) {
+              <a class="session-details-link" [routerLink]="visitor ? ['/sessions', session.id] : ['/menu/events', session.id]">{{ 'Ver detalhes' | t }}</a>
+            }
+            </div>
           </article>
         }
       </div>

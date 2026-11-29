@@ -25,8 +25,6 @@ selector: 'app-session-discovery-map',
         <button type="button" (click)="showArea('mainland')">{{ 'Continente' | t }}</button>
         <button type="button" (click)="showArea('azores')">{{ 'Açores' | t }}</button>
         <button type="button" (click)="showArea('madeira')">{{ 'Madeira' | t }}</button>
-        <button type="button" (click)="zoomBy(1)" [attr.aria-label]="'Aproximar mapa' | t">+</button>
-        <button type="button" (click)="zoomBy(-1)" [attr.aria-label]="'Afastar mapa' | t">−</button>
       </div>
       <div class="jynlo-session-map-actions">
         <button type="button" (click)="searchCurrentArea()">{{ '⌕ Pesquisar nesta área' | t }}</button>
@@ -34,7 +32,12 @@ selector: 'app-session-discovery-map',
       </div>
       <div class="jynlo-session-map-viewport" [attr.aria-label]="'Mapa das zonas aproximadas dos jogos' | t"
         (pointerdown)="startPan($event)" (pointermove)="movePan($event)"
-        (pointerup)="stopPan()" (pointercancel)="stopPan()" (lostpointercapture)="stopPan()">
+        (pointerup)="stopPan()" (pointercancel)="stopPan()" (lostpointercapture)="stopPan()"
+        (wheel)="wheelZoom($event)" (dblclick)="zoomAtEvent($event, 1)">
+        <div class="jynlo-session-map-zoom" (pointerdown)="$event.stopPropagation()" (dblclick)="$event.stopPropagation()">
+          <button type="button" (click)="zoomBy(1)" [attr.aria-label]="'Aproximar mapa' | t">+</button>
+          <button type="button" (click)="zoomBy(-1)" [attr.aria-label]="'Afastar mapa' | t">−</button>
+        </div>
         @for (tile of tiles; track tile.key) {
           <img class="jynlo-session-map-tile" [src]="tile.url"
             [style.left.px]="tile.left" [style.top.px]="tile.top" alt="" draggable="false">
@@ -77,6 +80,10 @@ selector: 'app-session-discovery-map',
     .jynlo-session-map-toolbar button:hover,.jynlo-session-map-toolbar button:focus-visible{background:#176175}
     .jynlo-session-map-viewport{height:420px;overflow:hidden;position:relative;background:#133f4b;border:1px solid #276074;border-radius:1rem;touch-action:none;user-select:none;cursor:grab}
     .jynlo-session-map-viewport:active{cursor:grabbing}
+    .jynlo-session-map-zoom{position:absolute;top:10px;right:10px;z-index:3;display:grid;border-radius:.6rem;overflow:hidden;border:1px solid #257485;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+    .jynlo-session-map-zoom button{width:36px;height:36px;border:0;background:#0d3443;color:#f4fbfd;font-size:1.2rem;font-weight:800;cursor:pointer}
+    .jynlo-session-map-zoom button+button{border-top:1px solid #257485}
+    .jynlo-session-map-zoom button:hover{background:#176175}
     .jynlo-session-map-tile{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none}
     .jynlo-session-map-pin{position:absolute;transform:translate(-50%,-100%);z-index:1;border:2px solid #f6fffe;border-radius:100%;width:26px;height:26px;background:#00bca9;color:#002b30;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 12px #052d46a8}
     .jynlo-session-map-pin--cluster{width:38px;height:38px;background:#17d5c7;font-weight:900;font-size:.9rem}
@@ -136,6 +143,39 @@ export class SessionDiscoveryMapComponent implements OnChanges, AfterViewInit {
   zoomBy(delta: number): void {
     this.zoom = Math.max(4, Math.min(13, this.zoom + delta));
     this.update();
+  }
+
+  /** Mouse wheel / trackpad zoom, keeping the point under the cursor in place. */
+  private wheelAccumulator = 0;
+  wheelZoom(event: WheelEvent): void {
+    event.preventDefault();
+    this.wheelAccumulator += event.deltaY;
+    if (Math.abs(this.wheelAccumulator) < 60) return;
+    const delta = this.wheelAccumulator < 0 ? 1 : -1;
+    this.wheelAccumulator = 0;
+    this.zoomAtEvent(event, delta);
+  }
+
+  zoomAtEvent(event: MouseEvent, delta: number): void {
+    const next = Math.max(4, Math.min(13, this.zoom + delta));
+    if (next === this.zoom) return;
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const dx = event.clientX - rect.left - rect.width / 2;
+    const dy = event.clientY - rect.top - rect.height / 2;
+    // Point under the cursor before zooming.
+    const centre = this.project(this.center.latitude, this.center.longitude);
+    const point = this.unproject(centre.x + dx, centre.y + dy);
+    this.zoom = next;
+    const after = this.project(point.latitude, point.longitude);
+    const c = this.unproject(after.x - dx, after.y - dy);
+    this.center = { latitude: Math.max(-85, Math.min(85, c.latitude)), longitude: Math.max(-180, Math.min(180, c.longitude)) };
+    this.update();
+  }
+
+  private unproject(x: number, y: number): { latitude: number; longitude: number } {
+    const scale = 256 * 2 ** this.zoom;
+    return { longitude: x / scale * 360 - 180,
+      latitude: 180 / Math.PI * (2 * Math.atan(Math.exp(Math.PI * (1 - 2 * y / scale))) - Math.PI / 2) };
   }
 
   /** Emit only after an explicit user click, never during pan/zoom. */
