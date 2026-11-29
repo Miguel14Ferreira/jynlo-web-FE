@@ -39,8 +39,9 @@
   } @else if (!allowed) {
     <div class="invite-chat-access-state">
       <p class="invite-chat-locked" role="status">{{ 'publicSession.chatConfirmFirst' | t }}</p>
+      <!-- Not a failure: after confirming presence, this re-checks access to the chat. -->
       <button class="invite-chat-retry" type="button" [disabled]="loading"
-              (click)="retryChatAccess()">{{ 'publicSession.chatRetry' | t }}</button>
+              (click)="retryChatAccess()">{{ (readError ? 'publicSession.chatRetry' : 'Já confirmei a presença') | t }}</button>
     </div>
   } @else {
     @if (readError) {

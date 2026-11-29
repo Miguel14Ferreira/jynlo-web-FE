@@ -9077,4 +9077,5 @@ export const EN: Record<string, string> = {
   "Não foi possível marcar o jogo como não realizado.": "Couldn't mark the game as not played.",
   "Confirmar: o jogo não se realizou": "Confirm: the game didn't happen",
   "O jogo não se realizou": "The game didn't happen",
+  "Já confirmei a presença": "I've confirmed I'm going",
 };

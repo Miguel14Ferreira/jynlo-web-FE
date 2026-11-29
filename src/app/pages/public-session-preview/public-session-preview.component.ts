@@ -988,8 +988,11 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
       : null;
   }
 
-  /** Manually open the installed app when Android HTTPS link verification is disabled. */
+  /** Manually open the installed app when Android HTTPS link verification is disabled.
+   * Only on a phone or tablet: on a computer there is no app to open, so the button is hidden. */
   nativeAppUrl(): string | null {
+    const agent = typeof navigator === 'undefined' ? '' : navigator.userAgent || '';
+    if (!/Android|iPhone|iPad|iPod/i.test(agent)) return null;
     return this.session && this.sessionId !== null && Number.isSafeInteger(this.sessionId)
       && this.sessionId > 0
       ? 'jynlo://sessions/' + this.sessionId
