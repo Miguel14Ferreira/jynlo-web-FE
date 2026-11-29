@@ -7,6 +7,15 @@
   } @else {
     <div class="game-summary__layout">
       <main class="game-summary__main">
+        @if (justCreated && isOrganizer()) {
+          <div class="game-summary__created" role="status">
+            <div>
+              <strong>✓ {{ 'Jogo criado!' | t }}</strong>
+              <span>{{ 'Agora convida os jogadores: partilha o link no WhatsApp ou convida quem já está na Jynlo.' | t }}</span>
+            </div>
+            <a class="jynlo-action jynlo-action--primary" [routerLink]="['gerir']" [queryParams]="{ promote: '1' }">{{ 'Convidar jogadores' | t }}</a>
+          </div>
+        }
         <p class="game-summary__eyebrow">{{ eyebrow | t }}@if (communityNames) { · {{ communityNames }} }</p>
         <h1>{{ session.sport | sportName }}</h1>
         @if (context?.seasonGame) {
@@ -58,7 +67,9 @@
                     <h3><i [class.b]="code === 'B'"></i>{{ (code === 'A' ? 'Equipa A' : 'Equipa B') | t }}</h3>
                     @for (p of team($any(code)); track p.key) {
                       <div class="game-summary__player">
-                        <span class="game-summary__avatar">{{ initial(p.name) }}</span>
+                        <span class="game-summary__avatar">
+                          @if (p.photo) { <img [src]="p.photo" alt="" loading="lazy" (error)="photoFailed(p)"> } @else { {{ initial(p.name) }} }
+                        </span>
                         <span class="game-summary__names">
                           <strong>{{ p.name }}</strong>
                           @if (p.username) { <a [routerLink]="['/menu/profiles', p.username]">{{ '@' + p.username }}</a> }

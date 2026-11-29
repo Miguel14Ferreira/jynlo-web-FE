@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Observable, Subscription, catchError, forkJoin, of, timeout } from 'rxjs';
@@ -10,12 +10,14 @@ import { SportNamePipe } from '../../i18n/sport-name.pipe';
 import { I18nService } from '../../i18n/i18n.service';
 import { MessagesCenterComponent } from '../messages-center/messages-center.component';
 import { SessionPaymentsPanelComponent } from './session-payments-panel.component';
+import { environment } from 'src/environment/environment';
+import { playerAvatarUrl } from '../../shared/player-avatar';
 
-interface RosterPlayer { key: string; name: string; username: string | null; team: 'A' | 'B' | null; guest: boolean; }
+interface RosterPlayer { key: string; name: string; username: string | null; team: 'A' | 'B' | null; guest: boolean; photo: string | null; }
 interface WaitEntry { position: number; name: string; username: string | null; guest: boolean; }
 
 /** Query params / fragments that belong to an action on the full game page. */
-const ACTION_PARAMS = ['join', 'promote', 'invite', 'attend', 'chat', 'membership', 'meetingPoint', 'created', 'rate', 'edit', 'payments', 'teams', 'result'];
+const ACTION_PARAMS = ['join', 'promote', 'invite', 'attend', 'chat', 'membership', 'meetingPoint', 'rate', 'edit', 'payments', 'teams', 'result'];
 
 export function decodeJwtSubject(token: string | null): string | null {
   if (!token) return null;
@@ -54,7 +56,6 @@ export function gameWhen(iso: string, en: boolean, now = new Date()): { date: st
   selector: 'app-session-summary',
   standalone: true,
   imports: [CommonModule, RouterModule, TranslatePipe, SportNamePipe, MessagesCenterComponent, SessionPaymentsPanelComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './session-summary.component.html',
   styleUrls: ['./session-summary.component.css']
 })
@@ -74,6 +75,8 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   waitlist: WaitEntry[] = [];
   me: string | null = null;
   showChat = false;
+  /** Just created: invite people straight away. */
+  justCreated = false;
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id') ?? this.route.parent?.snapshot.paramMap.get('id'));
@@ -85,6 +88,7 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
       return;
     }
     if (!Number.isSafeInteger(id) || id <= 0) { this.loading = false; this.error = 'feedback.session.invalid'; return; }
+    this.justCreated = query.get('created') === '1';
     try { this.me = decodeJwtSubject(localStorage.getItem('t')); } catch { this.me = null; }
     this.load(id);
   }
@@ -120,11 +124,12 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
       this.context = result.context;
       const members: RosterPlayer[] = (result.participants || []).filter(p => !p.username?.startsWith('guest:')).map(p => ({
         key: 'm' + p.id, name: p.displayName || p.username, username: p.username,
-        team: p.teamCode === 'A' || p.teamCode === 'B' ? p.teamCode : null, guest: false }));
+        team: p.teamCode === 'A' || p.teamCode === 'B' ? p.teamCode : null, guest: false,
+        photo: playerAvatarUrl(p.profilePicUrl, environment.apiUrl) }));
       const guests: RosterPlayer[] = (result.guests || [])
         .filter((g: any) => g && (g.status === undefined || g.status === 'APPROVED'))
         .map((g: any) => ({ key: 'g' + g.id, name: g.name ?? g.displayName ?? '', username: null,
-          team: g.teamCode === 'A' || g.teamCode === 'B' ? g.teamCode : null, guest: true }));
+          team: g.teamCode === 'A' || g.teamCode === 'B' ? g.teamCode : null, guest: true, photo: null }));
       this.roster = [...members, ...guests];
       this.waitlist = Array.isArray(result.waitlist) ? result.waitlist : [];
       this.cdr.markForCheck();
@@ -202,6 +207,8 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     if (this.started) return 'Jogo a decorrer ou terminado';
     return this.full ? 'Jogo completo' : 'Inscrições abertas';
   }
+
+  photoFailed(player: RosterPlayer): void { player.photo = null; }
 
   initial(name: string): string { return (name || '?').trim().charAt(0).toUpperCase(); }
 }

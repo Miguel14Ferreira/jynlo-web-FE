@@ -7209,6 +7209,8 @@ export const EN: Record<string, string> = {
   "Jogo completo": "Game full",
   "Inscrições abertas": "Registration open",
   "Resumo do jogo": "Game summary",
+  "Jogo criado!": "Game created!",
+  "Agora convida os jogadores: partilha o link no WhatsApp ou convida quem já está na Jynlo.": "Now invite players: share the link on WhatsApp or invite people already on Jynlo.",
   "Hoje": "Today",
   "Há 1 semana": "1 week ago",
   "Há {{n}} dias": "{{n}} days ago",
