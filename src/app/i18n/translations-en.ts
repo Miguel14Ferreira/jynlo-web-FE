@@ -9044,4 +9044,10 @@ export const EN: Record<string, string> = {
   "Esta jornada tem jogadores sem conta Jynlo e não pode ser editada aqui sem os perder.": "This round has players without a Jynlo account and cannot be edited here without losing them.",
   "Cancelar edição": "Cancel editing",
   "Jogos anteriores": "Past games",
+  "Participação num jogo": "Played a game",
+  "Jogo criado": "Game created",
+  "Atividade": "Activity",
+  "{{name}} criou um jogo": "{{name}} created a game",
+  "{{name}} participou num jogo": "{{name}} played a game",
+  "Atividade oculta neste navegador.": "Activity hidden in this browser.",
 };

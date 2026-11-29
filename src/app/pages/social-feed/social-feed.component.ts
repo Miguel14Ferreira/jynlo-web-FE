@@ -83,15 +83,44 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
           ? value.filter((key): key is string => typeof key === 'string' && key.length <= 150).slice(-500)
           : []
       );
+      const labels: unknown = JSON.parse(localStorage.getItem(this.hiddenFeedStorageKey + ':labels') || '{}');
+      this.hiddenActivityLabels = labels && typeof labels === 'object' ? labels as Record<string, string> : {};
     } catch {
       this.hiddenFeedEntries = new Set();
+      this.hiddenActivityLabels = {};
     }
+  }
+
+  /** Activities ("X participou num jogo") hidden in this browser, so they can be shown again. */
+  private hiddenActivityLabels: Record<string, string> = {};
+  get hiddenActivities(): { key: string; label: string }[] {
+    return [...this.hiddenFeedEntries].filter(key => !key.startsWith('post:'))
+      .map(key => ({ key, label: this.hiddenActivityLabels[key] || this.activityKeyLabel(key) }));
+  }
+  private activityKeyLabel(key: string): string {
+    if (key.startsWith('attendance:')) return appTranslate('Participação num jogo');
+    if (key.startsWith('created:')) return appTranslate('Jogo criado');
+    return appTranslate('Atividade');
+  }
+  private activityLabel(item: FeedItem): string {
+    const what = item.type === 'SESSION_CREATED' ? appTranslate('{{name}} criou um jogo', { name: item.authorDisplayName })
+      : appTranslate('{{name}} participou num jogo', { name: item.authorDisplayName });
+    return [what, item.sport, item.city].filter(Boolean).join(' · ');
+  }
+  showHiddenActivity(key: string): void {
+    this.hiddenFeedEntries.delete(key);
+    delete this.hiddenActivityLabels[key];
+    if (this.recentlyHiddenFeedEntry === key) this.recentlyHiddenFeedEntry = null;
+    this.persistHiddenFeedEntries();
   }
 
   private persistHiddenFeedEntries(): void {
     if (!this.currentUsername || typeof localStorage === 'undefined') return;
     try {
       localStorage.setItem(this.hiddenFeedStorageKey, JSON.stringify([...this.hiddenFeedEntries].slice(-500)));
+      const labels: Record<string, string> = {};
+      for (const key of this.hiddenFeedEntries) if (this.hiddenActivityLabels[key]) labels[key] = this.hiddenActivityLabels[key];
+      localStorage.setItem(this.hiddenFeedStorageKey + ':labels', JSON.stringify(labels));
     } catch {
       // Storage may be disabled; hiding still applies to the current view.
     }
@@ -164,6 +193,7 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
       return;
     }
     this.hiddenFeedEntries.add(key);
+    this.hiddenActivityLabels[key] = this.activityLabel(item);
     this.lastHiddenPostId = null;
     this.recentlyHiddenFeedEntry = key;
     this.persistHiddenFeedEntries();

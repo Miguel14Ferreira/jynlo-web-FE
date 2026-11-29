@@ -778,9 +778,19 @@
               <p role="status">{{ 'A carregar publicações ocultas…' | t }}</p>
             } @else if (hiddenPostsError) {
               <p role="alert">{{ hiddenPostsError }}</p>
-            } @else if (!hiddenPostsList.length) {
+            } @else if (!hiddenPostsList.length && !hiddenActivities.length) {
               <p>{{ 'Não tens publicações ocultas nesta conta.' | t }}</p>
             } @else {
+              @for (activity of hiddenActivities; track activity.key) {
+                <article class="feed-hidden-manager-row">
+                  <div>
+                    <strong>{{ activity.label }}</strong>
+                    <p>{{ 'Atividade oculta neste navegador.' | t }}</p>
+                  </div>
+                  <button type="button" class="jynlo-action jynlo-action--neutral"
+                          (click)="showHiddenActivity(activity.key)">{{ 'Voltar a mostrar' | t }}</button>
+                </article>
+              }
               @for (hidden of hiddenPostsList; track hidden.postId) {
                 <article class="feed-hidden-manager-row">
                   <div>
