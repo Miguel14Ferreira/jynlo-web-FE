@@ -520,7 +520,7 @@ const PT: Dictionary = {
   'sessionDetail.recurrenceEditRestriction': 'A data de um jogo recorrente não pode ser alterada isoladamente.',
   'sessionDetail.saveDetails': 'Guardar alterações',
   'sessionDetail.detailsInvalid': 'Verifica data futura, lotação, mínimo de jogadores, preço e local.',
-  'sessionDetail.detailsSaved': 'Alterações ao jogo guardados.',
+  'sessionDetail.detailsSaved': 'Alterações ao jogo guardadas.',
   'sessionDetail.waitlistPromoted': 'Boa notícia! Foste promovido da lista de espera e a tua presença está confirmada.',
   'sessionDetail.detailsSaveError': 'Não foi possível guardar as alterações.',
   'sessionDetail.capacityEdit': 'Editar jogadores',

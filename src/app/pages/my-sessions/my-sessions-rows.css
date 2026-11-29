@@ -2,7 +2,8 @@
 :host .upcoming-grid{display:grid !important;grid-template-columns:minmax(0,1fr) !important;gap:10px !important}
 :host .upcoming-card{display:grid !important;grid-template-columns:minmax(190px,1.1fr) minmax(0,2fr) auto;
   align-items:center;gap:10px 22px;padding:14px 18px !important;border-radius:16px;min-height:0 !important}
-:host .upcoming-card .card-top{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0 !important}
+:host .upcoming-card .card-top{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start !important;gap:6px;margin:0 !important;min-height:0 !important}
+:host .upcoming-card .card-top > div{flex:0 0 auto !important;min-height:0 !important;height:auto !important}
 :host .upcoming-card .card-top h3{margin:0;font-size:1.05rem}
 :host .upcoming-card .status{order:3;white-space:nowrap}
 :host .upcoming-card .upcoming-meta{display:flex !important;flex-wrap:wrap;align-items:center;gap:8px 26px;margin:0 !important;
