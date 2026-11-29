@@ -63,4 +63,8 @@ export class SessionPaymentService {
   confirm(sessionId: number, username: string, paid: boolean): Observable<SessionPayments> {
     return this.http.put<SessionPayments>(this.url(sessionId) + '/players/' + encodeURIComponent(username), { paid });
   }
+  /** Marks every unpaid player (or only the usernames given, e.g. to undo) in one request. */
+  confirmMany(sessionId: number, usernames: string[] | null, paid: boolean): Observable<SessionPayments> {
+    return this.http.post<SessionPayments>(this.url(sessionId) + '/players/batch', { usernames, paid });
+  }
 }

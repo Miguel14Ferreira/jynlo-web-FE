@@ -71,6 +71,17 @@ selector: 'app-session-payments-panel',
           @if (data.players.length === 0) {
             <p class="session-payments__muted">{{ 'payments.noPlayers' | t }}</p>
           } @else {
+            @if (data.confirmedCount < data.playerCount) {
+              <div class="session-payments__row session-payments__all">
+                <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="confirmAll()">
+                  ✓ {{ 'Marcar todos como pago ({{n}})' | t:{ n: data.playerCount - data.confirmedCount } }}</button>
+              </div>
+            } @else if (lastBatch.length) {
+              <div class="session-payments__row session-payments__all" role="status">
+                <span>{{ (lastBatch.length === 1 ? 'Marcaste 1 pagamento.' : 'Marcaste {{n}} pagamentos.') | t:{ n: lastBatch.length } }}</span>
+                <button type="button" class="jynlo-action" [disabled]="busy" (click)="undoAll()">{{ 'Desfazer' | t }}</button>
+              </div>
+            }
             <ul class="session-payments__list">
               @for (player of data.players; track player.username) {
                 <li>
@@ -270,7 +281,20 @@ export class SessionPaymentsPanelComponent implements OnChanges, OnDestroy {
     return Number.isFinite(last) && Date.now() - last < 12 * 3600_000;
   }
   claim(paid: boolean): void { this.run(this.payments.claim(this.sessionId, paid)); }
-  confirm(username: string, paid: boolean): void { this.run(this.payments.confirm(this.sessionId, username, paid)); }
+  confirm(username: string, paid: boolean): void { this.lastBatch = []; this.run(this.payments.confirm(this.sessionId, username, paid)); }
+  /** Who "Marcar todos como pago" just marked, so "Desfazer" only touches those. */
+  lastBatch: string[] = [];
+  confirmAll(): void {
+    if (this.busy || !this.data) return;
+    this.lastBatch = this.data.players.filter(player => !player.confirmedAt).map(player => player.username);
+    this.run(this.payments.confirmMany(this.sessionId, this.lastBatch, true));
+  }
+  undoAll(): void {
+    if (this.busy || !this.lastBatch.length) return;
+    const undo = this.lastBatch;
+    this.lastBatch = [];
+    this.run(this.payments.confirmMany(this.sessionId, undo, false));
+  }
 
   private run(request: ReturnType<SessionPaymentService['get']>): void {
     if (this.busy) return;

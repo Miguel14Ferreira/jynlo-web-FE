@@ -9010,4 +9010,8 @@ export const EN: Record<string, string> = {
   "Entrou com": "Signed in with",
   "Ecrã inteiro": "Full screen",
   "Sair do ecrã inteiro": "Exit full screen",
+  "Marcar todos como pago ({{n}})": "Mark everyone as paid ({{n}})",
+  "Marcaste 1 pagamento.": "You marked 1 payment.",
+  "Marcaste {{n}} pagamentos.": "You marked {{n}} payments.",
+  "Desfazer": "Undo",
 };

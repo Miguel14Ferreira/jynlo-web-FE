@@ -8,7 +8,8 @@ describe('SessionPaymentsPanelComponent', () => {
     me: { claimedAt: null, confirmedAt: null }, confirmedCount: 1, playerCount: 3, players: [] };
 
   function create(data: SessionPayments, after?: SessionPayments, online = { available: false, connected: false, chargesEnabled: false }) {
-    const service = jasmine.createSpyObj<SessionPaymentService>('SessionPaymentService', ['get', 'setMethod', 'claim', 'confirm', 'remind', 'onlineStatus', 'onlineOnboarding', 'checkout']);
+    const service = jasmine.createSpyObj<SessionPaymentService>('SessionPaymentService', ['get', 'setMethod', 'claim', 'confirm', 'confirmMany', 'remind', 'onlineStatus', 'onlineOnboarding', 'checkout']);
+    service.confirmMany.and.returnValue(of(after ?? data));
     service.onlineStatus.and.returnValue(of(online));
     service.get.and.returnValue(of(data));
     service.claim.and.returnValue(of(after ?? data));
@@ -33,6 +34,24 @@ describe('SessionPaymentsPanelComponent', () => {
     fixture.detectChanges();
     expect(service.claim).toHaveBeenCalledWith(903, true);
     expect(el.textContent).toContain('Falta o organizador confirmar');
+  });
+
+  it('marks everyone still unpaid in one go and undoes only those', () => {
+    const players = [
+      { username: 'ana', profilePicUrl: null, claimedAt: null, confirmedAt: null },
+      { username: 'guest:7', displayName: 'Vasquinho', guest: true, profilePicUrl: null, claimedAt: null, confirmedAt: null },
+      { username: 'rui', profilePicUrl: null, claimedAt: null, confirmedAt: '2026-11-21T10:00:00Z' }] as SessionPayments['players'];
+    const organiser: SessionPayments = { ...base, organiser: true, me: null, playerCount: 3, confirmedCount: 1, players };
+    const allPaid: SessionPayments = { ...organiser, confirmedCount: 3,
+      players: players.map(p => ({ ...p, confirmedAt: p.confirmedAt ?? '2026-11-29T13:50:00Z' })) };
+    const { fixture, service, el } = create(organiser, allPaid);
+    const all = Array.from(el.querySelectorAll('button')).find(b => b.textContent?.includes('Marcar todos como pago (2)'))!;
+    all.click();
+    fixture.detectChanges();
+    expect(service.confirmMany).toHaveBeenCalledWith(903, ['ana', 'guest:7'], true);
+    const undo = Array.from(el.querySelectorAll('button')).find(b => b.textContent?.includes('Desfazer'))!;
+    undo.click();
+    expect(service.confirmMany).toHaveBeenCalledWith(903, ['ana', 'guest:7'], false);
   });
 
   it('shows the organiser everyone and confirms one player', () => {
