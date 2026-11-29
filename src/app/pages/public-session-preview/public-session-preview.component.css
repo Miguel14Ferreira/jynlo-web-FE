@@ -546,3 +546,12 @@ h1 {
 .guest-player-option { padding:.45rem .8rem; border-radius:999px; border:1px solid rgba(96,176,182,.45);
   background:rgba(10,41,55,.7); color:#e8fcfa; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; }
 .guest-player-option.is-selected { background:#2ce0c6; border-color:#50edc9; color:#053e3c; }
+
+.mobile-confirm-cta { display:none; }
+@media (max-width: 1030px) {
+  .mobile-confirm-cta { display:block; position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom));
+    z-index:20; min-height:50px; border:0; border-radius:999px; background:#2ce0c6; color:#053e3c;
+    font:inherit; font-weight:850; font-size:1rem; box-shadow:0 8px 24px rgba(0,0,0,.45); cursor:pointer; }
+  .session-layout { padding-bottom:76px; }
+  .guest-player-list { max-height:none; }
+}

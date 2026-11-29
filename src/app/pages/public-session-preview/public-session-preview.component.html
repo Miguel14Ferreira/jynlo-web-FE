@@ -155,6 +155,12 @@
           }
         </div>
 
+        @if (guestToken && canRequestParticipation && !isAuthenticated && guestStep === 'choose') {
+          <!-- On a phone the confirmation panel sits below the roster and chat: keep it one tap away. -->
+          <button type="button" class="mobile-confirm-cta" (click)="scrollToGuestPanel()">
+            {{ 'inviteCenter.confirmPresence' | t }} ↓
+          </button>
+        }
         <aside class="join-panel">
           <span class="status" [class.closed]="!canRequestParticipation">{{ statusKey | t }}</span>
           @if (guestToken && (canRequestParticipation || !!guestReceipt) && (!isAuthenticated || !!guestReceipt)) {

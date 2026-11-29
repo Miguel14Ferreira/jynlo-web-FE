@@ -404,6 +404,10 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
     if (this.returnUrl) this.router.navigateByUrl(this.returnUrl);
   }
 
+  scrollToGuestPanel(): void {
+    document.getElementById('guest-participate')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   /** Facebook sign-in lives on the login page; come back here and confirm automatically. */
   continueInvitationWithFacebook(): void {
     const back = this.guestRegistrationReturnUrl;
