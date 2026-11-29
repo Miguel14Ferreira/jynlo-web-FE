@@ -7,7 +7,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate as t } from '../../i18n/i18n.service';
 import { CommunityService } from '../../services/community.service';
 
-export type SuggestionReason = 'PLAYED_TOGETHER' | 'COMMUNITY' | 'MUTUAL_FRIEND' | 'FOLLOWED_BY' | 'NEARBY_SPORT';
+export type SuggestionReason = 'PLAYED_TOGETHER' | 'COMMUNITY' | 'MUTUAL_FRIEND' | 'FOLLOWED_BY' | 'NEARBY_SPORT' | 'NEW_ON_JYNLO' | 'SUGGESTED';
 
 export interface PeopleSuggestion {
   username: string;
@@ -35,6 +35,10 @@ export function suggestionReasonText(s: PeopleSuggestion): string {
       return n > 1 ? t('Seguido por @{{a}} e mais {{n}}', { a: d, n: n - 1 }) : t('Seguido por @{{a}}', { a: d });
     case 'NEARBY_SPORT':
       return t('Joga {{s}} perto de ti', { s: d.toLowerCase() });
+    case 'NEW_ON_JYNLO':
+      return t('Novo na Jynlo');
+    case 'SUGGESTED':
+      return t('Sugestão para ti');
     default:
       return t('Sugestões para ti');
   }

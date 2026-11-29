@@ -9014,4 +9014,6 @@ export const EN: Record<string, string> = {
   "Marcaste 1 pagamento.": "You marked 1 payment.",
   "Marcaste {{n}} pagamentos.": "You marked {{n}} payments.",
   "Desfazer": "Undo",
+  "Novo na Jynlo": "New on Jynlo",
+  "Sugestão para ti": "Suggested for you",
 };

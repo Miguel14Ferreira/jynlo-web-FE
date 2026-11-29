@@ -11,5 +11,6 @@ describe('suggestionReasonText', () => {
     expect(suggestionReasonText({ ...base, reason: 'MUTUAL_FRIEND', detail: 'rui', count: 3 })).toBe('Amigo de @rui e mais 2');
     expect(suggestionReasonText({ ...base, reason: 'FOLLOWED_BY', detail: 'rui' })).toBe('Seguido por @rui');
     expect(suggestionReasonText({ ...base, reason: 'NEARBY_SPORT', detail: 'Padel' })).toBe('Joga padel perto de ti');
+    expect(suggestionReasonText({ ...base, reason: 'NEW_ON_JYNLO', detail: null })).toBe('Novo na Jynlo');
   });
 });
