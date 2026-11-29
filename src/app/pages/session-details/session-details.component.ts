@@ -829,6 +829,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
 
   sessionId?: number;
   private currentUsername: string | null = null;
+  get currentUsernameForChat(): string | null { return this.currentUsername; }
   private pendingJoinScroll = false;
   private pendingChatScroll = false;
   private pendingMembershipScroll = false;

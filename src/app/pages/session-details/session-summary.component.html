@@ -102,16 +102,8 @@
             }
           </section>
 
-          <section class="game-summary__box" aria-labelledby="summary-chat">
-            <div class="game-summary__chat-head">
-              <h2 id="summary-chat">{{ 'Chat do jogo' | t }}</h2>
-              <button type="button" class="jynlo-action jynlo-action--neutral jynlo-action--compact" (click)="showChat = !showChat">
-                {{ (showChat ? 'Fechar chat' : 'Abrir chat') | t }}</button>
-            </div>
-            @if (showChat) {
-              <app-messages-center [embeddedSessionId]="session.id"></app-messages-center>
-            }
-          </section>
+          <app-public-session-chat [sessionId]="session.id" [authenticated]="true"
+            [startsAt]="session.gameDate" [me]="me"></app-public-session-chat>
         } @else {
           <p class="game-summary__note">{{ 'Quem vai e o chat aparecem quando entrares no jogo.' | t }}</p>
         }

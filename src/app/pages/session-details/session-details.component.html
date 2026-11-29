@@ -321,13 +321,11 @@
             }
           </div>
           @if (sessionChatOpen && canSendChat()) {
-            <section id="session-inline-chat" class="session-inline-chat session-inline-chat--inbox" aria-labelledby="session-inline-chat-title">
-              <header class="session-inline-chat-heading">
-                <h2 id="session-inline-chat-title">{{ 'sessionDetail.openChat' | t }}</h2>
-                <button type="button" class="jynlo-action jynlo-action--neutral"
-                  (click)="toggleInlineSessionChat()">{{ 'sessionDetail.hideChat' | t }}</button>
-              </header>
-              <app-messages-center [embeddedSessionId]="session.id"></app-messages-center>
+            <section id="session-inline-chat" class="session-inline-chat-light">
+              <app-public-session-chat [sessionId]="session.id" [authenticated]="true"
+                [startsAt]="session.gameDate" [me]="currentUsernameForChat"></app-public-session-chat>
+              <button type="button" class="jynlo-action jynlo-action--neutral jynlo-action--compact session-inline-chat-close"
+                (click)="toggleInlineSessionChat()">{{ 'sessionDetail.hideChat' | t }}</button>
             </section>
           }
           @if (showInvitePanel()) {

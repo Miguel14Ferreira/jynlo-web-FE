@@ -8,7 +8,7 @@ import { SessionParticipant } from '../model/session-participant';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 import { I18nService } from '../../i18n/i18n.service';
-import { MessagesCenterComponent } from '../messages-center/messages-center.component';
+import { PublicSessionChatComponent } from '../public-session-preview/public-session-chat.component';
 import { SessionPaymentsPanelComponent } from './session-payments-panel.component';
 import { environment } from 'src/environment/environment';
 import { playerAvatarUrl } from '../../shared/player-avatar';
@@ -55,7 +55,7 @@ export function gameWhen(iso: string, en: boolean, now = new Date()): { date: st
 @Component({
   selector: 'app-session-summary',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslatePipe, SportNamePipe, MessagesCenterComponent, SessionPaymentsPanelComponent],
+  imports: [CommonModule, RouterModule, TranslatePipe, SportNamePipe, PublicSessionChatComponent, SessionPaymentsPanelComponent],
   templateUrl: './session-summary.component.html',
   styleUrls: ['./session-summary.component.css']
 })

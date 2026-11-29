@@ -31,9 +31,12 @@ class SessionAddressVisibilityStubComponent {
   @NgInput() sessionId: number | null = null;
 }
 
-@NgComponent({ selector: 'app-messages-center', standalone: true, template: '' })
+@NgComponent({ selector: 'app-public-session-chat', standalone: true, template: '' })
 class MessagesCenterStubComponent {
-  @NgInput() embeddedSessionId: number | null = null;
+  @NgInput() sessionId: number | null = null;
+  @NgInput() authenticated = false;
+  @NgInput() startsAt: string | null = null;
+  @NgInput() me: string | null = null;
 }
 
 @NgComponent({ selector: 'app-session-court-booking', standalone: true, template: '' })
@@ -3487,7 +3490,7 @@ describe('SessionDetailsComponent', () => {
     toggle!.click();
     fixture.detectChanges();
     // The game chat is the same Messages conversation used everywhere else.
-    expect(root.querySelector('#session-inline-chat app-messages-center')).not.toBeNull();
+    expect(root.querySelector('#session-inline-chat app-public-session-chat')).not.toBeNull();
     expect(toggle?.getAttribute('aria-expanded')).toBe('true');
     toggle!.click();
     fixture.detectChanges();

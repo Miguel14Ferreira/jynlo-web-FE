@@ -33,6 +33,8 @@ export class PublicSessionChatComponent implements OnInit, OnChanges, OnDestroy 
   @Input() guestReceipt: string | null = null;
   @Input() returnUrl: string | null = null;
   @Input() startsAt: string | null = null;
+  /** Signed-in username: own messages go to the right, like in Mensagens. */
+  @Input() me: string | null = null;
 
   messages: SessionMessage[] = [];
   messageText = '';

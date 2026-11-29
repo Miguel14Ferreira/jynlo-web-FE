@@ -64,3 +64,5 @@
 .invite-chat-compose .invite-chat-send:disabled {box-shadow:none}
 .invite-chat-hint {justify-self:end;font-size:.8rem;color:#8eafb9}
 @media(max-width:450px){.invite-chat-compose .invite-chat-send{width:42px}}
+
+.invite-chat-message--own {align-self:flex-end;border-radius:16px 16px 5px 16px;background:#1d6b63;border-color:#2c9c8c}

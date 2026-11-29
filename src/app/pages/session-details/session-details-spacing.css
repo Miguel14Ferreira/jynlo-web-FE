@@ -34,3 +34,6 @@
 .session-player-card__handle { font-weight: 500; font-size: .78rem; color: #9fc4c9; margin-left: 4px; }
 
 .summary-link { margin-left: 10px; }
+
+.session-inline-chat-light { display: grid; gap: 8px; }
+.session-inline-chat-close { justify-self: end; }

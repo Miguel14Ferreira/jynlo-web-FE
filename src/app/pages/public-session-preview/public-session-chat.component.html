@@ -54,7 +54,8 @@
     <div class="invite-chat-messages" role="log" aria-live="polite"
          [attr.aria-label]="'publicSession.sessionChat' | t">
       @for (message of messages; track message.id) {
-        <article class="invite-chat-message">
+        <article class="invite-chat-message"
+                 [class.invite-chat-message--own]="!!me && !message.senderGuest && message.senderUsername?.toLowerCase() === me.toLowerCase()">
           <div class="invite-chat-message-heading">
             <strong>{{ message.senderGuest ? message.senderUsername : '@' + message.senderUsername }}</strong>
             <time [attr.datetime]="message.createdAt">{{ message.createdAt | date:'HH:mm' }}</time>
