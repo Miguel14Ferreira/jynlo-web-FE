@@ -1588,7 +1588,10 @@ describe('Events2Component', () => {
     expect(component.canCreateForCommunity(visitor)).toBeFalse();
     component.communityId = 41;
     component.directCommunity = null;
-    expect(component.communityCreationBlocked).toBeTrue();
+    // Still loading: creation waits, without the "only admins" warning.
+    expect(component.communityCreationBlocked).toBeFalse();
+    expect(component.communityPermissionPending).toBeTrue();
+    expect((component as any).validate()).toBeTruthy();
     component.directCommunity = visitor;
     expect(component.communityCreationBlocked).toBeTrue();
     expect((component as any).validate()).toBeTruthy();

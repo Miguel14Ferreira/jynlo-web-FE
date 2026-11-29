@@ -272,11 +272,15 @@ export class Events2Component implements OnInit, OnDestroy {
       || group.membersCanCreateSessions !== false;
   }
 
+  /** Opened from a community and its permissions are still loading: wait, without warning anyone. */
+  get communityPermissionPending(): boolean {
+    return this.communityId !== null && !this.directCommunity;
+  }
+
+  /** Loaded and verified: this person may not create games in that community. */
   get communityCreationBlocked(): boolean {
-    // A direct community link must not be treated as eligible before its
-    // membership and creation policy have been loaded and verified.
-    return this.communityId !== null
-      && (!this.directCommunity || !this.canCreateForCommunity(this.directCommunity));
+    return this.communityId !== null && !!this.directCommunity
+      && !this.canCreateForCommunity(this.directCommunity);
   }
 
   toggleCommunityShare(id: number, checked: boolean): void {
@@ -2064,6 +2068,11 @@ export class Events2Component implements OnInit, OnDestroy {
   }
 
   private validate(): string | null {
+    // A direct community link must not be treated as eligible before its
+    // membership and creation policy have been loaded and verified.
+    if (this.communityPermissionPending) {
+      return t('A carregar a comunidade… Tenta novamente dentro de momentos.');
+    }
     if (this.communityCreationBlocked) {
       return t('communities.sessionPolicy.blocked');
     }

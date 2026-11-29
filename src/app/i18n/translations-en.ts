@@ -9069,4 +9069,5 @@ export const EN: Record<string, string> = {
   "QUE DEFESA!": "WHAT A SAVE!",
   "REVANCHE?": "REMATCH?",
   "CESTO!": "BUCKET!",
+  "A carregar a comunidade… Tenta novamente dentro de momentos.": "Loading the community… Try again in a moment.",
 };

@@ -1218,7 +1218,7 @@
                 [class.step-off]="step !== 3"
                 [attr.aria-expanded]="presetEditorOpen" [disabled]="loading || presetSaving || presetDeleting"
                 (click)="togglePresetEditor()">{{ 'createSession.presets.saveConfiguration' | t }}</button>
-        <button type="submit" class="primary-action jynlo-action jynlo-action--primary jynlo-premium-btn jynlo-premium-btn--primary" [class.step-off]="step !== 3" [disabled]="loading || venueSaving || venueMapLinkLoading || gpsAddressLoading || communityCreationBlocked">
+        <button type="submit" class="primary-action jynlo-action jynlo-action--primary jynlo-premium-btn jynlo-premium-btn--primary" [class.step-off]="step !== 3" [disabled]="loading || venueSaving || venueMapLinkLoading || gpsAddressLoading || communityCreationBlocked || communityPermissionPending">
           {{ loading ? ('createSession.creating' | t) : ('mySessions.create' | t) }}
         </button>
       </div>
