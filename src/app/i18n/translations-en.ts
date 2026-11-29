@@ -1724,6 +1724,7 @@ export const EN: Record<string, string> = {
   'notifications.preferences.type.COMMUNITY_SESSION_CREATED': 'New games in your communities',
   'notifications.preferences.type.CALL_INCOMING': 'Incoming calls',
   'notifications.preferences.type.CALL_MISSED': 'Missed calls',
+  'notifications.preferences.type.LIVE_STARTED': 'People you follow going live',
   'notifications.preferences.type.VENUE_BOOKING': 'Court bookings',
   'Chamada de {{username}}': 'Call from {{username}}',
   'Chamada perdida': 'Missed call',
@@ -9050,4 +9051,9 @@ export const EN: Record<string, string> = {
   "{{name}} criou um jogo": "{{name}} created a game",
   "{{name}} participou num jogo": "{{name}} played a game",
   "Atividade oculta neste navegador.": "Activity hidden in this browser.",
+  "Resultado ao vivo": "Live score",
+  "Esconder o resultado": "Hide the score",
+  "Mostrar o resultado": "Show the score",
+  "Não foi possível atualizar o resultado.": "Couldn't update the score.",
+  "Ver o direto": "Watch the live",
 };

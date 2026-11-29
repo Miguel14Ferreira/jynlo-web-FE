@@ -15,8 +15,10 @@ describe('PersonalLiveRoomComponent', () => {
     socket=jasmine.createSpyObj<DirectChatRealtimeService>('DirectChatRealtimeService',['connect']);
     Object.defineProperty(socket,'personalLiveInvalidated$',{value:liveUpdates.asObservable()});
     service=jasmine.createSpyObj<PersonalLiveService>('PersonalLiveService',
-      ['join','messages','controls','sendMessage','setSlowMode','end']);
+      ['join','messages','controls','sendMessage','setSlowMode','end','extras','react','setScore']);
     service.messages.and.returnValue(of([]));
+    service.extras.and.returnValue(of({viewers:3,score:null,reactions:[{id:7,emoji:'🔥',at:'2026-11-29T10:00:00Z'}]}));
+    service.react.and.returnValue(of({id:8,emoji:'⚽',at:'2026-11-29T10:00:01Z'}));
     service.controls.and.returnValue(of({
       chatEnabled:true,mutedByHost:false,guestUsername:null,isGuest:false,
       mutedUsernames:[],requestStatus:null,pendingRequests:[]
@@ -108,5 +110,18 @@ describe('PersonalLiveRoomComponent', () => {
     expect(component.messages.length).toBe(1);
     expect(component.messages[0].id).toBe(17);
     expect(component.messages[0].username).toBe('espetador');
+  });
+  it('shows AO VIVO, viewers and floating reactions over the video',()=>{
+    const fixture=TestBed.createComponent(PersonalLiveRoomComponent);
+    fixture.componentInstance.event={id:5,username:'host',avatarUrl:null,title:'Jogo',status:'LIVE',startedAt:'',canManage:false};
+    fixture.componentInstance.refreshExtras();
+    fixture.detectChanges();
+    const el:HTMLElement=fixture.nativeElement;
+    expect(el.querySelector('.live-pill')?.textContent).toContain('AO VIVO');
+    expect(el.querySelector('.live-viewers')?.textContent).toContain('3');
+    expect(el.querySelectorAll('.live-float').length).toBe(1);
+    fixture.componentInstance.react('⚽');
+    expect(service.react).toHaveBeenCalledWith(5,'⚽');
+    expect(fixture.componentInstance.floating.length).toBe(2);
   });
 });

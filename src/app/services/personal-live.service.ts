@@ -21,10 +21,24 @@ export interface PersonalLiveControls {
   requestStatus:string|null;pendingRequests:PersonalLiveGuestRequest[];
   slowModeSeconds?:number;
 }
+/** Quick reactions floating over the video, how many are watching and the host's scoreboard. */
+export interface PersonalLiveReaction { id:number; emoji:string; at:string; }
+export interface PersonalLiveScore { nameA:string; nameB:string; a:number; b:number; }
+export interface PersonalLiveExtras { viewers:number; score:PersonalLiveScore|null; reactions:PersonalLiveReaction[]; }
+export const LIVE_REACTIONS=['❤️','⚽','🔥','👏','😂','😮'];
 @Injectable({providedIn:'root'})
 export class PersonalLiveService {
   private readonly http=inject(HttpClient);
   private readonly url=environment.apiUrl.replace(/\/+$/,'')+'/api/live';
+  extras(id:number):Observable<PersonalLiveExtras> {
+    return this.http.get<PersonalLiveExtras>(this.url+'/'+id+'/extras');
+  }
+  react(id:number,emoji:string):Observable<PersonalLiveReaction> {
+    return this.http.post<PersonalLiveReaction>(this.url+'/'+id+'/reactions',{emoji});
+  }
+  setScore(id:number,score:PersonalLiveScore|null):Observable<PersonalLiveScore|null> {
+    return this.http.put<PersonalLiveScore|null>(this.url+'/'+id+'/score',score?{visible:true,...score}:{visible:false});
+  }
   active(): Observable<PersonalLiveEvent[]> {
     return this.http.get<PersonalLiveEvent[]>(this.url);
   }

@@ -388,6 +388,11 @@
                           (click)="openSocialFeed()">{{ 'notifications.social.openFeed' | t }}</button>
                 }
 
+                @if (selected.type === 'LIVE_STARTED') {
+                  <button type="button" class="primary-button jynlo-action"
+                          (click)="openSocialFeed()">{{ 'Ver o direto' | t }}</button>
+                }
+
                 @if (selected.type === 'CHAT_MESSAGE' && selected.privateGroupId) {
                   <button type="button" class="primary-action jynlo-action jynlo-action--primary" (click)="openGroup(selected)">
                     {{ 'notifications.openGroup' | t }}

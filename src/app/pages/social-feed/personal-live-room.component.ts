@@ -8,7 +8,7 @@ import { Room, RoomEvent, RemoteTrack, Track } from 'livekit-client';
 import { I18nService, appTranslate } from '../../i18n/i18n.service';
 import { DirectChatRealtimeService } from '../../services/direct-chat-realtime.service';
 import { PersonalLiveEvent, PersonalLiveService, PersonalLiveChatMessage,
-  PersonalLiveControls, PersonalLiveGuestRequest } from '../../services/personal-live.service';
+  PersonalLiveControls, PersonalLiveGuestRequest, PersonalLiveExtras, PersonalLiveScore, LIVE_REACTIONS } from '../../services/personal-live.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -52,6 +52,7 @@ selector:'app-personal-live-room',
       <div class="personal-live-layout" [class.live-layout-theater]="theaterMode"
            [class.live-layout-no-chat]="!chatVisible">
         <div class="live-stage-container">
+          <div #stageWrap class="live-stage-wrap">
           <div #stage class="personal-live-stage" [attr.aria-label]="tr('Vídeo da transmissão','Broadcast video')">
             @if (!videoTiles) {
               <div class="live-stage-empty" role="status">
@@ -59,6 +60,27 @@ selector:'app-personal-live-room',
                 <span>{{role === 'VIEWER' ? tr('O vídeo aparece quando o apresentador ligar a câmara.','Video appears when the host enables their camera.') : tr('Liga a câmara para começares a transmitir vídeo.','Enable your camera to start broadcasting video.')}}</span>
               </div>
             }
+          </div>
+          <!-- Over the video: AO VIVO, how many are watching, the score and floating reactions. -->
+          <div class="live-overlay-top">
+            <span class="live-pill">{{ 'AO VIVO' | t }}</span>
+            @if (extras) { <span class="live-viewers" [attr.aria-label]="tr('Pessoas a ver','People watching')">👁 {{extras.viewers}}</span> }
+          </div>
+          @if (extras?.score; as score) {
+            <div class="live-scoreboard" [attr.aria-label]="tr('Resultado ao vivo','Live score')">
+              <span>{{score.nameA}}</span><strong>{{score.a}} - {{score.b}}</strong><span>{{score.nameB}}</span>
+            </div>
+          }
+          <div class="live-floating" aria-hidden="true">
+            @for (item of floating; track item.key) {
+              <span class="live-float" [style.right.px]="12+(item.key*13 % 30)" [style.--drift]="((item.key*37 % 40)-20)+'px'">{{item.emoji}}</span>
+            }
+          </div>
+          <div class="live-reaction-bar" [attr.aria-label]="tr('Reações','Reactions')">
+            @for (emoji of reactions; track emoji) {
+              <button type="button" (click)="react(emoji)" [attr.aria-label]="tr('Reagir com','React with')+' '+emoji">{{emoji}}</button>
+            }
+          </div>
           </div>
           <div class="live-stage-info">
             <span>● {{participantCount}} {{participantCount === 1 ? tr('pessoa na sala','person in room') : tr('pessoas na sala','people in room')}}</span>
@@ -130,6 +152,24 @@ selector:'app-personal-live-room',
             <div class="live-moderation">
               <button type="button" [disabled]="moderationBusy"
                 (click)="toggleChat()">{{controls.chatEnabled?tr('Desativar chat','Disable chat'):tr('Ativar chat','Enable chat')}}</button>
+              <div class="live-score-editor" [attr.aria-label]="tr('Resultado ao vivo','Live score')">
+                <strong>{{ 'Resultado ao vivo' | t }}</strong>
+                <div class="live-score-names">
+                  <input [(ngModel)]="scoreDraft.nameA" name="scoreNameA" maxlength="24" [placeholder]="tr('Equipa A','Team A')">
+                  <input [(ngModel)]="scoreDraft.nameB" name="scoreNameB" maxlength="24" [placeholder]="tr('Equipa B','Team B')">
+                </div>
+                @if (extras?.score) {
+                  <div class="live-score-buttons">
+                    <button type="button" (click)="bump('a',1)">+1 {{extras!.score!.nameA}}</button>
+                    <button type="button" (click)="bump('b',1)">+1 {{extras!.score!.nameB}}</button>
+                    <button type="button" (click)="bump('a',-1)">−1 {{extras!.score!.nameA}}</button>
+                    <button type="button" (click)="bump('b',-1)">−1 {{extras!.score!.nameB}}</button>
+                  </div>
+                  <button type="button" (click)="saveScore(null)">{{ 'Esconder o resultado' | t }}</button>
+                } @else {
+                  <button type="button" (click)="showScore()">{{ 'Mostrar o resultado' | t }}</button>
+                }
+              </div>
               @for (request of controls.pendingRequests;track request.id) {
                 <div class="live-guest-row">
                   <span>@{{request.username}} {{tr('quer participar','wants to join')}}</span>
@@ -197,6 +237,27 @@ selector:'app-personal-live-room',
     .live-layout-no-chat .personal-live-stage{min-height:clamp(420px,78dvh,860px)}
     .live-layout-theater .live-chat{min-width:0}
     .live-stage-container{display:flex;flex-direction:column;gap:.5rem;min-width:0}
+    .live-stage-wrap{position:relative;border-radius:.8rem;overflow:hidden}
+    .live-stage-wrap:fullscreen{background:#020b14;display:grid}
+    .live-stage-wrap:fullscreen .personal-live-stage{min-height:100dvh;border-radius:0}
+    .live-overlay-top{position:absolute;top:12px;left:12px;display:flex;gap:8px;pointer-events:none}
+    .live-pill{background:#e24b4a;color:#fff;font-weight:900;font-size:.75rem;letter-spacing:.04em;padding:4px 9px;border-radius:6px}
+    .live-viewers{background:rgba(0,0,0,.5);color:#fff;font-weight:800;font-size:.75rem;padding:4px 9px;border-radius:6px}
+    .live-scoreboard{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;
+      background:rgba(0,0,0,.62);color:#fff;padding:7px 16px;border-radius:12px;font-weight:800;max-width:70%}
+    .live-scoreboard span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+    .live-scoreboard strong{color:#5fe3c0;font-size:1.3rem}
+    .live-floating{position:absolute;right:0;bottom:70px;width:90px;height:60%;pointer-events:none}
+    .live-float{position:absolute;bottom:0;font-size:30px;animation:liveFloat 2.6s ease-out forwards}
+    @keyframes liveFloat{0%{transform:translateY(0) scale(.6);opacity:1}15%{transform:translateY(-30px) scale(1.2)}
+      75%{opacity:1}100%{transform:translate(var(--drift,0),-320px) scale(1);opacity:0}}
+    .live-reaction-bar{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+    .live-reaction-bar button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.42);font-size:1.15rem;cursor:pointer;
+      transition:transform .12s}
+    .live-reaction-bar button:hover{transform:scale(1.15)}
+    .live-score-editor{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+    .live-score-names,.live-score-buttons{display:flex;gap:6px;flex-wrap:wrap}
+    .live-score-names input{flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:inherit}
     .personal-live-stage{min-height:clamp(350px,60dvh,760px);background:#020b14;border-radius:.8rem;
       display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));
       gap:8px;align-content:center;overflow:hidden;padding:8px;box-sizing:border-box}
@@ -337,6 +398,49 @@ export class PersonalLiveRoomComponent implements OnInit, OnDestroy {
   @Input({required:true}) event!:PersonalLiveEvent;
   @Output() closed=new EventEmitter<'LEFT'|'ENDED'>();
   @ViewChild('stage') stage?:ElementRef<HTMLElement>;
+  @ViewChild('stageWrap') stageWrap?:ElementRef<HTMLElement>;
+  // Viewers, floating reactions and the scoreboard: polled every 2 seconds while watching.
+  readonly reactions=LIVE_REACTIONS;
+  extras:PersonalLiveExtras|null=null;
+  floating:{key:number;emoji:string}[]=[];
+  scoreDraft:PersonalLiveScore={nameA:'',nameB:'',a:0,b:0};
+  private extrasPoll?:Subscription;
+  private readonly seenReactions=new Set<number>();
+  private localReactionKey=-1;
+  private addFloating(emoji:string,key:number):void {
+    this.floating=[...this.floating.slice(-14),{key,emoji}];
+    setTimeout(()=>{this.floating=this.floating.filter(item=>item.key!==key);this.cdr.markForCheck();},2800);
+  }
+  refreshExtras():void {
+    if(!this.event||(typeof document!=='undefined'&&document.hidden))return;
+    this.service.extras(this.event.id).subscribe({next:value=>{
+      this.extras=value;
+      for(const reaction of value.reactions){
+        if(this.seenReactions.has(reaction.id))continue;
+        this.seenReactions.add(reaction.id);this.addFloating(reaction.emoji,reaction.id);
+      }
+      this.cdr.markForCheck();
+    },error:()=>{}});
+  }
+  react(emoji:string):void {
+    if(!this.event)return;
+    this.addFloating(emoji,this.localReactionKey--);
+    this.service.react(this.event.id,emoji).subscribe({next:r=>this.seenReactions.add(r.id),error:()=>{}});
+  }
+  saveScore(next:PersonalLiveScore|null):void {
+    if(!this.event?.canManage)return;
+    this.service.setScore(this.event.id,next).subscribe({
+      next:value=>{this.extras=this.extras?{...this.extras,score:value??null}:this.extras;this.cdr.markForCheck();},
+      error:()=>{this.error=appTranslate('Não foi possível atualizar o resultado.');this.cdr.markForCheck();}});
+  }
+  showScore():void {
+    this.saveScore({nameA:this.scoreDraft.nameA.trim()||appTranslate('Equipa A'),nameB:this.scoreDraft.nameB.trim()||appTranslate('Equipa B'),a:0,b:0});
+  }
+  bump(side:'a'|'b',delta:number):void {
+    const base=this.extras?.score;if(!base)return;
+    const nameA=this.scoreDraft.nameA.trim()||base.nameA,nameB=this.scoreDraft.nameB.trim()||base.nameB;
+    this.saveScore({...base,nameA,nameB,[side]:Math.max(0,base[side]+delta)});
+  }
   @ViewChild('chatHistory') chatHistory?:ElementRef<HTMLElement>;
   private readonly service=inject(PersonalLiveService);
   private readonly i18n=inject(I18nService);
@@ -413,6 +517,8 @@ export class PersonalLiveRoomComponent implements OnInit, OnDestroy {
       .subscribe(()=>this.refreshInteractions(true));
     this.interactionPoll=interval(15000).pipe(takeUntil(this.destroy$))
       .subscribe(()=>this.refreshInteractions());
+    this.refreshExtras();
+    this.extrasPoll=interval(2000).pipe(takeUntil(this.destroy$)).subscribe(()=>this.refreshExtras());
   }
 
   async connect(roleChange=false):Promise<void> {
@@ -919,7 +1025,8 @@ export class PersonalLiveRoomComponent implements OnInit, OnDestroy {
     }
   }
   async toggleFullscreen():Promise<void> {
-    const stage=this.stage?.nativeElement;
+    // The wrapper goes full screen so the AO VIVO badge, score and reactions stay over the video.
+    const stage=this.stageWrap?.nativeElement??this.stage?.nativeElement;
     if(!stage)return;
     try {
       if(document.fullscreenElement)await document.exitFullscreen();
@@ -998,6 +1105,7 @@ export class PersonalLiveRoomComponent implements OnInit, OnDestroy {
     this.confirmingEnd=false;
     this.heartbeats?.unsubscribe();this.heartbeats=undefined;
     this.interactionPoll?.unsubscribe();this.interactionPoll=undefined;
+    this.extrasPoll?.unsubscribe();this.extrasPoll=undefined;
     this.reconnecting=false;
     this.switchingRole=false;
     this.deviceBusy=false;
