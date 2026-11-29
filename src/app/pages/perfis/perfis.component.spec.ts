@@ -19,6 +19,7 @@ import { SocialStoriesService } from '../../services/social-stories.service';
 import { ProfilePrivacyService } from '../../services/profile-privacy.service';
 import { ProfilePostViewerComponent } from './profile-post-viewer.component';
 import { ProfileStoryViewerComponent } from './profile-story-viewer.component';
+import { ProfileHighlightsComponent } from './profile-highlights.component';
 import { FeedItem } from '../model/feed-item';
 import { TEST_IMPORTS, TEST_PROVIDERS } from '../../testing/test-providers';
 import { VenueSportsBadgesComponent } from '../../shared/venue-sports-badges/venue-sports-badges.component';
@@ -121,7 +122,7 @@ describe('PerfisComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [PerfisComponent],
-      imports: [SportNamePipe, ...TEST_IMPORTS, VenueSportsBadgesComponent, ProtectedMediaDirective, ProfilePostViewerComponent, ProfileStoryViewerComponent, ProfileMessageActionComponent, PlayerStatsComponent],
+      imports: [SportNamePipe, ...TEST_IMPORTS, VenueSportsBadgesComponent, ProtectedMediaDirective, ProfilePostViewerComponent, ProfileStoryViewerComponent, ProfileHighlightsComponent, ProfileMessageActionComponent, PlayerStatsComponent],
       providers: [
         ...TEST_PROVIDERS,
         { provide: CommunityService, useValue: service },

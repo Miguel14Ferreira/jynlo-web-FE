@@ -306,6 +306,19 @@
           <app-story-stickers-layer [stickers]="activeStickers" [results]="stickerResults" [isAuthor]="!!stickerResults?.author"
             (opened)="close()" (vote)="voteSticker($event)" (answer)="answerSticker($event)"
             (showAnswers)="answersIndex = $event" (focusin)="viewerPaused = true"></app-story-stickers-layer>
+          @if (highlightPickerOpen) {
+            <div class="story-answers" role="dialog" [attr.aria-label]="'Adicionar aos destaques' | t" (click)="$event.stopPropagation()">
+              <header><strong>{{ 'Adicionar aos destaques' | t }}</strong>
+                <button type="button" (click)="highlightPickerOpen = false" [attr.aria-label]="'Fechar destaques' | t">×</button></header>
+              @for (h of myHighlights || []; track h.id) {
+                <p><button type="button" class="story-highlight-choice" [disabled]="highlightBusy" (click)="saveHighlight(h.id, null)">{{ h.title }} · {{ h.count }}</button></p>
+              }
+              <p class="story-highlight-new">
+                <input [(ngModel)]="highlightTitle" maxlength="40" [placeholder]="'Novo destaque, ex.: Época 2026/27' | t" [attr.aria-label]="'Nome do novo destaque' | t">
+                <button type="button" [disabled]="highlightBusy || !highlightTitle.trim()" (click)="saveHighlight(null, highlightTitle.trim())">{{ 'Criar' | t }}</button>
+              </p>
+            </div>
+          }
           @if (stickerNotice) { <p class="story-sticker-notice" role="status">{{ stickerNotice }}</p> }
           @if (answersIndex !== null) {
             <div class="story-answers" role="dialog" [attr.aria-label]="'Respostas' | t" (click)="$event.stopPropagation()">
@@ -394,6 +407,9 @@
               @if (menuOpen) {
                 <div class="story-options-menu">
                   <button type="button" (click)="toggleStoryMenu(); shareStory()">{{ 'stories.share' | t }}</button>
+                  @if (story.canDelete && story.communityId === null && story.teamId == null) {
+                    <button type="button" (click)="toggleStoryMenu(); openHighlightPicker(story)">★ {{ 'Adicionar aos destaques' | t }}</button>
+                  }
                   @if (story.canDelete) {
                     <button type="button" class="story-danger-action" [disabled]="deleting"
                       (click)="requestDeleteStory()">{{ 'stories.delete' | t }}</button>

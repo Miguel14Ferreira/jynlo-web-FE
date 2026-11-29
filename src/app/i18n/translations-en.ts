@@ -8937,4 +8937,11 @@ export const EN: Record<string, string> = {
   "Noite": "Night",
   "Desbotado": "Faded",
   "Dourado": "Golden",
+  "Destaques": "Highlights",
+  "Ver destaque {{name}}": "View highlight {{name}}",
+  "Adicionar aos destaques": "Add to highlights",
+  "Fechar destaques": "Close highlights",
+  "Novo destaque, ex.: Época 2026/27": "New highlight, e.g. Season 2026/27",
+  "Nome do novo destaque": "New highlight name",
+  "Guardada em «{{name}}». Fica no teu perfil depois das 24 horas.": "Saved in “{{name}}”. It stays on your profile after 24 hours.",
 };

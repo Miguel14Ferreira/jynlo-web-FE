@@ -150,7 +150,7 @@ export class SocialStoriesComponent implements OnInit, OnDestroy {
 
   private loadStickerResults(story: SocialStory): void {
     this.activeStickers = parseStickers(story.stickers);
-    this.stickerResults = null; this.answersIndex = null; this.stickerNotice = '';
+    this.stickerResults = null; this.answersIndex = null; this.stickerNotice = ''; this.highlightPickerOpen = false;
     if (!hasInteractiveStickers(this.activeStickers)) return;
     this.stories.stickerResults(story.id).pipe(takeUntil(this.destroyed)).subscribe({
       next: r => { if (this.activeStory?.id === story.id) this.stickerResults = r; },
@@ -173,6 +173,28 @@ export class SocialStoriesComponent implements OnInit, OnDestroy {
     this.stories.answer(story.id, event.index, event.text).pipe(takeUntil(this.destroyed)).subscribe({
       next: r => { if (this.activeStory?.id === story.id) { this.stickerResults = r; this.stickerNotice = appTranslate('Resposta enviada. Só o autor da Story a vê.'); } },
       error: (e: { error?: { message?: string } }) => this.stickerNotice = e?.error?.message || appTranslate('Não foi possível enviar a resposta.')
+    });
+  }
+
+  highlightPickerOpen = false;
+  highlightBusy = false;
+  highlightTitle = '';
+  myHighlights: Array<{ id: number; title: string; count: number }> | null = null;
+
+  openHighlightPicker(story: SocialStory): void {
+    this.highlightPickerOpen = true; this.highlightTitle = ''; this.myHighlights = null;
+    this.stories.profileHighlights(story.authorUsername).pipe(takeUntil(this.destroyed)).subscribe({
+      next: list => this.myHighlights = list, error: () => this.myHighlights = []
+    });
+  }
+
+  saveHighlight(highlightId: number | null, title: string | null): void {
+    const story = this.activeStory;
+    if (!story || this.highlightBusy) return;
+    this.highlightBusy = true;
+    this.stories.addToHighlight(story.id, highlightId, title).pipe(finalize(() => this.highlightBusy = false), takeUntil(this.destroyed)).subscribe({
+      next: h => { this.highlightPickerOpen = false; this.stickerNotice = appTranslate('Guardada em «{{name}}». Fica no teu perfil depois das 24 horas.', { name: h.title }); },
+      error: (e: { error?: { message?: string } }) => this.stickerNotice = e?.error?.message || appTranslate('Não foi possível guardar.')
     });
   }
 
@@ -481,7 +503,7 @@ export class SocialStoriesComponent implements OnInit, OnDestroy {
   }
 
   playbackBlocked(): boolean {
-    return this.viewerPaused || this.audienceOpen || this.menuOpen || this.replyFocused || this.deleteConfirmOpen || this.answersIndex !== null || document.hidden;
+    return this.viewerPaused || this.audienceOpen || this.menuOpen || this.replyFocused || this.deleteConfirmOpen || this.answersIndex !== null || this.highlightPickerOpen || document.hidden;
   }
 
   private syncVideo(): void {

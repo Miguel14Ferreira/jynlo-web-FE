@@ -9,6 +9,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { PerfisComponent } from './perfis.component';
 import { ProfilePostViewerComponent } from './profile-post-viewer.component';
 import { ProfileStoryViewerComponent } from './profile-story-viewer.component';
+import { ProfileHighlightsComponent } from './profile-highlights.component';
 import { VenueSportsBadgesComponent } from '../../shared/venue-sports-badges/venue-sports-badges.component';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 
@@ -24,6 +25,7 @@ import { SportNamePipe } from '../../i18n/sport-name.pipe';
     VenueSportsBadgesComponent,
     ProfilePostViewerComponent,
     ProfileStoryViewerComponent,
+    ProfileHighlightsComponent,
     RouterModule.forChild([{ path: '', component: PerfisComponent }])
   ]
 })

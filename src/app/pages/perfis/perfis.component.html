@@ -453,6 +453,9 @@
           @if (selectedProfile.bio) {
             <p class="public-bio">{{ selectedProfile.bio }}</p>
           }
+          @if (privacyStatus?.canViewContent && !selectedBlocked) {
+            <app-profile-highlights [username]="selectedProfile.username"></app-profile-highlights>
+          }
 
           <section class="profile-meta" [attr.aria-label]="'profileInvite.about' | t">
             @if (selectedProfile.country) {

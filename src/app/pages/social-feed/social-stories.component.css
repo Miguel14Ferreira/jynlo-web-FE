@@ -389,3 +389,6 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .story-filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .story-filters button{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid rgba(63,216,180,.35);background:transparent;color:inherit;font-weight:800;cursor:pointer}
 .story-filters button.on{background:#3DCDA5;border-color:#3DCDA5;color:#04211b}
+.story-highlight-choice{width:100%;min-height:38px;border-radius:12px;border:1px solid rgba(63,216,180,.35);background:transparent;color:#fff;font-weight:800;cursor:pointer;text-align:left;padding:0 12px}
+.story-highlight-new{display:flex;gap:8px}.story-highlight-new input{flex:1;min-height:38px;border-radius:10px;padding:0 10px}
+.story-highlight-new button{min-height:38px;padding:0 14px;border-radius:19px;border:0;background:#3DCDA5;color:#04211b;font-weight:900;cursor:pointer}

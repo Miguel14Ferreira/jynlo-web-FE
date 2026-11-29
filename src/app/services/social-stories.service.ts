@@ -1,4 +1,7 @@
 import { StickerResults } from '../shared/story-stickers/story-stickers';
+
+export interface HighlightSummary { id: number; title: string; coverUrl: string | null; coverVideo: boolean; count: number; }
+export interface HighlightDetail { id: number; title: string; ownerUsername: string; canEdit: boolean; stories: SocialStory[]; }
 import { appTranslate } from '../i18n/i18n.service';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
@@ -101,5 +104,15 @@ export class SocialStoriesService {
   private storyUrl(storyId: number): string {
     if (!Number.isSafeInteger(storyId) || storyId <= 0) throw new Error('Story inválida');
     return environment.apiUrl + '/api/stories/' + storyId;
+  }
+
+  profileHighlights(username: string): Observable<HighlightSummary[]> {
+    return this.http.get<HighlightSummary[]>(this.url + '/highlights/profile/' + encodeURIComponent(username));
+  }
+  highlight(id: number): Observable<HighlightDetail> {
+    return this.http.get<HighlightDetail>(this.url + '/highlights/' + id);
+  }
+  addToHighlight(storyId: number, highlightId: number | null, title: string | null): Observable<HighlightSummary> {
+    return this.http.post<HighlightSummary>(this.url + '/highlights', { storyId, highlightId, title });
   }
 }
