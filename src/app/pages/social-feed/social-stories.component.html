@@ -22,8 +22,22 @@
   }
 
   @if (true) {
-    <div class="story-rail" [class.story-rail--empty]="storyGroups.length === 0"
+    <div class="story-rail" [class.story-rail--empty]="storyGroups.length === 0 && liveNow.length === 0"
          [attr.aria-busy]="loading || mineLoading">
+      @for (live of liveNow; track live.id) {
+        <button type="button" class="story-bubble story-bubble--live" (click)="openLive.emit(live)"
+            [attr.aria-label]="('Ver o direto' | t) + ' ' + live.username">
+          <span class="story-ring story-ring--live">
+            @if (live.avatarUrl) {
+              <img [src]="live.avatarUrl" alt="" loading="lazy">
+            } @else {
+              <span class="story-placeholder">{{ live.username.charAt(0).toUpperCase() }}</span>
+            }
+            <span class="story-live-tag">{{ 'AO VIVO' | t }}</span>
+          </span>
+          <span class="story-name">{{ live.username }}</span>
+        </button>
+      }
       @for (group of storyGroups; track group.key) {
         <button type="button" class="story-bubble" (click)="openGroup(group)"
             [attr.aria-label]="('stories.view' | t) + ' ' + group.name">
@@ -38,7 +52,7 @@
           @if (group.stories.length > 1) { <small>{{ group.stories.length }} {{ 'stories.items' | t }}</small> }
         </button>
       }
-      @if (!loading && !mineLoading && !error && !mineError && storyGroups.length === 0) {
+      @if (!loading && !mineLoading && !error && !mineError && storyGroups.length === 0 && liveNow.length === 0) {
         <p class="stories-empty">{{ 'stories.empty' | t }}</p>
       }
       @if ((loading || mineLoading) && storyGroups.length === 0) {

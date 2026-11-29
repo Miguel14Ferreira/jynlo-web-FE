@@ -4,7 +4,8 @@ import { StickerResults, StorySticker, hasInteractiveStickers, parseStickers } f
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { ProtectedMediaDirective } from '../../shared/protected-media.directive';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, Optional, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Optional, Output, ViewChild, inject } from '@angular/core';
+import { PersonalLiveEvent } from '../../services/personal-live.service';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -44,6 +45,10 @@ selector: 'app-social-stories',
   styleUrls: ['./social-stories.component.css', './story-create-editor.css']
 })
 export class SocialStoriesComponent implements OnInit, OnDestroy {
+  /** People live right now: shown first in the rail with a red "AO VIVO" ring, like Instagram. */
+  @Input() lives: PersonalLiveEvent[] = [];
+  @Output() openLive = new EventEmitter<PersonalLiveEvent>();
+  get liveNow(): PersonalLiveEvent[] { return (this.lives || []).filter(item => item.status === 'LIVE'); }
   entries: SocialStory[] = [];
   mineEntries: SocialStory[] = [];
   private feedRequestVersion = 0;

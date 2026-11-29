@@ -392,3 +392,8 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .story-highlight-choice{width:100%;min-height:38px;border-radius:12px;border:1px solid rgba(63,216,180,.35);background:transparent;color:#fff;font-weight:800;cursor:pointer;text-align:left;padding:0 12px}
 .story-highlight-new{display:flex;gap:8px}.story-highlight-new input{flex:1;min-height:38px;border-radius:10px;padding:0 10px}
 .story-highlight-new button{min-height:38px;padding:0 14px;border-radius:19px;border:0;background:#3DCDA5;color:#04211b;font-weight:900;cursor:pointer}
+
+/* Someone live right now: red ring with an "AO VIVO" tag, like Instagram. */
+.story-ring--live { position: relative; border-color: #e24b4a; }
+.story-live-tag { position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); background: #e24b4a; color: #fff;
+  font-size: 9px; font-weight: 900; letter-spacing: .04em; padding: 2px 5px; border-radius: 4px; border: 2px solid var(--jynlo-bg, #04161e); white-space: nowrap; }

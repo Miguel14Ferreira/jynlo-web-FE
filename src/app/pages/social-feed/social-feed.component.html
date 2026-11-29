@@ -76,7 +76,7 @@
         </article>
       </div>
     </section>
-    <app-social-stories></app-social-stories>
+    <app-social-stories [lives]="personalLiveEvents" (openLive)="watchPersonalLive($event)"></app-social-stories>
 
     @if (personalLiveNotice) {
       <section class="feed-live-community" role="status" [attr.aria-label]="'Estado da transmissão' | t">

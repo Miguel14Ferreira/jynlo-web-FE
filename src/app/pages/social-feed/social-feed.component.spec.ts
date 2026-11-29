@@ -27,7 +27,7 @@ class StubFirstStepsPromptComponent {}
 class StubCommunitySuggestionsComponent {}
 
 @Component({ selector: 'app-social-stories', standalone: true, template: '' })
-class StubStoriesComponent {}
+class StubStoriesComponent { @Input() lives: unknown[] = []; @Output() openLive = new EventEmitter<unknown>(); }
 
 @Component({ selector: 'app-post-save-share', standalone: true, template: '' })
 class StubPostSaveShareComponent {
