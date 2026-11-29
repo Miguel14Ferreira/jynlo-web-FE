@@ -9078,4 +9078,6 @@ export const EN: Record<string, string> = {
   "Confirmar: o jogo não se realizou": "Confirm: the game didn't happen",
   "O jogo não se realizou": "The game didn't happen",
   "Já confirmei a presença": "I've confirmed I'm going",
+  "Fazer equipas": "Make teams",
+  "Ver equipas": "See teams",
 };

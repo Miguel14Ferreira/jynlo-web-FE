@@ -1063,6 +1063,12 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     }
   }
 
+  /** Shortcut from "Preparação do jogo" to the team buttons further down the page. */
+  scrollToTeams(): void {
+    document.getElementById('session-team-generator')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
   scrollToParticipants(): void {
     if (!this.session || (!this.session.joined && !this.isCreator())) {
       return;

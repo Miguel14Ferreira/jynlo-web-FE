@@ -1,2 +1,6 @@
 /* Feedback boxes ("Saíste do jogo.", errors) never touch the card that follows them. */
 :host .action-message{margin-bottom:1rem !important}
+
+/* Team buttons sit above the "Quem vai" list. */
+:host .session-participants-teams:not(:empty){margin:12px 0 16px}
+:host .session-participants-teams .team-generator{margin:0}
