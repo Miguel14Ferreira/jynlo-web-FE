@@ -7160,6 +7160,7 @@ export const EN: Record<string, string> = {
   "Jogadores da comunidade": "Community players",
   "Nenhum nome encontrado.": "No name found.",
   "Não estás na lista? Escreve o teu nome:": "Not on the list? Type your name:",
+  "Sair da lista de espera": "Leave the waiting list",
   "Hoje": "Today",
   "Há 1 semana": "1 week ago",
   "Há {{n}} dias": "{{n}} days ago",

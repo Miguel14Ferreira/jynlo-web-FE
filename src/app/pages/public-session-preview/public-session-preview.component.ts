@@ -694,7 +694,8 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
   }
 
   cancelOwnGuestReservation(): void {
-    if (!this.sessionId || !this.guestReceipt || this.guestStep!=='approved'
+    if (!this.sessionId || !this.guestReceipt
+        || (this.guestStep!=='approved' && this.guestStep!=='pending')
         || !this.guestConfirmCancellation || this.guestCancelling) return;
     this.guestCancelling=true;
     this.guestError='';

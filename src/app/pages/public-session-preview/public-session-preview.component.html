@@ -349,6 +349,10 @@
                     [disabled]="guestSending" (click)="checkGuestStatus()">
                     {{ 'guestRsvp.checkStatus' | t }}
                   </button>
+                  <button type="button" class="guest-cancel-link"
+                    [disabled]="guestCancelling" (click)="guestConfirmCancellation = true; cancelOwnGuestReservation()">
+                    {{ (guestCancelling ? 'guestRsvp.cancelling' : 'Sair da lista de espera') | t }}
+                  </button>
                 }
                 @if ((guestStep === 'approved' || guestStep === 'linked') && guestConfirmedName) {
                   <p class="guest-rsvp-confirmed-identity">
