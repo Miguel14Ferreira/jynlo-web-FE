@@ -41,6 +41,8 @@ interface ConfirmedSessionPlayer {
   hasAccount: boolean;
   /** "A"/"B" once the organiser confirmed the teams. */
   team?: 'A' | 'B' | null;
+  /** Account handle; "name" is the community name when the player has one. */
+  username?: string | null;
 }
 
 @Component({
@@ -138,6 +140,7 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
     if (hasAccount) {
       // The Google button needs a mounted container after Angular renders this step.
       this.googleMountTimer = setTimeout(() => this.initializeInvitationGoogle(), 0);
+      this.initializeInvitationFacebook();
     }
   }
 
@@ -408,12 +411,73 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
     document.getElementById('guest-participate')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  /** Facebook sign-in lives on the login page; come back here and confirm automatically. */
+  /** Facebook sign-in right here, like Google: the person never leaves the invitation. */
+  invitationFacebookReady = false;
+  invitationFacebookLoading = false;
+  private initializeInvitationFacebook(): void {
+    if (this.invitationFacebookReady || this.destroyed || typeof document === 'undefined') return;
+    const w = window as any;
+    const ready = (appId: string) => {
+      if (!w.FB) return;
+      if (!w.__jynloFbInit) { w.FB.init({ appId, version: 'v21.0', cookie: false, xfbml: false, status: false }); w.__jynloFbInit = true; }
+      this.zone.run(() => this.invitationFacebookReady = true);
+    };
+    this.authenticationService.facebookConfig?.()?.pipe(timeout(8000)).subscribe({
+      next: config => {
+        const appId = config?.appId;
+        if (!appId) return;
+        if (w.FB) { ready(appId); return; }
+        w.fbAsyncInit = () => ready(appId);
+        if (document.getElementById('facebook-jssdk')) return;
+        const script = document.createElement('script');
+        script.id = 'facebook-jssdk';
+        script.src = 'https://connect.facebook.net/pt_PT/sdk.js';
+        script.async = true; script.defer = true; script.crossOrigin = 'anonymous';
+        document.head.appendChild(script);
+      },
+      error: () => { this.invitationFacebookReady = false; }
+    });
+  }
+
   continueInvitationWithFacebook(): void {
-    const back = this.guestRegistrationReturnUrl;
-    if (!back) return;
-    this.markAutoJoinIntent();
-    void this.router.navigate(['/login'], { queryParams: { returnUrl: back } });
+    const w = window as any;
+    if (!w.FB || !this.guestToken || this.isAuthenticated || this.invitationFacebookLoading
+        || this.invitationGoogleLoading || this.invitationLoginBusy) return;
+    this.invitationGoogleError = '';
+    w.FB.login((response: { authResponse?: { accessToken?: string } }) => {
+      this.zone.run(() => {
+        const token = response?.authResponse?.accessToken || '';
+        if (!token) return;
+        this.invitationFacebookLoading = true;
+        this.markAutoJoinIntent();
+        this.authenticationService.facebookLogin(token)
+          .pipe(timeout(15000), finalize(() => this.invitationFacebookLoading = false)).subscribe({
+            next: result => {
+              if (result.onboardingRequired) {
+                // A new Facebook account still needs the age/terms form; then it comes back here.
+                try {
+                  sessionStorage.setItem('google-onboarding-credential', token);
+                  sessionStorage.setItem('google-onboarding-provider', 'facebook');
+                  sessionStorage.setItem('google-onboarding-email', result.email || '');
+                  sessionStorage.setItem('google-onboarding-name', result.fullName || '');
+                  sessionStorage.setItem('google-onboarding-picture', result.pictureUrl || '');
+                } catch { /* storage may be blocked */ }
+                void this.router.navigate(['/login/google/complete-profile'],
+                  { queryParams: { returnUrl: this.guestRegistrationReturnUrl } });
+                return;
+              }
+              if (result.mfaRequired) {
+                if (result.challengeId) this.beginInlineMfa(result.challengeId, result.challengeExpiresAt);
+                else this.failInlineAuthentication('inviteCenter.inlineLoginError');
+                return;
+              }
+              if (!result.token) { this.failInlineAuthentication('inviteCenter.inlineLoginError'); return; }
+              this.finishInlineAuthentication(result.token);
+            },
+            error: () => this.failInlineAuthentication('Não foi possível iniciar sessão com Facebook.')
+          });
+      });
+    }, { scope: 'public_profile,email' });
   }
 
   /** Players from this community's ranking still free to pick, filtered by the search box. */

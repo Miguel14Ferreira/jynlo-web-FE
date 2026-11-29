@@ -555,3 +555,6 @@ h1 {
   .session-layout { padding-bottom:76px; }
   .guest-player-list { max-height:none; }
 }
+
+.guest-team-names { display:grid; gap:1px; min-width:0; }
+.guest-team-names small, .guest-confirmed-handle { font-size:.75rem; color:#9fc4c9; font-weight:500; }

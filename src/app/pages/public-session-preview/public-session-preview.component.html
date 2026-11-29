@@ -118,7 +118,10 @@
                       @for (player of teamPlayers($any(team)); track player.key) {
                         <div class="guest-team-player">
                           <span class="guest-team-avatar" aria-hidden="true">{{ (player.name || '?').charAt(0).toUpperCase() }}</span>
-                          <strong>{{ player.hasAccount ? '@' + player.name : player.name }}</strong>
+                          <span class="guest-team-names">
+                            <strong>{{ player.name }}</strong>
+                            @if (player.hasAccount && player.username) { <small>{{ '@' + player.username }}</small> } @else if (player.hasAccount) { <small>{{ '@' + player.name }}</small> }
+                          </span>
                         </div>
                       }
                     </div>
@@ -128,7 +131,8 @@
                 <div class="guest-confirmed-roster-chips">
                   @for (player of confirmedPlayers; track player.key) {
                     <span class="guest-confirmed-player" [class.guest-confirmed-player--account]="player.hasAccount">
-                      <strong>{{ player.hasAccount ? '@' + player.name : player.name }}</strong>
+                      <strong>{{ player.hasAccount && !player.username ? '@' + player.name : player.name }}</strong>
+                      @if (player.hasAccount && player.username && player.username !== player.name) { <small class="guest-confirmed-handle">{{ '@' + player.username }}</small> }
                       <small>{{ (player.hasAccount ? 'guestAdmin.memberBadge' : 'guestAdmin.guestBadge') | t }}</small>
                     </span>
                   }
@@ -222,11 +226,14 @@
                     </div>
                   }
                 </div>
-                <button type="button" class="invite-facebook-button"
-                  [disabled]="invitationLoginBusy || invitationGoogleLoading"
-                  (click)="continueInvitationWithFacebook()">
-                  <span class="invite-facebook-mark" aria-hidden="true">f</span> {{ 'Continuar com Facebook' | t }}
-                </button>
+                @if (invitationFacebookReady) {
+                  <button type="button" class="invite-facebook-button"
+                    [disabled]="invitationLoginBusy || invitationGoogleLoading || invitationFacebookLoading"
+                    (click)="continueInvitationWithFacebook()">
+                    <span class="invite-facebook-mark" aria-hidden="true">f</span>
+                    {{ (invitationFacebookLoading ? 'A entrar…' : 'Continuar com Facebook') | t }}
+                  </button>
+                }
                 <button type="button" class="guest-rsvp-back"
                   [disabled]="invitationLoginBusy || invitationGoogleLoading"
                   (click)="invitationStage='identify'">
