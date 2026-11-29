@@ -974,7 +974,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
         this.chatRealtimeConnected = connected;
         if (connected) {
           this.chatEverConnected = true;
-          if (this.sessionChatOpen && this.canSendChat()) this.refreshMessages(false);
+          
         }
       })
     );
@@ -2146,11 +2146,8 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     if (!this.canSendChat()) return;
     this.sessionChatOpen = !this.sessionChatOpen;
     this.typing.stop();
-    if (this.sessionChatOpen) {
-      this.scrollChatToBottomRequested = true;
-      this.refreshMessages();
-      this.refreshAttachmentAvailability();
-    } else {
+    // The open chat is the Messages conversation of this game (app-messages-center).
+    if (!this.sessionChatOpen) {
       ++this.attachmentCheckVersion;
       this.attachmentAvailable = false;
       this.attachmentFile = null;
@@ -3807,9 +3804,6 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
             this.sessionChatOpen = false;
             this.messages = [];
             this.chatError = '';
-          } else if (this.sessionChatOpen && showPageLoader) {
-            this.refreshMessages();
-            this.refreshAttachmentAvailability();
           }
         },
         error: () => {

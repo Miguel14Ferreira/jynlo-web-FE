@@ -31,6 +31,11 @@ class SessionAddressVisibilityStubComponent {
   @NgInput() sessionId: number | null = null;
 }
 
+@NgComponent({ selector: 'app-messages-center', standalone: true, template: '' })
+class MessagesCenterStubComponent {
+  @NgInput() embeddedSessionId: number | null = null;
+}
+
 @NgComponent({ selector: 'app-session-court-booking', standalone: true, template: '' })
 class SessionCourtBookingStubComponent {
   @NgInput() sessionId: number | null = null;
@@ -232,7 +237,7 @@ describe('SessionDetailsComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SessionDetailsComponent],
-      imports: [SportNamePipe, ...TEST_IMPORTS, ChatReactionsStubComponent, SessionPaymentsPanelStubComponent, PreviousUnpaidWarningStubComponent, SessionCourtBookingStubComponent, SessionAddressVisibilityStubComponent],
+      imports: [SportNamePipe, ...TEST_IMPORTS, ChatReactionsStubComponent, SessionPaymentsPanelStubComponent, PreviousUnpaidWarningStubComponent, SessionCourtBookingStubComponent, SessionAddressVisibilityStubComponent, MessagesCenterStubComponent],
       providers: [
         ...TEST_PROVIDERS,
         { provide: ChatReadSyncService, useValue: readSync },
@@ -3481,13 +3486,12 @@ describe('SessionDetailsComponent', () => {
     expect(toggle?.getAttribute('aria-expanded')).toBe('false');
     toggle!.click();
     fixture.detectChanges();
-    expect(sessionService.messages).toHaveBeenCalledWith(7);
-    expect(root.querySelector('.session-inline-chat-messages')?.textContent).toContain('Levo a bola');
-    expect(root.querySelector('.session-inline-chat-compose textarea')).not.toBeNull();
+    // The game chat is the same Messages conversation used everywhere else.
+    expect(root.querySelector('#session-inline-chat app-messages-center')).not.toBeNull();
     expect(toggle?.getAttribute('aria-expanded')).toBe('true');
     toggle!.click();
     fixture.detectChanges();
-    expect(root.querySelector('.session-inline-chat-messages')).toBeNull();
+    expect(root.querySelector('#session-inline-chat')).toBeNull();
     expect(toggle?.getAttribute('aria-expanded')).toBe('false');
   });
 
@@ -4511,10 +4515,6 @@ describe('SessionDetailsComponent', () => {
     availability.next({available: true});
     availability.complete();
     expect(component.attachmentAvailable).toBeTrue();
-    // The uploader belongs to the inline chat, never the public session header.
-    component.sessionChatOpen = true;
-    fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('#session-chat-attachment-file')).not.toBeNull();
   });
 
   it('validates file sizes and sends private attachments with captions and reply context', () => {

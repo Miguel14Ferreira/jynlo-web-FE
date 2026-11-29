@@ -80,13 +80,15 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   @Input() embeddedCommunityId: number | null = null;
   /** Same for a team's "Mensagens" tab: the team chat is the Messages conversation. */
   @Input() embeddedTeamId: number | null = null;
+  /** Same for a game page: its chat is the Messages conversation of that game. */
+  @Input() embeddedSessionId: number | null = null;
   /** Compact single-column mode for the floating chat window (list, then one conversation). */
   @Input() dock = false;
   /** The floating window is minimised: its chat is not on screen. */
   @Input() dockHidden = false;
   // Unit tests construct this component with `new` (no injection context).
   private readonly activeChat = (() => { try { return inject(ActiveChatService, { optional: true }); } catch { return null; } })();
-  get embedded(): boolean { return this.embeddedCommunityId !== null || this.embeddedTeamId !== null; }
+  get embedded(): boolean { return this.embeddedCommunityId !== null || this.embeddedTeamId !== null || this.embeddedSessionId !== null; }
   private embeddedReady = false;
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['dockHidden'] && !changes['dockHidden'].firstChange) this.syncViewing();
@@ -95,6 +97,9 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     }
     if (changes['embeddedTeamId'] && this.embeddedReady && this.embeddedTeamId) {
       this.queueDeepLink('team', String(this.embeddedTeamId));
+    }
+    if (changes['embeddedSessionId'] && this.embeddedReady && this.embeddedSessionId) {
+      this.queueDeepLink('session', String(this.embeddedSessionId));
     }
   }
   /** Stable wrappers preserve the existing date, preview and unread formatting rules. */
@@ -609,6 +614,9 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     } else if (this.embeddedTeamId) {
       this.filter = 'team';
       this.queueDeepLink('team', String(this.embeddedTeamId));
+    } else if (this.embeddedSessionId) {
+      this.filter = 'session';
+      this.queueDeepLink('session', String(this.embeddedSessionId));
     } else if (this.route?.queryParamMap) {
       this.subscriptions.add(this.route.queryParamMap.subscribe(params =>
         this.queueDeepLink(params.get('kind'), params.get('id'))));

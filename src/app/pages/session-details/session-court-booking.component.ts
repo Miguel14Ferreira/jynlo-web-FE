@@ -46,9 +46,10 @@ export interface CourtBooking {
     .court-booking { display:flex; align-items:center; gap:.5rem 1rem; flex-wrap:wrap; margin:.75rem 0; padding:.7rem 1rem;
       border-radius:14px; border:1px solid rgba(96,176,182,.3); background:rgba(10,41,55,.65); }
     .court-booking.is-booked { border-color:rgba(94,230,200,.55); }
-    .court-booking h2 { margin:0; font-size:1rem; }
-    .court-booking__check { display:inline-flex; align-items:center; gap:.45rem; font-weight:700; cursor:pointer; }
-    .court-booking__check input { width:18px; height:18px; accent-color:#2ce0c6; }
+    .court-booking h2 { margin:0; font-size:1rem; line-height:1.2; }
+    .court-booking__check { display:inline-flex; align-items:center; gap:.45rem; margin:0; padding:0; font-weight:700; line-height:1.2; cursor:pointer; }
+    .court-booking__check span { margin:0; padding:0; }
+    .court-booking__check input { width:18px; height:18px; min-height:0; margin:0; padding:0; flex:none; accent-color:#2ce0c6; }
     .court-booking__state { font-size:.88rem; color:#b9d4d6; }
     .court-booking.is-booked .court-booking__state { color:#7ae5c5; font-weight:800; }
     .court-booking__link { margin-left:auto; color:#5fe3c0; font-weight:700; font-size:.85rem; }
