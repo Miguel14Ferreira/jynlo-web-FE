@@ -3649,6 +3649,7 @@
 
                             @if (canManage()) {
                               @if (roundDeleteConfirmId !== round.id) {
+                                <div class="row-actions round-card-actions">
                                 <button type="button"
                                   class="secondary-action small jynlo-action jynlo-action--neutral jynlo-action--compact"
                                   [disabled]="roundSaving || sessionResultSaving"
@@ -3659,6 +3660,7 @@
                                   (click)="askDeleteRound(round)">
                                   {{ 'communities.deleteRound' | t }}
                                 </button>
+                                </div>
                               } @else {
                                 <div class="row-actions">
                                   <button

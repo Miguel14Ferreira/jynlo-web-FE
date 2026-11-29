@@ -312,3 +312,5 @@
 :host .community-past-sessions > summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#9ff5dc;font-weight:800}
 :host .round-editor-intro{margin:0 0 10px;color:#a9c9ce;line-height:1.5}
 :host .round-editor-close{margin-bottom:10px}
+
+:host .round-card-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-left:auto}
