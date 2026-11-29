@@ -5776,8 +5776,6 @@ export const EN: Record<string, string> = {
   'sessionDetail.addressLocked': 'The exact address appears once you join.',
   'sessionDetail.waitlistText': 'You are on the waitlist',
   'sessionDetail.position': 'at position {{position}}',
-  'sessionDetail.ownTitle': 'This game is yours',
-  'sessionDetail.ownTextStart': 'As the creator, you already count as a participant. You can manage and cancel this game in',
   'sessionDetail.teamsTitle': 'Balanced teams',
     'sessionDetail.randomTeams': 'Random teams',
   'sessionDetail.randomTeamsNoRanking': 'Random draw without rankings',

@@ -1263,11 +1263,8 @@
               }
             </section>
           } @else if (isCreator()) {
+            @if (session.problemType || canReportProblem()) {
             <section class="participation-panel">
-              <div>
-                <h2>{{ 'sessionDetail.ownTitle' | t }}</h2>
-                <p>{{ 'sessionDetail.ownTextStart' | t }} <a routerLink="/menu/my-sessions">{{ 'mySessions.title' | t }}</a>.</p>
-              </div>
               @if (session.problemType) {
                 <div class="action-message success-message reported-problem-state">
                   <strong>{{ 'sessionDetail.problemAlreadyReported' | t:{ problem: problemTypeLabel(session.problemType) } }}</strong>
@@ -1329,6 +1326,7 @@
                 </div>
               }
             </section>
+            }
           } @else if (session.joined) {
             <section class="participation-panel">
               <div>
