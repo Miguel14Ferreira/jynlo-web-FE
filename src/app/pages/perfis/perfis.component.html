@@ -454,7 +454,7 @@
             <p class="public-bio">{{ selectedProfile.bio }}</p>
           }
           @if (privacyStatus?.canViewContent && !selectedBlocked) {
-            <app-profile-highlights [username]="selectedProfile.username"></app-profile-highlights>
+            <app-profile-highlights [username]="selectedProfile.username" [canEdit]="isOwnProfile(selectedProfile)"></app-profile-highlights>
           }
 
           <section class="profile-meta" [attr.aria-label]="'profileInvite.about' | t">

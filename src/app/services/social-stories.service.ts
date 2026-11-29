@@ -115,4 +115,10 @@ export class SocialStoriesService {
   addToHighlight(storyId: number, highlightId: number | null, title: string | null): Observable<HighlightSummary> {
     return this.http.post<HighlightSummary>(this.url + '/highlights', { storyId, highlightId, title });
   }
+  removeFromHighlight(highlightId: number, storyId: number): Observable<void> {
+    return this.http.delete<void>(this.url + '/highlights/' + highlightId + '/stories/' + storyId);
+  }
+  deleteHighlight(highlightId: number): Observable<void> {
+    return this.http.delete<void>(this.url + '/highlights/' + highlightId);
+  }
 }

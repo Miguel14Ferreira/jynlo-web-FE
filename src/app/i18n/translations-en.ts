@@ -8944,4 +8944,12 @@ export const EN: Record<string, string> = {
   "Novo destaque, ex.: Época 2026/27": "New highlight, e.g. Season 2026/27",
   "Nome do novo destaque": "New highlight name",
   "Guardada em «{{name}}». Fica no teu perfil depois das 24 horas.": "Saved in “{{name}}”. It stays on your profile after 24 hours.",
+  "Concluir": "Done",
+  "Editar destaque": "Edit highlight",
+  "Apagar destaque": "Delete highlight",
+  "Tirar": "Remove",
+  "Apagar o destaque «{{name}}»? As Stories com mais de 24 horas deixam de existir.": "Delete the highlight “{{name}}”? Stories older than 24 hours will be gone.",
+  "Não foi possível abrir o destaque.": "Could not open the highlight.",
+  "Não foi possível tirar a Story.": "Could not remove the Story.",
+  "Não foi possível apagar o destaque.": "Could not delete the highlight.",
 };
