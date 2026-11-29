@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { GifChoice } from './gif-picker.client';
+import { CHAT_STICKERS } from '../../shared/chat-stickers/chat-stickers';
+import { ChatStickerComponent } from '../../shared/chat-stickers/chat-sticker.component';
 
 /**
  * Presentational picker only. All GIPHY network searches, fallback catalog,
@@ -11,13 +13,13 @@ import { GifChoice } from './gif-picker.client';
 @Component({
   selector: 'section[app-inbox-emoji-gif-picker]',
   standalone: true,
-  imports: [FormsModule, TranslatePipe],
+  imports: [FormsModule, TranslatePipe, ChatStickerComponent],
   templateUrl: './inbox-emoji-gif-picker.component.html',
   styleUrls: ['./inbox-emoji-gif-picker.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InboxEmojiGifPickerComponent {
-  @Input() pickerTab: 'emoji' | 'gif' = 'emoji';
+  @Input() pickerTab: 'emoji' | 'gif' | 'sticker' = 'emoji';
   @Input() attachmentControlsReady = false;
   @Input() composerEmojis: readonly string[] = [];
   @Input() gifQuery = '';
@@ -28,7 +30,7 @@ export class InboxEmojiGifPickerComponent {
   @Input() gifLoading = false;
   @Input() gifError = '';
   @Input() gifHasMore = false;
-  @Output() tabSelected = new EventEmitter<'emoji' | 'gif'>();
+  @Output() tabSelected = new EventEmitter<'emoji' | 'gif' | 'sticker'>();
   @Output() closeRequested = new EventEmitter<void>();
   @Output() emojiSelected = new EventEmitter<string>();
   @Output() queryChanged = new EventEmitter<string>();
@@ -36,4 +38,6 @@ export class InboxEmojiGifPickerComponent {
   @Output() gifSelected = new EventEmitter<GifChoice>();
   @Output() moreRequested = new EventEmitter<number>();
   @Output() uploadRequested = new EventEmitter<void>();
+  @Output() stickerSelected = new EventEmitter<string>();
+  readonly stickers = CHAT_STICKERS;
 }

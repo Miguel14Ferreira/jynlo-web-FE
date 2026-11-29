@@ -17,7 +17,8 @@ describe('InboxEmojiGifPickerComponent', () => {
   it('retains the native dialog tabs and emoji insertion event, without sending anything',async()=>{
     const f=await render();
     const root=f.nativeElement as HTMLElement;
-    expect(root.querySelectorAll('[role=tab]').length).toBe(1);
+    // Emoji and Stickers are always there; GIF needs attachment permissions.
+    expect(root.querySelectorAll('[role=tab]').length).toBe(2);
     expect(root.querySelector('[role=tab]')?.getAttribute('aria-selected')).toBe('true');
     const chosen=jasmine.createSpy('emoji');
     f.componentInstance.emojiSelected.subscribe(chosen);
@@ -33,8 +34,9 @@ describe('InboxEmojiGifPickerComponent', () => {
     f.componentInstance.closeRequested.subscribe(close);
     const root=f.nativeElement as HTMLElement;
     const tabs=root.querySelectorAll<HTMLButtonElement>('[role=tab]');
-    expect(tabs.length).toBe(2);
+    expect(tabs.length).toBe(3);
     tabs[1].click();expect(change).toHaveBeenCalledOnceWith('gif');
+    tabs[2].click();expect(change).toHaveBeenCalledWith('sticker');
     root.querySelector<HTMLButtonElement>('.inbox-picker-close')!.click();
     expect(close).toHaveBeenCalledTimes(1);
   });
@@ -75,5 +77,14 @@ describe('InboxEmojiGifPickerComponent', () => {
     root.querySelector<HTMLButtonElement>('.inbox-picker-footer button')!.click();
     expect(spy).toHaveBeenCalledTimes(1);
     expect(root.querySelector<HTMLInputElement>('input[type=file]')).toBeNull();
+  });
+  it('sends a sticker straight from the sticker tab',async()=>{
+    const f=await render({pickerTab:'sticker'});
+    const chosen=jasmine.createSpy('sticker');
+    f.componentInstance.stickerSelected.subscribe(chosen);
+    const items=(f.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.inbox-picker-sticker-grid button');
+    expect(items.length).toBeGreaterThan(5);
+    items[0].click();
+    expect(chosen).toHaveBeenCalledOnceWith('golo');
   });
 });

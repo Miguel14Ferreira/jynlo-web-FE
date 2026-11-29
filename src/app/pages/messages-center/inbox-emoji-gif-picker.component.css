@@ -71,3 +71,8 @@
   .inbox-picker-emoji-grid { grid-template-columns:repeat(7,minmax(0,1fr)); }
   .inbox-picker-categories button { padding:4px 9px; }
 }
+
+/* Sticker tab: our own sports stickers, sent straight away when tapped. */
+.inbox-picker-sticker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-height:260px;overflow:auto;padding:4px}
+.inbox-picker-sticker-grid button{border:0;background:transparent;padding:4px;border-radius:14px;cursor:pointer;display:grid;place-items:center}
+.inbox-picker-sticker-grid button:hover,.inbox-picker-sticker-grid button:focus-visible{background:rgba(95,227,192,.12)}

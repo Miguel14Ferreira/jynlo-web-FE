@@ -6,6 +6,8 @@ import {HttpErrorResponse} from '@angular/common/http';
 import { ChangeDetectionStrategy,Component,ElementRef,Input,OnChanges,OnDestroy,OnInit,ViewChild} from '@angular/core';
 import { GiphyEmbedComponent } from '../pages/messages-center/giphy-embed.component';
 import { readGiphyText } from '../pages/messages-center/gif-picker.client';
+import { readSticker } from './chat-stickers/chat-stickers';
+import { ChatStickerComponent } from './chat-stickers/chat-sticker.component';
 import {FormsModule} from '@angular/forms';
 import {Subscription,timeout} from 'rxjs';
 import {reportSlowSend} from './slow-send-report';
@@ -22,7 +24,7 @@ import {DirectChatMessage} from '../pages/model/direct-chat';
   changeDetection: ChangeDetectionStrategy.Eager,
 selector:'app-direct-call-chat-panel',
  standalone:true,
- imports:[TranslatePipe, CommonModule,FormsModule,EmojiQuickComponent,GiphyEmbedComponent],
+ imports:[TranslatePipe, CommonModule,FormsModule,EmojiQuickComponent,GiphyEmbedComponent,ChatStickerComponent],
  template:`
   <section class="jynlo-call-chat" [attr.aria-label]="'Chat da chamada' | t">
    <header class="call-chat-head">
@@ -45,7 +47,9 @@ selector:'app-direct-call-chat-panel',
       @if (message.deletedAt) {
        <p>{{ 'Mensagem removida' | t }}</p>
       } @else {
-       @if (gifOf(message.text); as giphy) {
+       @if (stickerOf(message.text); as sticker) {
+        <app-chat-sticker [sticker]="sticker" [small]="true"></app-chat-sticker>
+       } @else if (gifOf(message.text); as giphy) {
         <app-giphy-embed [id]="giphy.id" [pageUrl]="giphy.pageUrl" [caption]="giphy.caption" [creator]="giphy.creator"></app-giphy-embed>
        } @else if (message.text && !isOnlyFileName(message)) { <p>@for (seg of linkParts(message.text); track $index) {@if (seg.url) {<a class="call-chat-link" [href]="seg.url" target="_blank" rel="noopener noreferrer">{{seg.text}}</a>} @else {{{seg.text}}}}</p> }
        @if (message.id; as messageId) {
@@ -250,6 +254,7 @@ export class DirectCallChatPanelComponent implements OnInit,OnChanges,OnDestroy 
  isAudio(mime:string|null|undefined):boolean { return !!mime && mime.toLowerCase().startsWith('audio/'); }
  /** A GIF is sent as a small JSON payload: show the GIF, never the raw text. */
  gifOf(text:string|null|undefined){ return readGiphyText(text); }
+ stickerOf(text:string|null|undefined){ return readSticker(text); }
  /** Voice notes and files carry their own file name as text: don't show it twice. */
  isOnlyFileName(message:DirectChatMessage):boolean {
   const text=message.text?.trim();

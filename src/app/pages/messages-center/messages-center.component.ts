@@ -44,6 +44,8 @@ import {
   inboxKey, matchesInboxSearch, mergeInboxMessages, orderInbox
 } from './inbox.model';
 import { RecoverableSend, restorePendingSends, savePendingSends } from './pending-send-session';
+import { encodeSticker, readSticker } from '../../shared/chat-stickers/chat-stickers';
+import { ChatStickerComponent } from '../../shared/chat-stickers/chat-sticker.component';
 import { GifChoice, encodeGiphyText, findGiphy, readGifProviderKey, readGiphyText } from './gif-picker.client';
 import { ShareChoice, ShareKind, encodeShareMessage, readSharedMessage } from './share-message';
 import { GiphyEmbedComponent } from './giphy-embed.component';
@@ -68,7 +70,7 @@ const VOICE_NOTE_AUDIO_BITRATE = 48_000;
 @Component({
   selector: 'app-messages-center',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, ChatReactionsComponent, GiphyEmbedComponent, InboxConversationListComponent, InboxEmojiGifPickerComponent, InboxShareMenuComponent, InboxSharePickerComponent, InboxHistorySearchComponent, ChatImageInViewDirective, InboxStoryCardComponent, InboxCallUpCardComponent, InboxPollCardComponent, AutoGrowDirective, MessageRequestsPanelComponent, RequestComposePaneComponent, TypingBubbleComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, ChatReactionsComponent, GiphyEmbedComponent, InboxConversationListComponent, InboxEmojiGifPickerComponent, ChatStickerComponent, InboxShareMenuComponent, InboxSharePickerComponent, InboxHistorySearchComponent, ChatImageInViewDirective, InboxStoryCardComponent, InboxCallUpCardComponent, InboxPollCardComponent, AutoGrowDirective, MessageRequestsPanelComponent, RequestComposePaneComponent, TypingBubbleComponent],
   templateUrl: './messages-center.component.html',
   styleUrls: ['./messages-center.component.css', './messages-center-premium.component.css', './messages-center-v3-finish.css', './messages-center-embedded.css'],
   changeDetection: ChangeDetectionStrategy.Eager
@@ -395,7 +397,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   private readonly voicePositions = new Map<number, number>();
   private readonly voiceAutoplayRequested = new Set<number>();
   emojiPickerOpen = false;
-  pickerTab: 'emoji' | 'gif' = 'emoji';
+  pickerTab: 'emoji' | 'gif' | 'sticker' = 'emoji';
   gifQuery = '';
   gifResults: GifChoice[] = [];
   gifLoading = false;
@@ -2092,6 +2094,21 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     this.selectedGif = null;
   }
 
+  readStickerMessage(text: string | null | undefined) {
+    return readSticker(text);
+  }
+
+  /** Tapping a sticker sends it at once, like WhatsApp; a written draft is kept for later. */
+  sendSticker(id: string): void {
+    const text = encodeSticker(id);
+    if (!text || this.selectedAttachment || this.selectedGif || this.selectedPoll || this.selectedCallUp || this.selectedShare) return;
+    const keep = this.draft;
+    this.draft = text;
+    if (!this.canSendMessage()) { this.draft = keep; return; }
+    this.sendMessage();
+    if (keep.trim()) this.draft = keep;
+  }
+
   readGiphyMessage(text: string) {
     return readGiphyText(text);
   }
@@ -2736,6 +2753,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     if (readCallUp(value) !== null) return '📣 ' + t('chat.callUp.title');
     const poll = readPoll(value);
     if (poll) return '📊 ' + poll.question;
+    if (readSticker(value) || value.startsWith('[JYNLO:STICKER:1]')) return '🏷️ ' + t('Sticker');
     // Reserved GIPHY envelopes must never appear as raw JSON in previews,
     // including historic malformed envelopes that cannot be rendered as media.
     const media = chatMediaPreviewKind(value);
@@ -2769,7 +2787,8 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     else if (this.gifAvailable === false) this.gifResults = findCuratedGifs(this.gifQuery);
   }
 
-  selectPickerTab(tab: 'emoji' | 'gif'): void {
+  selectPickerTab(tab: 'emoji' | 'gif' | 'sticker'): void {
+    if (tab === 'sticker') { this.emojiPickerOpen = true; this.pickerTab = 'sticker'; this.stopGifRequests(); return; }
     if (tab === 'gif') {
       if (!this.attachmentControlsReady) return;
       this.emojiPickerOpen = true;

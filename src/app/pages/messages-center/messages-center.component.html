@@ -331,6 +331,8 @@
                     </a>
                     @if (shared.caption) { <p>{{ shared.caption }}</p> }
                   </div>
+                } @else if (readStickerMessage(message.text); as sticker) {
+                  <app-chat-sticker class="inbox-sticker" [sticker]="sticker"></app-chat-sticker>
                 } @else if (readGiphyMessage(message.text); as giphy) {
                   <app-giphy-embed [id]="giphy.id" [pageUrl]="giphy.pageUrl"
                     [caption]="giphy.caption" [creator]="giphy.creator"></app-giphy-embed>
@@ -838,6 +840,7 @@
                       (emojiSelected)="insertEmoji($event)" (queryChanged)="onGifSearchInput($event)"
                       (categorySelected)="searchGifCategory($event)" (gifSelected)="chooseGif($event)"
                       (moreRequested)="searchGifResults($event)"
+                      (stickerSelected)="closeEmojiPicker(); sendSticker($event)"
                       (uploadRequested)="closeEmojiPicker(); gifFile.click()">
                     </section>
                   }

@@ -6109,6 +6109,8 @@ const PT: Dictionary = {
   'notification.chatGifPreview': 'Enviou-te um GIF 🎞️',
   'notification.chatGifPreviewWithSender': '{{username}} enviou-te um GIF 🎞️',
   'notification.chatMedia.photo': 'Enviou-te uma fotografia 🖼️',
+  'notification.chatMedia.sticker': 'Enviou-te um sticker 🏷️',
+  'notification.chatMedia.sticker.withSender': '{{username}} enviou-te um sticker 🏷️',
   'notification.chatMedia.photo.withSender': '{{username}} enviou-te uma fotografia 🖼️',
   'notification.chatMedia.voice': 'Enviou-te uma mensagem de voz 🎤',
   'notification.chatMedia.voice.withSender': '{{username}} enviou-te uma mensagem de voz 🎤',

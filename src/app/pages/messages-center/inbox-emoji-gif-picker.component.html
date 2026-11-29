@@ -7,6 +7,9 @@
                             [class.active]="pickerTab === 'gif'"
                             (click)="tabSelected.emit('gif')">{{ 'GIF' | t }}</button>
                         }
+                        <button type="button" role="tab" [attr.aria-selected]="pickerTab === 'sticker'"
+                          [class.active]="pickerTab === 'sticker'"
+                          (click)="tabSelected.emit('sticker')">🏷️ <span>{{ 'Stickers' | t }}</span></button>
                         <button type="button" class="inbox-picker-close"
                           [attr.aria-label]="'chat.pickerClose' | t"
                           (click)="closeRequested.emit()">×</button>
@@ -17,6 +20,13 @@
                           @for (emoji of composerEmojis; track emoji) {
                             <button type="button" [attr.aria-label]="emoji"
                               (click)="emojiSelected.emit(emoji)">{{ emoji }}</button>
+                          }
+                        </div>
+                      } @else if (pickerTab === 'sticker') {
+                        <div class="inbox-picker-sticker-grid" role="group" [attr.aria-label]="'Stickers' | t">
+                          @for (sticker of stickers; track sticker.id) {
+                            <button type="button" [attr.aria-label]="sticker.label | t"
+                              (click)="stickerSelected.emit(sticker.id)"><app-chat-sticker [sticker]="sticker" [small]="true"></app-chat-sticker></button>
                           }
                         </div>
                       } @else {

@@ -1,9 +1,10 @@
 /** Presentation-only mapping for notification summaries and inbox list cards.
  * Never parse, render or fetch remote GIF payloads in previews. */
-export type ChatMediaPreviewKind = 'gif' | 'photo' | 'voice' | 'document' | 'attachment';
+export type ChatMediaPreviewKind = 'sticker' | 'gif' | 'photo' | 'voice' | 'document' | 'attachment';
 
 export function chatMediaPreviewKind(raw: string | null | undefined): ChatMediaPreviewKind | null {
   if (!raw) return null;
+  if (raw.startsWith('[JYNLO:STICKER:1]') || raw === '🏷️ Sticker') return 'sticker';
   if (raw.startsWith('[JYNLO:GIPHY:1]') || raw === '🎞️ GIF') return 'gif';
   if (raw === '🖼️ Fotografia') return 'photo';
   if (raw === '🎤 Mensagem de voz') return 'voice';
