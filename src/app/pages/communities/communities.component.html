@@ -304,8 +304,8 @@
 
         <main class="community-detail">
           @if (!selected && communityPresentation) {
-            <div class="detail-header">
-              <div class="community-detail-identity">
+            <div class="detail-header community-presentation-header">
+              <div class="community-detail-identity community-detail-identity--preview">
                 <div class="community-avatar community-avatar--large"
                   [class.community-avatar--animated]="isAnimatedCommunityAvatar(communityPresentation.photoUrl)">
                   @if (communityPresentation.photoUrl) {
@@ -331,7 +331,7 @@
                     </span>
                   </div>
                   <h2>{{ communityPresentation.name }}</h2>
-                  <p>{{ communityPresentation.description || ('communities.noDescription' | t) }}</p>
+                  @if (communityPresentation.description) { <p>{{ communityPresentation.description }}</p> }
                   <div class="sport-tags community-discovery-sports" role="list"
                     [attr.aria-label]="'communities.sportLabel' | t">
                     @for (item of communitySports(communityPresentation); track item) {
@@ -383,6 +383,7 @@
                   }
                 </div>
               </div>
+              <app-community-preview [communityId]="communityPresentation.id"></app-community-preview>
             </div>
           } @else if (!selected) {
             <div class="detail-placeholder">

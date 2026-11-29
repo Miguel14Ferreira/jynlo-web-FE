@@ -414,6 +414,9 @@ export class PerfisComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const params = this.route.snapshot.queryParamMap;
+    if (params.get('tab') === 'search' || params.get('from') === 'discover' || params.get('from') === 'people') {
+      this.peopleTab = 'search';
+    }
     this.backToFriends = params.get('from') === 'friends';
     // A profile asks the API for its own authenticated relationship state.
 
@@ -505,7 +508,11 @@ export class PerfisComponent implements OnInit, OnDestroy {
       });
   }
 
+  /** "Sugestões para ti" first, like Instagram's Ver tudo; the filters live in "Procurar". */
+  peopleTab: 'suggestions' | 'search' = 'suggestions';
+
   search(): void {
+    this.peopleTab = 'search';
     const hasFilters = Boolean(
       this.searchTerm.trim()
       || this.sportFilter.trim()

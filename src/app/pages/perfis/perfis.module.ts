@@ -1,3 +1,4 @@
+import { PeopleSuggestionsComponent } from './people-suggestions.component';
 import { PlayerStatsComponent } from '../../shared/player-highlights/player-stats.component';
 import { ProfileMessageActionComponent } from '../../shared/message-requests/profile-message-action.component';
 import { CommonModule } from '@angular/common';
@@ -26,6 +27,7 @@ import { SportNamePipe } from '../../i18n/sport-name.pipe';
     ProfilePostViewerComponent,
     ProfileStoryViewerComponent,
     ProfileHighlightsComponent,
+    PeopleSuggestionsComponent,
     RouterModule.forChild([{ path: '', component: PerfisComponent }])
   ]
 })

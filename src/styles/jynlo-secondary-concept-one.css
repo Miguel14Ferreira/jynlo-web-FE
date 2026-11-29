@@ -134,7 +134,7 @@ body .friends-page.jynlo-c1 .friend-more__menu {
   background: #132a3c;
   box-shadow: var(--jynlo-ui-shadow);
 }
-body .friends-page.jynlo-c1 .friend-filter { max-width: 650px; }
+body .friends-page.jynlo-c1 .friend-filter { max-width: none; width: 100%; }
 
 /* Direct messaging: readable persistent conversation without changing polling or privacy. */
 body .chat-page.jynlo-c1 .chat-shell { max-width: 940px; }

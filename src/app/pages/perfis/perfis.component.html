@@ -20,6 +20,16 @@
       </div>
     </header>
 
+    <nav class="people-tabs" role="tablist" [attr.aria-label]="'Pessoas' | t">
+      <button type="button" role="tab" [attr.aria-selected]="peopleTab === 'suggestions'"
+              [class.active]="peopleTab === 'suggestions'" (click)="peopleTab = 'suggestions'">{{ 'Sugestões para ti' | t }}</button>
+      <button type="button" role="tab" [attr.aria-selected]="peopleTab === 'search'"
+              [class.active]="peopleTab === 'search'" (click)="peopleTab = 'search'">{{ 'Procurar' | t }}</button>
+    </nav>
+
+    @if (peopleTab === 'suggestions') {
+      <app-people-suggestions (searchRequest)="peopleTab = 'search'"></app-people-suggestions>
+    } @else {
     <form class="search-bar partner-search" (ngSubmit)="search()">
       <div class="search-intro">
         <div>
@@ -175,6 +185,7 @@
         }
       </div>
     }
+    }
 
     } @else {
       <a class="secondary-action back-to-search jynlo-action jynlo-action--neutral"
@@ -274,7 +285,50 @@
                 </span>
               }
             </div>
-            <!-- Two main actions for playing together; the rest lives in the "⋯" menu. -->
+            <!-- Like Instagram: Seguir and Adicionar amigo on top, then Convidar, Mensagem and the "⋯" menu. -->
+            <div class="profile-relation-actions">
+              @if (!isOwnProfile(selectedProfile) && !selectedBlocked) {
+                <button
+                  type="button"
+                  class="follow-action profile-follow-toggle jynlo-action jynlo-action--neutral"
+                  [class.profile-follow-cta]="!selectedFollowStatus?.followedByMe && !selectedFollowStatus?.requestPending"
+                  [class.following]="selectedFollowStatus?.followedByMe"
+                  [attr.aria-pressed]="!!selectedFollowStatus?.followedByMe"
+                  [disabled]="followLoading"
+                  (click)="toggleFollow(selectedProfile)">
+                  @if (followLoading) {
+                    {{ 'common.processing' | t }}
+                  } @else if (selectedFollowStatus?.followedByMe) {
+                    {{ 'social.following' | t }}
+                  } @else if (selectedFollowStatus?.requestPending) {
+                    {{ 'Pedido enviado' | t }}
+                  } @else if (selectedFollowStatus?.privateProfile) {
+                    {{ 'Pedir para seguir' | t }}
+                  } @else {
+                    {{ 'social.follow' | t }}
+                  }
+                </button>
+              }
+                  @if (!isOwnProfile(selectedProfile) && !selectedBlocked && !friendshipLoading && !friendshipError && !isFriend(selectedProfile)) {
+                  <button
+                    type="button"
+                    class="profile-request-action jynlo-action jynlo-action--neutral"
+                    [class.profile-request-pending]="friendRequestPending(selectedProfile)"
+                    [class.profile-request-confirm]="confirmCancelFor === selectedProfile.username"
+                    [disabled]="actionLoading"
+                    [attr.title]="friendRequestPending(selectedProfile) ? ('Cancelar o pedido de amizade' | t) : null"
+                    (click)="friendRequestPending(selectedProfile) ? cancelFriendRequest(selectedProfile) : sendFriendRequest(selectedProfile)">
+                    @if (friendRequestPending(selectedProfile)) {
+                      {{ (actionLoading ? 'A cancelar…' : confirmCancelFor === selectedProfile.username ? 'Sim, cancelar pedido' : 'Pedido enviado · Cancelar') | t }}
+                    } @else {
+                      {{ actionLoading ? ('contact.sending' | t) : ('Adicionar amigo' | t) }}
+                    }
+                  </button>
+                  @if (confirmCancelFor === selectedProfile.username && friendRequestPending(selectedProfile)) {
+                    <button type="button" class="jynlo-action jynlo-action--neutral" (click)="confirmCancelFor = null">{{ 'Manter pedido' | t }}</button>
+                  }
+                  }
+            </div>
             <div class="profile-primary-actions">
               @if (!isOwnProfile(selectedProfile) && !selectedBlocked) {
                 <button type="button" class="profile-invite-trigger jynlo-action jynlo-action--primary"
@@ -303,53 +357,9 @@
                   <app-profile-message-action [username]="selectedProfile.username"></app-profile-message-action>
                 }
               }
-            </div>
               <details class="profile-more">
                 <summary class="jynlo-action jynlo-action--neutral" [attr.aria-label]="'Mais ações' | t">⋯</summary>
                 <div class="profile-more__menu">
-              @if (!isOwnProfile(selectedProfile) && !selectedBlocked) {
-                <button
-                  type="button"
-                  class="follow-action profile-follow-toggle jynlo-action jynlo-action--neutral"
-                  [class.following]="selectedFollowStatus?.followedByMe"
-                  [attr.aria-pressed]="!!selectedFollowStatus?.followedByMe"
-                  [disabled]="followLoading"
-                  (click)="toggleFollow(selectedProfile)">
-                  @if (followLoading) {
-                    {{ 'common.processing' | t }}
-                  } @else if (selectedFollowStatus?.followedByMe) {
-                    {{ 'social.following' | t }}
-                  } @else if (selectedFollowStatus?.requestPending) {
-                    Pedido enviado
-                  } @else if (selectedFollowStatus?.privateProfile) {
-                    Pedir para seguir
-                  } @else {
-                    {{ 'social.follow' | t }}
-                  }
-                </button>
-              }
-                  @if (!isOwnProfile(selectedProfile) && !selectedBlocked && !friendshipLoading && !friendshipError && !isFriend(selectedProfile)) {
-                  <button
-                    type="button"
-                    class="profile-request-action jynlo-action jynlo-action--neutral"
-                    [class.profile-request-pending]="friendRequestPending(selectedProfile)"
-                    [class.profile-request-confirm]="confirmCancelFor === selectedProfile.username"
-                    [disabled]="actionLoading"
-                    [attr.title]="friendRequestPending(selectedProfile) ? ('Cancelar o pedido de amizade' | t) : null"
-                    (click)="friendRequestPending(selectedProfile) ? cancelFriendRequest(selectedProfile) : sendFriendRequest(selectedProfile)">
-                    @if (friendRequestPending(selectedProfile)) {
-                      {{ (actionLoading ? 'A cancelar…' : confirmCancelFor === selectedProfile.username ? 'Sim, cancelar pedido' : 'Pedido enviado · Cancelar') | t }}
-                    } @else {
-                      {{ actionLoading ? ('contact.sending' | t) : ('community.sendRequest' | t) }}
-                    }
-                  </button>
-                  @if (confirmCancelFor === selectedProfile.username && friendRequestPending(selectedProfile)) {
-                    <button type="button" class="jynlo-action jynlo-action--neutral" (click)="confirmCancelFor = null">{{ 'Manter pedido' | t }}</button>
-                  }
-                    @if (confirmCancelFor === selectedProfile.username && friendRequestPending(selectedProfile)) {
-                      <button type="button" class="jynlo-action jynlo-action--neutral" (click)="confirmCancelFor = null">{{ 'Manter pedido' | t }}</button>
-                    }
-                  }
             <button type="button" class="profile-share-action jynlo-action jynlo-action--neutral"
                     [disabled]="profileShareBusy"
                     (click)="shareProfile(selectedProfile)">
@@ -366,6 +376,7 @@
             }
                 </div>
               </details>
+            </div>
           </div>
           <app-player-stats [username]="selectedProfile.username"></app-player-stats>
           @if (friendshipLoading) {

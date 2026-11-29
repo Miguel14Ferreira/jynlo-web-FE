@@ -2,6 +2,10 @@ import { PlayerStatsComponent } from '../../shared/player-highlights/player-stat
 import { ProfileMessageActionComponent } from '../../shared/message-requests/profile-message-action.component';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component as StubComponent, EventEmitter as StubEmitter, Output as StubOutput } from '@angular/core';
+
+@StubComponent({ selector: 'app-people-suggestions', standalone: true, template: '<p class="people-suggestions-stub"></p>' })
+class PeopleSuggestionsStubComponent { @StubOutput() searchRequest = new StubEmitter<void>(); }
 import { of, Subject, BehaviorSubject, throwError } from 'rxjs';
 
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
@@ -122,7 +126,7 @@ describe('PerfisComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [PerfisComponent],
-      imports: [SportNamePipe, ...TEST_IMPORTS, VenueSportsBadgesComponent, ProtectedMediaDirective, ProfilePostViewerComponent, ProfileStoryViewerComponent, ProfileHighlightsComponent, ProfileMessageActionComponent, PlayerStatsComponent],
+      imports: [SportNamePipe, ...TEST_IMPORTS, VenueSportsBadgesComponent, ProtectedMediaDirective, ProfilePostViewerComponent, ProfileStoryViewerComponent, ProfileHighlightsComponent, ProfileMessageActionComponent, PlayerStatsComponent, PeopleSuggestionsStubComponent],
       providers: [
         ...TEST_PROVIDERS,
         { provide: CommunityService, useValue: service },
@@ -139,7 +143,22 @@ describe('PerfisComponent', () => {
 
     fixture = TestBed.createComponent(PerfisComponent);
     component = fixture.componentInstance;
+    // Most specs exercise the search form; the default "Sugestões para ti" tab has its own spec.
+    component.peopleTab = 'search';
     fixture.detectChanges();
+  });
+
+  it('opens on "Sugestões para ti" and switches to the search form', () => {
+    const fresh = TestBed.createComponent(PerfisComponent);
+    fresh.detectChanges();
+    const el = fresh.nativeElement as HTMLElement;
+    expect(fresh.componentInstance.peopleTab).toBe('suggestions');
+    expect(el.querySelector('.people-suggestions-stub')).not.toBeNull();
+    expect(el.querySelector('form.partner-search')).toBeNull();
+    (el.querySelectorAll('.people-tabs button')[1] as HTMLButtonElement).click();
+    fresh.detectChanges();
+    expect(el.querySelector('form.partner-search')).not.toBeNull();
+    fresh.destroy();
   });
 
   it('explains why a public profile cannot yet be made private', () => {
@@ -911,15 +930,17 @@ describe('PerfisComponent', () => {
     const relation = panel?.querySelector<HTMLElement>('.profile-relationship-row');
     const actions = panel?.querySelector<HTMLElement>('.profile-primary-actions');
     const badge = relation?.querySelector<HTMLElement>('.profile-friend-badge');
-    // Follow, friendship and share live in the "⋯" menu.
-    const following = panel?.querySelector<HTMLButtonElement>('.profile-more .profile-follow-toggle');
+    // Seguir and Adicionar amigo sit on their own row; share lives in the "⋯" menu.
+    const following = panel?.querySelector<HTMLButtonElement>('.profile-relation-actions .profile-follow-toggle');
     const chat = actions?.querySelector<HTMLAnchorElement>('.profile-chat-action');
     const invite = actions?.querySelector<HTMLButtonElement>('.profile-invite-trigger');
 
     expect(panel).toBeTruthy();
     expect(getComputedStyle(panel!).display).toBe('grid');
     expect(getComputedStyle(actions!).display).toBe('grid');
-    expect(actions?.children.length).toBe(2);
+    // Invite, message and the "⋯" menu share one row.
+    expect(actions?.children.length).toBe(3);
+    expect(actions?.lastElementChild?.classList.contains('profile-more')).toBeTrue();
     expect(relation?.contains(chat!)).toBeFalse();
     expect(badge?.textContent).toContain(t('friends.title'));
     expect(badge?.tagName).toBe('SPAN'); // a status, not a disabled button
@@ -946,14 +967,18 @@ describe('PerfisComponent', () => {
     expect(fixture.nativeElement.querySelector('.profile-chat-action')).toBeTruthy();
   });
 
-  it('keeps invite and message as the two main actions and the friend request in the menu', () => {
+  it('shows Seguir and Adicionar amigo on their own row, then invite, message and the menu', () => {
     routeParams.next(convertToParamMap({ username: 'ana' }));
     fixture.detectChanges();
     const actions = fixture.nativeElement.querySelector('.profile-primary-actions') as HTMLElement | null;
-    expect(fixture.nativeElement.querySelector('.profile-more button.profile-request-action')).toBeTruthy();
+    const relation = fixture.nativeElement.querySelector('.profile-relation-actions') as HTMLElement | null;
+    expect(relation?.querySelector('button.profile-follow-toggle')).toBeTruthy();
+    expect(relation?.querySelector('button.profile-request-action')?.textContent).toContain('Adicionar amigo');
+    expect(fixture.nativeElement.querySelector('.profile-more .profile-request-action')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.profile-more .profile-follow-toggle')).toBeNull();
     expect(actions?.querySelector('button.profile-invite-trigger')).toBeTruthy();
-    // Invite and message (request).
-    expect(actions?.children.length).toBe(2);
+    // Invite, message (request) and "⋯".
+    expect(actions?.children.length).toBe(3);
     expect(actions?.querySelector('app-profile-message-action')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('.profile-friend-badge')).toBeNull();
     expect(fixture.nativeElement.querySelector('.profile-chat-action')).toBeNull();
@@ -968,7 +993,10 @@ describe('PerfisComponent', () => {
     expect(edit?.getAttribute('href')).toBe('/menu/edit-profile');
     expect(edit?.textContent).toContain(t('profile.edit.title'));
     expect(fixture.nativeElement.querySelector('.profile-relation-note')).toBeNull();
-    expect(fixture.nativeElement.querySelector('.profile-primary-actions')?.children.length).toBe(0);
+    // Only the "⋯" menu (share) is left on your own profile.
+    const own = fixture.nativeElement.querySelector('.profile-primary-actions') as HTMLElement | null;
+    expect(own?.children.length).toBe(1);
+    expect(own?.querySelector('.profile-invite-trigger, .profile-follow-toggle')).toBeNull();
   });
 
   it('shows follower status even when profile activity is still loading', () => {

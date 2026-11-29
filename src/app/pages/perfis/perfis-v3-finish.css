@@ -687,3 +687,21 @@
   border:1px solid #3d8f86!important;box-shadow:none!important}
 .profile-request-action.profile-request-pending:hover:not(:disabled){border-color:#ff9aa5!important;color:#ffd2d7!important}
 .profile-request-action.profile-request-pending.profile-request-confirm{border-color:#ff9aa5!important;color:#ffd2d7!important;background:#5a1f2a!important}
+.people-tabs{display:flex;gap:.4rem;margin:0 0 1rem;border-bottom:1px solid rgba(98,230,196,.18);}
+.people-tabs button{min-height:44px;padding:0 1rem;border:0;border-bottom:2px solid transparent;background:transparent;
+  color:#8fb5bb;font-weight:800;cursor:pointer;margin-bottom:-1px;}
+.people-tabs button.active{color:#f2fffc;border-bottom-color:#2ee6c5;}
+.people-tabs button:focus-visible{outline:2px solid #96ffe6;outline-offset:2px;}
+/* Profile actions: Seguir + Adicionar amigo, then Convidar + Mensagem + ⋯ in one row. */
+:host .community-page.profile-page-open .profile-relation-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0;}
+:host .community-page.profile-page-open .profile-relation-actions:empty{display:none;}
+:host .community-page.profile-page-open .profile-relation-actions > :only-child{grid-column:1 / -1;}
+:host .community-page.profile-page-open .profile-relation-actions > button{box-sizing:border-box;width:100%;min-height:44px;
+  justify-content:center;border-radius:12px;font-weight:800;white-space:normal;line-height:1.2;}
+:host .community-page.profile-page-open .profile-relation-actions > .profile-follow-cta{
+  border-color:#2ee6c5;color:#7ff3dc;background:rgba(46,230,197,.10);}
+:host .community-page.profile-page-open .profile-primary-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px;}
+:host .community-page.profile-page-open .profile-primary-actions > .profile-more{grid-column:auto;justify-self:stretch;}
+:host .community-page.profile-page-open .profile-primary-actions > .profile-more:only-child{grid-column:1 / -1;justify-self:end;}
+:host .community-page.profile-page-open .profile-more > summary{box-sizing:border-box;width:46px;height:100%;min-height:44px;padding:0;border-radius:12px;}
+:host .community-page.profile-page-open .profile-more__menu{min-width:220px;}
