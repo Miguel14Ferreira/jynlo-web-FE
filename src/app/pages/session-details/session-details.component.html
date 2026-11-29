@@ -1300,7 +1300,7 @@
 
               <!-- Teams are made right next to the people who are playing. -->
               <div class="session-participants-teams">
-              @if (canGenerateTeams()) {
+              @if (canGenerateTeams() && (!hasConfirmedTeams() || teamsEditing)) {
                 <div class="team-generator" id="session-team-generator">
                   <div>
                     <strong>{{ 'sessionDetail.teamsTitle' | t }}</strong>
@@ -1341,7 +1341,7 @@
                 }
 
                 @if (teamSuggestion) {
-                  <div class="team-suggestion">
+                  <div class="team-suggestion" [class.team-suggestion--manual]="teamsScoreSource === 'MANUAL'">
                     <div class="team-card">
                       <h3>{{ 'sessionDetail.teamA' | t }} @if (teamsScoreSource !== 'RANDOM' && teamsScoreSource !== 'MANUAL') { <span>{{ teamSuggestion.teamAScore | number:'1.1-1' }}</span> }</h3>
                       @for (player of teamSuggestion.teamA; track player.username) {
@@ -1490,8 +1490,12 @@
 
               @if (!sessionParticipantsLoading && !sessionParticipantsError) {
                 @if (hasConfirmedTeams()) {
-                  <p class="confirmed-teams-status">{{ 'sessionDetail.teamsConfirmed' | t }}</p>
+                  <p id="session-confirmed-teams" class="confirmed-teams-status">{{ 'sessionDetail.teamsConfirmed' | t }}</p>
                   @if (isCreator()) {
+                    @if (canGenerateTeams() && !teamsEditing) {
+                      <button type="button" class="jynlo-action jynlo-action--neutral confirmed-teams-edit"
+                        (click)="teamsEditing = true">{{ 'Alterar equipas' | t }}</button>
+                    }
                     <button type="button" class="jynlo-action jynlo-action--primary confirmed-teams-share"
                       [disabled]="teamsShareBusy" (click)="shareTeamsOnWhatsApp()">
                       {{ 'Partilhar equipas no WhatsApp' | t }}</button>
@@ -1511,7 +1515,7 @@
                                 <img [src]="photo" alt="" loading="lazy" (error)="rosterAvatarFailed($event)">
                               }
                             </span>
-                            <span class="session-player-card__name">{{ '@' + participant.username }}</span>
+                            <span class="session-player-card__name">@if (participant.displayName && participant.displayName !== participant.username) { {{ participant.displayName }} <small class="session-player-card__handle">{{ '@' + participant.username }}</small> } @else { {{ '@' + participant.username }} }</span>
                             <span class="session-player-card__badge">{{ 'guestAdmin.memberBadge' | t }}</span>
                                                       </a>
                             @if (canContactSessionMember(participant.username)) {
@@ -1598,7 +1602,7 @@
                                 <img [src]="photo" alt="" loading="lazy" (error)="rosterAvatarFailed($event)">
                               }
                             </span>
-                            <span class="session-player-card__name">{{ '@' + participant.username }}</span>
+                            <span class="session-player-card__name">@if (participant.displayName && participant.displayName !== participant.username) { {{ participant.displayName }} <small class="session-player-card__handle">{{ '@' + participant.username }}</small> } @else { {{ '@' + participant.username }} }</span>
                             <span class="session-player-card__badge">{{ 'guestAdmin.memberBadge' | t }}</span>
                                                       </a>
                             @if (canContactSessionMember(participant.username)) {
@@ -1685,7 +1689,7 @@
                                 <img [src]="photo" alt="" loading="lazy" (error)="rosterAvatarFailed($event)">
                               }
                             </span>
-                            <span class="session-player-card__name">{{ '@' + participant.username }}</span>
+                            <span class="session-player-card__name">@if (participant.displayName && participant.displayName !== participant.username) { {{ participant.displayName }} <small class="session-player-card__handle">{{ '@' + participant.username }}</small> } @else { {{ '@' + participant.username }} }</span>
                             <span class="session-player-card__badge">{{ 'guestAdmin.memberBadge' | t }}</span>
                                                       </a>
                             @if (canContactSessionMember(participant.username)) {

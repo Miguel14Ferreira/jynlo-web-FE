@@ -24,3 +24,11 @@
 .session-waitlist li { display: flex; align-items: center; gap: 10px; }
 .session-waitlist__pos { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #123b4a; font-size: .8rem; font-weight: 800; }
 .session-waitlist a { color: #8ce8d7; font-weight: 700; text-decoration: none; }
+
+/* Manual teams: name and the move button on one line. */
+.team-suggestion--manual .team-player { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; }
+.team-suggestion--manual .team-player > :not(.session-manual-team-move) { grid-column: 1; }
+.team-suggestion--manual .team-player > .session-manual-team-move { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; }
+.confirmed-teams-edit { margin-right: 8px; }
+
+.session-player-card__handle { font-weight: 500; font-size: .78rem; color: #9fc4c9; margin-left: 4px; }

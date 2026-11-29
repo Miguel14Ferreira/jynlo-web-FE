@@ -1065,7 +1065,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
 
   /** Shortcut from "Preparação do jogo" to the team buttons further down the page. */
   scrollToTeams(): void {
-    document.getElementById('session-team-generator')
+    (document.getElementById('session-team-generator') ?? document.getElementById('session-confirmed-teams'))
       ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
@@ -2879,6 +2879,9 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       });
   }
 
+  /** Confirmed teams are shown once; the builder comes back only when the organiser wants to change them. */
+  teamsEditing = false;
+
   moveSuggestedPlayer(username: string, from: 'A' | 'B'): void {
     if (this.teamsScoreSource !== 'MANUAL' || !this.teamSuggestion
       || !this.teamSuggestionPendingConfirmation || this.teamsLoading || this.teamsConfirming) return;
@@ -2924,6 +2927,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
         next: suggestion => {
           this.teamSuggestion = suggestion;
           this.teamSuggestionPendingConfirmation = false;
+          this.teamsEditing = false;
           this.teamsSuccess = t('feedback.session.teamsConfirmed');
           this.loadSessionParticipants();
           if (this.isCreator()) this.loadGuestRequests();

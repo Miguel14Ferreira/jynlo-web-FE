@@ -7,4 +7,6 @@ export interface SessionParticipant {
   attendanceStatus: AttendanceStatus;
   joinedAt: string;
   teamCode?: 'A' | 'B' | null;
+  /** Name in the community ranking (e.g. "Ferreirinha"); equals username when there is none. */
+  displayName?: string | null;
 }
