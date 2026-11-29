@@ -66,14 +66,19 @@
       }
     </div>
     <form class="invite-chat-compose" (ngSubmit)="sendMessage()">
-      <label for="invite-chat-message">{{ 'publicSession.chatWrite' | t }}</label>
-      <textarea id="invite-chat-message" name="session-chat-message"
-                [(ngModel)]="messageText" maxlength="2000" rows="2"
-                [placeholder]="'publicSession.chatPlaceholder' | t"
-                [disabled]="!canSend" (keydown)="onMessageKeydown($event)"></textarea>
-      <button type="submit" [disabled]="!canSend || !messageText.trim()">
-        {{ (sending ? 'publicSession.chatSending' : 'publicSession.chatSend') | t }}
-      </button>
+      <label class="invite-chat-visually-hidden" for="invite-chat-message">{{ 'publicSession.chatWrite' | t }}</label>
+      <div class="invite-chat-bar">
+        <textarea id="invite-chat-message" name="session-chat-message"
+                  [(ngModel)]="messageText" maxlength="2000" rows="1"
+                  [placeholder]="'publicSession.chatPlaceholder' | t"
+                  [disabled]="!canSend" (keydown)="onMessageKeydown($event)"></textarea>
+        <button type="submit" class="invite-chat-send" [disabled]="!canSend || !messageText.trim()"
+                [attr.aria-label]="(sending ? 'publicSession.chatSending' : 'publicSession.chatSend') | t"
+                [attr.title]="(sending ? 'publicSession.chatSending' : 'publicSession.chatSend') | t">
+          <span aria-hidden="true">{{ sending ? '…' : '➤' }}</span>
+        </button>
+      </div>
+      <span class="invite-chat-hint">{{ 'chat.enterHint' | t }} · {{ messageText.length }}/2000</span>
     </form>
     @if (sendError) {
       <p class="invite-chat-error" role="alert">{{ sendError | t }}</p>

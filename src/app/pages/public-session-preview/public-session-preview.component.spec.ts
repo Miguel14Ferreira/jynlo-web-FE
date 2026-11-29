@@ -534,7 +534,6 @@ describe('PublicSessionPreviewComponent', () => {
     const facts = page.querySelectorAll('.session-facts .fact strong');
     expect(fixture.componentInstance.displayGameDate).toBeNull();
     expect(facts[1].textContent?.trim()).toBe('Por indicar');
-    expect(facts[2].textContent?.trim()).toBe('Por indicar');
     expect(fixture.componentInstance.canRequestParticipation).toBeFalse();
     expect(page.querySelector('.join-panel .primary-action')).toBeNull();
     expect(page.querySelector('.share-session-action')).toBeNull();
@@ -542,7 +541,6 @@ describe('PublicSessionPreviewComponent', () => {
     fixture.componentInstance.session!.gameDate = null;
     fixture.detectChanges();
     expect(facts[1].textContent?.trim()).toBe('Por indicar');
-    expect(facts[2].textContent?.trim()).toBe('Por indicar');
   });
 
   it('shows localized unknown date and time while keeping the session identifiable', () => {
@@ -552,7 +550,6 @@ describe('PublicSessionPreviewComponent', () => {
     const facts = page.querySelectorAll('.session-facts .fact strong');
     expect(page.querySelector('main.session-layout h1')?.textContent).toContain('Padel');
     expect(facts[1].textContent?.trim()).toBe('Not specified');
-    expect(facts[2].textContent?.trim()).toBe('Not specified');
     expect(fixture.componentInstance.canRequestParticipation).toBeFalse();
     expect(page.querySelector('.join-panel .primary-action')).toBeNull();
   });
@@ -762,15 +759,15 @@ describe('PublicSessionPreviewComponent', () => {
     const labels = facts.map(fact => fact.querySelector('.fact-label')?.textContent?.trim());
     const values = facts.map(fact => fact.querySelector('strong')?.textContent?.trim());
 
-    expect(labels).toEqual(['Location', 'Date', 'Time', 'Price', 'Maximum capacity']);
+    expect(labels).toEqual(['Location', 'When', 'Price', 'Maximum capacity']);
     expect(values[0]).toBe('Lisboa');
-    expect(values[3]).toBe('Free');
-    expect(values[4]).toBe('4 participants');
+    expect(values[2]).toBe('Free');
+    expect(values[3]).toBe('4 participants');
     expect(fixture.componentInstance.session?.priceAmount).toBe(0);
 
     i18n.setLanguage('pt');
     fixture.detectChanges();
-    expect(facts[3].querySelector('strong')?.textContent?.trim()).toBe('Gratuito');
+    expect(facts[2].querySelector('strong')?.textContent?.trim()).toBe('Gratuito');
   });
 
   it('displays publicly available places in Portuguese and English', () => {
@@ -837,12 +834,12 @@ describe('PublicSessionPreviewComponent', () => {
     const facts = Array.from(page.querySelectorAll('.session-facts .fact'));
     const values = () => facts.map(fact => fact.querySelector('strong')?.textContent?.trim());
 
-    expect(facts.length).toBe(4);
-    expect(values()).toEqual(['Not specified', 'Not specified', 'Not specified', 'Not specified']);
+    expect(facts.length).toBe(3);
+    expect(values()).toEqual(['Not specified', 'Not specified', 'Not specified']);
 
     i18n.setLanguage('pt');
     fixture.detectChanges();
-    expect(values()).toEqual(['Por indicar', 'Por indicar', 'Por indicar', 'Por indicar']);
+    expect(values()).toEqual(['Por indicar', 'Por indicar', 'Por indicar']);
   });
 
   it('translates guest entry actions to English while preserving the session return URL', () => {

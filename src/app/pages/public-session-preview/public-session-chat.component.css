@@ -44,3 +44,23 @@
   background:rgba(35,159,138,.3);border-color:#76ebd1;
 }
 .invite-chat-retry:disabled {opacity:.5;cursor:wait;}
+
+/* Same look as the Messages conversation: bubbles, one rounded bar, round send button. */
+.invite-chat-messages {gap:8px;min-height:120px;max-height:340px;padding:12px;border-radius:14px;background:rgba(4,22,34,.55)}
+.invite-chat-message {align-self:flex-start;max-width:min(78%,520px);padding:8px 12px;border-radius:16px 16px 16px 5px;
+  border:1px solid #2b6170;background:#123b4a}
+.invite-chat-empty {margin:auto;text-align:center}
+.invite-chat-compose {display:grid;grid-template-columns:1fr;gap:6px}
+.invite-chat-visually-hidden {position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.invite-chat-bar {display:flex;align-items:flex-end;gap:8px;padding:5px 6px 5px 12px;border:1px solid #2e7080;
+  border-radius:24px;background:rgba(5,30,47,.85)}
+.invite-chat-bar:focus-within {border-color:#55bda9;box-shadow:0 0 0 2px #1b9e8a22}
+.invite-chat-compose .invite-chat-bar textarea {flex:1;min-height:40px;max-height:140px;padding:10px 4px;border:0;
+  background:transparent;border-radius:0;resize:none;outline:none;box-shadow:none}
+.invite-chat-compose .invite-chat-bar textarea:focus-visible {outline:none}
+.invite-chat-compose .invite-chat-send {flex:none;width:42px;height:42px;min-height:42px;padding:0;display:grid;place-items:center;
+  border-radius:50%;background:#2ce0c6;color:#053e3c;border:1px solid #50edc9;font-size:1.1rem;
+  box-shadow:0 0 0 4px rgba(26,167,155,.18)}
+.invite-chat-compose .invite-chat-send:disabled {box-shadow:none}
+.invite-chat-hint {justify-self:end;font-size:.8rem;color:#8eafb9}
+@media(max-width:450px){.invite-chat-compose .invite-chat-send{width:42px}}

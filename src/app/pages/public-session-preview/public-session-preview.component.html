@@ -32,16 +32,24 @@
     } @else if (session; as details) {
       <main class="session-layout">
         <div class="session-main">
-          <p class="eyebrow">{{ 'publicSession.eyebrow' | t }}</p>
+          @if (details.privateGame || details.communityName) {
+            <p class="eyebrow">{{ details.privateGame ? ('Jogo privado' | t) : ('Jogo da comunidade' | t) }}{{ details.communityName ? ' · ' + details.communityName : '' }}</p>
+          } @else {
+            <p class="eyebrow">{{ 'publicSession.eyebrow' | t }}</p>
+          }
           <h1>{{ details.sport || ('publicSession.statusUnknown' | t) }}</h1>
-          <p class="intro">{{ 'publicSession.intro' | t }}</p>
+          @if (details.seasonName) {
+            <p class="intro season-intro"><span class="season-badge">🏆 {{ 'Conta para a classificação' | t }}</span> {{ details.seasonName }}</p>
+          } @else if (!details.privateGame) {
+            <p class="intro">{{ 'publicSession.intro' | t }}</p>
+          }
 
           @if (photoUrl; as photo) {
             <img data-zoomable class="session-photo" [src]="photo" [alt]="'publicSession.photoAlt' | t:{ sport: details.sport || ('publicSession.statusUnknown' | t) }">
           }
 
           <div class="session-facts">
-            <div class="fact">
+            <div class="fact fact-location">
               <span class="fact-label">{{ 'common.location' | t }}</span>
               @if (cityMapsUrl; as mapUrl) {
                 <a class="public-location-link" [href]="mapUrl" target="_blank" rel="noopener noreferrer"
@@ -54,13 +62,14 @@
                 <strong>{{ 'publicSession.notSpecified' | t }}</strong>
               }
             </div>
-            <div class="fact">
-              <span class="fact-label">{{ 'publicSession.date' | t }}</span>
-              <strong>{{ displayGameDate ? (displayGameDate | date:'dd/MM/yyyy') : ('publicSession.notSpecified' | t) }}</strong>
-            </div>
-            <div class="fact">
-              <span class="fact-label">{{ 'publicSession.time' | t }}</span>
-              <strong>{{ displayGameDate ? (displayGameDate | date:'HH:mm') : ('publicSession.notSpecified' | t) }}</strong>
+            <div class="fact fact-when">
+              <span class="fact-label">{{ 'Quando' | t }}</span>
+              @if (whenParts; as when) {
+                <strong>{{ when.date }} <span class="fact-when-time">{{ when.time }}</span></strong>
+                @if (when.relative) { <span class="fact-when-relative">{{ when.relative }}</span> }
+              } @else {
+                <strong>{{ 'publicSession.notSpecified' | t }}</strong>
+              }
             </div>
             <div class="fact">
               <span class="fact-label">{{ 'publicSession.price' | t }}</span>
@@ -188,7 +197,7 @@
                   </button>
                 </form>
                 <div class="invite-auth-divider" role="separator">
-                  <span>{{ 'inviteCenter.orGoogle' | t }}</span>
+                  <span>{{ 'ou continua com' | t }}</span>
                 </div>
                 <div class="invite-google-auth">
                   <div id="invite-google-signin-button" class="invite-google-button"></div>
@@ -207,6 +216,11 @@
                     </div>
                   }
                 </div>
+                <button type="button" class="invite-facebook-button"
+                  [disabled]="invitationLoginBusy || invitationGoogleLoading"
+                  (click)="continueInvitationWithFacebook()">
+                  <span class="invite-facebook-mark" aria-hidden="true">f</span> {{ 'Continuar com Facebook' | t }}
+                </button>
                 <button type="button" class="guest-rsvp-back"
                   [disabled]="invitationLoginBusy || invitationGoogleLoading"
                   (click)="invitationStage='identify'">
@@ -260,7 +274,25 @@
                   </div>
                 }
                 <h2>{{ 'guestRsvp.title' | t }}</h2>
-                <p>{{ 'inviteCenter.nameAfterChoiceHelp' | t }}</p>
+                @if (guestPlayers.length) {
+                  <p>{{ 'Escolhe o teu nome da classificação da comunidade. Os pontos deste jogo contam para ti.' | t }}</p>
+                  @if (guestPlayers.length > 8) {
+                    <input type="search" class="guest-player-search" [(ngModel)]="guestPlayerSearch"
+                      [placeholder]="'Procurar o teu nome…' | t" [attr.aria-label]="'Procurar o teu nome…' | t">
+                  }
+                  <div class="guest-player-list" role="listbox" [attr.aria-label]="'Jogadores da comunidade' | t">
+                    @for (player of filteredGuestPlayers; track player.id) {
+                      <button type="button" role="option" class="guest-player-option"
+                        [class.is-selected]="guestPlayerId === player.id" [attr.aria-selected]="guestPlayerId === player.id"
+                        (click)="pickGuestPlayer(player.id)">{{ player.name }}</button>
+                    } @empty {
+                      <p class="guest-rsvp-hint">{{ 'Nenhum nome encontrado.' | t }}</p>
+                    }
+                  </div>
+                  <p class="guest-rsvp-hint">{{ 'Não estás na lista? Escreve o teu nome:' | t }}</p>
+                } @else {
+                  <p>{{ 'inviteCenter.nameAfterChoiceHelp' | t }}</p>
+                }
                 <label for="guest-new-name">{{ 'guestRsvp.yourName' | t }}</label>
                 <input id="guest-new-name" type="text" maxlength="80" autocomplete="name"
                   [ngModel]="guestNewName" (ngModelChange)="setGuestNewName($event)"
@@ -473,6 +505,7 @@
               } @else if (memberPresence === 'ORGANIZER') {
                 <h2 id="member-rsvp-title">{{ 'inviteCenter.organizerPresence' | t }}</h2>
                 <p>{{ 'inviteCenter.organizerPresenceHelp' | t }}</p>
+                <a class="guest-rsvp-primary organizer-manage-action" [routerLink]="['/menu/events', details.id]">{{ 'Gerir jogo' | t }}</a>
               } @else {
                 @if (memberCancelledBySelf) {
                   <p role="status" class="member-rsvp-notice">{{ 'inviteCenter.memberCancelled' | t }}</p>

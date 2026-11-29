@@ -29,6 +29,10 @@ interface SessionPublicPreview {
   /** Provided only by a verified organizer-issued guest invitation. */
   latitude?: number | null;
   longitude?: number | null;
+  /** Invitation preview only. */
+  privateGame?: boolean | null;
+  communityName?: string | null;
+  seasonName?: string | null;
 }
 
 interface ConfirmedSessionPlayer {
@@ -398,6 +402,26 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
 
   private openMemberDetails(): void {
     if (this.returnUrl) this.router.navigateByUrl(this.returnUrl);
+  }
+
+  /** Facebook sign-in lives on the login page; come back here and confirm automatically. */
+  continueInvitationWithFacebook(): void {
+    const back = this.guestRegistrationReturnUrl;
+    if (!back) return;
+    this.markAutoJoinIntent();
+    void this.router.navigate(['/login'], { queryParams: { returnUrl: back } });
+  }
+
+  /** Players from this community's ranking still free to pick, filtered by the search box. */
+  guestPlayerSearch = '';
+  get filteredGuestPlayers(): {id:number;name:string}[] {
+    const norm = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-PT').trim();
+    const q = norm(this.guestPlayerSearch);
+    return q ? this.guestPlayers.filter(p => norm(p.name).includes(q)) : this.guestPlayers;
+  }
+  pickGuestPlayer(id: number): void {
+    this.selectGuestPlayer(id);
+    this.guestPlayerSearch = '';
   }
 
   get guestRegistrationReturnUrl(): string | null {
@@ -1146,6 +1170,27 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
       return photo;
     }
     return environment.apiUrl + (photo.startsWith('/') ? photo : '/' + photo);
+  }
+
+  /** "Segunda, 30/11" + "21:00", and "Amanhã"/"Hoje" when it is close. */
+  get whenParts(): { date: string; time: string; relative: string } | null {
+    const raw = this.displayGameDate;
+    if (!raw) return null;
+    const start = new Date(raw);
+    const en = this.i18n.currentLanguage === 'en';
+    const days = en ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+      : ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const day = new Date(start); day.setHours(0, 0, 0, 0);
+    const diff = Math.round((day.getTime() - today.getTime()) / 86400000);
+    const relative = diff === 0 ? (en ? 'Today' : 'Hoje') : diff === 1 ? (en ? 'Tomorrow' : 'Amanhã')
+      : diff > 1 && diff < 7 ? (en ? 'In ' + diff + ' days' : 'Daqui a ' + diff + ' dias') : '';
+    return {
+      date: days[start.getDay()] + ', ' + pad(start.getDate()) + '/' + pad(start.getMonth() + 1),
+      time: pad(start.getHours()) + ':' + pad(start.getMinutes()),
+      relative
+    };
   }
 
   get displayGameDate(): string | null {
