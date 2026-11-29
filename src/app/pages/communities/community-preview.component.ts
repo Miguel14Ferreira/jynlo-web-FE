@@ -115,7 +115,19 @@ export function previewAge(createdAt: string | null, now = Date.now()): string |
           }
         </section>
       } @else {
-        <p class="cp__private">{{ 'Comunidade privada com {{n}} membros. Os jogos e os membros ficam visíveis depois de aceitarem o teu pedido.' | t:{ n: p.memberCount } }}</p>
+        <section class="cp cp--private" [attr.aria-label]="'Esta comunidade é privada' | t">
+          <div class="cp__lock">
+            <span class="cp__lock-icon" aria-hidden="true">🔒</span>
+            <div>
+              <strong>{{ 'Esta comunidade é privada' | t }}</strong>
+              <p>{{ 'Os jogos, os membros e o chat só ficam visíveis depois de um administrador aceitar o teu pedido.' | t }}</p>
+            </div>
+          </div>
+          <ul class="cp__facts">
+            <li><strong>{{ p.memberCount }}</strong> {{ (p.memberCount === 1 ? 'membro' : 'membros') | t }}</li>
+            @if (age(p); as a) { <li>{{ a }}</li> }
+          </ul>
+        </section>
       }
     }
   `,
@@ -147,7 +159,11 @@ export function previewAge(createdAt: string | null, now = Date.now()): string |
     .cp__admins small { color:#a9c9ce; font-size:.76rem; }
     .cp__mini { width:32px; height:32px; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:#0d4a55; color:#9ff5dc; font-weight:900; }
     .cp__mini img { width:100%; height:100%; object-fit:cover; }
-    .cp__private { margin:1rem 0 0; color:#a9c9ce; }
+    .cp__lock { display:flex; gap:.8rem; align-items:flex-start; padding:.9rem 1rem; border-radius:14px;
+      background:rgba(2,29,39,.55); border:1px solid rgba(98,230,196,.2); }
+    .cp__lock-icon { font-size:1.4rem; line-height:1; }
+    .cp__lock strong { color:#f2fffc; }
+    .cp__lock p { margin:.25rem 0 0; color:#a9c9ce; font-size:.9rem; line-height:1.45; }
   `]
 })
 export class CommunityPreviewComponent implements OnChanges {

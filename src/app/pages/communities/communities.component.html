@@ -377,6 +377,10 @@
                               : (hasTeamInvitationDeepLink ? 'communities.teamInviteOnboarding.requestJoin' : 'communities.requestJoin')))) | t }}
                       }
                     </button>
+                    @if (communityPresentation.visibility === 'PRIVATE' && joinRequestSent) {
+                      <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="membershipActionLoading"
+                        (click)="cancelPresentedJoinRequest()">{{ 'Cancelar pedido' | t }}</button>
+                    }
                   </div>
                   @if (membershipActionMessage && !(hasTeamInvitationDeepLink && joinRequestSent)) {
                     <div class="feedback">{{ membershipActionMessage }}</div>

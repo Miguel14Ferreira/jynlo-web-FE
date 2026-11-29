@@ -2145,7 +2145,7 @@ export const EN: Record<string, string> = {
   'communities.joining': 'Joining...',
   'communities.requestJoin': 'Request to join',
   'communities.requestingJoin': 'Sending request...',
-  'communities.joinRequestPending': 'Request sent',
+  'communities.joinRequestPending': 'Request sent ✓',
   'communities.checkingJoinRequest': 'Checking request...',
   'communities.joinRequestSent': 'Join request sent. Community admins can now review it.',
   'communities.teamInviteOnboarding.region': 'Steps to accept a team invitation',
@@ -9016,4 +9016,8 @@ export const EN: Record<string, string> = {
   "Desfazer": "Undo",
   "Novo na Jynlo": "New on Jynlo",
   "Sugestão para ti": "Suggested for you",
+  "Esta comunidade é privada": "This community is private",
+  "Os jogos, os membros e o chat só ficam visíveis depois de um administrador aceitar o teu pedido.": "Games, members and the chat become visible once an admin accepts your request.",
+  "Pedido cancelado.": "Request cancelled.",
+  "Não foi possível cancelar o pedido. Tenta novamente.": "Could not cancel the request. Try again.",
 };

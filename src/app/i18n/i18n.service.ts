@@ -2144,7 +2144,7 @@ const PT: Dictionary = {
   'communities.joining': 'A entrar...',
   'communities.requestJoin': 'Pedir para aderir',
   'communities.requestingJoin': 'A enviar pedido...',
-  'communities.joinRequestPending': 'Pedido enviado',
+  'communities.joinRequestPending': 'Pedido enviado ✓',
   'communities.checkingJoinRequest': 'A verificar pedido...',
   'communities.joinRequestSent': 'Pedido de adesão enviado. Os administradores da comunidade podem agora analisá-lo.',
   'communities.teamInviteOnboarding.region': 'Passos para aceitar o convite da equipa',

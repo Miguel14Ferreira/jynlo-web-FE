@@ -283,3 +283,6 @@
 @media (max-width:560px){
   :host .community-detail-identity.community-detail-identity--preview{grid-template-columns:1fr;justify-items:start;}
 }
+
+/* Non-member view: the outer frame hugs the community card instead of leaving an empty box below. */
+:host main.community-detail:has(> .community-presentation-header){min-height:0;height:auto;align-self:start}

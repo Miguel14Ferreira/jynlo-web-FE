@@ -2669,6 +2669,26 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
       });
   }
 
+  cancelPresentedJoinRequest(): void {
+    const community = this.communityPresentation;
+    if (!community || this.membershipActionLoading || !this.joinRequestSent) return;
+    this.membershipActionLoading = true;
+    this.errorMessage = '';
+    this.communityService.cancelMyJoinRequest(community.id)
+      .pipe(timeout(10_000), finalize(() => this.membershipActionLoading = false))
+      .subscribe({
+        next: () => {
+          if (this.communityPresentation?.id !== community.id) return;
+          this.joinRequestSent = false;
+          this.membershipActionMessage = t('Pedido cancelado.');
+        },
+        error: () => {
+          if (this.communityPresentation?.id !== community.id) return;
+          this.errorMessage = t('Não foi possível cancelar o pedido. Tenta novamente.');
+        }
+      });
+  }
+
   reload(): void {
     // Only the latest reload can update the groups, invites or loading state.
     const reloadVersion = (this.reloadRequestVersion || 0) + 1;
