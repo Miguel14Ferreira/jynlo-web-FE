@@ -810,8 +810,19 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
        newName:historical?null:name,note:''}
     ).pipe(timeout(10000),finalize(()=>this.guestRejoining=false)).subscribe({
       next: response => {
-        if(response.status!=='APPROVED'||!response.receipt){
+        if(!response.receipt||(response.status!=='APPROVED'&&response.status!=='PENDING')){
           this.guestError='guestRsvp.rejoinError';
+          return;
+        }
+        if(response.status==='PENDING'){
+          // The game is full: back on the waiting list, first freed place is theirs.
+          this.guestReceipt=response.receipt;
+          this.guestConfirmedName=response.playerName?.trim() || name;
+          this.guestCancelledBySelf=false;
+          this.guestStep='pending';
+          this.guestConfirmCancellation=false;
+          this.rememberGuestBooking(response.receipt,this.guestConfirmedName);
+          try {localStorage.setItem(this.receiptKey(),response.receipt);}catch{}
           return;
         }
         this.guestReceipt=response.receipt;
