@@ -30,6 +30,7 @@ export interface RecentAccount {
   joinedAt: string | null; lastLoginAt: string | null; emailConfirmed: boolean; hasPhoto: boolean;
   suspendedAt: string | null; locked: boolean; flags: string[];
   loginCountry?: string | null; loginCity?: string | null;
+  signInMethod?: 'GOOGLE' | 'APPLE' | 'FACEBOOK' | 'EMAIL' | null; devices?: string[] | null;
 }
 
 export type ModerationAction = 'SUSPEND' | 'REINSTATE' | 'DELETE';

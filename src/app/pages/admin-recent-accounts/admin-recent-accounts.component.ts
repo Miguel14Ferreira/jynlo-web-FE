@@ -62,6 +62,9 @@ const STRONG = new Set(['EMAIL_PADRAO_ALEATORIO', 'VARIOS_REGISTOS_SEGUIDOS', 'E
               <span class="ara__name">{{ a.fullName || ('Sem nome' | t) }}</span>
               <span class="ara__meta">{{ a.email }}</span>
               @if (a.loginCountry) { <span class="ara__meta ara__place">⌖ {{ a.loginCity ? a.loginCity + ', ' : '' }}{{ a.loginCountry }}</span> }
+              @if (a.signInMethod) {
+                <span class="ara__meta">{{ 'Entrou com' | t }} {{ methodLabel(a.signInMethod) }}@if (a.devices?.length) { · {{ a.devices!.join(', ') }} }</span>
+              }
               <span class="ara__meta">{{ 'Registo' | t }} {{ when(a.joinedAt) }} · {{ a.lastLoginAt ? (('Última entrada' | t) + ' ' + when(a.lastLoginAt)) : ('Nunca entrou' | t) }}</span>
               @if (a.flags.length) {
                 <div class="ara__flags">
@@ -185,5 +188,9 @@ export class AdminRecentAccountsComponent implements OnInit {
         next: r => { this.accounts = this.accounts.map(x => x.id === a.id ? { ...x, suspendedAt: r.moderationSuspendedAt } : x); },
         error: () => { this.error = t('A ação não foi confirmada. Atualiza a lista antes de repetir.'); }
       });
+  }
+
+  methodLabel(method: string | null | undefined): string {
+    return method === 'GOOGLE' ? 'Google' : method === 'APPLE' ? 'Apple' : method === 'FACEBOOK' ? 'Facebook' : 'Email';
   }
 }
