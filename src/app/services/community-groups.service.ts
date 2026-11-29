@@ -247,6 +247,14 @@ export interface HistoricalPlayerLink {
   status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
 }
 
+export interface RankingImageTable {
+  columns: string[];
+  rows: string[][];
+  /** [row, column] cells the AI was not sure about. */
+  uncertain: [number, number][];
+  note: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CommunityGroupsService {
   private readonly url = environment.apiUrl + '/api/communities';
@@ -597,6 +605,18 @@ export class CommunityGroupsService {
     return this.http.get<HistoricalMatchArchive>(
       this.url + '/' + id + '/competition/match-archives/' + archiveId
     );
+  }
+
+  /** Is reading a ranking from a screenshot/photo switched on? */
+  rankingImageAvailable(): Observable<{ available: boolean }> {
+    return this.http.get<{ available: boolean }>(this.url + '/import/image/available');
+  }
+
+  /** The AI reads the table in the image; nothing is stored. */
+  extractRankingImage(id: number, file: File): Observable<RankingImageTable> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<RankingImageTable>(this.url + '/' + id + '/competition/import/image/extract', form);
   }
 
   previewHistoricalStandings(id: number, file: File, mapping: unknown): Observable<HistoricalStandingPreview> {

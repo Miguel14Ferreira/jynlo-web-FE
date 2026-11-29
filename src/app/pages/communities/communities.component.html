@@ -4663,6 +4663,10 @@
                               <span>{{ 'communities.import.choose' | t }}</span>
                             </label>
                           </div>
+                          @if (!importFile) {
+                            <app-ranking-image-import [communityId]="selected?.id ?? null"
+                              (tableReady)="useImageTable($event)"></app-ranking-image-import>
+                          }
                           @if (importFile) {
                             <div class="import-file-row">
                               <button type="button" class="primary-action small jynlo-action jynlo-action--primary jynlo-action--compact"

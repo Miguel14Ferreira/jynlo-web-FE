@@ -5478,6 +5478,17 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
     this.resetImportAfterFile();
   }
 
+  /** The table read from an image, after the organiser checked it, follows the normal import. */
+  useImageTable(file: File): void {
+    this.importFileError = '';
+    this.importPreview = undefined;
+    this.importSeasonId = null;
+    this.resetImportAfterFile();
+    this.importFile = file;
+    this.importFileName = file.name;
+    this.inspectImportFile();
+  }
+
   onImportFileChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];

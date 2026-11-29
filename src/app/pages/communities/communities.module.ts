@@ -1,3 +1,4 @@
+import { RankingImageImportComponent } from './ranking-image-import.component';
 import { CommunityPreviewComponent } from './community-preview.component';
 import { JynloDateInputDirective } from '../../shared/date-input.directive';
 import { CommunityMonthLeadersComponent } from '../../shared/player-highlights/community-month-leaders.component';
@@ -71,7 +72,7 @@ const routes: Routes = [
   ],
   // The tournaments tab (the largest screen of the site) is standalone and is
   // imported only when the tab opens (CommunitiesComponent.tournamentsView).
-  imports: [JynloDateInputDirective, CommunityMonthLeadersComponent, SportNamePipe, CommonModule, FormsModule, RouterModule.forChild(routes), TranslatePipe, ChatReactionsComponent, KartingPodiumComponent, KartingPalmaresComponent, KartingRaceTableComponent,
+  imports: [RankingImageImportComponent, JynloDateInputDirective, CommunityMonthLeadersComponent, SportNamePipe, CommonModule, FormsModule, RouterModule.forChild(routes), TranslatePipe, ChatReactionsComponent, KartingPodiumComponent, KartingPalmaresComponent, KartingRaceTableComponent,
     CompetitionGuideComponent, CompetitionFormatChooserComponent, CommunityLivePanelComponent, CommunityDiscoveryPitchComponent, CommunityPerformanceInsightsComponent, CommunityTabsComponent, CommunitySessionCardComponent, CommunityOverviewStatsComponent, AvailabilityPanelComponent, CommunityLeaderHighlightComponent, CommunityFeatureSettingsComponent, CommunityDisciplinePanelComponent, CommunityTournamentSuspensionsComponent, CommunityTournamentEligibilityPanelComponent, CommunityWhatsAppShareComponent, CommunitySportManagementComponent, CommunityActiveSeasonCardComponent, CommunitySeasonTrophiesComponent, CommunityStatLeadersComponent, CommunitySpecializedStatsComponent, CommunityStatsTableComponent, CommunityRankingTableComponent, CommunityPendingInvitesComponent, CommunitySwitchComponent, CommunityCompetitionSettingsComponent, CommunityOverallStandingsComponent, CommunityRankingVisibilityComponent, CommunitySeasonCreateFormComponent, CommunitySeasonFilterComponent, CommunityPhotoCoverComponent,
     TournamentClassificationNoteComponent, RaceStandingsCardComponent,
     MessagesCenterComponent, CommunityHabitualVenuePickerComponent, CompetitionTeamSearchComponent, TeamCompetitionApplicationsComponent, CommunityTeamsPanelComponent, GlobalTeamEnrollmentComponent, TournamentPublicShareComponent, CommunityPublicRankingShareComponent, CommunityPlayerNamesComponent, EventRankingPanelComponent, CommunityPreviewComponent]
