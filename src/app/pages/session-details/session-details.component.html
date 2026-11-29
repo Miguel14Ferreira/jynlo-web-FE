@@ -1473,13 +1473,14 @@
                 @if (teamSuggestion) {
                   <div class="team-suggestion">
                     <div class="team-card">
-                      <h3>{{ 'sessionDetail.teamA' | t }} @if (teamsScoreSource !== 'RANDOM' && teamsScoreSource !== 'MANUAL') { <span>{{ teamSuggestion.teamAScore }}</span> }</h3>
+                      <h3>{{ 'sessionDetail.teamA' | t }} @if (teamsScoreSource !== 'RANDOM' && teamsScoreSource !== 'MANUAL') { <span>{{ teamSuggestion.teamAScore | number:'1.1-1' }}</span> }</h3>
                       @for (player of teamSuggestion.teamA; track player.username) {
                         <div class="team-player">
                           @if(player.guest){
                             <span class="team-guest-label">{{ player.displayName || ('guestAdmin.guestPlayer' | t) }}</span>
                           } @else {
-                            <a class="session-profile-link" [routerLink]="['/menu/profiles',player.username]">{{ '@' + player.username }}</a>
+                            <span class="team-player-name">{{ player.displayName || player.username }}</span>
+                            <a class="session-profile-link team-player-handle" [routerLink]="['/menu/profiles',player.username]">{{ '@' + player.username }}</a>
                           }
                           @if (teamsScoreSource === 'RANDOM') {
                             <small>{{ 'sessionDetail.randomTeamsNoRanking' | t }}</small>
@@ -1507,13 +1508,14 @@
                     </div>
 
                     <div class="team-card">
-                      <h3>{{ 'sessionDetail.teamB' | t }} @if (teamsScoreSource !== 'RANDOM' && teamsScoreSource !== 'MANUAL') { <span>{{ teamSuggestion.teamBScore }}</span> }</h3>
+                      <h3>{{ 'sessionDetail.teamB' | t }} @if (teamsScoreSource !== 'RANDOM' && teamsScoreSource !== 'MANUAL') { <span>{{ teamSuggestion.teamBScore | number:'1.1-1' }}</span> }</h3>
                       @for (player of teamSuggestion.teamB; track player.username) {
                         <div class="team-player">
                           @if(player.guest){
                             <span class="team-guest-label">{{ player.displayName || ('guestAdmin.guestPlayer' | t) }}</span>
                           } @else {
-                            <a class="session-profile-link" [routerLink]="['/menu/profiles',player.username]">{{ '@' + player.username }}</a>
+                            <span class="team-player-name">{{ player.displayName || player.username }}</span>
+                            <a class="session-profile-link team-player-handle" [routerLink]="['/menu/profiles',player.username]">{{ '@' + player.username }}</a>
                           }
                           @if (teamsScoreSource === 'RANDOM') {
                             <small>{{ 'sessionDetail.randomTeamsNoRanking' | t }}</small>

@@ -4,3 +4,13 @@
 /* Team buttons sit above the "Quem vai" list. */
 :host .session-participants-teams:not(:empty){margin:12px 0 16px}
 :host .session-participants-teams .team-generator{margin:0}
+
+/* Team builder inside "Quem vai": full width, the two teams side by side (stacked on phones). */
+:host .session-participants-teams .team-generator{display:grid !important;gap:12px;padding:16px;border:1px solid rgba(97,174,190,.28);
+  border-radius:16px;background:rgba(5,30,46,.55);grid-template-columns:minmax(0,1fr) !important}
+:host .session-participants-teams .team-generator > *{min-width:0;max-width:none}
+:host .session-participants-teams .team-suggestion{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px;width:100%}
+:host .session-participants-teams .team-generator-actions{display:flex;flex-wrap:wrap;gap:8px}
+:host .team-player-name{display:block;font-weight:800;color:#f2fffc}
+:host .team-player-handle{display:inline-block;font-size:.78rem;opacity:.8;text-decoration:none}
+@media (max-width:700px){:host .session-participants-teams .team-suggestion{grid-template-columns:minmax(0,1fr) !important}}
