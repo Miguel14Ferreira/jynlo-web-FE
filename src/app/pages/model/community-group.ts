@@ -278,6 +278,8 @@ export interface CommunityCompetitionOverview {
 
 export interface CommunityRoundEntryDraft {
   username: string;
+  /** Shown instead of @username, e.g. a table player ("player:12") imported from Excel. */
+  label?: string;
   included: boolean;
   team: string;
   result: CommunityMatchResult;

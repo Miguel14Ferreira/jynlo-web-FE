@@ -9041,7 +9041,7 @@ export const EN: Record<string, string> = {
   "Os jogos marcados na Jynlo registam-se no próprio jogo, em \"Registar resultado\". Usa isto para jornadas passadas que não foram marcadas aqui (por exemplo, sem Excel para importar).": "Games booked on Jynlo are recorded from the game itself, under \"Record result\". Use this for past rounds that were not booked here (for example, with no spreadsheet to import).",
   "Registar jornada passada": "Record a past round",
   "Estás a editar uma jornada. Ao guardar, substitui a anterior e a classificação é recalculada.": "You are editing a round. Saving replaces it and recalculates the standings.",
-  "Esta jornada tem jogadores sem conta Jynlo e não pode ser editada aqui sem os perder.": "This round has players without a Jynlo account and cannot be edited here without losing them.",
+  "Jogador da tabela": "Table player",
   "Cancelar edição": "Cancel editing",
   "Jogos anteriores": "Past games",
   "Participação num jogo": "Played a game",

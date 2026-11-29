@@ -2886,7 +2886,7 @@
                             <article class="round-player" [class.included]="entry.included">
                               <label class="round-player-toggle">
                                 <input type="checkbox" [(ngModel)]="entry.included">
-                                <strong>@{{ entry.username }}</strong>
+                                <strong>{{ entry.label || '@' + entry.username }}</strong>
                               </label>
 
                               @if (entry.included) {

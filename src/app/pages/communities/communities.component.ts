@@ -3844,11 +3844,20 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
         return;
       }
     }
-    // Rounds with table players (no Jynlo account, e.g. imported from Excel) cannot be shown in this form:
-    // saving would drop them, so they are not edited here.
-    if (round.entries.some(entry => !entry.username)) {
-      this.errorMessage = t('Esta jornada tem jogadores sem conta Jynlo e não pode ser editada aqui sem os perder.');
-      return;
+    this.prepareRoundEntries();
+    // Players in the round who are not in the member list (table players imported from Excel, former members)
+    // are added to the form, so saving keeps them.
+    for (const recorded of round.entries) {
+      const key = recorded.username ? recorded.username
+        : recorded.communityPlayerId ? 'player:' + recorded.communityPlayerId : null;
+      if (!key || this.roundEntries.some(entry => entry.username.toLowerCase() === key.toLowerCase())) continue;
+      this.roundEntries.push({
+        username: key,
+        label: recorded.username ? undefined : (recorded.fullName || t('Jogador da tabela')),
+        included: true, team: '', result: 'WIN', goals: 0, assists: 0, mvp: false, cleanSheet: false,
+        finishPosition: null, elapsedSeconds: null, bestLapSeconds: null, lapsCompleted: null,
+        performanceValue: null, waveScore1: null, waveScore2: null
+      });
     }
     this.editingRoundId = round.id;
     this.roundFormOpen = true;
@@ -3858,7 +3867,8 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
     this.roundPlayedAt = Number.isNaN(when.getTime()) ? '' :
       `${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}T${pad(when.getHours())}:${pad(when.getMinutes())}`;
     for (const entry of this.roundEntries) {
-      const recorded = round.entries.find(e => e.username && e.username.toLowerCase() === entry.username.toLowerCase());
+      const recorded = round.entries.find(e => (e.username && e.username.toLowerCase() === entry.username.toLowerCase())
+        || (!e.username && e.communityPlayerId && entry.username === 'player:' + e.communityPlayerId));
       entry.included = !!recorded;
       if (recorded) {
         entry.team = recorded.team ?? '';
@@ -3870,7 +3880,7 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
       }
     }
     this.roundEditSkipped = round.entries.filter(e => !e.username).length;
-    setTimeout(() => document.querySelector('.community-round-form, form.round-form, #community-round-name')
+    setTimeout(() => document.querySelector('.round-editor')
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
   }
   editingRoundId: number | null = null;
