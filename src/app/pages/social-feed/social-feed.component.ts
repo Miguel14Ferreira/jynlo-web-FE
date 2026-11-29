@@ -107,6 +107,39 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
     return null;
   }
 
+  savedPostIds = new Set<number>();
+  savedOpen = false;
+  savedLoading = false;
+  savedItems: FeedItem[] = [];
+  private savedIdsLoaded = false;
+
+  private loadSavedIds(): void {
+    if (this.savedIdsLoaded || typeof this.feedService.savedPostIds !== 'function') return;
+    this.savedIdsLoaded = true;
+    this.feedService.savedPostIds().pipe(timeout(10_000)).subscribe({
+      next: ids => this.savedPostIds = new Set(ids || []),
+      error: () => this.savedIdsLoaded = false
+    });
+  }
+
+  toggleSavedPanel(): void {
+    this.savedOpen = !this.savedOpen;
+    if (!this.savedOpen) return;
+    this.savedLoading = true;
+    this.feedService.savedPosts().pipe(timeout(10_000), finalize(() => this.savedLoading = false)).subscribe({
+      next: list => this.savedItems = list || [],
+      error: () => this.savedItems = []
+    });
+  }
+
+  onSavedChange(postId: number | null, saved: boolean): void {
+    if (!postId) return;
+    const next = new Set(this.savedPostIds);
+    if (saved) next.add(postId); else next.delete(postId);
+    this.savedPostIds = next;
+    if (!saved) this.savedItems = this.savedItems.filter(i => i.postId !== postId);
+  }
+
   hidingFeedPostId: number | null = null;
   private lastHiddenPostId: number | null = null;
 
@@ -1085,6 +1118,7 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.loadSavedIds();
     this.loadHiddenFeedEntries();
     this.load();
     this.connectLiveCounters();

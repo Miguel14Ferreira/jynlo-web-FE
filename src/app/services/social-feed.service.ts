@@ -176,6 +176,19 @@ export class SocialFeedService {
     });
   }
 
+  savedPosts(): Observable<FeedItem[]> {
+    return this.http.get<FeedItem[]>(this.baseUrl + '/posts/saved');
+  }
+
+  savedPostIds(): Observable<number[]> {
+    return this.http.get<number[]>(this.baseUrl + '/posts/saved/ids');
+  }
+
+  setSaved(postId: number, saved: boolean): Observable<void> {
+    const url = this.baseUrl + '/posts/' + postId + '/save';
+    return saved ? this.http.put<void>(url, null) : this.http.delete<void>(url);
+  }
+
   hiddenPosts(): Observable<FeedItem[]> {
     return this.http.get<FeedItem[]>(this.baseUrl + '/posts/hidden');
   }

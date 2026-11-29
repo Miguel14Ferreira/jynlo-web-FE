@@ -13,6 +13,11 @@ export class DirectChatService {
 
   constructor(private http: HttpClient) {}
 
+  /** Usernames of the people the viewer has conversations with (most recent first). */
+  peers(): Observable<string[]> {
+    return this.http.get<string[]>(this.baseUrl + '/peers');
+  }
+
   history(username: string): Observable<DirectChatMessage[]> {
     return this.http.get<DirectChatMessage[]>(
       this.baseUrl + '/' + encodeURIComponent(username)

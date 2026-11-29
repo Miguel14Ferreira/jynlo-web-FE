@@ -1,5 +1,5 @@
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { SocialFeedComponent } from './social-feed.component';
 import { ProtectedMediaDirective } from '../../shared/protected-media.directive';
@@ -28,6 +28,13 @@ class StubCommunitySuggestionsComponent {}
 
 @Component({ selector: 'app-social-stories', standalone: true, template: '' })
 class StubStoriesComponent {}
+
+@Component({ selector: 'app-post-save-share', standalone: true, template: '' })
+class StubPostSaveShareComponent {
+  @Input() item: unknown;
+  @Input() saved = false;
+  @Output() savedChange = new EventEmitter<boolean>();
+}
 
 describe('SocialFeedComponent discovery sidebar', () => {
   let fixture: ComponentFixture<SocialFeedComponent>;
@@ -72,7 +79,7 @@ describe('SocialFeedComponent discovery sidebar', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SocialFeedComponent],
-      imports: [SportNamePipe, ...TEST_IMPORTS, StubStoriesComponent, StubFirstStepsPromptComponent, StubCommunitySuggestionsComponent, VenueSportsBadgesComponent, MovableTextComponent, ProtectedMediaDirective],
+      imports: [SportNamePipe, ...TEST_IMPORTS, StubStoriesComponent, StubPostSaveShareComponent, StubFirstStepsPromptComponent, StubCommunitySuggestionsComponent, VenueSportsBadgesComponent, MovableTextComponent, ProtectedMediaDirective],
       providers: [
         ...TEST_PROVIDERS,
         { provide: AuthenticationService, useValue: auth },

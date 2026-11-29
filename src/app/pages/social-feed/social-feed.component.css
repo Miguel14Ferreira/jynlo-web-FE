@@ -1593,3 +1593,11 @@ h1 {
 .feed-session-missing { color:#fcd34d !important; }
 
 .feed-community-news { color:#7ae5c5 !important; font-weight:700; }
+.feed-saved-bar{display:flex;justify-content:flex-end;margin:6px 0}
+.feed-saved-toggle{min-height:34px;padding:0 14px;border-radius:17px;border:1px solid rgba(63,216,180,.35);background:transparent;color:inherit;font-weight:800;cursor:pointer}
+.feed-saved-panel{display:grid;gap:10px;margin:8px 0 16px;padding:14px;border-radius:16px;border:1px solid rgba(63,216,180,.25)}
+.feed-saved-hint{margin:0;opacity:.8}
+.feed-saved-item{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:10px 0;border-top:1px solid rgba(63,216,180,.12)}
+.feed-saved-item img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+.feed-saved-item p{margin:2px 0 0;opacity:.9}
+.feed-saved-item app-post-save-share{grid-column:1/-1}

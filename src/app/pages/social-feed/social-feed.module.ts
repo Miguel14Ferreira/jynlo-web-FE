@@ -8,6 +8,7 @@ import { ProtectedMediaDirective } from '../../shared/protected-media.directive'
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { SocialFeedComponent } from './social-feed.component';
 import { SocialStoriesComponent } from './social-stories.component';
+import { PostSaveShareComponent } from './post-save-share.component';
 import { MovableTextComponent } from './movable-text.component';
 import { PersonalLiveRoomComponent } from './personal-live-room.component';
 import { VenueSportsBadgesComponent } from '../../shared/venue-sports-badges/venue-sports-badges.component';
@@ -25,6 +26,7 @@ import { SportNamePipe } from '../../i18n/sport-name.pipe';
     TranslatePipe,
     VenueSportsBadgesComponent,
     SocialStoriesComponent,
+    PostSaveShareComponent,
     FirstStepsPromptComponent,
     MovableTextComponent,
     PersonalLiveRoomComponent,
