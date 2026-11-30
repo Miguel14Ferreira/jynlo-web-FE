@@ -1,4 +1,4 @@
-import { formatDuration, parseDuration, raceRequest, resultRequest } from './session-result-entry.component';
+import { formatDuration, gameResultFormat, parseDuration, raceRequest, resultRequest } from './session-result-entry.component';
 
 describe('resultRequest', () => {
   it('sends only who played, with their team, and the winner', () => {
@@ -38,5 +38,22 @@ describe('race results', () => {
     expect(formatDuration(1540)).toBe('25:40');
     expect(formatDuration(3750)).toBe('1:02:30');
     expect(formatDuration(null)).toBe('');
+  });
+});
+
+describe('gameResultFormat', () => {
+  it('records each sport family in its own way', () => {
+    expect(gameResultFormat('Futebol')).toBe('teams');
+    expect(gameResultFormat('Basquetebol')).toBe('teams');
+    expect(gameResultFormat('Padel')).toBe('teams');
+    expect(gameResultFormat('Judo')).toBe('teams');
+    expect(gameResultFormat('Corrida')).toBe('race');
+    expect(gameResultFormat('Natação')).toBe('race');
+    expect(gameResultFormat('Atletismo')).toBe('placement');
+    expect(gameResultFormat('Snowboard')).toBe('placement');
+    expect(gameResultFormat('Golfe')).toBe('placement');
+    expect(gameResultFormat('Surf')).toBe('placement');
+    expect(gameResultFormat('Yoga')).toBe('none');
+    expect(gameResultFormat('Caminhada')).toBe('none');
   });
 });

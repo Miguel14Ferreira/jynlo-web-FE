@@ -1,4 +1,5 @@
 import { CommunityFeatureDraft } from './community-feature-settings.component';
+import { gameResultFormat } from '../session-details/session-result-entry.component';
 import { PlayerHighlightsService } from '../../shared/player-highlights/player-highlights.service';
 import { isLightboxBackdropClick } from '../../shared/lightbox-click';
 import { appTranslate } from '../../i18n/i18n.service';
@@ -3604,7 +3605,8 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
       && !!this.competition?.settings?.rankingsEnabled
       && session.status !== 'CANCELLED'
       && Number.isFinite(Date.parse(session.gameDate))
-      && Date.parse(session.gameDate) < Date.now();
+      && Date.parse(session.gameDate) < Date.now()
+      && gameResultFormat(session.sport) !== 'none';
   }
 
   /** "Registar resultado" from the game screen: /menu/communities/:id?tab=sessions&resultado=:sessionId */
@@ -3910,7 +3912,10 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   /** Race sports (corrida, ciclismo…) are recorded as a finishing order by the shared result entry. */
-  isRaceSession(session: SessionSummary): boolean { return isRaceEvent(session.sport, null); }
+  isRaceSession(session: SessionSummary): boolean {
+    const format = gameResultFormat(session.sport);
+    return format === 'race' || format === 'placement';
+  }
 
   raceSessionResultSaved(sessionId: number): void {
     if (!this.selected) return;

@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { gameResultFormat } from './session-result-entry.component';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Observable, Subscription, catchError, forkJoin, of, timeout } from 'rxjs';
@@ -187,7 +188,9 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   /** From kick-off on, the organiser records who won and who missed it (season ranking). */
   get canRecordResult(): boolean {
     const s = this.session;
-    return !!s && this.isOrganizer() && this.started && s.status !== 'CANCELLED' && this.resultCommunityId != null;
+    // Activities (caminhada, yoga, ginásio…) have nobody winning, so there is no result to record.
+    return !!s && this.isOrganizer() && this.started && s.status !== 'CANCELLED' && this.resultCommunityId != null
+      && gameResultFormat(s.sport) !== 'none';
   }
 
   get memberNames(): Record<string, string> {

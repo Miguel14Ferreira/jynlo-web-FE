@@ -9236,4 +9236,5 @@ export const EN: Record<string, string> = {
   "Afinal participou": "Took part after all",
   "Guardar classificação": "Save standings",
   "Precisa de pelo menos um participante, e os tempos têm de estar no formato 25:40 ou 1:02:30.": "At least one participant is needed, and times must look like 25:40 or 1:02:30.",
+  "Usa as setas para pôr cada um no seu lugar: 1.º, 2.º, 3.º…": "Use the arrows to put everyone in their place: 1st, 2nd, 3rd…",
 };
