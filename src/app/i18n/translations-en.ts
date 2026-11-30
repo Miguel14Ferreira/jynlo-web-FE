@@ -9241,4 +9241,9 @@ export const EN: Record<string, string> = {
   "Confirma a presença para veres quem vai, o chat e os detalhes.": "Confirm you're going to see who's playing, the chat and the details.",
   "Não foi possível confirmar a presença. Tenta de novo.": "Couldn't confirm your place. Try again.",
   "Confirmar presença": "Confirm you're going",
+  "Ajustar fotografia": "Adjust photo",
+  "Arrasta para enquadrar e usa o zoom para aproximar.": "Drag to frame it and use the zoom to get closer.",
+  "Zoom": "Zoom",
+  "A preparar…": "Preparing…",
+  "Usar esta fotografia": "Use this photo",
 };

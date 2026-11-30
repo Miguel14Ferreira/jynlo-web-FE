@@ -616,14 +616,28 @@ export class AlterardadosComponent implements OnInit {
       return;
     }
 
-    this.photo = file;
     this.errorMessage = '';
+    input.value = '';
+    // Open the big preview: the person frames and zooms the photo before it is used.
+    this.cropFile = file;
+  }
 
+  /** Photo chosen in the crop dialog (zoom + drag), ready to save. */
+  cropFile: File | null = null;
+
+  onPhotoCropped(file: File): void {
+    this.cropFile = null;
+    this.photo = file;
     const reader = new FileReader();
     reader.onload = () => {
       this.photoPreview = typeof reader.result === 'string' ? reader.result : '';
+      this.savePhoto();
     };
     reader.readAsDataURL(file);
+  }
+
+  onPhotoCropCancelled(): void {
+    this.cropFile = null;
   }
 
   private profileImage(profile: MyProfile): string | null {

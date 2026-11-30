@@ -6,6 +6,7 @@ import { RouterModule } from '@angular/router';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { JynloSelectComponent } from '../../shared/jynlo-select/jynlo-select.component';
 import { AlterardadosComponent } from './alterardados.component';
+import { PhotoCropDialogComponent } from '../../shared/photo-crop-dialog.component';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 import { AccountEmailChangeComponent } from '../account-security/account-email-change.component';
 import { AccountBlockedPeopleComponent } from '../account-security/account-blocked-people.component';
@@ -21,6 +22,7 @@ import { AccountBlockedPeopleComponent } from '../account-security/account-block
     JynloSelectComponent,
     AccountEmailChangeComponent,
     AccountBlockedPeopleComponent,
+    PhotoCropDialogComponent,
     RouterModule.forChild([{ path: '', component: AlterardadosComponent }])
   ]
 })

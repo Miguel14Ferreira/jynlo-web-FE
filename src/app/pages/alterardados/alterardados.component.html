@@ -22,6 +22,8 @@
     @if (!loading && profile) {
       <form class="edit-card" (ngSubmit)="save()">
         <section class="photo-panel">
+          <app-photo-crop-dialog [file]="cropFile" (cropped)="onPhotoCropped($event)"
+            (cancelled)="onPhotoCropCancelled()"></app-photo-crop-dialog>
           <div class="photo-preview">
             @if (photoPreview) {
               <img [src]="photoPreview" [alt]="profile.username">
