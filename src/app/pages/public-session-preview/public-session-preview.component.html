@@ -522,7 +522,7 @@
               } @else if (memberPresence === 'ORGANIZER') {
                 <h2 id="member-rsvp-title">{{ 'inviteCenter.organizerPresence' | t }}</h2>
                 <p>{{ 'inviteCenter.organizerPresenceHelp' | t }}</p>
-                <a class="guest-rsvp-primary organizer-manage-action" [routerLink]="['/menu/events', details.id]">{{ 'Gerir jogo' | t }}</a>
+                <a class="guest-rsvp-primary organizer-manage-action" [routerLink]="['/menu/events', details.id, 'gerir']">{{ 'Gerir jogo' | t }}</a>
               } @else {
                 @if (memberCancelledBySelf) {
                   <p role="status" class="member-rsvp-notice">{{ 'inviteCenter.memberCancelled' | t }}</p>
