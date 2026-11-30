@@ -107,6 +107,30 @@ describe('Global incoming call popup', () => {
     expect(shell.classList).toContain('call-bg-image');
   });
 
+  it('arranges calls automatically: side by side with two cameras, spotlight with one, grid for three', () => {
+    localStorage.removeItem('jynlo:call-layout');
+    const person = (identity: string, camera: boolean) => ({identity, isSpeaking:false,
+      videoTrackPublications:new Map(camera ? [['c',{source:Track.Source.Camera,track:{},isMuted:false}]] : []),
+      audioTrackPublications:new Map()} as any);
+    const self = person('self', true), ana = person('ana', true), rui = person('rui', true);
+    calls.room = {localParticipant:self,remoteParticipants:new Map([['ana',ana]])};
+    const overlay = fixture.componentInstance;
+    overlay.layoutChoice = 'auto';
+    expect(overlay.callLayout).toBe('grid');
+    expect(overlay.isDuo).toBeFalse();
+    ana.videoTrackPublications.clear();
+    expect(overlay.callLayout).toBe('focus');
+    calls.room.remoteParticipants.set('rui', rui);
+    expect(overlay.callLayout).toBe('grid');
+    expect(overlay.focusedCamera).toBeNull();
+    overlay.layoutChoice = 'focus';
+    rui.isSpeaking = true;
+    expect(overlay.focusedCamera?.identity).toBe('rui');
+    overlay.cycleLayout();
+    expect(overlay.layoutChoice).toBe('auto');
+    expect(localStorage.getItem('jynlo:call-layout')).toBe('auto');
+  });
+
   it('does not label screen sharing alone as an active webcam', () => {
     const self={identity:'self',videoTrackPublications:new Map([
       ['share',{source:Track.Source.ScreenShare,track:{},isMuted:false}]

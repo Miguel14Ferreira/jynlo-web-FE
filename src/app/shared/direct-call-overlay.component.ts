@@ -458,6 +458,16 @@ selector: 'app-direct-call-overlay',
                     <svg class="call-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> <span class="call-btn-label">{{ 'calls.inviteMembers' | t }}</span>
                   </button>
                 }
+                @if (participantCount >= 2 && videoActive && !showPresentation) {
+                  <button type="button" class="connect-layout-button" (click)="cycleLayout()"
+                    [attr.aria-label]="('Vista' | t) + ': ' + ((layoutChoice === 'auto' ? 'Automática' : layoutChoice === 'grid' ? 'Lado a lado' : 'Em destaque') | t)">
+                    <svg class="call-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      @if (callLayout === 'grid') { <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/> }
+                      @else { <rect x="3" y="5" width="18" height="14" rx="2"/><rect x="13" y="12" width="6" height="5" rx="1"/> }
+                    </svg>
+                    <span class="call-btn-label">{{ ('Vista' | t) + ': ' + ((layoutChoice === 'auto' ? 'Automática' : layoutChoice === 'grid' ? 'Lado a lado' : 'Em destaque') | t) }}</span>
+                  </button>
+                }
                 <button type="button" class="connect-chat-button"
                   (click)="toggleCallChat()" [attr.aria-expanded]="showCallChat"
                    [attr.aria-label]="(showCallChat?'calls.hideCallChat':'calls.showCallChat') | t">
@@ -1262,7 +1272,43 @@ export class DirectCallOverlayComponent implements OnDestroy {
   focusedCameraIdentity: string | null = null;
   cameraZoomed = false;
   get focusedCamera(): LocalParticipant | RemoteParticipant | null {
-    return this.participants.find(person => person.identity === this.focusedCameraIdentity) ?? null;
+    const chosen = this.participants.find(person => person.identity === this.focusedCameraIdentity);
+    if (chosen) return chosen;
+    // Three or more people in "Em destaque": whoever is talking (or last talked) is the big one.
+    if (this.participantCount >= 3 && this.callLayout === 'focus' && !this.showPresentation) {
+      const remotes = this.participants.filter(p => p !== this.calls.room?.localParticipant);
+      const speaking = remotes.find(p => p.isSpeaking);
+      if (speaking) this.lastSpeakerIdentity = speaking.identity;
+      return remotes.find(p => p.identity === this.lastSpeakerIdentity) ?? remotes[0] ?? null;
+    }
+    return null;
+  }
+  private lastSpeakerIdentity: string | null = null;
+
+  /** How the cameras are arranged; the choice is remembered for the next calls. */
+  layoutChoice: 'auto' | 'grid' | 'focus' = (() => {
+    try {
+      const saved = localStorage.getItem('jynlo:call-layout');
+      return saved === 'grid' || saved === 'focus' ? saved : 'auto';
+    } catch { return 'auto'; }
+  })();
+  cycleLayout(): void {
+    this.layoutChoice = this.layoutChoice === 'auto' ? 'grid' : this.layoutChoice === 'grid' ? 'focus' : 'auto';
+    try { localStorage.setItem('jynlo:call-layout', this.layoutChoice); } catch { /* private mode */ }
+    if (this.layoutChoice !== 'focus') this.lastSpeakerIdentity = null;
+  }
+  private cameraOn(person: LocalParticipant | RemoteParticipant): boolean {
+    return [...person.videoTrackPublications.values()]
+      .some(pub => pub.source === Track.Source.Camera && !!pub.track && !pub.isMuted);
+  }
+  /**
+   * Automatic: two people with both cameras on sit side by side; with one camera, the other person
+   * fills the screen and you stay in a corner. Three or more: everyone the same size.
+   */
+  get callLayout(): 'grid' | 'focus' {
+    if (this.layoutChoice !== 'auto') return this.layoutChoice;
+    if (this.participantCount >= 3) return 'grid';
+    return this.participants.length === 2 && this.participants.every(p => this.cameraOn(p)) ? 'grid' : 'focus';
   }
   toggleCameraFocus(identity: string): void {
     if (this.focusedCameraIdentity === identity) {
@@ -1330,7 +1376,8 @@ export class DirectCallOverlayComponent implements OnDestroy {
 
   /** One other person on camera: their video fills the window and yours sits in a corner. */
   get isDuo(): boolean {
-    return this.participantCount === 2 && this.videoActive && !this.showPresentation && !this.focusedCamera;
+    return this.participantCount === 2 && this.videoActive && !this.showPresentation && !this.focusedCamera
+      && this.callLayout === 'focus';
   }
   pipCorner: 'tl' | 'tr' | 'bl' | 'br' = 'br';
   private readonly cdr = inject(ChangeDetectorRef);

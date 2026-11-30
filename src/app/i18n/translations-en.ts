@@ -9248,4 +9248,8 @@ export const EN: Record<string, string> = {
   "Usar esta fotografia": "Use this photo",
   "Definições da chamada": "Call settings",
   "A ligação caiu, a tentar de novo…": "Connection dropped, trying again…",
+  "Vista": "View",
+  "Automática": "Automatic",
+  "Lado a lado": "Side by side",
+  "Em destaque": "Spotlight",
 };
