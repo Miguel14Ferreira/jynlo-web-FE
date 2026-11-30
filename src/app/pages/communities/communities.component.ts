@@ -3240,6 +3240,17 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
     this.closeRankingHistoricalDialog();
     this.rankingHistoricalSuccess = '';
     this.rankingHistoricalRow = row;
+    // Know whether I am already linked to a name here before offering "este jogador sou eu".
+    if (!(this.historicalClaims ?? []).length && !this.historicalClaimsLoading
+        && typeof this.communityService?.myHistoricalClaims === 'function') {
+      try { this.loadHistoricalLinks(this.selected.id); } catch { /* the claim stays available */ }
+    }
+  }
+
+  /** The name this account is already linked to (or waiting for) in this community. */
+  get myHistoricalLink(): HistoricalPlayerLink | null {
+    const claims = this.historicalClaims ?? [];
+    return claims.find(c => c.status === 'ACCEPTED') ?? claims.find(c => c.status === 'PENDING') ?? null;
   }
 
   startRankingHistoricalClaim(): void {

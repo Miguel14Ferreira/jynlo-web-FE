@@ -5415,7 +5415,11 @@
                         </div>
                         <p class="ranking-history-readonly">{{ 'historicalStats.readonly' | t }}</p>
 
-                        @if (selected?.myRole) {
+                        @if (selected?.myRole && myHistoricalLink; as link) {
+                          <p class="ranking-history-readonly">{{ (link.status === 'ACCEPTED'
+                            ? 'A tua conta já está associada a «{{name}}» nesta comunidade.'
+                            : 'Já pediste para associar a tua conta a «{{name}}». Aguarda a confirmação.') | t:{ name: link.historicalName } }}</p>
+                        } @else if (selected?.myRole && !historicalClaimsLoading) {
                           <section class="ranking-history-claim">
                             @if (!rankingHistoricalClaimExpanded) {
                               <button type="button" class="ranking-history-claim-toggle"

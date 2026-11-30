@@ -7274,6 +7274,8 @@ export const EN: Record<string, string> = {
   "Resultado do jogo": "Game result",
   "Registar pagamentos (opcional)": "Track payments (optional)",
   "Esta tabela tem uma coluna por jogo. Ao continuar, passa a uma linha por jogador e jogo (3 = vitória, 1 = empate, 0 = derrota; vazio = não jogou). Na importação escolhe «Jornadas».": "This table has one column per game. When you continue, it becomes one row per player and game (3 = win, 1 = draw, 0 = loss; empty = did not play). In the import, choose «Rounds».",
+  "A tua conta já está associada a «{{name}}» nesta comunidade.": "Your account is already linked to «{{name}}» in this community.",
+  "Já pediste para associar a tua conta a «{{name}}». Aguarda a confirmação.": "You already asked to link your account to «{{name}}». Wait for confirmation.",
   "Hoje": "Today",
   "Há 1 semana": "1 week ago",
   "Há {{n}} dias": "{{n}} days ago",
