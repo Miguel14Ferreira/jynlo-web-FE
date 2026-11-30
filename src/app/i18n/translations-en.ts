@@ -7272,6 +7272,7 @@ export const EN: Record<string, string> = {
   "Ver / corrigir resultado": "See / fix result",
   "Apontar resultado": "Record result",
   "Resultado do jogo": "Game result",
+  "Registar pagamentos (opcional)": "Track payments (optional)",
   "Hoje": "Today",
   "Há 1 semana": "1 week ago",
   "Há {{n}} dias": "{{n}} days ago",

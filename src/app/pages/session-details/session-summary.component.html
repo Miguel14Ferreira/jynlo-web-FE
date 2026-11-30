@@ -156,7 +156,8 @@
               <button type="button" class="jynlo-action jynlo-action--neutral game-summary__cta"
                 [attr.aria-expanded]="panel === 'payments'" (click)="toggle('payments')">
                 @if (panel === 'payments') { {{ 'Fechar pagamentos' | t }} }
-                @else { {{ 'Pagamentos' | t }}@if (paid) { · {{ '{{a}}/{{b}} pagos' | t:{ a: paid.confirmed, b: paid.total } }} } }
+                @else if (paid && paid.confirmed > 0) { {{ 'Pagamentos' | t }} · {{ '{{a}}/{{b}} pagos' | t:{ a: paid.confirmed, b: paid.total } }} }
+                @else { {{ 'Registar pagamentos (opcional)' | t }} }
               </button>
             }
             <a class="jynlo-action jynlo-action--neutral game-summary__cta game-summary__manage" [routerLink]="['gerir']">{{ 'Gerir jogo' | t }}</a>
