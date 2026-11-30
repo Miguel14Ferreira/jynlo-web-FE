@@ -338,18 +338,10 @@ h1 {
 .guest-confirmed-roster-refresh:disabled{opacity:.55;cursor:wait}
 .guest-confirmed-roster-refresh:focus-visible{outline:2px solid #8affea;outline-offset:3px}
 .guest-confirmed-roster-chips{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
-.guest-confirmed-player{
-  display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;
-  max-width:100%;min-width:0;padding:7px 9px;border:1px solid rgba(77,208,188,.35);
-  border-radius:12px;background:rgba(20,88,85,.5);line-height:1.4;color:#ecfffa;
-}
-.guest-confirmed-player--account{border-color:rgba(104,190,239,.36);background:rgba(28,76,104,.48)}
+.guest-confirmed-player{display:inline-flex;align-items:baseline;gap:6px;min-width:0;padding:6px 10px;border-radius:999px;border:1px solid rgba(96,176,182,.4);background:rgba(18,59,74,.6)}
 .guest-confirmed-player strong{font-size:.875rem;overflow-wrap:anywhere;min-width:0}
-.guest-confirmed-player small{
-  padding:3px 8px;border-radius:999px;color:#75fbdc;background:rgba(28,233,185,.12);
-  font-size:.875rem;font-weight:850;letter-spacing:.035em;line-height:1.25;
-}
-.guest-confirmed-player--account small{color:#b4e5ff;background:rgba(71,166,228,.17)}
+.guest-confirmed-player small{font-size:.72rem;color:#9fc4c9}
+.guest-confirmed-count{font-size:.8rem;color:#7cf6df;padding:1px 8px;border-radius:999px;background:rgba(44,224,198,.12);margin-left:6px}
 .guest-confirmed-roster-error{font-size:.875rem;color:#ffbdc0}
 .guest-rsvp .guest-rsvp-confirmed-identity{
   padding:10px 12px;border:1px solid rgba(72,232,192,.4);
@@ -359,7 +351,7 @@ h1 {
 @media(max-width:460px){
  .guest-confirmed-roster-header{align-items:stretch}
  .guest-confirmed-roster-refresh{width:100%}
- .guest-confirmed-player{flex:1 1 145px;justify-content:space-between}
+ .guest-confirmed-player{flex:0 1 auto}
 }
 
 /* The organiser's arrival instructions are only rendered for a validated
@@ -462,7 +454,7 @@ h1 {
  .jynlo-action, .guest-rsvp-primary, .guest-rsvp-back,
  .share-session-action, .whatsapp-share-action { width: 100%; min-height: 44px; white-space: normal; }
  .guest-rsvp-identity { font-size: 1rem; padding: .9rem .6rem; }
- .guest-confirmed-player { flex-basis: 100%; }
+ .guest-confirmed-player { flex-basis: auto; }
  .invite-mfa-countdown { gap: .4rem; }
 }
 @media (max-width: 360px) {

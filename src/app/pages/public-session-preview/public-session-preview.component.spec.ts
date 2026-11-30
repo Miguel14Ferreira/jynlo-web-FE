@@ -775,28 +775,29 @@ describe('PublicSessionPreviewComponent', () => {
     const page = render({ maxParticipants: 10, participantCount: 8 });
     const fact = page.querySelector('.fact-availability') as HTMLElement;
     expect(fact).not.toBeNull();
-    expect(fact.querySelector('.fact-label')?.textContent?.trim()).toBe('Vagas disponíveis');
-    expect(fact.querySelector('strong')?.textContent?.trim()).toBe('2 vagas disponíveis');
+    // Same as the game page: places taken out of the total.
+    expect(fact.querySelector('.fact-label')?.textContent?.trim()).toBe('Jogadores');
+    expect(fact.querySelector('strong')?.textContent?.trim()).toBe('8/10');
     expect(fixture.componentInstance.remainingPlaces).toBe(2);
 
     i18n.setLanguage('en');
     fixture.detectChanges();
-    expect(fact.querySelector('.fact-label')?.textContent?.trim()).toBe('Available places');
-    expect(fact.querySelector('strong')?.textContent?.trim()).toBe('2 places available');
+    expect(fact.querySelector('.fact-label')?.textContent?.trim()).toBe('Players');
+    expect(fact.querySelector('strong')?.textContent?.trim()).toBe('8/10');
   });
 
   it('distinguishes last place and full capacity without showing participant identities', () => {
     const page = render({ maxParticipants: 10, participantCount: 9 });
     const label = () => page.querySelector('.fact-availability strong')?.textContent?.trim();
-    expect(label()).toBe('Última vaga disponível');
+    expect(label()).toBe('9/10');
 
     fixture.componentInstance.session!.participantCount = 10;
     fixture.detectChanges();
-    expect(label()).toBe('Sem vagas disponíveis');
+    expect(label()).toBe('10/10');
 
     fixture.componentInstance.session!.participantCount = 12;
     fixture.detectChanges();
-    expect(label()).toBe('Sem vagas disponíveis');
+    expect(label()).toBe('10/10');
     expect(page.querySelector('.session-facts')?.textContent).not.toContain('username');
   });
 
@@ -1753,8 +1754,7 @@ describe('PublicSessionPreviewComponent', () => {
       expect(panel.querySelectorAll('.guest-confirmed-player--account').length).toBe(5);
       expect(panel.textContent).toContain('Convidado 4');
       expect(panel.textContent).toContain('@jynlo4');
-      expect(panel.textContent).toContain('COM CONTA');
-      expect(panel.textContent).toContain('SEM CONTA');
+      expect(panel.textContent).toContain('Sem conta');
       expect(page.querySelectorAll('.guest-rsvp').length).toBe(1);
     });
 

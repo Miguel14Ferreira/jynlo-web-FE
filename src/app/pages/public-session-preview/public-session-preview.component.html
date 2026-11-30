@@ -75,32 +75,30 @@
               <span class="fact-label">{{ 'publicSession.price' | t }}</span>
               <strong>{{ details.priceAmount == null ? ('publicSession.notSpecified' | t) : (details.priceAmount === 0 ? ('publicSession.free' | t) : ((details.priceAmount | number:'1.2-2') + ' €')) }}</strong>
             </div>
-            @if (details.maxParticipants != null) {
+            @if (details.maxParticipants != null && remainingPlaces !== null) {
+              <!-- Same as the game page: how many of the places are taken. -->
+              <div class="fact fact-availability" role="status">
+                <span class="fact-label">{{ 'Jogadores' | t }}</span>
+                <strong>{{ details.maxParticipants - remainingPlaces }}/{{ details.maxParticipants }}</strong>
+              </div>
+            } @else if (details.maxParticipants != null) {
               <div class="fact">
                 <span class="fact-label">{{ 'publicSession.capacity' | t }}</span>
                 <strong>{{ 'publicSession.participantCount' | t:{ count: details.maxParticipants } }}</strong>
               </div>
             }
-            @if (remainingPlaces !== null) {
-              <div class="fact fact-availability" role="status">
-                <span class="fact-label">{{ 'publicSession.availableSpots' | t }}</span>
-                <strong>{{ (remainingPlaces === 0 ? 'publicSession.noSpots' :
-                             remainingPlaces === 1 ? 'publicSession.oneSpot' : 'publicSession.manySpots')
-                             | t:{ count: remainingPlaces } }}</strong>
-              </div>
-            }
           </div>
-          @if (exactInvitationLocation) {
-            <p class="privacy-note">{{ 'publicSession.invitationLocationHint' | t }}</p>
-          } @else {
+          @if (!exactInvitationLocation) {
             <p class="privacy-note">{{ 'publicSession.privacyNote' | t }}</p>
           }
           @if (guestToken) {
             <section class="guest-confirmed-roster" aria-labelledby="guest-confirmed-roster-title">
               <div class="guest-confirmed-roster-header">
                 <div>
-                  <h2 id="guest-confirmed-roster-title">{{ 'sessionDetail.whosGoing' | t }}</h2>
-                  <p>{{ 'publicSession.confirmedRosterHelp' | t }}</p>
+                  <h2 id="guest-confirmed-roster-title">{{ 'sessionDetail.whosGoing' | t }}
+                    @if (details.maxParticipants != null && remainingPlaces !== null) {
+                      <span class="guest-confirmed-count">{{ details.maxParticipants - remainingPlaces }}/{{ details.maxParticipants }}</span>
+                    }</h2>
                 </div>
               </div>
               @if (confirmedPlayersLoading && !confirmedPlayers.length) {
@@ -133,7 +131,7 @@
                     <span class="guest-confirmed-player" [class.guest-confirmed-player--account]="player.hasAccount">
                       <strong>{{ player.hasAccount && !player.username ? '@' + player.name : player.name }}</strong>
                       @if (player.hasAccount && player.username && player.username !== player.name) { <small class="guest-confirmed-handle">{{ '@' + player.username }}</small> }
-                      <small>{{ (player.hasAccount ? 'guestAdmin.memberBadge' : 'guestAdmin.guestBadge') | t }}</small>
+                      @if (!player.hasAccount) { <small>{{ 'Sem conta' | t }}</small> }
                     </span>
                   }
                 </div>
