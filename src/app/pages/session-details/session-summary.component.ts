@@ -18,7 +18,7 @@ import { CommunityService } from '../../services/community.service';
 import { appTranslate as t } from '../../i18n/i18n.service';
 
 interface RosterPlayer { key: string; name: string; username: string | null; team: 'A' | 'B' | null; guest: boolean; photo: string | null; }
-interface WaitEntry { position: number; name: string; username: string | null; guest: boolean; }
+interface WaitEntry { position: number; name: string; username: string | null; guest: boolean; requestId?: number | null; }
 
 /** Query params / fragments that belong to an action on the full game page. */
 const ACTION_PARAMS = ['join', 'promote', 'invite', 'attend', 'chat', 'membership', 'meetingPoint', 'rate', 'edit', 'payments', 'teams', 'result'];
@@ -148,7 +148,9 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
         .map((g: any) => ({ key: 'g' + g.id, name: g.name ?? g.displayName ?? '', username: null,
           team: g.teamCode === 'A' || g.teamCode === 'B' ? g.teamCode : null, guest: true, photo: null }));
       this.roster = [...members, ...guests];
-      this.waitlist = Array.isArray(result.waitlist) ? result.waitlist : [];
+      const pending = (result.guests || []).filter((g: any) => g?.status === 'PENDING');
+      this.waitlist = (Array.isArray(result.waitlist) ? result.waitlist : []).map(w => ({ ...w,
+        requestId: w.guest ? pending.find((g: any) => g.name === w.name)?.id ?? null : null }));
       this.cdr.markForCheck();
     });
   }
@@ -247,6 +249,20 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     this.inviteFeedback = ''; this.inviteError = '';
     if (!this.inviteOpen || !this.session) return;
     try { this.guestLink = localStorage.getItem('jynlo:guest-link:' + this.session.id) || ''; } catch { this.guestLink = ''; }
+    const id = this.session.id;
+    // Show the link straight away: the one already shared, or a first one.
+    this.guestLinkWorking = true;
+    this.sessions.currentGuestLink(id).pipe(timeout(10000)).subscribe({
+      next: ({ token }) => {
+        this.guestLinkWorking = false;
+        if (token) {
+          this.guestLink = new URL('/sessions/' + id + '?guest=' + encodeURIComponent(token), window.location.origin).href;
+          try { localStorage.setItem('jynlo:guest-link:' + id, this.guestLink); } catch {}
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => { this.guestLinkWorking = false; this.cdr.markForCheck(); }
+    });
     if (this.canSharePublicly && !this.friends.length) {
       this.friendsLoading = true;
       this.community.friends().pipe(timeout(10000)).subscribe({
@@ -282,6 +298,18 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       },
       error: () => { this.guestLinkWorking = false; this.inviteError = t('Não foi possível criar o link de convite.'); this.cdr.markForCheck(); }
+    });
+  }
+
+  /** Organiser: take a guest off the waiting list. */
+  removingWait: number | null = null;
+  removeFromWaitlist(entry: WaitEntry): void {
+    if (!this.session || !entry.guest || entry.requestId == null || this.removingWait != null) return;
+    this.removingWait = entry.requestId;
+    this.sessions.reviewGuestRequest(this.session.id, entry.requestId, false).pipe(timeout(10000)).subscribe({
+      next: () => { this.removingWait = null; this.waitlist = this.waitlist.filter(w => w !== entry)
+        .map((w, i) => ({ ...w, position: i + 1 })); this.cdr.markForCheck(); },
+      error: () => { this.removingWait = null; this.cdr.markForCheck(); }
     });
   }
 

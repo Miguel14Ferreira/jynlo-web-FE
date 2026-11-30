@@ -95,7 +95,11 @@
                 <h3>⏳ {{ 'Lista de espera' | t }} <span>{{ waitlist.length }}</span></h3>
                 <ol>
                   @for (w of waitlist; track w.position) {
-                    <li><b>{{ w.position }}</b> {{ w.username ? '@' + w.username : w.name }} @if (w.guest) { <small>{{ 'Sem conta' | t }}</small> }</li>
+                    <li><b>{{ w.position }}</b> {{ w.username ? '@' + w.username : w.name }} @if (w.guest) { <small>{{ 'Sem conta' | t }}</small> }
+                      @if (isOrganizer() && w.guest && w.requestId != null) {
+                        <button type="button" class="game-summary__textlink" [disabled]="removingWait != null" (click)="removeFromWaitlist(w)">{{ 'Tirar da lista' | t }}</button>
+                      }
+                    </li>
                   }
                 </ol>
               </div>
@@ -133,13 +137,17 @@
                 </div>
               }
               <h3>{{ 'Link para quem não tem conta' | t }}</h3>
-              @if (guestLink) {
+              @if (guestLinkWorking && !guestLink) {
+                <p>{{ 'A preparar o link…' | t }}</p>
+              } @else if (guestLink) {
                 <p>{{ 'Quem abrir este link escolhe o nome (da classificação, se houver) e fica logo com vaga.' | t }}</p>
                 <div class="game-summary__invite-actions">
                   <a class="jynlo-action jynlo-action--primary" [href]="whatsapp(guestLink)" target="_blank" rel="noopener noreferrer">{{ 'WhatsApp' | t }}</a>
                   <button type="button" class="jynlo-action jynlo-action--neutral" (click)="copy(guestLink)">{{ 'Copiar link' | t }}</button>
                 </div>
+                <input class="game-summary__link" readonly [value]="guestLink" (focus)="$any($event.target).select()" [attr.aria-label]="'Link de convite' | t">
               } @else if (!guestLinkConfirm) {
+                <p>{{ 'Este jogo já tem um link de convite, mas foi criado antes de o podermos mostrar aqui. Abre-o uma vez neste browser (pelo WhatsApp) e passa a aparecer, ou cria um novo.' | t }}</p>
                 <button type="button" class="jynlo-action jynlo-action--neutral" (click)="guestLinkConfirm = true">{{ 'Criar link de convite' | t }}</button>
               }
               @if (guestLinkConfirm || guestLink) {

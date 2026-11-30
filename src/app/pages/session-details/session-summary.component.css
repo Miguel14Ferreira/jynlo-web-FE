@@ -31,7 +31,7 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 .game-summary__team h3 { margin: 0 0 2px; font-size: .95rem; display: flex; align-items: center; gap: 8px; }
 .game-summary__team h3 i { width: 9px; height: 9px; border-radius: 50%; background: #2ce0c6; }
 .game-summary__team h3 i.b { background: #ffd166; }
-.game-summary__player { display: flex; align-items: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 7px 9px; border-radius: 10px; background: rgba(18, 59, 74, .7); border: 1px solid rgba(96, 176, 182, .25); }
+.game-summary__player { display: flex; align-items: center; gap: 10px; height: 56px; box-sizing: border-box; padding: 7px 9px; border-radius: 10px; background: rgba(18, 59, 74, .7); border: 1px solid rgba(96, 176, 182, .25); }
 .game-summary__avatar { width: 34px; height: 34px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 50%; border: 1px solid #2b6170; font-size: .8rem; font-weight: 800; }
 .game-summary__names { display: grid; min-width: 0; }
 .game-summary__names strong { overflow-wrap: anywhere; }
@@ -80,3 +80,9 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 .game-summary__friend { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .game-summary__friend small { color: #9fc4c9; font-size: .72rem; }
 .game-summary__err { color: #ffb4b4 !important; font-size: .85rem; margin: 0; }
+
+.game-summary__names { line-height: 1.2; }
+.game-summary__names a, .game-summary__names small { display: block; }
+.game-summary__link { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 10px; border: 1px solid #2e7080; background: #061e2b; color: #c8e8ed; font-size: .8rem; }
+.game-summary__waitlist li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.game-summary__waitlist .game-summary__textlink { margin-left: auto; color: #ffb4b4; }

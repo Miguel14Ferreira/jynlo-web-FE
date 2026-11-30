@@ -159,6 +159,11 @@ export class SessionService {
       this.baseUrl + '/' + id + '/post-game-communities/' + communityId + '/join', {});
   }
 
+  /** The invitation link already in use (the server creates one the first time). */
+  currentGuestLink(id:number): Observable<{token:string|null;exists:boolean}> {
+    return this.http.get<{token:string|null;exists:boolean}>(this.baseUrl+'/'+id+'/guest-link');
+  }
+
   issueGuestLink(id:number): Observable<{token:string}> {
     return this.http.post<{token:string}>(this.baseUrl+'/'+id+'/guest-link',{});
   }
