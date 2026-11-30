@@ -57,6 +57,21 @@
 
         @if (session.description) { <p class="game-summary__description">{{ session.description }}</p> }
 
+        @if (panel && isOrganizer()) {
+          <section id="summary-action-panel" class="game-summary__box game-summary__panel">
+            <div class="game-summary__chat-head">
+              <h2>{{ (panel === 'teams' ? 'Fazer equipas' : 'Pagamentos') | t }}</h2>
+              <button type="button" class="jynlo-action jynlo-action--neutral jynlo-action--compact" (click)="panel = null; paymentsClosed()">{{ 'Fechar' | t }}</button>
+            </div>
+            @if (panel === 'teams') {
+              <app-session-team-builder [sessionId]="session.id" [balanceSupported]="!!session.teamBalanceSupported"
+                (confirmed)="teamsConfirmed()"></app-session-team-builder>
+            } @else {
+              <app-session-payments-panel [sessionId]="session.id" [priceAmount]="session.priceAmount" [startOpen]="true"></app-session-payments-panel>
+            }
+          </section>
+        }
+
         @if (insider) {
           <section class="game-summary__box" aria-labelledby="summary-roster">
             <h2 id="summary-roster">{{ 'Quem vai' | t }} <span>{{ rosterCount }}/{{ session.maxParticipants }}</span></h2>
@@ -120,11 +135,23 @@
           <div class="game-summary__card">
             <h2>{{ 'És o organizador' | t }}</h2>
             <p>{{ 'Equipas, pagamentos, convites, resultado e alterações estão em Gerir jogo.' | t }}</p>
-            <a class="jynlo-action jynlo-action--primary game-summary__cta" [routerLink]="['gerir']">{{ 'Gerir jogo' | t }}</a>
-            @if (open) {
-              <button type="button" class="jynlo-action jynlo-action--neutral game-summary__cta" [attr.aria-expanded]="inviteOpen"
-                (click)="toggleInvite()">{{ (inviteOpen ? 'Fechar convites' : 'Convidar jogadores') | t }}</button>
+            @if (canMakeTeams) {
+              <button type="button" class="jynlo-action game-summary__cta" [class.jynlo-action--primary]="!hasTeams" [class.jynlo-action--neutral]="hasTeams"
+                [attr.aria-expanded]="panel === 'teams'" (click)="toggle('teams')">
+                {{ (panel === 'teams' ? 'Fechar equipas' : hasTeams ? 'Alterar equipas' : 'Fazer equipas') | t }}</button>
             }
+            @if (open) {
+              <button type="button" class="jynlo-action game-summary__cta" [class.jynlo-action--primary]="!full" [class.jynlo-action--neutral]="full"
+                [attr.aria-expanded]="inviteOpen" (click)="toggleInvite()">{{ (inviteOpen ? 'Fechar convites' : 'Convidar jogadores') | t }}</button>
+            }
+            @if (session.priceAmount > 0) {
+              <button type="button" class="jynlo-action jynlo-action--neutral game-summary__cta"
+                [attr.aria-expanded]="panel === 'payments'" (click)="toggle('payments')">
+                @if (panel === 'payments') { {{ 'Fechar pagamentos' | t }} }
+                @else { {{ 'Pagamentos' | t }}@if (paid) { · {{ '{{a}}/{{b}} pagos' | t:{ a: paid.confirmed, b: paid.total } }} } }
+              </button>
+            }
+            <a class="jynlo-action jynlo-action--neutral game-summary__cta game-summary__manage" [routerLink]="['gerir']">{{ 'Gerir jogo' | t }}</a>
           </div>
           @if (inviteOpen) {
             <div class="game-summary__card game-summary__invite">

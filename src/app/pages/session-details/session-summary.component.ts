@@ -8,6 +8,8 @@ import { SessionParticipant } from '../model/session-participant';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 import { I18nService } from '../../i18n/i18n.service';
+import { SessionTeamBuilderComponent } from './session-team-builder.component';
+import { SessionPaymentService } from '../../services/session-payment.service';
 import { PublicSessionChatComponent } from '../public-session-preview/public-session-chat.component';
 import { SessionPaymentsPanelComponent } from './session-payments-panel.component';
 import { environment } from 'src/environment/environment';
@@ -59,7 +61,7 @@ export function gameWhen(iso: string, en: boolean, now = new Date()): { date: st
 @Component({
   selector: 'app-session-summary',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslatePipe, SportNamePipe, PublicSessionChatComponent, SessionPaymentsPanelComponent],
+  imports: [CommonModule, RouterModule, TranslatePipe, SportNamePipe, PublicSessionChatComponent, SessionTeamBuilderComponent, SessionPaymentsPanelComponent],
   templateUrl: './session-summary.component.html',
   styleUrls: ['./session-summary.component.css']
 })
@@ -71,6 +73,11 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private subscription?: Subscription;
   private readonly community = inject(CommunityService);
+  private readonly payments = inject(SessionPaymentService);
+
+  /** Organiser actions opened in place: teams and payments. */
+  panel: 'teams' | 'payments' | null = null;
+  paid: { confirmed: number; total: number } | null = null;
 
   // "Convidar jogadores" right here: link, WhatsApp and friends on Jynlo.
   inviteOpen = false;
@@ -149,10 +156,46 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
           team: g.teamCode === 'A' || g.teamCode === 'B' ? g.teamCode : null, guest: true, photo: null }));
       this.roster = [...members, ...guests];
       const pending = (result.guests || []).filter((g: any) => g?.status === 'PENDING');
+      if (this.isOrganizer() && (this.session?.priceAmount ?? 0) > 0) this.loadPaid(id);
       this.waitlist = (Array.isArray(result.waitlist) ? result.waitlist : []).map(w => ({ ...w,
         requestId: w.guest ? pending.find((g: any) => g.name === w.name)?.id ?? null : null }));
       this.cdr.markForCheck();
     });
+  }
+
+  private loadPaid(id: number): void {
+    this.payments.get(id).pipe(timeout(10000)).subscribe({
+      next: p => { this.paid = { confirmed: p.confirmedCount, total: p.playerCount }; this.cdr.markForCheck(); },
+      error: () => { this.paid = null; }
+    });
+  }
+
+  toggle(panel: 'teams' | 'payments'): void {
+    this.panel = this.panel === panel ? null : panel;
+    if (this.panel) this.inviteOpen = false;
+    setTimeout(() => document.getElementById('summary-action-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+  }
+
+  teamsConfirmed(): void {
+    this.panel = null;
+    if (this.session) this.loadExtras(this.session.id, this.session);
+  }
+
+  paymentsClosed(): void {
+    if (this.session) this.loadPaid(this.session.id);
+  }
+
+  /** Same rules as the full page: an even, full team game that has not started. */
+  get canMakeTeams(): boolean {
+    const s = this.session;
+    if (!s || !this.isOrganizer() || this.started || s.status === 'CANCELLED' || s.status === 'COMPLETED') return false;
+    const teamSports = ['Andebol', 'Basebol', 'Basquetebol', 'Basquetebol 3x3', 'Corfebol', 'Cricket', 'Curling', 'Flag Football',
+      'Futebol', 'Futebol Americano', 'Futsal', 'Hóquei', 'Hóquei em Campo', 'Hóquei em Patins', 'Hóquei no Gelo', 'Lacrosse',
+      'Polo Aquático', 'Rugby', 'Rugby Sevens', 'Softbol', 'Voleibol', 'Voleibol de Praia'];
+    const cap = s.maxParticipants ?? 0;
+    const format = cap >= 4 && cap % 2 === 0 && (s.sport !== 'Basquetebol 3x3' || cap === 6)
+      && (s.sport !== 'Rugby Sevens' || cap === 14) && (s.sport !== 'Voleibol de Praia' || cap === 4);
+    return teamSports.includes(s.sport) && format && this.full;
   }
 
   isOrganizer(): boolean {
@@ -246,6 +289,7 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
 
   toggleInvite(): void {
     this.inviteOpen = !this.inviteOpen;
+    if (this.inviteOpen) this.panel = null;
     this.inviteFeedback = ''; this.inviteError = '';
     if (!this.inviteOpen || !this.session) return;
     try { this.guestLink = localStorage.getItem('jynlo:guest-link:' + this.session.id) || ''; } catch { this.guestLink = ''; }

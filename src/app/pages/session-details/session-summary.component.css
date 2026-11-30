@@ -86,3 +86,7 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 .game-summary__link { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 10px; border: 1px solid #2e7080; background: #061e2b; color: #c8e8ed; font-size: .8rem; }
 .game-summary__waitlist li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .game-summary__waitlist .game-summary__textlink { margin-left: auto; color: #ffb4b4; }
+
+.game-summary__manage { margin-top: 4px; opacity: .9; }
+.game-summary__panel { margin-top: 16px; }
+.game-summary__panel .game-summary__chat-head { margin-bottom: 10px; }

@@ -192,6 +192,8 @@ export class SessionPaymentsPanelComponent implements OnChanges, OnDestroy {
   }
   @Input({ required: true }) sessionId!: number;
   @Input() priceAmount: number | null = null;
+  /** Opened from a "Pagamentos" button: show the list straight away. */
+  @Input() set startOpen(value: boolean) { if (value) this.expanded = true; }
 
   data: SessionPayments | null = null;
   loading = false;
