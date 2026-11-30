@@ -60,10 +60,13 @@
         @if (panel && isOrganizer()) {
           <section id="summary-action-panel" class="game-summary__box game-summary__panel">
             <div class="game-summary__chat-head">
-              <h2>{{ (panel === 'teams' ? 'Fazer equipas' : 'Pagamentos') | t }}</h2>
+              <h2>{{ (panel === 'teams' ? 'Fazer equipas' : panel === 'result' ? 'Resultado do jogo' : 'Pagamentos') | t }}</h2>
               <button type="button" class="jynlo-action jynlo-action--neutral jynlo-action--compact" (click)="panel = null; paymentsClosed()">{{ 'Fechar' | t }}</button>
             </div>
-            @if (panel === 'teams') {
+            @if (panel === 'result' && resultCommunityId != null) {
+              <app-session-result-entry [communityId]="resultCommunityId" [sessionId]="session.id"
+                (saved)="resultRecorded()"></app-session-result-entry>
+            } @else if (panel === 'teams') {
               <app-session-team-builder [sessionId]="session.id" [balanceSupported]="!!session.teamBalanceSupported"
                 (confirmed)="teamsConfirmed()"></app-session-team-builder>
             } @else {
@@ -135,6 +138,11 @@
           <div class="game-summary__card">
             <h2>{{ 'És o organizador' | t }}</h2>
             <p>{{ 'Equipas, pagamentos, convites, resultado e alterações estão em Gerir jogo.' | t }}</p>
+            @if (canRecordResult) {
+              <button type="button" class="jynlo-action jynlo-action--primary game-summary__cta"
+                [attr.aria-expanded]="panel === 'result'" (click)="toggle('result')">
+                {{ (panel === 'result' ? 'Fechar resultado' : resultSaved ? 'Ver / corrigir resultado' : 'Apontar resultado') | t }}</button>
+            }
             @if (canMakeTeams) {
               <button type="button" class="jynlo-action game-summary__cta" [class.jynlo-action--primary]="!hasTeams" [class.jynlo-action--neutral]="hasTeams"
                 [attr.aria-expanded]="panel === 'teams'" (click)="toggle('teams')">

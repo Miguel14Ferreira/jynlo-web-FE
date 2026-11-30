@@ -9,6 +9,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 import { I18nService } from '../../i18n/i18n.service';
 import { SessionTeamBuilderComponent } from './session-team-builder.component';
+import { SessionResultEntryComponent } from './session-result-entry.component';
 import { SessionPaymentService } from '../../services/session-payment.service';
 import { PublicSessionChatComponent } from '../public-session-preview/public-session-chat.component';
 import { SessionPaymentsPanelComponent } from './session-payments-panel.component';
@@ -61,7 +62,7 @@ export function gameWhen(iso: string, en: boolean, now = new Date()): { date: st
 @Component({
   selector: 'app-session-summary',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslatePipe, SportNamePipe, PublicSessionChatComponent, SessionTeamBuilderComponent, SessionPaymentsPanelComponent],
+  imports: [CommonModule, RouterModule, TranslatePipe, SportNamePipe, PublicSessionChatComponent, SessionTeamBuilderComponent, SessionResultEntryComponent, SessionPaymentsPanelComponent],
   templateUrl: './session-summary.component.html',
   styleUrls: ['./session-summary.component.css']
 })
@@ -76,7 +77,8 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   private readonly payments = inject(SessionPaymentService);
 
   /** Organiser actions opened in place: teams and payments. */
-  panel: 'teams' | 'payments' | null = null;
+  panel: 'teams' | 'payments' | 'result' | null = null;
+  resultSaved = false;
   paid: { confirmed: number; total: number } | null = null;
 
   // "Convidar jogadores" right here: link, WhatsApp and friends on Jynlo.
@@ -170,10 +172,27 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     });
   }
 
-  toggle(panel: 'teams' | 'payments'): void {
+  toggle(panel: 'teams' | 'payments' | 'result'): void {
     this.panel = this.panel === panel ? null : panel;
     if (this.panel) this.inviteOpen = false;
     setTimeout(() => document.getElementById('summary-action-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+  }
+
+  /** The community whose season this game counts for. */
+  get resultCommunityId(): number | null {
+    const s = this.session as any;
+    return s?.communityId ?? s?.seasonCommunityId ?? this.context?.communities?.[0]?.id ?? null;
+  }
+
+  /** From kick-off on, the organiser records who won and who missed it (season ranking). */
+  get canRecordResult(): boolean {
+    const s = this.session;
+    return !!s && this.isOrganizer() && this.started && s.status !== 'CANCELLED' && this.resultCommunityId != null;
+  }
+
+  resultRecorded(): void {
+    this.resultSaved = true;
+    if (this.session) this.loadExtras(this.session.id, this.session);
   }
 
   teamsConfirmed(): void {
