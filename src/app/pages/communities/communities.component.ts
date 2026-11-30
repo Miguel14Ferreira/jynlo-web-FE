@@ -2330,6 +2330,8 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
   /** Every column was recognised with high confidence: hide the column table unless asked. */
   importMappingConfident = false;
   importMappingOpen = false;
+  /** The table came from a screenshot (columns built by Jynlo), so the column step is skipped. */
+  importFromImage = false;
 
   /** Player results the confirmed import will create (duplicate rounds excluded). */
   get importPlanEntries(): number {
@@ -3079,6 +3081,7 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
         this.selectedSeasonId = null;
         this.importSeasonId = null;
         this.importFile = undefined;
+        this.importFromImage = false;
         this.importFileName = '';
         this.importPreview = undefined;
         this.resetImportAfterFile();
@@ -5483,6 +5486,7 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
     this.importMode = 'ROUNDS';
     this.importSeasonId = null;
     this.importFile = undefined;
+    this.importFromImage = false;
     this.importFileName = '';
     this.importFileError = '';
     this.importPreview = undefined;
@@ -5497,6 +5501,7 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
     this.resetImportAfterFile();
     this.importFile = file;
     this.importFileName = file.name;
+    this.importFromImage = true;
     this.inspectImportFile();
   }
 
@@ -5509,6 +5514,7 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
     this.importFileName = '';
     this.importPreview = undefined;
     this.importSeasonId = null;
+    this.importFromImage = false;
     this.resetImportAfterFile();
 
     if (!file) return;
@@ -5609,7 +5615,11 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
       && used.every(item => item.confidence >= 0.9);
     this.importMappingOpen = !this.importMappingConfident;
     // Recognised file (e.g. the Jynlo template): go straight to the data preview.
-    if (this.importMappingConfident && !this.sourceDatesNeedYear && this.importFile) {
+    // A screenshot table is built by Jynlo itself: show the data right away (the year is asked later).
+    if (this.importFromImage && this.importMode === 'ROUNDS' && this.importFile) {
+      this.importMappingOpen = false;
+      this.validateImportMapping();
+    } else if (this.importMappingConfident && !this.sourceDatesNeedYear && this.importFile) {
       this.validateImportMapping();
     }
   }
