@@ -45,6 +45,8 @@ describe('Account creation route protection', () => {
     expect(route?.loadComponent).toBeDefined();
   });
   it('opens invitations and shared links on the one game page', async () => {
+    // A visitor who is not signed in (other specs may leave a token behind).
+    localStorage.removeItem('t');
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/sessions/42?guest=abc');
     expect(router.url).toBe('/menu/events/42?guest=abc');
