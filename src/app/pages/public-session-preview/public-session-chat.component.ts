@@ -64,11 +64,12 @@ export class PublicSessionChatComponent implements OnInit, OnChanges, OnDestroy 
     this.subscriptions.add(this.realtime.sessionMessages$.subscribe(message => {
       if (!this.allowed || message.sessionId !== this.sessionId) return;
       if (!this.messages.some(existing => existing.id === message.id)) {
-        this.messages = [...this.messages, message].sort((a,b) => a.id - b.id);
+        this.messages = [...this.messages, message].sort((a,b) => (a.id < 0 ? Infinity : a.id) - (b.id < 0 ? Infinity : b.id));
       } else {
         this.messages = this.messages.map(existing =>
           existing.id === message.id ? message : existing);
       }
+      this.cdr.markForCheck();
     }));
     this.zone.runOutsideAngular(() => {
       this.interval = setInterval(() => {
@@ -180,7 +181,7 @@ export class PublicSessionChatComponent implements OnInit, OnChanges, OnDestroy 
         this.readError = '';
         this.messages = Array.isArray(rows)
           ? rows.filter(m => m && m.sessionId === requestId && Number.isSafeInteger(m.id))
-              .sort((a,b) => a.id - b.id)
+              .sort((a,b) => (a.id < 0 ? Infinity : a.id) - (b.id < 0 ? Infinity : b.id))
           : [];
         if (!isGuest) this.realtime.connect();
         this.cdr.markForCheck();
@@ -219,15 +220,22 @@ export class PublicSessionChatComponent implements OnInit, OnChanges, OnDestroy 
       ? this.http.post<SessionMessage>(url + '/guest-chat/send',
           {receipt: this.guestReceipt, body})
       : this.http.post<SessionMessage>(url, {body});
+    // Show it straight away; the server's copy replaces it when it answers.
+    const optimisticId = -Date.now();
+    this.messages = [...this.messages, { id: optimisticId, sessionId: id, senderUsername: this.me || '', senderGuest: isGuest,
+      body, createdAt: new Date().toISOString() } as unknown as SessionMessage];
+    this.messageText = '';
+    this.cdr.markForCheck();
     send$.pipe(timeout(10000),finalize(() => {
         this.sending = false;
+        this.messages = this.messages.filter(m => m.id !== optimisticId);
+        this.cdr.markForCheck();
       })).subscribe({
       next: row => {
         if (this.disposed || id !== this.currentId ||
             accessKey !== this.currentAccessKey) return;
-        if (this.messageText.trim() === body) this.messageText = '';
         if (row && row.sessionId === id && !this.messages.some(m => m.id === row.id)) {
-          this.messages = [...this.messages, row].sort((a,b) => a.id - b.id);
+          this.messages = [...this.messages, row].sort((a,b) => (a.id < 0 ? Infinity : a.id) - (b.id < 0 ? Infinity : b.id));
         }
       },
       error: (error: unknown) => {
@@ -238,7 +246,8 @@ export class PublicSessionChatComponent implements OnInit, OnChanges, OnDestroy 
           this.messages = [];
           this.sendError = '';
         } else {
-          // Retain the draft; do not automatically retry an uncertain POST.
+          // Give the draft back; do not automatically retry an uncertain POST.
+          if (!this.messageText.trim()) this.messageText = body;
           this.sendError = 'publicSession.chatSendError';
           this.loadMessages(false);
         }
