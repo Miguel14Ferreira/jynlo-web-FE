@@ -12,6 +12,10 @@ import { PublicSessionChatComponent } from '../public-session-preview/public-ses
 import { SessionPaymentsPanelComponent } from './session-payments-panel.component';
 import { environment } from 'src/environment/environment';
 import { playerAvatarUrl } from '../../shared/player-avatar';
+import { shareCardUrl } from '../../shared/share-card-url';
+import { compactSessionShareMessage } from '../../shared/session-share-message';
+import { CommunityService } from '../../services/community.service';
+import { appTranslate as t } from '../../i18n/i18n.service';
 
 interface RosterPlayer { key: string; name: string; username: string | null; team: 'A' | 'B' | null; guest: boolean; photo: string | null; }
 interface WaitEntry { position: number; name: string; username: string | null; guest: boolean; }
@@ -66,6 +70,19 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   private readonly i18n = inject(I18nService);
   private readonly cdr = inject(ChangeDetectorRef);
   private subscription?: Subscription;
+  private readonly community = inject(CommunityService);
+
+  // "Convidar jogadores" right here: link, WhatsApp and friends on Jynlo.
+  inviteOpen = false;
+  inviteFeedback = '';
+  inviteError = '';
+  guestLink = '';
+  guestLinkConfirm = false;
+  guestLinkWorking = false;
+  friends: { username: string; fullName?: string | null; nickname?: string | null; profilePicUrl?: string | null }[] = [];
+  friendsLoading = false;
+  invited = new Set<string>();
+  invitingTo: string | null = null;
 
   loading = true;
   error = '';
@@ -209,6 +226,75 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   }
 
   photoFailed(player: RosterPlayer): void { player.photo = null; }
+
+  get canSharePublicly(): boolean { return this.session?.canSharePublicly === true; }
+
+  get publicLink(): string | null {
+    return this.session && this.canSharePublicly ? shareCardUrl('sessions', this.session.id, window.location.origin) : null;
+  }
+
+  private shareText(): string {
+    const s = this.session;
+    return compactSessionShareMessage({ sport: s?.sport, city: s?.city, gameDate: s?.gameDate,
+      remainingPlaces: s ? Math.max(0, s.maxParticipants - s.participantCount) : null },
+      document.documentElement.lang === 'en' ? 'en-GB' : 'pt-PT');
+  }
+
+  whatsapp(url: string): string { return 'https://wa.me/?text=' + encodeURIComponent(this.shareText() + '\n' + url); }
+
+  toggleInvite(): void {
+    this.inviteOpen = !this.inviteOpen;
+    this.inviteFeedback = ''; this.inviteError = '';
+    if (!this.inviteOpen || !this.session) return;
+    try { this.guestLink = localStorage.getItem('jynlo:guest-link:' + this.session.id) || ''; } catch { this.guestLink = ''; }
+    if (this.canSharePublicly && !this.friends.length) {
+      this.friendsLoading = true;
+      this.community.friends().pipe(timeout(10000)).subscribe({
+        next: list => { this.friendsLoading = false; this.friends = (list || []).filter((f: any) => !f.chatBlocked && !f.blockedByMe
+          && f.username?.toLowerCase() !== this.me?.toLowerCase()); this.cdr.markForCheck(); },
+        error: () => { this.friendsLoading = false; this.cdr.markForCheck(); }
+      });
+    }
+  }
+
+  async copy(url: string): Promise<void> {
+    try { await navigator.clipboard.writeText(url); this.inviteFeedback = t('Link copiado.'); }
+    catch { this.inviteError = t('Não foi possível copiar. Copia o link à mão:') + ' ' + url; }
+    this.cdr.markForCheck();
+  }
+
+  async nativeShare(url: string): Promise<void> {
+    try {
+      if (typeof navigator.share === 'function') await navigator.share({ text: this.shareText(), url });
+      else await this.copy(url);
+    } catch { /* cancelled */ }
+  }
+
+  createGuestLink(): void {
+    if (!this.session || this.guestLinkWorking) return;
+    this.guestLinkWorking = true; this.inviteError = '';
+    this.sessions.issueGuestLink(this.session.id).pipe(timeout(10000)).subscribe({
+      next: ({ token }) => {
+        this.guestLinkWorking = false; this.guestLinkConfirm = false;
+        this.guestLink = new URL('/sessions/' + this.session!.id + '?guest=' + encodeURIComponent(token), window.location.origin).href;
+        try { localStorage.setItem('jynlo:guest-link:' + this.session!.id, this.guestLink); } catch {}
+        this.inviteFeedback = t('Link de convite pronto.');
+        this.cdr.markForCheck();
+      },
+      error: () => { this.guestLinkWorking = false; this.inviteError = t('Não foi possível criar o link de convite.'); this.cdr.markForCheck(); }
+    });
+  }
+
+  inviteFriend(username: string): void {
+    if (!this.session || this.invitingTo || this.invited.has(username)) return;
+    this.invitingTo = username; this.inviteError = '';
+    this.sessions.invitePlayer(this.session.id, username).pipe(timeout(10000)).subscribe({
+      next: () => { this.invitingTo = null; this.invited.add(username); this.inviteFeedback = t('Convite enviado a @{{username}}.', { username }); this.cdr.markForCheck(); },
+      error: (e: any) => { this.invitingTo = null; this.inviteError = e?.status === 409
+        ? t('@{{username}} já está inscrito, em espera ou tem um convite pendente.', { username })
+        : t('Não foi possível convidar @{{username}}.', { username }); this.cdr.markForCheck(); }
+    });
+  }
 
   initial(name: string): string { return (name || '?').trim().charAt(0).toUpperCase(); }
 }

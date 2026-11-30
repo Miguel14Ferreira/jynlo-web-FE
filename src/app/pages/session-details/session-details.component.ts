@@ -3045,6 +3045,8 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       next:({token})=>{
         this.guestLinkUrl=new URL('/sessions/'+this.sessionId+'?guest='+encodeURIComponent(token),
           window.location.origin).href;
+        // The summary page reuses the latest link instead of replacing it.
+        try { localStorage.setItem('jynlo:guest-link:'+this.sessionId, this.guestLinkUrl); } catch {}
         this.guestPanelSuccess=t('guestAdmin.newLink');
         this.loadGuestRequests();
       },

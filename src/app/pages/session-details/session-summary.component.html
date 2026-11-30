@@ -13,7 +13,7 @@
               <strong>✓ {{ 'Jogo criado!' | t }}</strong>
               <span>{{ 'Agora convida os jogadores: partilha o link no WhatsApp ou convida quem já está na Jynlo.' | t }}</span>
             </div>
-            <a class="jynlo-action jynlo-action--primary" [routerLink]="['gerir']" [queryParams]="{ promote: '1' }">{{ 'Convidar jogadores' | t }}</a>
+            <button type="button" class="jynlo-action jynlo-action--primary" (click)="inviteOpen ? null : toggleInvite()">{{ 'Convidar jogadores' | t }}</button>
           </div>
         }
         <p class="game-summary__eyebrow">{{ eyebrow | t }}@if (communityNames) { · {{ communityNames }} }</p>
@@ -118,9 +118,61 @@
             <p>{{ 'Equipas, pagamentos, convites, resultado e alterações estão em Gerir jogo.' | t }}</p>
             <a class="jynlo-action jynlo-action--primary game-summary__cta" [routerLink]="['gerir']">{{ 'Gerir jogo' | t }}</a>
             @if (open) {
-              <a class="jynlo-action jynlo-action--neutral game-summary__cta" [routerLink]="['gerir']" [queryParams]="{ promote: '1' }">{{ 'Convidar jogadores' | t }}</a>
+              <button type="button" class="jynlo-action jynlo-action--neutral game-summary__cta" [attr.aria-expanded]="inviteOpen"
+                (click)="toggleInvite()">{{ (inviteOpen ? 'Fechar convites' : 'Convidar jogadores') | t }}</button>
             }
           </div>
+          @if (inviteOpen) {
+            <div class="game-summary__card game-summary__invite">
+              @if (publicLink; as link) {
+                <h3>{{ 'Partilhar o jogo' | t }}</h3>
+                <div class="game-summary__invite-actions">
+                  <a class="jynlo-action jynlo-action--primary" [href]="whatsapp(link)" target="_blank" rel="noopener noreferrer">{{ 'WhatsApp' | t }}</a>
+                  <button type="button" class="jynlo-action jynlo-action--neutral" (click)="copy(link)">{{ 'Copiar link' | t }}</button>
+                  <button type="button" class="jynlo-action jynlo-action--neutral" (click)="nativeShare(link)">{{ 'Partilhar…' | t }}</button>
+                </div>
+              }
+              <h3>{{ 'Link para quem não tem conta' | t }}</h3>
+              @if (guestLink) {
+                <p>{{ 'Quem abrir este link escolhe o nome (da classificação, se houver) e fica logo com vaga.' | t }}</p>
+                <div class="game-summary__invite-actions">
+                  <a class="jynlo-action jynlo-action--primary" [href]="whatsapp(guestLink)" target="_blank" rel="noopener noreferrer">{{ 'WhatsApp' | t }}</a>
+                  <button type="button" class="jynlo-action jynlo-action--neutral" (click)="copy(guestLink)">{{ 'Copiar link' | t }}</button>
+                </div>
+              } @else if (!guestLinkConfirm) {
+                <button type="button" class="jynlo-action jynlo-action--neutral" (click)="guestLinkConfirm = true">{{ 'Criar link de convite' | t }}</button>
+              }
+              @if (guestLinkConfirm || guestLink) {
+                @if (guestLinkConfirm) {
+                  <p class="game-summary__warn">{{ 'Um link novo substitui o anterior: quem ainda tiver o antigo deixa de conseguir entrar por ele.' | t }}</p>
+                  <div class="game-summary__invite-actions">
+                    <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="guestLinkWorking" (click)="createGuestLink()">
+                      {{ (guestLinkWorking ? 'A criar…' : 'Criar link novo') | t }}</button>
+                    <button type="button" class="jynlo-action jynlo-action--neutral" (click)="guestLinkConfirm = false">{{ 'common.cancel' | t }}</button>
+                  </div>
+                } @else {
+                  <button type="button" class="game-summary__textlink" (click)="guestLinkConfirm = true">{{ 'Criar um link novo' | t }}</button>
+                }
+              }
+              @if (canSharePublicly) {
+                <h3>{{ 'Amigos na Jynlo' | t }}</h3>
+                @if (friendsLoading) { <p>{{ 'A carregar amigos…' | t }}</p> }
+                @else if (!friends.length) { <p>{{ 'Ainda não tens amigos na Jynlo para convidar.' | t }}</p> }
+                <div class="game-summary__friends">
+                  @for (f of friends; track f.username) {
+                    <div class="game-summary__friend">
+                      <span>{{ f.nickname || f.fullName || f.username }} <small>{{ '@' + f.username }}</small></span>
+                      <button type="button" class="jynlo-action jynlo-action--neutral jynlo-action--compact"
+                        [disabled]="invitingTo === f.username || invited.has(f.username)" (click)="inviteFriend(f.username)">
+                        {{ (invited.has(f.username) ? 'Convidado ✓' : 'Convidar') | t }}</button>
+                    </div>
+                  }
+                </div>
+              }
+              @if (inviteFeedback) { <p class="game-summary__ok" role="status">{{ inviteFeedback }}</p> }
+              @if (inviteError) { <p class="game-summary__err" role="alert">{{ inviteError }}</p> }
+            </div>
+          }
         } @else if (session.joined) {
           <div class="game-summary__card game-summary__card--in">
             <h2>✓ {{ 'Estás dentro' | t }}</h2>
