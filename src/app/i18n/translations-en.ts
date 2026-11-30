@@ -1786,7 +1786,7 @@ export const EN: Record<string, string> = {
   'notifications.unreadLabel': 'Unread',
   'notifications.selectTitle': 'Select a notification',
   'notifications.selectText': 'Open a notification to see its details and available actions.',
-  'notifications.openSession': 'Open session',
+  'notifications.openSession': 'Open game',
   'notifications.viewMeetingPoint': 'View meeting point',
   'notifications.viewParticipationStatus': 'View participation status',
   'notifications.openChat': 'Open chat',

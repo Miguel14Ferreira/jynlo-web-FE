@@ -1785,7 +1785,7 @@ const PT: Dictionary = {
   'notifications.unreadLabel': 'Não lida',
   'notifications.selectTitle': 'Seleciona uma notificação',
   'notifications.selectText': 'Abre uma notificação para veres os detalhes e ações disponíveis.',
-  'notifications.openSession': 'Abrir sessão',
+  'notifications.openSession': 'Abrir jogo',
   'notifications.viewMeetingPoint': 'Ver ponto de encontro',
   'notifications.viewParticipationStatus': 'Ver estado da inscrição',
   'notifications.openChat': 'Abrir conversa',
