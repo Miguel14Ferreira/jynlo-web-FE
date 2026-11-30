@@ -4749,7 +4749,7 @@ const PT: Dictionary = {
   'mySessions.tabParticipation': 'Participações',
   'mySessions.tabHistory': 'Histórico',
   'mySessions.tabUpcoming': 'Próximas',
-  'mySessions.manageSession': 'Gerir jogo',
+  'mySessions.manageSession': 'Ver detalhes',
   'mySessions.noUpcoming': 'Não tens jogos futuros organizadas.',
   'mySessions.upcomingHelp': 'Os jogos que organizas e ainda vão acontecer.',
   'mySessions.upcomingTitle': 'Próximos jogos',

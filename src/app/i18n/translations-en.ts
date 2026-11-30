@@ -4748,7 +4748,7 @@ export const EN: Record<string, string> = {
   'mySessions.tabParticipation': 'Participations',
   'mySessions.tabHistory': 'History',
   'mySessions.tabUpcoming': 'Upcoming',
-  'mySessions.manageSession': 'Manage game',
+  'mySessions.manageSession': 'View details',
   'mySessions.noUpcoming': 'You have no upcoming games as organiser.',
   'mySessions.upcomingHelp': 'Your upcoming games as organiser.',
   'mySessions.upcomingTitle': 'Upcoming games',
