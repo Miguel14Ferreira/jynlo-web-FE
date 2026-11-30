@@ -2,6 +2,15 @@
   <a class="game-summary__back" routerLink="/menu/my-sessions">← {{ 'Os meus jogos' | t }}</a>
   @if (loading) {
     <div class="game-summary__state" role="status">{{ 'A carregar o jogo…' | t }}</div>
+  } @else if ((error || !session) && inviteToken) {
+    <!-- Signed in, invited by link, not yet in the game (e.g. not a member of a community-only game). -->
+    <div class="game-summary__state game-summary__invite">
+      <h2>{{ 'Foste convidado para este jogo' | t }}</h2>
+      <p>{{ 'Confirma a presença para veres quem vai, o chat e os detalhes.' | t }}</p>
+      <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="inviteJoining" (click)="joinWithInvite()">
+        {{ (inviteJoining ? 'A confirmar…' : 'Confirmar presença') | t }}</button>
+      @if (inviteJoinError) { <p class="game-summary__err" role="alert">{{ inviteJoinError }}</p> }
+    </div>
   } @else if (error || !session) {
     <div class="game-summary__state" role="alert">{{ (error || 'feedback.session.loadError') | t }}</div>
   } @else {
@@ -236,8 +245,14 @@
           <div class="game-summary__card">
             <h2>{{ (full ? 'O jogo está cheio' : 'Queres jogar?') | t }}</h2>
             <p>{{ (full ? 'Entra na lista de espera: se alguém sair, a vaga é tua.' : 'Garante já o teu lugar.') | t }}</p>
+            @if (inviteToken) {
+              <button type="button" class="jynlo-action jynlo-action--primary game-summary__cta" [disabled]="inviteJoining" (click)="joinWithInvite()">
+                {{ (inviteJoining ? 'A confirmar…' : full ? 'Entrar na lista de espera' : 'Confirmar presença') | t }}</button>
+              @if (inviteJoinError) { <p class="game-summary__err" role="alert">{{ inviteJoinError }}</p> }
+            } @else {
             <a class="jynlo-action jynlo-action--primary game-summary__cta" [routerLink]="['gerir']" [queryParams]="{ join: '1' }">
               {{ (full ? 'Entrar na lista de espera' : 'Participar') | t }}</a>
+            }
           </div>
         } @else {
           <div class="game-summary__card">

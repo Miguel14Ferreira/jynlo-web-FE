@@ -164,6 +164,12 @@ export class SessionService {
     return this.http.get<{token:string|null;exists:boolean}>(this.baseUrl+'/'+id+'/guest-link');
   }
 
+  /** A signed-in player confirms through the organiser's invitation link (community-only games too). */
+  joinWithInvite(id:number, token:string): Observable<{state:'PARTICIPANT'|'WAITLISTED';waitlistPosition:number|null}> {
+    return this.http.post<{state:'PARTICIPANT'|'WAITLISTED';waitlistPosition:number|null}>(
+      this.baseUrl+'/'+id+'/guest-join-account', {token});
+  }
+
   issueGuestLink(id:number): Observable<{token:string}> {
     return this.http.post<{token:string}>(this.baseUrl+'/'+id+'/guest-link',{});
   }

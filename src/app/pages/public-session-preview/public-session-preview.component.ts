@@ -404,7 +404,10 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
   }
 
   private openMemberDetails(): void {
-    if (this.returnUrl) this.router.navigateByUrl(this.returnUrl, { replaceUrl: true });
+    if (!this.returnUrl) return;
+    // Keep the invitation in the address bar: it is the link the organiser shares.
+    this.router.navigateByUrl(this.returnUrl + (this.guestToken ? '?guest=' + encodeURIComponent(this.guestToken) : ''),
+      { replaceUrl: true });
   }
 
   scrollToGuestPanel(): void {

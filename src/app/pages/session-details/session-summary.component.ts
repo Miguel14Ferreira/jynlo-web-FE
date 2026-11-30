@@ -96,6 +96,26 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
 
   loading = true;
   error = '';
+  /** Invitation link token (?guest=…): lets a signed-in player who is not a member confirm. */
+  inviteToken: string | null = null;
+  gameId = 0;
+  inviteJoining = false;
+  inviteJoinError = '';
+
+  joinWithInvite(): void {
+    if (!this.inviteToken || this.inviteJoining || !this.gameId) return;
+    this.inviteJoining = true;
+    this.inviteJoinError = '';
+    this.sessions.joinWithInvite(this.gameId, this.inviteToken).pipe(timeout(10000)).subscribe({
+      next: () => { this.inviteJoining = false; this.error = ''; this.loading = true; this.cdr.markForCheck(); this.load(this.gameId); },
+      error: (e: any) => {
+        this.inviteJoining = false;
+        this.inviteJoinError = typeof e?.error?.message === 'string' && e.error.message.length < 160
+          ? e.error.message : t('Não foi possível confirmar a presença. Tenta de novo.');
+        this.cdr.markForCheck();
+      }
+    });
+  }
   session: SessionDetail | null = null;
   context: SessionContext | null = null;
   roster: RosterPlayer[] = [];
@@ -116,6 +136,9 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     }
     if (!Number.isSafeInteger(id) || id <= 0) { this.loading = false; this.error = 'feedback.session.invalid'; return; }
     this.justCreated = query.get('created') === '1';
+    // The invitation stays in the address bar, so the organiser can copy and send it as is.
+    this.inviteToken = /^[A-Za-z0-9_-]{20,64}$/.test(query.get('guest') || '') ? query.get('guest') : null;
+    this.gameId = id;
     try { this.me = decodeJwtSubject(localStorage.getItem('t')); } catch { this.me = null; }
     this.load(id);
   }
@@ -137,6 +160,15 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
 
   private loadExtras(id: number, session: SessionDetail): void {
     const insider = session.joined || this.isOrganizer();
+    // The organiser's address bar carries the invitation, so the page link itself can be sent.
+    if (this.isOrganizer() && !this.inviteToken && session.status !== 'CANCELLED') {
+      this.sessions.currentGuestLink(id).pipe(timeout(10000), catchError(() => of(null))).subscribe(link => {
+        if (!link?.token || this.inviteToken) return;
+        this.inviteToken = link.token;
+        void this.router.navigate([], { relativeTo: this.route, queryParams: { guest: link.token },
+          queryParamsHandling: 'merge', replaceUrl: true });
+      });
+    }
     const context$: Observable<SessionContext | null> = this.sessions.context(id).pipe(timeout(10000), catchError(() => of(null)));
     const participants$: Observable<SessionParticipant[]> = insider
       ? this.sessions.participants(id).pipe(timeout(10000), catchError(() => of([] as SessionParticipant[])))

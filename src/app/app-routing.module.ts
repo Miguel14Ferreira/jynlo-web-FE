@@ -17,10 +17,8 @@ const legacyPrivateChatRedirect: CanActivateFn = route => {
   });
 };
 
-/** The game's public view: an invitation link, or a visitor who is not signed in. */
+/** The game's public view, for visitors who are not signed in (with or without an invitation). */
 export const gamePublicView: CanMatchFn = () => {
-  const url = inject(Router).getCurrentNavigation()?.extractedUrl;
-  if (url?.queryParamMap.get('guest')) return true;
   let signedIn = false;
   try { signedIn = !!localStorage.getItem('t'); } catch { signedIn = false; }
   return !signedIn;
@@ -54,9 +52,9 @@ const routes: Routes = [
   {path:'venues/:id',loadChildren:() => import('./pages/venue-details/venue-details.module').then(m => m.VenueDetailsModule),data:{publicVenueView:true,seo:{index:true}}},
   {path:'menu/events/menu',redirectTo:'/menu', pathMatch:'full'},
   {path:'menu/my-sessions',loadChildren:() => import('./pages/my-sessions/my-sessions.module').then(m => m.MySessionsModule),canActivate:[AuthenticationGuard]},
-  // Visitors without an account, and anyone arriving with an invitation, see the game's
-  // public view (join with the link, Google/Facebook, waiting list). Players who already
-  // have a place are sent on to the full game page by that view.
+  // Visitors who are not signed in see the game's public view (join with the invitation
+  // link, Google/Facebook, waiting list). Signed-in players get the full game page, which
+  // keeps ?guest=… in the address bar and confirms through it when needed.
   {path:'menu/events/:id',pathMatch:'full',canMatch:[gamePublicView],loadComponent:() => import('./pages/public-session-preview/public-session-preview.component').then(m => m.PublicSessionPreviewComponent),data:{seo:{index:false}}},
   {path:'menu/events/:id',loadChildren:() => import('./pages/session-details/session-details.module').then(m => m.SessionDetailsModule),canActivate:[AuthenticationGuard]},
   {path:'menu/feed',loadChildren:() => import('./pages/social-feed/social-feed.module').then(m => m.SocialFeedModule),canActivate:[AuthenticationGuard]},

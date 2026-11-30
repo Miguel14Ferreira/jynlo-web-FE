@@ -1416,7 +1416,7 @@ describe('PublicSessionPreviewComponent', () => {
       expect(authenticationService.saveToken).toHaveBeenCalledOnceWith('test-token');
       expect((http.post as jasmine.Spy).calls.allArgs().filter(c=>
         String(c[0]).endsWith('/guest-join-account')).length).toBe(1);
-      expect(navigation).toHaveBeenCalledWith('/menu/events/42', { replaceUrl: true });
+      expect(navigation).toHaveBeenCalledWith(jasmine.stringMatching(/^\/menu\/events\/42(\?guest=.+)?$/), { replaceUrl: true });
       expect(sessionStorage.getItem('jynlo-invite-rsvp:42:'+token.slice(0,18))).toBeNull();
     });
 
@@ -1461,7 +1461,7 @@ describe('PublicSessionPreviewComponent', () => {
       expect(authenticationService.saveToken).toHaveBeenCalledOnceWith('verified-token');
       expect((http.post as jasmine.Spy).calls.allArgs().filter(args=>
         String(args[0]).endsWith('/guest-join-account'))).toHaveSize(1);
-      expect(navigateByUrl).toHaveBeenCalledWith('/menu/events/42', { replaceUrl: true });
+      expect(navigateByUrl).toHaveBeenCalledWith(jasmine.stringMatching(/^\/menu\/events\/42(\?guest=.+)?$/), { replaceUrl: true });
       expect(sessionStorage.getItem('jynlo-invite-rsvp:42:'+token.slice(0,18))).toBeNull();
       expect(sessionStorage.getItem('mfa-challenge-id')).toBeNull();
     });
@@ -1545,7 +1545,7 @@ describe('PublicSessionPreviewComponent', () => {
         callback({credential:'google-credential'});
         expect(authenticationService.googleLogin).toHaveBeenCalledOnceWith('google-credential');
         expect(authenticationService.saveToken).toHaveBeenCalledOnceWith('google-token');
-        expect(navigateByUrl).toHaveBeenCalledWith('/menu/events/42', { replaceUrl: true });
+        expect(navigateByUrl).toHaveBeenCalledWith(jasmine.stringMatching(/^\/menu\/events\/42(\?guest=.+)?$/), { replaceUrl: true });
         expect((http.post as jasmine.Spy).calls.allArgs().filter(args=>
           String(args[0]).endsWith('/guest-join-account'))).toHaveSize(1);
       } finally {

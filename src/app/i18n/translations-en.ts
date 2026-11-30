@@ -9237,4 +9237,8 @@ export const EN: Record<string, string> = {
   "Guardar classificação": "Save standings",
   "Precisa de pelo menos um participante, e os tempos têm de estar no formato 25:40 ou 1:02:30.": "At least one participant is needed, and times must look like 25:40 or 1:02:30.",
   "Usa as setas para pôr cada um no seu lugar: 1.º, 2.º, 3.º…": "Use the arrows to put everyone in their place: 1st, 2nd, 3rd…",
+  "Foste convidado para este jogo": "You've been invited to this game",
+  "Confirma a presença para veres quem vai, o chat e os detalhes.": "Confirm you're going to see who's playing, the chat and the details.",
+  "Não foi possível confirmar a presença. Tenta de novo.": "Couldn't confirm your place. Try again.",
+  "Confirmar presença": "Confirm you're going",
 };
