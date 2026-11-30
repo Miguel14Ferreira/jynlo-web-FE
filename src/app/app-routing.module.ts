@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { homeRedirectGuard } from './guard/home-redirect.guard';
-import { CanActivateFn, Router, RouterModule, Routes } from '@angular/router';
+import { CanActivateFn, CanMatchFn, Router, RouterModule, Routes } from '@angular/router';
 import { inject } from '@angular/core';
 import { HomeComponent } from './pages/home/home.component';
 import { LoginComponent } from './pages/login/login.component';
@@ -15,6 +15,15 @@ const legacyPrivateChatRedirect: CanActivateFn = route => {
   return inject(Router).createUrlTree(['/menu/messages'], {
     queryParams: username ? { kind: 'direct', id: username } : {}
   });
+};
+
+/** The game's public view: an invitation link, or a visitor who is not signed in. */
+export const gamePublicView: CanMatchFn = () => {
+  const url = inject(Router).getCurrentNavigation()?.extractedUrl;
+  if (url?.queryParamMap.get('guest')) return true;
+  let signedIn = false;
+  try { signedIn = !!localStorage.getItem('t'); } catch { signedIn = false; }
+  return !signedIn;
 };
 
 const routes: Routes = [
@@ -32,7 +41,9 @@ const routes: Routes = [
   // Sessions are short-lived, so they are not indexed; they still need a share title.
   {path:'jogos',loadComponent:() => import('./pages/sport-city/sport-city.component').then(m => m.SportCityComponent),data:{seo:{title:'Jogos por desporto e cidade',index:true}}},
   {path:'jogos/:sport/:city',loadComponent:() => import('./pages/sport-city/sport-city.component').then(m => m.SportCityComponent),data:{seo:{index:true}}},
-  {path:'sessions/:id',loadComponent:() => import('./pages/public-session-preview/public-session-preview.component').then(m => m.PublicSessionPreviewComponent),data:{seo:{index:false}}},
+  // One page per game: shared and invitation links (/sessions/:id?guest=…) open the game page.
+  {path:'sessions/:id',redirectTo:({params,queryParams,fragment}) =>
+    inject(Router).createUrlTree(['/menu/events', params['id']], {queryParams, fragment: fragment ?? undefined})},
   // Opt-in shareable tournament table and results, readable without an account.
   {path:'equipas/:id',loadComponent:() => import('./pages/public-teams/public-teams.component').then(m => m.PublicTeamsComponent),data:{seo:{index:false}}},
   {path:'rankings/:id',loadComponent:() => import('./pages/public-ranking/public-ranking.component').then(m => m.PublicRankingComponent),data:{seo:{index:false}}},
@@ -43,6 +54,10 @@ const routes: Routes = [
   {path:'venues/:id',loadChildren:() => import('./pages/venue-details/venue-details.module').then(m => m.VenueDetailsModule),data:{publicVenueView:true,seo:{index:true}}},
   {path:'menu/events/menu',redirectTo:'/menu', pathMatch:'full'},
   {path:'menu/my-sessions',loadChildren:() => import('./pages/my-sessions/my-sessions.module').then(m => m.MySessionsModule),canActivate:[AuthenticationGuard]},
+  // Visitors without an account, and anyone arriving with an invitation, see the game's
+  // public view (join with the link, Google/Facebook, waiting list). Players who already
+  // have a place are sent on to the full game page by that view.
+  {path:'menu/events/:id',pathMatch:'full',canMatch:[gamePublicView],loadComponent:() => import('./pages/public-session-preview/public-session-preview.component').then(m => m.PublicSessionPreviewComponent),data:{seo:{index:false}}},
   {path:'menu/events/:id',loadChildren:() => import('./pages/session-details/session-details.module').then(m => m.SessionDetailsModule),canActivate:[AuthenticationGuard]},
   {path:'menu/feed',loadChildren:() => import('./pages/social-feed/social-feed.module').then(m => m.SocialFeedModule),canActivate:[AuthenticationGuard]},
   {path:'menu/discover',loadChildren:() => import('./pages/discover/discover.module').then(m => m.DiscoverModule),data:{publicBrowse:true}},

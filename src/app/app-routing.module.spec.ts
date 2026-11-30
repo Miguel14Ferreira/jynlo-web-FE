@@ -25,7 +25,11 @@ describe('Account creation route protection', () => {
   });
   it('loads the public game preview and the account screens on demand', async () => {
     const routes = TestBed.inject(Router).config;
-    for (const path of ['sessions/:id', 'menu/profile', 'contact', 'about', 'login/MFAauthentication']) {
+    // The game's public view lives on the game page itself; /sessions/:id only redirects there.
+    const publicGame = routes.find(item => item.path === 'menu/events/:id' && !!item.canMatch);
+    expect(publicGame?.loadComponent).toBeDefined();
+    expect(routes.find(item => item.path === 'sessions/:id')?.redirectTo).toBeDefined();
+    for (const path of ['menu/profile', 'contact', 'about', 'login/MFAauthentication']) {
       const route = routes.find(item => item.path === path);
       expect(route?.component).withContext(path).toBeUndefined();
       expect(route?.loadComponent).withContext(path).toBeDefined();
@@ -39,5 +43,10 @@ describe('Account creation route protection', () => {
     const route = TestBed.inject(Router).config.find(item => item.path === 'menu/messages');
     expect(route?.canActivate).toContain(AuthenticationGuard);
     expect(route?.loadComponent).toBeDefined();
+  });
+  it('opens invitations and shared links on the one game page', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/sessions/42?guest=abc');
+    expect(router.url).toBe('/menu/events/42?guest=abc');
   });
 });
