@@ -2071,7 +2071,7 @@ describe('CommunitiesComponent public session eligibility', () => {
     expect(component.importPreview).toBe(cachedInspection);
     expect(component.importMappings.map(x => x.field)).toEqual(['DATE', 'PLAYER', 'WIN', 'LOSS', 'POINTS']);
     expect(component.sourceDatesNeedYear).toBeTrue();
-    expect(component.importDefaultYear).toBeNull();
+    expect(component.importDefaultYear).toBe(new Date().getFullYear());
   });
 
   it('gives helpful errors rather than calling the API with fields meant for a different history type', () => {

@@ -5608,7 +5608,7 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
       .map(row => row[dateIndex]?.trim() || '').filter(Boolean);
     this.sourceDatesNeedYear = this.importMode === 'ROUNDS' &&
       dates.some(date => /^\d{1,2}\s+[\p{L}.]+$/u.test(date) || /^\d{1,2}[-/.]\d{1,2}$/.test(date));
-    if (this.sourceDatesNeedYear) this.importDefaultYear = null;
+    if (this.sourceDatesNeedYear && !this.importDefaultYear) this.importDefaultYear = new Date().getFullYear();
     const used = this.importMappings.filter(item => item.field !== 'IGNORE');
     this.importMappingConfident = this.importMode === 'ROUNDS'
       && used.some(item => item.field === 'PLAYER')

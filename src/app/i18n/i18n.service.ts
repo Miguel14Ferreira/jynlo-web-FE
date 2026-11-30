@@ -2500,7 +2500,7 @@ const PT: Dictionary = {
   'communities.import.applySuggestion': 'Usar a opção recomendada',
   'communities.import.pivotWarning': 'Esta folha parece ser uma tabela dinâmica ou um resumo. Se não conseguires mapear os campos, seleciona a folha com os registos originais.',
   'communities.import.yearlessDates': 'Encontrámos datas sem ano, como 31 Ago. Confirma o ano correto antes de guardar jornadas.',
-  'communities.import.explicitYearRequired': 'Indica o ano destas jornadas (1900–2100). Não vamos assumir o ano atual.',
+  'communities.import.explicitYearRequired': 'Ano usado nas datas sem ano (1900–2100). Podes alterá-lo.',
   'communities.import.playerRequired': 'Seleciona a coluna que identifica o jogador antes de continuar.',
   'communities.archive.fieldsRequired': 'Para importar uma classificação final, seleciona Nome e Pontos. Se tens resultados por jornada, escolhe Jornadas e resultados.',
   'communities.matches.fieldsRequired': 'Para partidas é necessário indicar Casa, Fora e Resultado (ou ambos os resultados separados). Este ficheiro pode conter resultados individuais por jornada: experimenta Jornadas e resultados.',

@@ -2501,7 +2501,7 @@ export const EN: Record<string, string> = {
   'communities.import.applySuggestion': 'Use suggested option',
   'communities.import.pivotWarning': 'This sheet appears to be a pivot table or summary. If fields cannot be mapped, select the sheet containing the original records.',
   'communities.import.yearlessDates': 'Some dates have no year, for example 31 Aug. Confirm the correct year before saving rounds.',
-  'communities.import.explicitYearRequired': 'Enter the year for these rounds (1900–2100). We won\'t silently assume the current year.',
+  'communities.import.explicitYearRequired': 'Year used for dates without one (1900–2100). You can change it.',
   'communities.import.playerRequired': 'Select the player name column before continuing.',
   'communities.archive.fieldsRequired': 'Final standings need Name and Points columns. For results by round, choose Rounds and results instead.',
   'communities.matches.fieldsRequired': 'Matches require Home, Away and Score (or both individual scores). This file may contain player results by round: try Rounds and results.',
