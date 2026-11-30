@@ -57,7 +57,7 @@ import { appTranslate as t } from '../../i18n/i18n.service';
           }
         </div>
         @if (source === 'MANUAL' && !balanced) {
-          <p class="team-builder__error" role="alert">{{ 'As equipas têm de ter o mesmo número de jogadores (ou diferir por um).' | t }}</p>
+          <p class="team-builder__error" role="status">{{ 'As equipas têm de ter o mesmo número de jogadores (ou diferir por um).' | t }}</p>
         }
         <div class="team-builder__actions">
           @if (source === 'RANDOM') {

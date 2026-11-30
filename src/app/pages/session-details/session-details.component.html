@@ -1433,7 +1433,7 @@
                   @if (teamsScoreSource === 'MANUAL') {
                     <p class="team-stats-note">{{ 'sessionDetail.manualTeamsHint' | t }}</p>
                     @if (!manualTeamsBalanced) {
-                      <p class="team-stats-note" role="alert">{{ 'sessionDetail.manualTeamsBalanceRequired' | t }}</p>
+                      <p class="team-stats-note" role="status">{{ 'sessionDetail.manualTeamsBalanceRequired' | t }}</p>
                     }
                   }
                   <button
