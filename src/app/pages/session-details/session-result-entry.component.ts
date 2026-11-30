@@ -102,6 +102,8 @@ export class SessionResultEntryComponent implements OnInit {
   @Input({ required: true }) communityId!: number;
   @Input({ required: true }) sessionId!: number;
   @Output() saved = new EventEmitter<void>();
+  /** Community names by username ("TMF14" → "Ferreirinha"), as on the summary. */
+  @Input() names: Record<string, string> = {};
 
   private readonly api = inject(CommunityGroupsService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -125,7 +127,8 @@ export class SessionResultEntryComponent implements OnInit {
       next: ({ roster, recorded }) => {
         this.players = (roster || []).filter(p => p.attendanceStatus !== 'LATE_CANCELLED').map(p => ({
           username: p.username,
-          label: p.guest ? (p.displayName || p.username) : (p.displayName && p.displayName !== p.username ? p.displayName : '@' + p.username),
+          label: p.guest ? (p.displayName || p.username)
+            : this.names[p.username] || (p.displayName && p.displayName !== p.username ? p.displayName : '@' + p.username),
           team: p.teamCode === 'A' || p.teamCode === 'B' ? p.teamCode : '',
           played: p.attendanceStatus !== 'NO_SHOW'
         }));

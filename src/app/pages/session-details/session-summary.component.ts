@@ -190,6 +190,12 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     return !!s && this.isOrganizer() && this.started && s.status !== 'CANCELLED' && this.resultCommunityId != null;
   }
 
+  get memberNames(): Record<string, string> {
+    const map: Record<string, string> = {};
+    for (const p of this.roster) if (p.username && p.name && p.name !== p.username) map[p.username] = p.name;
+    return map;
+  }
+
   resultRecorded(): void {
     this.resultSaved = true;
     if (this.session) this.loadExtras(this.session.id, this.session);
