@@ -404,7 +404,7 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
   }
 
   private openMemberDetails(): void {
-    if (this.returnUrl) this.router.navigateByUrl(this.returnUrl);
+    if (this.returnUrl) this.router.navigateByUrl(this.returnUrl, { replaceUrl: true });
   }
 
   scrollToGuestPanel(): void {
@@ -567,10 +567,12 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
           if (result.status !== 'PARTICIPANT' && result.status !== 'WAITLISTED') {
             this.memberCancelConfirm = false;
           }
-          if (this.consumeAutoJoinIntent()) {
-            if (result.status === 'NONE' && this.canRequestParticipation) this.joinWithAccount();
-            else if (result.status === 'PARTICIPANT' || result.status === 'WAITLISTED'
-              || result.status === 'ORGANIZER') this.openMemberDetails();
+          // One game page: whoever already has a place (or organises) goes straight to it.
+          if (result.status === 'PARTICIPANT' || result.status === 'WAITLISTED' || result.status === 'ORGANIZER') {
+            this.consumeAutoJoinIntent();
+            this.openMemberDetails();
+          } else if (this.consumeAutoJoinIntent() && result.status === 'NONE' && this.canRequestParticipation) {
+            this.joinWithAccount();
           }
         } else {
           this.memberPresenceError = true;
