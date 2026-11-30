@@ -15,6 +15,38 @@ export function rankingTableToCsv(columns: string[], rows: string[][]): string {
   return [columns, ...rows].map(line => line.map(cell).join(',')).join('\n') + '\n';
 }
 
+const MONTH = '(jan|fev|feb|mar|abr|apr|mai|may|jun|jul|ago|aug|set|sep|out|oct|nov|dez|dec)';
+const DATE_HEADER = new RegExp('^\\s*(\\d{1,2}\\s*[-/ .]?\\s*' + MONTH + '[a-zç]*\\.?|\\d{1,2}[-/.]\\d{1,2}([-/.]\\d{2,4})?)\\b', 'i');
+
+/** Columns whose header is a game date ("31 Ago", "7/9"). */
+export function dateColumns(columns: string[]): number[] {
+  return columns.map((c, i) => DATE_HEADER.test(c || '') ? i : -1).filter(i => i > 0);
+}
+
+/**
+ * A table with one column per game (players × dates, 3/1/0 or V/E/D) becomes one row per
+ * player and game, which is what the season import understands.
+ */
+export function wideToRounds(columns: string[], rows: string[][]): { columns: string[]; rows: string[][] } | null {
+  const dates = dateColumns(columns);
+  if (dates.length < 2) return null;
+  const out: string[][] = [];
+  for (const row of rows) {
+    const player = (row[0] || '').trim();
+    if (!player) continue;
+    for (const i of dates) {
+      const raw = (row[i] || '').trim().toUpperCase();
+      if (!raw) continue;
+      const result = raw === '3' || raw === 'V' || raw === 'W' ? 'V'
+        : raw === '1' || raw === 'E' ? 'E'
+        : raw === '0' || raw === 'D' || raw === 'L' ? 'D' : '';
+      if (!result) continue;
+      out.push([player, columns[i].trim(), result]);
+    }
+  }
+  return out.length ? { columns: ['Jogador', 'Data', 'Resultado'], rows: out } : null;
+}
+
 /**
  * "Ler de uma imagem": a screenshot, photo or PDF of a ranking is read by AI, the organiser
  * checks/corrects the cells (doubtful ones highlighted) and the result continues through the
@@ -44,6 +76,9 @@ export function rankingTableToCsv(columns: string[], rows: string[][]): string {
             <strong>{{ 'Confirma a tabela lida da imagem' | t }}</strong>
             <span>{{ 'Corrige o que estiver mal. As células a amarelo são as que a IA não leu com certeza.' | t }}</span>
             @if (table.note) { <p class="ranking-image__note">{{ table.note }}</p> }
+            @if (perGame) {
+              <p class="ranking-image__note">{{ 'Esta tabela tem uma coluna por jogo. Ao continuar, passa a uma linha por jogador e jogo (3 = vitória, 1 = empate, 0 = derrota; vazio = não jogou). Na importação escolhe «Jornadas».' | t }}</p>
+            }
             <div class="ranking-image__scroll">
               <table>
                 <thead><tr>
@@ -164,10 +199,14 @@ export class RankingImageImportComponent implements OnInit {
 
   reset(): void { this.table = null; this.doubts.clear(); this.error = ''; }
 
+  /** One column per game? Then it is turned into one row per player and game. */
+  get perGame(): boolean { return !!this.table && dateColumns(this.table.columns).length >= 2; }
+
   useTable(): void {
     if (!this.table) return;
     const rows = this.table.rows.filter(r => r.some(cell => (cell || '').trim()));
-    const csv = rankingTableToCsv(this.table.columns, rows);
+    const rounds = wideToRounds(this.table.columns, rows);
+    const csv = rounds ? rankingTableToCsv(rounds.columns, rounds.rows) : rankingTableToCsv(this.table.columns, rows);
     this.tableReady.emit(new File([csv], 'classificacao-da-imagem.csv', { type: 'text/csv' }));
     this.reset();
   }

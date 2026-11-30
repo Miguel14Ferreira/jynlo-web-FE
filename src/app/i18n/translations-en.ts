@@ -7273,6 +7273,7 @@ export const EN: Record<string, string> = {
   "Apontar resultado": "Record result",
   "Resultado do jogo": "Game result",
   "Registar pagamentos (opcional)": "Track payments (optional)",
+  "Esta tabela tem uma coluna por jogo. Ao continuar, passa a uma linha por jogador e jogo (3 = vitória, 1 = empate, 0 = derrota; vazio = não jogou). Na importação escolhe «Jornadas».": "This table has one column per game. When you continue, it becomes one row per player and game (3 = win, 1 = draw, 0 = loss; empty = did not play). In the import, choose «Rounds».",
   "Hoje": "Today",
   "Há 1 semana": "1 week ago",
   "Há {{n}} dias": "{{n}} days ago",
