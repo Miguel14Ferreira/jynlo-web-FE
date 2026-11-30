@@ -35,10 +35,10 @@
   aspect-ratio:16/10;height:auto;border:2px solid #fff;border-radius:14px;overflow:hidden;cursor:grab;touch-action:none;
   box-shadow:0 8px 30px rgba(0,0,0,.5);transition:top .18s,bottom .18s,left .18s,right .18s}
 .call-fullwin .connect-participants--duo > .is-self-pip:active{cursor:grabbing;transition:none}
-.call-fullwin .is-self-pip[data-corner="tl"]{top:96px;left:18px}
-.call-fullwin .is-self-pip[data-corner="tr"]{top:96px;right:18px}
-.call-fullwin .is-self-pip[data-corner="bl"]{bottom:118px;left:18px}
-.call-fullwin .is-self-pip[data-corner="br"]{bottom:118px;right:18px}
+.call-fullwin .connect-participants--duo > .connect-camera-slot.is-self-pip[data-corner="tl"]{top:110px;left:18px}
+.call-fullwin .connect-participants--duo > .connect-camera-slot.is-self-pip[data-corner="tr"]{top:110px;right:18px}
+.call-fullwin .connect-participants--duo > .connect-camera-slot.is-self-pip[data-corner="bl"]{bottom:118px;left:18px}
+.call-fullwin .connect-participants--duo > .connect-camera-slot.is-self-pip:not([data-corner="tl"]):not([data-corner="tr"]):not([data-corner="bl"]){bottom:118px;right:18px}
 .call-fullwin .is-self-pip :is(.connect-camera-focus-hit,.connect-camera-maximize),
 .call-fullwin .connect-participants--duo .connect-camera-maximize{display:none}
 
@@ -48,7 +48,6 @@
 /* One other person full screen: no tile buttons over the top bar. */
 .call-fullwin .connect-participants--duo .connect-camera-focus-hit span{display:none}
 /* Your own camera in a corner always stays clear of the name and the call time. */
-.call-fullwin .is-self-pip[data-corner="tl"],.call-fullwin .is-self-pip[data-corner="tr"]{top:110px}
 .call-fullwin .call-reconnecting{border-color:#f5c26b;color:#ffe2a8}
 
 /* Round buttons in one floating bar at the bottom; the label appears on hover. */
@@ -73,8 +72,12 @@
   bottom:64px;left:50%;transform:translateX(-50%);padding:5px 9px;border-radius:7px;background:#0b2530;color:#eafff9;
   font-size:.74rem;font-weight:700;pointer-events:none}
 .call-fullwin .connect-screen-share-tip{display:none}
-.call-fullwin .connect-screen-share-feedback{flex:1 1 100%;text-align:center;margin:0}
-.call-fullwin :is(.connect-invite-panel,.call-device-panel){position:absolute;bottom:96px;left:50%;transform:translateX(-50%);
+.call-fullwin .call-buttons{position:relative}
+/* A message about screen sharing floats above the buttons instead of splitting them in two rows. */
+.call-fullwin .connect-screen-share-feedback{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);
+  width:max-content;max-width:min(560px,calc(100vw - 32px));margin:0;padding:8px 12px;border-radius:10px;
+  background:#0b2530;color:#ffd9a8;text-align:center;font-size:.8rem}
+.call-fullwin :is(.connect-invite-panel,.call-device-panel){position:fixed;bottom:104px;left:50%;transform:translateX(-50%);
   width:min(520px,calc(100% - 24px));max-height:min(70dvh,620px);overflow:auto;z-index:6}
 
 /* The chat is fixed on the right; the video and the overlays make room for it. */
