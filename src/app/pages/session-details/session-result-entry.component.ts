@@ -5,8 +5,38 @@ import { finalize, forkJoin, of, catchError, timeout } from 'rxjs';
 import { CommunityGroupsService } from '../../services/community-groups.service';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate as t } from '../../i18n/i18n.service';
+import { isRaceEvent } from '../communities/community-round-event-type';
 
-export interface ResultPlayer { username: string; label: string; team: 'A' | 'B' | ''; played: boolean; }
+export interface ResultPlayer { username: string; label: string; team: 'A' | 'B' | ''; played: boolean; time?: string; }
+
+/** "1:02:30", "25:40" or "95" (seconds) → seconds; '' → null; anything else → NaN. */
+export function parseDuration(value: string | null | undefined): number | null {
+  const text = (value || '').trim().replace(',', '.');
+  if (!text) return null;
+  const parts = text.split(':');
+  if (parts.length > 3 || parts.some(part => !/^\d+(\.\d{1,3})?$/.test(part))) return NaN;
+  const seconds = parts.reduce((total, part) => total * 60 + Number(part), 0);
+  return seconds > 0 ? Math.round(seconds * 1000) / 1000 : NaN;
+}
+
+/** Seconds → "h:mm:ss" / "m:ss" for editing a saved time. */
+export function formatDuration(seconds: number | null | undefined): string {
+  if (seconds == null || !(seconds > 0)) return '';
+  const whole = Math.floor(seconds);
+  const fraction = Math.round((seconds - whole) * 1000);
+  const h = Math.floor(whole / 3600), m = Math.floor((whole % 3600) / 60), sec = whole % 60;
+  const tail = (fraction ? (sec + fraction / 1000).toFixed(3).replace(/0+$/, '') : String(sec)).padStart(2, '0');
+  const ss = tail.includes('.') && tail.indexOf('.') < 2 ? '0' + tail : tail;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}
+
+/** Race sports: the finishing order of those who took part (1 = first), with an optional time. */
+export function raceRequest(players: ResultPlayer[]) {
+  return { outcome: null, players: players.filter(p => p.played).map((p, index) => {
+    const time = parseDuration(p.time);
+    return { username: p.username, position: index + 1, elapsedSeconds: time != null && !isNaN(time) ? time : null };
+  }) };
+}
 
 /** The request the season ranking understands: who played for which team and who won. */
 export function resultRequest(players: ResultPlayer[], outcome: 'A' | 'B' | 'DRAW') {
@@ -28,10 +58,51 @@ export function resultRequest(players: ResultPlayer[], outcome: 'A' | 'B' | 'DRA
         <p class="result-entry__hint" role="status">{{ 'A carregar os jogadores…' | t }}</p>
       } @else {
         @if (recorded && !editing) {
+          @if (race) {
+            <p class="result-entry__done">✓ {{ 'Classificação registada. 1.º lugar: {{name}}.' | t:{ name: finishers[0]?.label || '—' } }}</p>
+          } @else {
           <p class="result-entry__done">✓ {{ (recordedOutcome === 'DRAW' ? 'Resultado registado: empate.' : recordedOutcome === 'A'
             ? 'Resultado registado: ganhou a Equipa A.' : 'Resultado registado: ganhou a Equipa B.') | t }}</p>
+          }
           <p class="result-entry__hint">{{ 'A classificação da época já conta com este jogo.' | t }}</p>
           <button type="button" class="jynlo-action jynlo-action--neutral" (click)="editing = true">{{ 'Corrigir resultado' | t }}</button>
+        } @else if (race) {
+          <p class="result-entry__label">{{ 'Ordem de chegada' | t }}</p>
+          <p class="result-entry__hint">{{ 'Usa as setas para pôr cada um no seu lugar. O tempo é opcional (ex.: 25:40 ou 1:02:30).' | t }}</p>
+          <ol class="result-entry__race">
+            @for (p of finishers; track p.username; let i = $index; let last = $last) {
+              <li class="result-entry__player">
+                <b class="result-entry__place">{{ i + 1 }}.º</b>
+                <span>{{ p.label }}</span>
+                <input type="text" inputmode="decimal" class="result-entry__time" [value]="p.time || ''"
+                  (input)="p.time = $any($event.target).value" [class.is-invalid]="timeInvalid(p)"
+                  [attr.aria-label]="'Tempo de {{name}}' | t:{ name: p.label }" [placeholder]="'Tempo' | t">
+                <button type="button" [disabled]="i === 0" (click)="move(p, -1)" [attr.aria-label]="'Subir {{name}}' | t:{ name: p.label }">↑</button>
+                <button type="button" [disabled]="last" (click)="move(p, 1)" [attr.aria-label]="'Descer {{name}}' | t:{ name: p.label }">↓</button>
+                <button type="button" class="result-entry__absent" (click)="p.played = false">{{ 'Faltou' | t }}</button>
+              </li>
+            }
+          </ol>
+          @if (absent.length) {
+            <div class="result-entry__team">
+              <h4>{{ 'Não participaram' | t }}</h4>
+              @for (p of absent; track p.username) {
+                <div class="result-entry__player is-absent">
+                  <span>{{ p.label }}</span>
+                  <button type="button" (click)="p.played = true">{{ 'Afinal participou' | t }}</button>
+                </div>
+              }
+            </div>
+          }
+          @if (error) { <p class="result-entry__error" role="alert">{{ error }}</p> }
+          <div class="result-entry__actions">
+            @if (recorded) { <button type="button" class="jynlo-action jynlo-action--neutral" (click)="editing = false">{{ 'common.cancel' | t }}</button> }
+            <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="!canSave || saving" (click)="save()">
+              {{ (saving ? 'A guardar…' : recorded ? 'Guardar correção' : 'Guardar classificação') | t }}</button>
+          </div>
+          @if (!canSave && !saving) {
+            <p class="result-entry__hint">{{ 'Precisa de pelo menos um participante, e os tempos têm de estar no formato 25:40 ou 1:02:30.' | t }}</p>
+          }
         } @else {
           <p class="result-entry__label">{{ 'Quem ganhou?' | t }}</p>
           <div class="result-entry__outcome">
@@ -94,6 +165,11 @@ export function resultRequest(players: ResultPlayer[], outcome: 'A' | 'B' | 'DRA
     .result-entry__player.is-absent span { text-decoration: line-through; opacity: .6; }
     .result-entry__player button { flex: none; padding: 3px 8px; border-radius: 8px; border: 1px solid #2c9c8c; background: rgba(44, 224, 198, .1); color: #7cf6df; font-weight: 800; font-size: .75rem; cursor: pointer; }
     .result-entry__player .result-entry__absent { border-color: rgba(255, 180, 180, .5); color: #ffb4b4; background: transparent; }
+    .result-entry__race { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .result-entry__place { flex: none; min-width: 34px; color: #7cf6df; }
+    .result-entry__time { flex: none; width: 84px; padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(96, 176, 182, .4); background: rgba(6, 24, 32, .6); color: inherit; font-size: .8rem; }
+    .result-entry__time.is-invalid { border-color: #ff8f8f; }
+    .result-entry__player button:disabled { opacity: .35; cursor: default; }
     .result-entry__actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
     @media (max-width: 520px) { .result-entry__teams, .result-entry__outcome { grid-template-columns: 1fr; } }
   `]
@@ -104,6 +180,8 @@ export class SessionResultEntryComponent implements OnInit {
   @Output() saved = new EventEmitter<void>();
   /** Community names by username ("TMF14" → "Ferreirinha"), as on the summary. */
   @Input() names: Record<string, string> = {};
+  /** The game's sport: race sports (corrida, ciclismo, natação…) record a finishing order instead of teams. */
+  @Input() sport: string | null | undefined = null;
 
   private readonly api = inject(CommunityGroupsService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -132,10 +210,23 @@ export class SessionResultEntryComponent implements OnInit {
           team: p.teamCode === 'A' || p.teamCode === 'B' ? p.teamCode : '',
           played: p.attendanceStatus !== 'NO_SHOW'
         }));
-        if (recorded) {
+        if (recorded && recorded.outcome === 'RACE') {
           this.recorded = true;
-          this.recordedOutcome = recorded.outcome;
-          this.outcome = recorded.outcome;
+          // Editing starts from the saved order; whoever is not in it did not take part.
+          const saved = (recorded.players || []).filter(p => p.username && p.position != null);
+          const rank = new Map(saved.map(p => [p.username!, p]));
+          if (rank.size) {
+            this.players.forEach(p => {
+              const entry = rank.get(p.username);
+              p.played = !!entry;
+              p.time = formatDuration(entry?.elapsedSeconds ?? null);
+            });
+            this.players.sort((a, b) => (rank.get(a.username)?.position ?? 1e9) - (rank.get(b.username)?.position ?? 1e9));
+          }
+        } else if (recorded) {
+          this.recorded = true;
+          this.recordedOutcome = recorded.outcome as 'A' | 'B' | 'DRAW';
+          this.outcome = recorded.outcome as 'A' | 'B' | 'DRAW';
           // Editing starts from what was saved: who played, and in which team.
           const saved = new Map((recorded.players || []).filter(p => p.username).map(p => [p.username!, p.team]));
           if (saved.size) this.players.forEach(p => {
@@ -152,22 +243,36 @@ export class SessionResultEntryComponent implements OnInit {
     });
   }
 
+  get race(): boolean { return isRaceEvent(this.sport, null); }
+  /** Those who took part, in finishing order. */
+  get finishers(): ResultPlayer[] { return this.players.filter(p => p.played); }
+  timeInvalid(p: ResultPlayer): boolean { const v = parseDuration(p.time); return v != null && isNaN(v); }
+
+  move(p: ResultPlayer, step: -1 | 1): void {
+    const order = this.finishers;
+    const target = order[order.indexOf(p) + step];
+    if (!target) return;
+    const from = this.players.indexOf(p), to = this.players.indexOf(target);
+    [this.players[from], this.players[to]] = [this.players[to], this.players[from]];
+  }
+
   byTeam(team: 'A' | 'B' | ''): ResultPlayer[] { return this.players.filter(p => p.team === team); }
   get unassigned(): ResultPlayer[] { return this.players.filter(p => p.team === ''); }
   get absent(): ResultPlayer[] { return this.players.filter(p => !p.played); }
   get absentNames(): string { return this.absent.map(p => p.label).join(', '); }
 
   get canSave(): boolean {
+    if (this.race) return this.finishers.length > 0 && !this.finishers.some(p => this.timeInvalid(p));
     const playing = this.players.filter(p => p.played);
     return !!this.outcome && playing.some(p => p.team === 'A') && playing.some(p => p.team === 'B')
       && playing.every(p => p.team === 'A' || p.team === 'B');
   }
 
   save(): void {
-    if (!this.canSave || this.saving || !this.outcome) return;
+    if (!this.canSave || this.saving || (!this.race && !this.outcome)) return;
     this.saving = true;
     this.error = '';
-    const request = resultRequest(this.players, this.outcome);
+    const request = this.race ? raceRequest(this.players) : resultRequest(this.players, this.outcome as 'A' | 'B' | 'DRAW');
     const call = this.recorded
       ? this.api.replaceSessionResult(this.communityId, this.sessionId, request)
       : this.api.recordSessionResult(this.communityId, this.sessionId, request);

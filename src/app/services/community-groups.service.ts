@@ -255,6 +255,11 @@ export interface RankingImageTable {
   note: string;
 }
 
+/** Team/duel sports: outcome + team per player. Race sports: no outcome, a finishing position (and optional time) per player. */
+export type SessionResultRequest =
+  | { outcome: 'A' | 'B' | 'DRAW'; players: Array<{ username: string; team: 'A' | 'B' }> }
+  | { outcome: null; players: Array<{ username: string; position: number; elapsedSeconds: number | null }> };
+
 @Injectable({ providedIn: 'root' })
 export class CommunityGroupsService {
   private readonly url = environment.apiUrl + '/api/communities';
@@ -423,24 +428,19 @@ export class CommunityGroupsService {
 
   /** The result already recorded for a game, to edit it. */
   recordedSessionResult(id: number, sessionId: number): Observable<{
-    roundId: number; outcome: 'A' | 'B' | 'DRAW'; scoreA: number | null; scoreB: number | null;
-    players: Array<{ username: string | null; name: string | null; team: string | null; goals: number; assists: number }>;
+    roundId: number; outcome: 'A' | 'B' | 'DRAW' | 'RACE'; scoreA: number | null; scoreB: number | null;
+    players: Array<{ username: string | null; name: string | null; team: string | null; goals: number; assists: number;
+      position?: number | null; elapsedSeconds?: number | null }>;
   } | null> {
     return this.http.get<any>(this.url + '/' + id + '/sessions/' + sessionId + '/competition-result');
   }
 
   /** "Editar jornada" of a game: replaces its recorded result; standings follow. */
-  replaceSessionResult(id: number, sessionId: number, request: {
-    outcome: 'A' | 'B' | 'DRAW';
-    players: Array<{ username: string; team: 'A' | 'B' }>;
-  }): Observable<unknown> {
+  replaceSessionResult(id: number, sessionId: number, request: SessionResultRequest): Observable<unknown> {
     return this.http.put(this.url + '/' + id + '/sessions/' + sessionId + '/competition-result', request);
   }
 
-  recordSessionResult(id: number, sessionId: number, request: {
-    outcome: 'A' | 'B' | 'DRAW';
-    players: Array<{ username: string; team: 'A' | 'B' }>;
-  }): Observable<unknown> {
+  recordSessionResult(id: number, sessionId: number, request: SessionResultRequest): Observable<unknown> {
     return this.http.post(this.url + '/' + id + '/sessions/' + sessionId + '/competition-result', request);
   }
 

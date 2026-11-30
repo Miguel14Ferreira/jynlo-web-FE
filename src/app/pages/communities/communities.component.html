@@ -1364,7 +1364,10 @@
                                 [attr.aria-label]="'common.close' | t"
                                 (click)="closeCommunitySessionResult()">×</button>
                             </div>
-                            @if (sessionResultLoading) {
+                            @if (isRaceSession(session)) {
+                              <app-session-result-entry [communityId]="selected!.id" [sessionId]="session.id" [sport]="session.sport"
+                                (saved)="raceSessionResultSaved(session.id)"></app-session-result-entry>
+                            } @else if (sessionResultLoading) {
                               <p role="status">{{ 'communities.sessionsLoading' | t }}</p>
                             } @else {
                               <p class="community-session-result-absence">{{ 'Toca num jogador para o trocar de equipa, ou arrasta-o. Quem não apareceu vai para "Faltou".' | t }}</p>

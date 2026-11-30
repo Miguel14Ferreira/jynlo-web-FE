@@ -22,7 +22,7 @@ import { historicalMatchReviewFlags } from './community-historical-match-review'
 import { importDiagnosticLabel as localizedImportDiagnostic, importHttpErrorLabel } from './community-import-diagnostic';
 import { sportForRound, formatForSport, CommunityRoundView } from './community-round-sport';
 import { eventOptionsForSport, eventView, isNeutralEvent, eventPresentationFormat,
-  isInlineSpeedTimedEvent, isDiscontinuedInlineFinalB, CommunityEventType } from './community-round-event-type';
+  isInlineSpeedTimedEvent, isDiscontinuedInlineFinalB, CommunityEventType, isRaceEvent } from './community-round-event-type';
 import { athleticsDisciplineOptions, athleticsDisciplineValid } from './community-field-disciplines';
 import { breakingBattleError } from './community-breaking-battle';
 import { trackSprintHeatError, trackSprintPlacesError } from './community-track-sprint-results';
@@ -3907,6 +3907,16 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
     this.roundName = '';
     this.roundPlayedAt = '';
     this.prepareRoundEntries();
+  }
+
+  /** Race sports (corrida, ciclismo…) are recorded as a finishing order by the shared result entry. */
+  isRaceSession(session: SessionSummary): boolean { return isRaceEvent(session.sport, null); }
+
+  raceSessionResultSaved(sessionId: number): void {
+    if (!this.selected) return;
+    this.recordedCommunitySessionIds = new Set([...this.recordedCommunitySessionIds, sessionId]);
+    this.sessionResultSuccess = t('communities.sessionResult.saved');
+    this.loadCompetition(this.selected, this.selectedSeasonId);
   }
 
   confirmCommunitySessionResult(): void {

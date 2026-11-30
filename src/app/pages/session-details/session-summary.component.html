@@ -64,7 +64,7 @@
               <button type="button" class="jynlo-action jynlo-action--neutral jynlo-action--compact" (click)="panel = null; paymentsClosed()">{{ 'Fechar' | t }}</button>
             </div>
             @if (panel === 'result' && resultCommunityId != null) {
-              <app-session-result-entry [communityId]="resultCommunityId" [sessionId]="session.id" [names]="memberNames"
+              <app-session-result-entry [communityId]="resultCommunityId" [sessionId]="session.id" [names]="memberNames" [sport]="session.sport"
                 (saved)="resultRecorded()"></app-session-result-entry>
             } @else if (panel === 'teams') {
               <app-session-team-builder [sessionId]="session.id" [balanceSupported]="!!session.teamBalanceSupported"
