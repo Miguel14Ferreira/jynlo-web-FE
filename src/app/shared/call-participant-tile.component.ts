@@ -20,10 +20,7 @@ standalone: true,
         (loadedmetadata)="resumeVideoPlayback()" (canplay)="resumeVideoPlayback()"
         [attr.aria-label]="label"></video>
       @if (!hasVideo) {
-        @if (avatarUrl && !avatarFailed) {
-          <img class="connect-photo-backdrop" [src]="avatarUrl" alt=""
-            referrerpolicy="no-referrer" aria-hidden="true">
-        }
+        <!-- Camera off: a calm background with the photo and the name, no blurred giant picture. -->
         <div class="connect-avatar" aria-hidden="true">
           @if (avatarUrl && !avatarFailed) {
             <img [src]="avatarUrl" alt="" referrerpolicy="no-referrer"
@@ -51,7 +48,7 @@ standalone: true,
     :host{display:block;min-width:0;min-height:0}
     .connect-tile{position:relative;display:flex;align-items:center;justify-content:center;
       min-height:170px;height:100%;overflow:hidden;border:1px solid #315562;border-radius:17px;
-      background:radial-gradient(circle at 50% 40%,#26313b,#111923 74%);color:#eafff9}
+      background:radial-gradient(circle at 50% 38%,#17404d,#07161e 72%);color:#eafff9}
     .connect-tile.speaking{border-color:#44ecc1;box-shadow:inset 0 0 0 2px #44ecc122}
     /* Preserve the entire portrait image from mobile callers in landscape
        desktop tiles. Cropping with cover can hide faces near the edges. */
@@ -63,8 +60,6 @@ standalone: true,
        Mirror the local preview from component state, never remote cameras. */
     .connect-tile.local-camera video{transform:scaleX(-1)}
     .connect-tile.presenting video{transform:none}
-    .connect-photo-backdrop{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);
-      object-fit:cover;filter:blur(38px) brightness(.37);opacity:.65;pointer-events:none}
     .connect-avatar{position:relative;display:grid;place-items:center;width:clamp(70px,10vw,112px);aspect-ratio:1;
       border-radius:50%;border:3px solid #8396a777;background:#34414f;font-size:clamp(2rem,4vw,2.7rem);
       font-weight:850;box-shadow:0 0 0 10px #8ba5bc12;overflow:hidden}

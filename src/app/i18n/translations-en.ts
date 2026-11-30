@@ -9246,4 +9246,6 @@ export const EN: Record<string, string> = {
   "Zoom": "Zoom",
   "A preparar…": "Preparing…",
   "Usar esta fotografia": "Use this photo",
+  "Definições da chamada": "Call settings",
+  "A ligação caiu, a tentar de novo…": "Connection dropped, trying again…",
 };

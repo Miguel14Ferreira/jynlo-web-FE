@@ -113,7 +113,7 @@ selector:'app-direct-call-chat-panel',
   .call-chat-head-copy{min-width:0;display:grid;gap:3px}
   .call-chat-head-copy strong{font-size:.95rem}
   .call-chat-head-copy small{color:#adccd0;font-size:.74rem;overflow-wrap:anywhere}
-  .call-chat-history{flex:1;min-height:110px;overflow:auto;display:flex;flex-direction:column;
+  .call-chat-history{flex:1;min-height:110px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;
    gap:8px;overscroll-behavior:contain;padding:5px 2px;scrollbar-width:thin}
   .call-chat-bubble{max-width:92%;align-self:flex-start;padding:9px 11px;border-radius:13px;
    background:#173d4b;display:grid;gap:4px;overflow-wrap:anywhere}

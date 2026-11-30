@@ -42,6 +42,15 @@
 .call-fullwin .is-self-pip :is(.connect-camera-focus-hit,.connect-camera-maximize),
 .call-fullwin .connect-participants--duo .connect-camera-maximize{display:none}
 
+/* Several cameras (or one enlarged): the tiles sit between the top bar and the buttons, so
+   names and tile buttons are never hidden under them or on top of full screen / minimise. */
+.call-fullwin .connect-participants:not(.connect-participants--duo){padding:104px 14px 108px;box-sizing:border-box}
+/* One other person full screen: no tile buttons over the top bar. */
+.call-fullwin .connect-participants--duo .connect-camera-focus-hit span{display:none}
+/* Your own camera in a corner always stays clear of the name and the call time. */
+.call-fullwin .is-self-pip[data-corner="tl"],.call-fullwin .is-self-pip[data-corner="tr"]{top:110px}
+.call-fullwin .call-reconnecting{border-color:#f5c26b;color:#ffe2a8}
+
 /* Round buttons in one floating bar at the bottom; the label appears on hover. */
 .call-fullwin .call-footer{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:46px 16px 22px;
   background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.62))}
@@ -52,12 +61,12 @@
   border-radius:50%;border:0;background:rgba(255,255,255,.17);color:#fff}
 .call-fullwin .call-buttons > button:not(.call-enable-sound):hover{background:rgba(255,255,255,.3);filter:none}
 .call-fullwin .call-buttons .call-action-icon{width:22px;height:22px;min-width:22px;flex:0 0 22px}
-.call-fullwin .call-buttons > .call-off{background:#fff;color:#0b2530}
-.call-fullwin .call-buttons > .call-off:hover{background:#dff3f0}
-.call-fullwin .call-buttons > .call-decline{background:#e24b4a;color:#fff;width:62px}
-.call-fullwin .call-buttons > .call-decline:hover{background:#c93d3c}
-.call-fullwin .call-buttons > [aria-pressed="true"]:not(.call-off),
-.call-fullwin .call-buttons > [aria-expanded="true"]{background:#2ee6c5;color:#032126}
+.call-fullwin .call-buttons > button.call-off{background:#fff;color:#0b2530}
+.call-fullwin .call-buttons > button.call-off:hover{background:#dff3f0}
+.call-fullwin .call-buttons > button.call-decline{background:#e24b4a;color:#fff;width:62px}
+.call-fullwin .call-buttons > button.call-decline:hover{background:#c93d3c}
+.call-fullwin .call-buttons > button[aria-pressed="true"]:not(.call-off),
+.call-fullwin .call-buttons > button[aria-expanded="true"]{background:#2ee6c5;color:#032126}
 .call-fullwin .call-buttons > .call-enable-sound{height:44px;border-radius:22px;padding:0 18px}
 .call-fullwin .call-btn-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .call-fullwin .call-buttons > button:is(:hover,:focus-visible) .call-btn-label{clip:auto;width:auto;height:auto;overflow:visible;
@@ -87,7 +96,7 @@
   .call-fullwin .call-chat-dock{top:38%;left:0;width:auto;border-left:0;border-top:1px solid #1d4a55;border-radius:20px 20px 0 0}
   .call-fullwin .call-buttons{gap:8px}
   .call-fullwin .call-buttons > button:not(.call-enable-sound){width:48px;height:48px}
-  .call-fullwin .call-buttons > .call-decline{width:54px}
+  .call-fullwin .call-buttons > button.call-decline{width:54px}
   .call-fullwin .connect-participants--duo > .connect-camera-slot.is-self-pip{width:110px;aspect-ratio:3/4}
   .call-fullwin .call-metrics{display:none}
 }

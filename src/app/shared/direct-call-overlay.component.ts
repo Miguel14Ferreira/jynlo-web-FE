@@ -170,6 +170,9 @@ selector: 'app-direct-call-overlay',
               @if (call.startedAt) {
                 <span class="call-metric"><span aria-hidden="true">◷</span> {{ elapsed$ | async }}</span>
               }
+              @if (call.phase === 'connecting' && call.startedAt) {
+                <span class="call-metric call-reconnecting" role="status">{{ 'A ligação caiu, a tentar de novo…' | t }}</span>
+              }
               @if (call.phase === 'active') {
                 <span class="call-metric call-quality" [class.is-poor]="(calls.connectionQuality$ | async) === 'poor' || (calls.connectionQuality$ | async) === 'lost'">
                   <span aria-hidden="true">▰</span>
