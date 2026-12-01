@@ -42,10 +42,10 @@ export class TeamCompetitionApplicationsService {
     return this.http.get<OpenTeamCompetition>(this.base+'/communities/'+communityId+
       '/'+type+'/'+competitionId+'/settings');
   }
-  configure(communityId:number,type:TeamCompetitionKind,competitionId:number,open:boolean):
+  configure(communityId:number,type:TeamCompetitionKind,competitionId:number,open:boolean,makeCommunityPublic=false):
        Observable<OpenTeamCompetition>{
     return this.http.put<OpenTeamCompetition>(this.base+'/communities/'+communityId+'/'+type+
-      '/'+competitionId+'/open',{open});
+      '/'+competitionId+'/open',makeCommunityPublic?{open,makeCommunityPublic:true}:{open});
   }
   apply(communityId:number,type:TeamCompetitionKind,competitionId:number,teamId:number):
        Observable<TeamCompetitionApplication>{

@@ -290,6 +290,11 @@ export class CommunityTournamentsService {
       this.url(communityId, tournamentId) + '/teams/' + teamId + '/administrator/cancel', {});
   }
 
+  /** Leave a tournament team while the tournament is being prepared. */
+  leaveTeam(communityId: number, tournamentId: number, teamId: number): Observable<void> {
+    return this.http.delete<void>(this.url(communityId, tournamentId) + '/teams/' + teamId + '/players/me');
+  }
+
   acceptTeamInvite(communityId: number, tournamentId: number, teamId: number): Observable<TournamentTeam> {
     return this.http.put<TournamentTeam>(
       this.url(communityId, tournamentId) + '/teams/' + teamId + '/players/me', null);

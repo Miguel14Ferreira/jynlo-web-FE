@@ -4639,6 +4639,18 @@ export class CommunityTournamentsComponent implements OnChanges {
     this.changeDetector.markForCheck();
   }
 
+  leaveTeamAsk: number | null = null;
+  /** Same as the app: a player can leave their team while the tournament is in preparation. */
+  async leaveTournamentTeam(team: TournamentTeam): Promise<void> {
+    if (!this.selected || this.busy || this.selected.status !== 'DRAFT' || this.myTeam?.id !== team.id) return;
+    this.leaveTeamAsk = null;
+    await this.mutate(
+      this.api.leaveTeam(this.community.id, this.selected.id, team.id),
+      t('Saíste da equipa.'),
+      () => this.loadTeams()
+    );
+  }
+
   async acceptInvitedTeam(): Promise<void> {
     const team = this.invitedTeam;
     if (!team || !this.selected || !this.isTeamCompetition || !this.isMember

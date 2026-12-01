@@ -23,6 +23,14 @@ standalone:true,
         <button type="button" [disabled]="busy" (click)="toggle()">
           {{open?('Fechar candidaturas' | t):('Abrir candidaturas a equipas' | t)}}
         </button>
+        <div *ngIf="askPublic" class="make-public" role="group">
+          <p><strong>{{ 'Tornar a comunidade pública?' | t }}</strong></p>
+          <p>{{ 'Para equipas de fora poderem pedir para entrar, a comunidade passa a ser pública: qualquer pessoa a encontra na pesquisa da Jynlo e vê a página dela. Podes voltar a torná-la privada nas definições da comunidade.' | t }}</p>
+          <div class="buttons">
+            <button type="button" [disabled]="busy" (click)="toggle(true)">{{ 'Tornar pública e abrir' | t }}</button>
+            <button type="button" [disabled]="busy" (click)="askPublic=false">{{ 'Cancelar' | t }}</button>
+          </div>
+        </div>
         <h6>{{ 'Pedidos recebidos' | t }}</h6>
         <p *ngIf="!applications.length">{{ 'Ainda não há pedidos de participação.' | t }}</p>
         <article *ngFor="let application of applications" class="application-row">
@@ -77,12 +85,19 @@ export class TeamCompetitionApplicationsComponent implements OnChanges {
       error:()=>{if(version===this.revision){this.loading=false;this.error=appTranslate('Não foi possível carregar os pedidos.');}}
     });
   }
-  toggle():void{
+  askPublic=false;
+  toggle(makeCommunityPublic=false):void{
     if(this.busy||!this.settingsLoaded)return;
     const version=this.revision;this.busy=true;this.error='';this.notice='';
-    this.api.configure(this.communityId,this.type,this.competitionId,!this.open).subscribe({
-      next:updated=>{if(version===this.revision){this.open=updated.applicationsOpen;this.notice=appTranslate('Configuração guardada.');}this.busy=false;},
-      error:()=>{if(version===this.revision)this.error=appTranslate('Não foi possível alterar as candidaturas. Verifica se a competição e comunidade são elegíveis.');this.busy=false;}
+    this.api.configure(this.communityId,this.type,this.competitionId,!this.open,makeCommunityPublic).subscribe({
+      next:updated=>{if(version===this.revision){this.open=updated.applicationsOpen;this.askPublic=false;this.notice=appTranslate('Configuração guardada.');}this.busy=false;},
+      error:(e:{status?:number;error?:{message?:string}|string})=>{
+        const message=typeof e?.error==='string'?e.error:e?.error?.message||'';
+        // A private community can't receive applications: ask the owner instead of showing an error.
+        if(version===this.revision&&!this.open&&!makeCommunityPublic&&e?.status===409&&message.includes('comunidade pública')){
+          this.askPublic=true;this.busy=false;return;
+        }
+        if(version===this.revision)this.error=appTranslate('Não foi possível alterar as candidaturas. Verifica se a competição e comunidade são elegíveis.');this.busy=false;}
     });
   }
   decide(id:number,approve:boolean):void{

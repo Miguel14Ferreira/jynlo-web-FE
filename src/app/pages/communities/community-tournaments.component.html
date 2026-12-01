@@ -2482,6 +2482,17 @@
               {{ 'communities.tournaments.teamPage.joinTeam' | t }}
             </a>
           }
+          @if (selected?.status === 'DRAFT' && myTeam?.id === team.id) {
+            @if (leaveTeamAsk !== team.id) {
+              <button type="button" class="t-btn t-btn-secondary" [disabled]="busy" (click)="leaveTeamAsk = team.id">{{ 'Sair da equipa' | t }}</button>
+            } @else {
+              <div class="team-leave-confirm" role="group" [attr.aria-label]="'Sair da equipa' | t">
+                <p>{{ 'Deixas de fazer parte de {{a}} neste torneio. Podes voltar a pedir lugar enquanto o torneio estiver em preparação.' | t:{a: team.name} }}</p>
+                <button type="button" class="t-btn t-btn-primary" [disabled]="busy" (click)="leaveTournamentTeam(team)">{{ 'Sair da equipa' | t }}</button>
+                <button type="button" class="t-btn t-btn-secondary" [disabled]="busy" (click)="leaveTeamAsk = null">{{ 'Cancelar' | t }}</button>
+              </div>
+            }
+          }
         </header>
         @if (tournamentTeamPromotion[team.id]; as promotion) {
           @if (promotion.canPromote) {
