@@ -109,3 +109,6 @@ h1 {
   }
 }
 
+
+.admin-mfa-warning{display:grid;gap:6px;margin:0 0 16px;padding:14px 16px;border-radius:14px;border:1px solid #d9a34a;background:#3a2c10;color:#ffeccc}
+.admin-mfa-warning a{justify-self:start;color:#ffd58a;font-weight:800}

@@ -1,5 +1,12 @@
 <section class="admin-page jynlo-c1 jynlo-admin">
   <div class="admin-shell">
+    @if (mfaMissing) {
+      <div class="admin-mfa-warning" role="alert">
+        <strong>{{ 'Liga a verificação em dois passos' | t }}</strong>
+        <span>{{ 'As contas de administrador vão precisar dela para entrar nesta área. Sem ela, quem descobrir a tua palavra-passe entra na administração.' | t }}</span>
+        <a routerLink="/menu/edit-profile" fragment="mfa-security">{{ 'Ligar agora' | t }}</a>
+      </div>
+    }
     <header class="page-header">
       <div>
         <p class="eyebrow">{{ 'admin.eyebrow' | t }}</p>

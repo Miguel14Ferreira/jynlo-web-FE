@@ -9329,4 +9329,7 @@ export const EN: Record<string, string> = {
   "A localização está na mensagem. Revê e carrega em Enviar.": "Your location is in the message. Review it and press Send.",
   "Não deste autorização para a localização. Podes ativá-la nas definições do navegador.": "You did not allow location access. You can turn it on in your browser settings.",
   "Não foi possível obter a localização. Tenta novamente.": "Could not get your location. Please try again.",
+  "Liga a verificação em dois passos": "Turn on two-step verification",
+  "As contas de administrador vão precisar dela para entrar nesta área. Sem ela, quem descobrir a tua palavra-passe entra na administração.": "Admin accounts will need it to enter this area. Without it, anyone who finds out your password gets into the admin area.",
+  "Ligar agora": "Turn it on",
 };
