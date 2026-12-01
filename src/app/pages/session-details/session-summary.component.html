@@ -53,8 +53,25 @@
           <div class="game-summary__fact">
             <span>{{ 'Preço' | t }}</span>
             <strong>{{ session.priceAmount > 0 ? (session.priceAmount | number:'1.2-2') + ' €' : ('common.free' | t) }}</strong>
-            @if (session.priceAmount > 0 && session.paymentMethod) {
-              <small>{{ (session.paymentMethod === 'MBWAY' ? 'MB WAY' : 'Em mão, no dia') | t }}</small>
+            @if (session.priceAmount > 0 && (pay?.method || session.paymentMethod); as method) {
+              <small>{{ (method === 'MBWAY' ? 'MB WAY' : method === 'ONLINE' ? 'Pagamento na app' : 'Em mão, no dia') | t }}</small>
+            }
+            @if (session.priceAmount > 0 && pay?.method === 'MBWAY' && pay?.mbwayPhone; as number) {
+              <div class="game-summary__mbway">
+                <span>{{ 'Enviar para' | t }} <strong>{{ phone(number) }}</strong></span>
+                <button type="button" class="game-summary__textlink" (click)="copyPhone(number)">{{ (payCopied ? 'Copiado ✓' : 'Copiar') | t }}</button>
+              </div>
+              @if (!pay?.organiser && pay?.me; as mine) {
+                @if (mine.confirmedAt) { <small class="game-summary__ok">✓ {{ 'O organizador confirmou o teu pagamento.' | t }}</small> }
+                @else if (mine.claimedAt) {
+                  <small>⏳ {{ 'Marcaste como pago.' | t }}</small>
+                  <button type="button" class="game-summary__textlink" [disabled]="payBusy" (click)="markPaid(false)">{{ 'Desfazer' | t }}</button>
+                } @else {
+                  <button type="button" class="game-summary__textlink" [disabled]="payBusy" (click)="markPaid(true)">{{ 'Já paguei' | t }}</button>
+                }
+              }
+            } @else if (session.priceAmount > 0 && isOrganizer() && pay && !pay.method) {
+              <small>{{ 'Escolhe como recebes (ex.: MB WAY e o teu número) em Registar pagamentos.' | t }}</small>
             }
           </div>
           <div class="game-summary__fact">
@@ -133,8 +150,10 @@
             }
           </section>
 
-          <app-public-session-chat [sessionId]="session.id" [authenticated]="true"
-            [startsAt]="session.gameDate" [me]="me"></app-public-session-chat>
+          <section class="game-summary__box game-summary__chat" aria-labelledby="summary-chat">
+            <h2 id="summary-chat">{{ 'Chat do jogo' | t }}</h2>
+            <app-messages-center [embeddedSessionId]="session.id"></app-messages-center>
+          </section>
         } @else {
           <p class="game-summary__note">{{ 'Quem vai e o chat aparecem quando entrares no jogo.' | t }}</p>
         }
@@ -170,6 +189,19 @@
               </button>
             }
             <a class="jynlo-action jynlo-action--neutral game-summary__cta game-summary__manage" [routerLink]="['gerir']">{{ 'Gerir jogo' | t }}</a>
+            @if (open) {
+              @if (!cancelAsk) {
+                <button type="button" class="jynlo-action jynlo-action--danger game-summary__cta" (click)="cancelAsk = true; cancelError = ''">{{ 'Cancelar jogo' | t }}</button>
+              } @else {
+                <div class="game-summary__cancel" role="group" [attr.aria-label]="'Cancelar jogo' | t">
+                  <strong>{{ 'Cancelar este jogo?' | t }}</strong>
+                  <small>{{ 'Os jogadores inscritos são avisados. Não dá para desfazer.' | t }}</small>
+                  <button type="button" class="jynlo-action jynlo-action--danger" [disabled]="cancelling" (click)="confirmCancel()">{{ (cancelling ? 'A cancelar…' : 'Sim, cancelar jogo') | t }}</button>
+                  <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="cancelling" (click)="cancelAsk = false">{{ 'Voltar' | t }}</button>
+                  @if (cancelError) { <small class="game-summary__error" role="status">{{ cancelError }}</small> }
+                </div>
+              }
+            }
           </div>
           @if (inviteOpen) {
             <div class="game-summary__card game-summary__invite">

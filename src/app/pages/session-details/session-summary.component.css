@@ -90,3 +90,10 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 .game-summary__manage { margin-top: 4px; opacity: .9; }
 .game-summary__panel { margin-top: 16px; }
 .game-summary__panel .game-summary__chat-head { margin-bottom: 10px; }
+
+.game-summary__mbway{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.25rem;font-size:.85rem}
+.game-summary__mbway strong{font-size:1rem;letter-spacing:.02em}
+.game-summary__cancel{display:grid;gap:.45rem;padding:.7rem;border-radius:12px;border:1px solid rgba(255,140,140,.35);background:rgba(255,120,120,.07)}
+.game-summary__cancel small{color:#ffd0d0}
+.game-summary__chat h2{margin:0 0 .6rem;font-size:1.05rem}
+.game-summary__chat ::ng-deep .inbox-embedded .inbox-layout{height:min(62vh,620px);min-height:420px}

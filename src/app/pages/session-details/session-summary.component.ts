@@ -11,7 +11,9 @@ import { SportNamePipe } from '../../i18n/sport-name.pipe';
 import { I18nService } from '../../i18n/i18n.service';
 import { SessionTeamBuilderComponent } from './session-team-builder.component';
 import { SessionResultEntryComponent } from './session-result-entry.component';
-import { SessionPaymentService } from '../../services/session-payment.service';
+import { SessionPaymentService, SessionPayments } from '../../services/session-payment.service';
+import { MessagesCenterComponent } from '../messages-center/messages-center.component';
+import { phoneLabel } from '../../shared/tournament-payments-panel/tournament-payments-panel.component';
 import { PublicSessionChatComponent } from '../public-session-preview/public-session-chat.component';
 import { SessionPaymentsPanelComponent } from './session-payments-panel.component';
 import { environment } from 'src/environment/environment';
@@ -63,7 +65,7 @@ export function gameWhen(iso: string, en: boolean, now = new Date()): { date: st
 @Component({
   selector: 'app-session-summary',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslatePipe, SportNamePipe, PublicSessionChatComponent, SessionTeamBuilderComponent, SessionResultEntryComponent, SessionPaymentsPanelComponent],
+  imports: [CommonModule, RouterModule, TranslatePipe, SportNamePipe, PublicSessionChatComponent, SessionTeamBuilderComponent, SessionResultEntryComponent, SessionPaymentsPanelComponent, MessagesCenterComponent],
   templateUrl: './session-summary.component.html',
   styleUrls: ['./session-summary.component.css']
 })
@@ -81,6 +83,14 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   panel: 'teams' | 'payments' | 'result' | null = null;
   resultSaved = false;
   paid: { confirmed: number; total: number } | null = null;
+  /** Payment details for players and organiser: MB WAY number to pay and "already paid" state. */
+  pay: SessionPayments | null = null;
+  payCopied = false;
+  payBusy = false;
+  /** Organiser cancels the game from the summary, with an inline confirmation (no browser dialog). */
+  cancelAsk = false;
+  cancelling = false;
+  cancelError = '';
 
   // "Convidar jogadores" right here: link, WhatsApp and friends on Jynlo.
   inviteOpen = false;
@@ -191,16 +201,38 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
           team: g.teamCode === 'A' || g.teamCode === 'B' ? g.teamCode : null, guest: true, photo: null }));
       this.roster = [...members, ...guests];
       const pending = (result.guests || []).filter((g: any) => g?.status === 'PENDING');
-      if (this.isOrganizer() && (this.session?.priceAmount ?? 0) > 0) this.loadPaid(id);
+      if ((this.isOrganizer() || this.session?.joined) && (this.session?.priceAmount ?? 0) > 0) this.loadPaid(id);
       this.waitlist = (Array.isArray(result.waitlist) ? result.waitlist : []).map(w => ({ ...w,
         requestId: w.guest ? pending.find((g: any) => g.name === w.name)?.id ?? null : null }));
       this.cdr.markForCheck();
     });
   }
 
+  phone(value: string): string { return phoneLabel(value); }
+  copyPhone(value: string): void {
+    void navigator.clipboard?.writeText(value.replace(/\s/g, '')).then(() => { this.payCopied = true; this.cdr.markForCheck();
+      setTimeout(() => { this.payCopied = false; this.cdr.markForCheck(); }, 2500); });
+  }
+  markPaid(paid: boolean): void {
+    if (!this.session || this.payBusy) return;
+    this.payBusy = true;
+    this.payments.claim(this.session.id, paid).subscribe({
+      next: p => { this.pay = p; this.payBusy = false; this.cdr.markForCheck(); },
+      error: () => { this.payBusy = false; this.cdr.markForCheck(); }
+    });
+  }
+  confirmCancel(): void {
+    if (!this.session || this.cancelling) return;
+    this.cancelling = true; this.cancelError = '';
+    this.sessions.cancel(this.session.id).subscribe({
+      next: () => { this.cancelling = false; this.cancelAsk = false; this.load(this.session!.id); },
+      error: () => { this.cancelling = false; this.cancelError = t('Não foi possível cancelar o jogo. Tenta outra vez.'); this.cdr.markForCheck(); }
+    });
+  }
+
   private loadPaid(id: number): void {
     this.payments.get(id).pipe(timeout(10000)).subscribe({
-      next: p => { this.paid = { confirmed: p.confirmedCount, total: p.playerCount }; this.cdr.markForCheck(); },
+      next: p => { this.pay = p; this.paid = { confirmed: p.confirmedCount, total: p.playerCount }; this.cdr.markForCheck(); },
       error: () => { this.paid = null; }
     });
   }
