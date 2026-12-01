@@ -5566,7 +5566,7 @@ export const EN: Record<string, string> = {
   'adminPlayers.activeRequired': "Requires an active account",
   'adminPlayers.subtitle': 'Find players by name, username or nickname.',
   'adminPlayers.searchLabel': 'Search players',
-  'adminPlayers.placeholder': 'Name, username or nickname',
+  'adminPlayers.placeholder': 'Name, username, nickname or email',
   'adminPlayers.messageAction': 'Send message',
   'adminPlayers.messageTitle': 'Administrative message to @{{name}}',
   'adminPlayers.messageHelp': 'The player receives an in-app notification labeled Jynlo Administration. This is not a chat message.',

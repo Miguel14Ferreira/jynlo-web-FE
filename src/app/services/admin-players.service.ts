@@ -12,6 +12,8 @@ export interface AdminPlayer {
   enabled: boolean | null;
   notLocked: boolean | null;
   moderationSuspendedAt?: string | null;
+  /** Registered email (admin list only). */
+  email?: string | null;
 }
 export interface AdminPlayerSearch {
   players: AdminPlayer[];

@@ -156,6 +156,7 @@
                   @if (player.nickname || player.fullName) {
                     <span class="player-name">{{ player.nickname || player.fullName }}</span>
                   }
+                  @if (player.email) { <span class="player-name player-email">{{ player.email }}</span> }
                 </td>
                 <td>{{ roleKey(player) | t }}</td>
                 <td><span class="status" [class.status--active]="player.enabled === true && player.notLocked === true"

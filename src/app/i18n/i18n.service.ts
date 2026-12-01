@@ -5570,7 +5570,7 @@ const PT: Dictionary = {
   'adminPlayers.activeRequired': "Requer conta ativa",
   'adminPlayers.subtitle': 'Pesquisa jogadores por nome, username ou alcunha.',
   'adminPlayers.searchLabel': 'Pesquisar jogadores',
-  'adminPlayers.placeholder': 'Nome, username ou alcunha',
+  'adminPlayers.placeholder': 'Nome, username, alcunha ou email',
   'adminPlayers.messageAction': 'Enviar mensagem',
   'adminPlayers.messageTitle': 'Mensagem administrativa para @{{name}}',
   'adminPlayers.messageHelp': 'O jogador recebe uma notificação identificada como Administração Jynlo. Não é uma mensagem de chat.',
