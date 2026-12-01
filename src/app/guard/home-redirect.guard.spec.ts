@@ -21,6 +21,7 @@ describe('homeRedirectGuard', () => {
   });
 
   it('keeps the public home page for visitors without asking the server', async () => {
+    localStorage.removeItem('t'); // another spec may leave a session token behind
     const refresh = jasmine.createSpy('refresh');
     expect(await run(false, refresh)).toBeTrue();
     expect(refresh).not.toHaveBeenCalled();
