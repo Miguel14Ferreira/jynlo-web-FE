@@ -112,6 +112,7 @@ import { ChatReadSyncService } from '../../services/chat-read-sync.service';
 import { CommunityProfile } from '../model/community-profile';
 import { SessionSummary } from '../model/session-summary';
 import { SPORTS_CATALOG } from '../../shared/sports-catalog';
+import { ColumnSort, columnIndicator, nextColumnSort, sortRowsBy } from '../../shared/standings-sort';
 
 type CommunityTab = 'home' | 'feed' | 'chat' | 'sessions' | 'tournaments' | 'ranking' | 'stats' | 'members';
 
@@ -2385,6 +2386,29 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
 
   compareSelectionA = '';
   compareSelectionB = '';
+
+  /** Racket and race standings: tap a column title to sort it (again to reverse); # stays the official place. */
+  tableSorts: Record<string, ColumnSort> = {};
+  sortTable(table: string, key: string): void { this.tableSorts[table] = nextColumnSort(this.tableSorts[table], key); }
+  tableMark(table: string, key: string): string { return columnIndicator(this.tableSorts[table], key); }
+  tableAria(table: string, key: string): string | null {
+    const s = this.tableSorts[table];
+    return s?.key === key ? (s.dir === 'asc' ? 'ascending' : 'descending') : null;
+  }
+  sortedTable<T extends object>(table: string, rows: readonly T[]): T[] {
+    return sortRowsBy(rows, this.tableSorts[table], (row, key) => {
+      const r = row as Record<string, unknown>;
+      if (key === 'name') return String(r['fullName'] || r['username'] || '').toLowerCase();
+      if (key === 'winRate') { const m = Number(r['matches'] ?? r['games'] ?? 0); return m ? Number(r['wins'] ?? 0) / m * 100 : 0; }
+      if (key === 'sets') return Number(r['setsWon'] ?? 0);
+      if (key === 'score') return Number(r['gamesOrPointsWon'] ?? 0);
+      const v = r[key];
+      return typeof v === 'number' ? v : v == null ? null : Number(v);
+    });
+  }
+  winRate(wins: number | null | undefined, matches: number | null | undefined): number {
+    return matches ? Math.round((wins ?? 0) / matches * 100) : 0;
+  }
 
   constructor(
     private communityService: CommunityGroupsService,

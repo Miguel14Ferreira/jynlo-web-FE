@@ -3435,20 +3435,20 @@
                               <table class="racket-standings-table">
                                 <thead>
                                   <tr>
-                                    <th scope="col">{{ 'communities.racket.rank' | t }}</th>
-                                    <th scope="col">{{ 'communities.racket.player' | t }}</th>
-                                    <th scope="col">{{ 'communities.race.races' | t }}</th>
-                                    <th scope="col">{{ 'communities.race.wins' | t }}</th>
-                                    <th scope="col">{{ 'communities.race.podiums' | t }}</th>
-                                    <th scope="col">{{ 'communities.race.bestFinish' | t }}</th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('race:' + group.sport,'position')"><button type="button" class="table-sort" (click)="sortTable('race:' + group.sport,'position')">{{ 'communities.racket.rank' | t }}{{ tableMark('race:' + group.sport,'position') }}</button></th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('race:' + group.sport,'name')"><button type="button" class="table-sort" (click)="sortTable('race:' + group.sport,'name')">{{ 'communities.racket.player' | t }}{{ tableMark('race:' + group.sport,'name') }}</button></th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('race:' + group.sport,'races')"><button type="button" class="table-sort" (click)="sortTable('race:' + group.sport,'races')">{{ 'communities.race.races' | t }}{{ tableMark('race:' + group.sport,'races') }}</button></th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('race:' + group.sport,'wins')"><button type="button" class="table-sort" (click)="sortTable('race:' + group.sport,'wins')">{{ 'communities.race.wins' | t }}{{ tableMark('race:' + group.sport,'wins') }}</button></th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('race:' + group.sport,'podiums')"><button type="button" class="table-sort" (click)="sortTable('race:' + group.sport,'podiums')">{{ 'communities.race.podiums' | t }}{{ tableMark('race:' + group.sport,'podiums') }}</button></th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('race:' + group.sport,'bestFinish')"><button type="button" class="table-sort" (click)="sortTable('race:' + group.sport,'bestFinish')">{{ 'communities.race.bestFinish' | t }}{{ tableMark('race:' + group.sport,'bestFinish') }}</button></th>
                                     @if (group.rule) {
-                                      <th scope="col">{{ 'communities.race.penaltiesShort' | t }}</th>
-                                      <th scope="col">{{ 'communities.racket.championshipPoints' | t }}</th>
+                                      <th scope="col" [attr.aria-sort]="tableAria('race:' + group.sport,'penaltyPoints')"><button type="button" class="table-sort" (click)="sortTable('race:' + group.sport,'penaltyPoints')">{{ 'communities.race.penaltiesShort' | t }}{{ tableMark('race:' + group.sport,'penaltyPoints') }}</button></th>
+                                      <th scope="col" [attr.aria-sort]="tableAria('race:' + group.sport,'championshipPoints')"><button type="button" class="table-sort" (click)="sortTable('race:' + group.sport,'championshipPoints')">{{ 'communities.racket.championshipPoints' | t }}{{ tableMark('race:' + group.sport,'championshipPoints') }}</button></th>
                                     }
                                   </tr>
                                 </thead>
                                 <tbody>
-                                  @for (driver of group.standings; track driver.playerId) {
+                                  @for (driver of sortedTable('race:' + group.sport, group.standings); track driver.playerId) {
                                     <tr>
                                       <td class="racket-standings-place">{{ driver.position }}.º</td>
                                       <th scope="row" class="racket-standings-player">
@@ -3555,23 +3555,23 @@
                               <table class="racket-standings-table">
                                 <thead>
                                   <tr>
-                                    <th scope="col">{{ 'communities.racket.rank' | t }}</th>
-                                    <th scope="col">{{ 'communities.racket.player' | t }}</th>
-                                    <th scope="col" [title]="'communities.racket.matches' | t">{{ 'communities.racket.matchesShort' | t }}</th>
-                                    <th scope="col" [title]="'communities.racket.wins' | t">{{ 'communities.racket.winsShort' | t }}</th>
-                                    <th scope="col" [title]="'communities.racket.losses' | t">{{ 'communities.racket.lossesShort' | t }}</th>
-                                    <th scope="col">{{ 'communities.racket.sets' | t }}</th>
-                                    <th scope="col">{{ 'communities.racket.setBalance' | t }}</th>
-                                    <th scope="col">{{ (racketUsesPointsPerSet(group.sport)
-                                      ? 'communities.racket.points' : 'communities.racket.games') | t }}</th>
-                                    <th scope="col">{{ 'communities.racket.scoreBalance' | t }}</th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('racket:' + group.sport,'position')"><button type="button" class="table-sort" (click)="sortTable('racket:' + group.sport,'position')">{{ 'communities.racket.rank' | t }}{{ tableMark('racket:' + group.sport,'position') }}</button></th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('racket:' + group.sport,'name')"><button type="button" class="table-sort" (click)="sortTable('racket:' + group.sport,'name')">{{ 'communities.racket.player' | t }}{{ tableMark('racket:' + group.sport,'name') }}</button></th>
+                                    <th scope="col" [title]="'communities.racket.matches' | t" [attr.aria-sort]="tableAria('racket:' + group.sport,'matches')"><button type="button" class="table-sort" (click)="sortTable('racket:' + group.sport,'matches')">{{ 'communities.racket.matchesShort' | t }}{{ tableMark('racket:' + group.sport,'matches') }}</button></th>
+                                    <th scope="col" [title]="'communities.racket.wins' | t" [attr.aria-sort]="tableAria('racket:' + group.sport,'wins')"><button type="button" class="table-sort" (click)="sortTable('racket:' + group.sport,'wins')">{{ 'communities.racket.winsShort' | t }}{{ tableMark('racket:' + group.sport,'wins') }}</button></th>
+                                    <th scope="col" [title]="'communities.racket.losses' | t" [attr.aria-sort]="tableAria('racket:' + group.sport,'losses')"><button type="button" class="table-sort" (click)="sortTable('racket:' + group.sport,'losses')">{{ 'communities.racket.lossesShort' | t }}{{ tableMark('racket:' + group.sport,'losses') }}</button></th>
+                                    <th scope="col" [title]="'publicRanking.winRateLong' | t" [attr.aria-sort]="tableAria('racket:' + group.sport,'winRate')"><button type="button" class="table-sort" (click)="sortTable('racket:' + group.sport,'winRate')">%V{{ tableMark('racket:' + group.sport,'winRate') }}</button></th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('racket:' + group.sport,'sets')"><button type="button" class="table-sort" (click)="sortTable('racket:' + group.sport,'sets')">{{ 'communities.racket.sets' | t }}{{ tableMark('racket:' + group.sport,'sets') }}</button></th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('racket:' + group.sport,'setDifference')"><button type="button" class="table-sort" (click)="sortTable('racket:' + group.sport,'setDifference')">{{ 'communities.racket.setBalance' | t }}{{ tableMark('racket:' + group.sport,'setDifference') }}</button></th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('racket:' + group.sport,'score')"><button type="button" class="table-sort" (click)="sortTable('racket:' + group.sport,'score')">{{ (racketUsesPointsPerSet(group.sport) ? 'communities.racket.points' : 'communities.racket.games') | t }}{{ tableMark('racket:' + group.sport,'score') }}</button></th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('racket:' + group.sport,'gamesOrPointsDifference')"><button type="button" class="table-sort" (click)="sortTable('racket:' + group.sport,'gamesOrPointsDifference')">{{ 'communities.racket.scoreBalance' | t }}{{ tableMark('racket:' + group.sport,'gamesOrPointsDifference') }}</button></th>
                                     @if (group.rule) {
-                                      <th scope="col">{{ 'communities.racket.championshipPoints' | t }}</th>
+                                      <th scope="col" [attr.aria-sort]="tableAria('racket:' + group.sport,'championshipPoints')"><button type="button" class="table-sort" (click)="sortTable('racket:' + group.sport,'championshipPoints')">{{ 'communities.racket.championshipPoints' | t }}{{ tableMark('racket:' + group.sport,'championshipPoints') }}</button></th>
                                     }
                                   </tr>
                                 </thead>
                                 <tbody>
-                                  @for (row of group.standings; track row.profileId) {
+                                  @for (row of sortedTable('racket:' + group.sport, group.standings); track row.profileId) {
                                     <tr>
                                       <td class="racket-standings-place">{{ row.position }}.º</td>
                                       <th scope="row" class="racket-standings-player">
@@ -3583,6 +3583,7 @@
                                       <td>{{ row.matches }}</td>
                                       <td class="racket-standings-wins">{{ row.wins }}</td>
                                       <td>{{ row.losses }}</td>
+                                      <td>{{ winRate(row.wins, row.matches) }}%</td>
                                       <td>{{ row.setsWon }}–{{ row.setsLost }}</td>
                                       <td [class.racket-standings-positive]="row.setDifference > 0">
                                         {{ row.setDifference > 0 ? '+' : '' }}{{ row.setDifference }}
@@ -5225,17 +5226,17 @@
                               <table [attr.aria-label]="group.sport + ' — ' + ('communities.race.championshipTitle' | t)">
                                 <thead>
                                   <tr>
-                                    <th scope="col">{{ 'communities.archive.position' | t }}</th>
-                                    <th scope="col">{{ 'communities.karting.participant' | t }}</th>
-                                    <th scope="col">{{ 'communities.race.races' | t }}</th>
-                                    <th scope="col">{{ 'communities.race.wins' | t }}</th>
-                                    <th scope="col">{{ 'communities.race.podiums' | t }}</th>
-                                    <th scope="col">{{ 'communities.race.bestFinish' | t }}</th>
-                                    <th scope="col">{{ 'communities.karting.points' | t }}</th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('kart:' + group.sport,'position')"><button type="button" class="table-sort" (click)="sortTable('kart:' + group.sport,'position')">{{ 'communities.archive.position' | t }}{{ tableMark('kart:' + group.sport,'position') }}</button></th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('kart:' + group.sport,'name')"><button type="button" class="table-sort" (click)="sortTable('kart:' + group.sport,'name')">{{ 'communities.karting.participant' | t }}{{ tableMark('kart:' + group.sport,'name') }}</button></th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('kart:' + group.sport,'races')"><button type="button" class="table-sort" (click)="sortTable('kart:' + group.sport,'races')">{{ 'communities.race.races' | t }}{{ tableMark('kart:' + group.sport,'races') }}</button></th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('kart:' + group.sport,'wins')"><button type="button" class="table-sort" (click)="sortTable('kart:' + group.sport,'wins')">{{ 'communities.race.wins' | t }}{{ tableMark('kart:' + group.sport,'wins') }}</button></th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('kart:' + group.sport,'podiums')"><button type="button" class="table-sort" (click)="sortTable('kart:' + group.sport,'podiums')">{{ 'communities.race.podiums' | t }}{{ tableMark('kart:' + group.sport,'podiums') }}</button></th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('kart:' + group.sport,'bestFinish')"><button type="button" class="table-sort" (click)="sortTable('kart:' + group.sport,'bestFinish')">{{ 'communities.race.bestFinish' | t }}{{ tableMark('kart:' + group.sport,'bestFinish') }}</button></th>
+                                    <th scope="col" [attr.aria-sort]="tableAria('kart:' + group.sport,'championshipPoints')"><button type="button" class="table-sort" (click)="sortTable('kart:' + group.sport,'championshipPoints')">{{ 'communities.karting.points' | t }}{{ tableMark('kart:' + group.sport,'championshipPoints') }}</button></th>
                                   </tr>
                                 </thead>
                                 <tbody>
-                                  @for (row of group.standings; track row.playerId) {
+                                  @for (row of sortedTable('kart:' + group.sport, group.standings); track row.playerId) {
                                     <tr>
                                       <td>{{ row.position }}</td>
                                       <td>{{ row.fullName || row.username || ('communities.tournaments.kartingUnknownDriver' | t) }}</td>

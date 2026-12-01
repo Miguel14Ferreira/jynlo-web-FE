@@ -34,3 +34,32 @@ export function nextStandingsSort(current: StandingsSort, key: StandingsSortKey)
 export function sortIndicator(current: StandingsSort, key: StandingsSortKey): string {
   return current.key !== key ? '' : current.dir === 'asc' ? ' ▲' : ' ▼';
 }
+
+/** Any table: sort by a column key with a value getter. Empty values ('—') always go last. */
+export interface ColumnSort { key: string; dir: 'asc' | 'desc'; }
+/** Columns where a smaller number is better (or text), so the first click sorts upwards. */
+const ASC_FIRST = new Set(['position', 'name', 'bestFinish']);
+
+export function sortRowsBy<T>(rows: readonly T[], sort: ColumnSort | undefined,
+                              get: (row: T, key: string) => number | string | null | undefined): T[] {
+  const indexed = rows.map((row, index) => ({ row, index }));
+  if (!sort || (sort.key === 'position' && sort.dir === 'asc')) return indexed.map(x => x.row);
+  const sign = sort.dir === 'asc' ? 1 : -1;
+  return indexed.sort((a, b) => {
+    const va = get(a.row, sort.key), vb = get(b.row, sort.key);
+    const ea = va == null || va === '', eb = vb == null || vb === '';
+    if (ea || eb) return ea === eb ? a.index - b.index : ea ? 1 : -1;
+    const c = typeof va === 'string' || typeof vb === 'string'
+      ? String(va).localeCompare(String(vb), 'pt') : (va as number) - (vb as number);
+    return c !== 0 ? sign * c : a.index - b.index;
+  }).map(x => x.row);
+}
+
+export function nextColumnSort(current: ColumnSort | undefined, key: string): ColumnSort {
+  if (current?.key === key) return { key, dir: current.dir === 'asc' ? 'desc' : 'asc' };
+  return { key, dir: ASC_FIRST.has(key) ? 'asc' : 'desc' };
+}
+
+export function columnIndicator(current: ColumnSort | undefined, key: string): string {
+  return current?.key !== key ? '' : current.dir === 'asc' ? ' ▲' : ' ▼';
+}
