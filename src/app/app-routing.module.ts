@@ -1,4 +1,6 @@
 import { NgModule } from '@angular/core';
+import { VenueBookingService } from './services/venue-booking.service';
+import { DemoVenueBookingService } from './pages/venue-manage/demo-venue-booking.service';
 import { homeRedirectGuard } from './guard/home-redirect.guard';
 import { CanActivateFn, CanMatchFn, Router, RouterModule, Routes } from '@angular/router';
 import { inject } from '@angular/core';
@@ -62,6 +64,8 @@ const routes: Routes = [
   {path:'menu/venues',loadComponent:() => import('./pages/venues-directory/venues-directory.component').then(m => m.VenuesDirectoryComponent),data:{publicBrowse:true}},
   {path:'menu/venues/new',loadChildren:() => import('./pages/venue-create/venue-create.module').then(m => m.VenueCreateModule),canActivate:[AuthenticationGuard]},
   {path:'menu/venues/:id/suggest-edit',loadComponent:() => import('./pages/venue-suggest-edit/venue-suggest-edit.component').then(m => m.VenueSuggestEditComponent),canActivate:[AuthenticationGuard]},
+  {path:'menu/venues/demo/manage',loadComponent:() => import('./pages/venue-manage/venue-manage.component').then(m => m.VenueManageComponent),
+    providers:[{provide:VenueBookingService,useClass:DemoVenueBookingService}],data:{venueDemo:true,seo:{index:false}}},
   {path:'menu/venues/:id/manage',loadComponent:() => import('./pages/venue-manage/venue-manage.component').then(m => m.VenueManageComponent),canActivate:[AuthenticationGuard]},
   {path:'menu/book-court',loadComponent:() => import('./pages/court-search/court-search.component').then(m => m.CourtSearchComponent),data:{publicBrowse:true}},
   {path:'menu/venue-bookings',loadComponent:() => import('./pages/venue-bookings/venue-bookings.component').then(m => m.VenueBookingsComponent),canActivate:[AuthenticationGuard]},

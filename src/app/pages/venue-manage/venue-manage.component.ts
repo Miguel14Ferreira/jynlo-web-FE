@@ -7,6 +7,7 @@ import { appTranslate as t } from '../../i18n/i18n.service';
 import {
   BookingHours, BookingOffer, VenueBooking, VenueBookingService, formatPrice, lisbonDateTime, lisbonTime, VenuePayMethod, VenueOnlineStatus, VenueBlock } from '../../services/venue-booking.service';
 import { VenueService } from '../../services/venue.service';
+import { DEMO_VENUE_ID } from './demo-venue-booking.service';
 import { bookingError, currentLang } from '../../shared/venue-jynlo-booking/venue-jynlo-booking.component';
 
 interface CourtRow { id: number | null; name: string; sport: string; price: string; slotMinutes: number; active: boolean; }
@@ -24,7 +25,11 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="vm">
-      <a class="vm__back" [routerLink]="['/menu/venues', venueId]">← {{ 'Voltar ao recinto' | t }}</a>
+      @if (demo) {
+        <p class="vm__demo" role="note">🧪 {{ 'Demonstração: são os ecrãs que um recinto usa, com dados de exemplo. Podes experimentar tudo; nada fica guardado e ninguém vê.' | t }}</p>
+      } @else {
+        <a class="vm__back" [routerLink]="['/menu/venues', venueId]">← {{ 'Voltar ao recinto' | t }}</a>
+      }
       <header class="vm__hero">
         <span class="vm__kicker">{{ 'Gestão do recinto' | t }}</span>
         <h1>{{ venueName || ('Recinto' | t) }}</h1>
@@ -209,6 +214,7 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
     </main>
   `,
   styles: [`
+    .vm__demo { margin:0; padding:.7rem .9rem; border-radius:14px; border:1px dashed rgba(252,211,77,.5); background:rgba(252,211,77,.08); color:#fde68a; font-weight:700; }
     :host { display:block; min-height:100vh; background:radial-gradient(circle at top right, rgba(99,102,241,.13), transparent 34rem), linear-gradient(145deg, #07111f, #102f46); }
     .vm { max-width:900px; margin:0 auto; padding:6.4rem 1rem 4rem; display:grid; gap:1rem; color:#eafff9; }
     .vm__back { color:#7ae5c5; font-weight:700; text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
@@ -291,8 +297,12 @@ export class VenueManageComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly venues = inject(VenueService);
 
+  /** Demonstration panel (example venue held in memory). */
+  demo = false;
+
   ngOnInit(): void {
-    this.venueId = Number(this.route.snapshot.paramMap.get('id')) || 0;
+    this.demo = !!this.route.snapshot.data['venueDemo'];
+    this.venueId = this.demo ? DEMO_VENUE_ID : Number(this.route.snapshot.paramMap.get('id')) || 0;
     this.applyOffer({ venueId: this.venueId, acceptsBookings: false, courts: [], hours: [] }, false);
     this.api.managed().subscribe({
       next: list => { this.venueName = list.find(v => v.venueId === this.venueId)?.name ?? ''; this.cdr.markForCheck(); },

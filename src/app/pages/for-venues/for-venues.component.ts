@@ -18,6 +18,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
           <div class="fv__ctas">
             <a class="jynlo-action jynlo-action--primary" routerLink="/menu/venues">{{ 'Encontrar o meu recinto' | t }}</a>
             <a class="jynlo-action jynlo-action--neutral" href="mailto:geral@jynlosports.com?subject=Recinto%20na%20Jynlo">{{ 'Falar connosco' | t }}</a>
+            <a class="jynlo-action jynlo-action--neutral" routerLink="/menu/venues/demo/manage">{{ 'Experimentar o painel' | t }}</a>
           </div>
         </div>
         <figure class="fv__shot">

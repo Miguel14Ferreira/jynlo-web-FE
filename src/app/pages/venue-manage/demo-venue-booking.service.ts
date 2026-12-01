@@ -1,0 +1,114 @@
+import { Injectable } from '@angular/core';
+import { Observable, of, throwError } from 'rxjs';
+import { delay } from 'rxjs/operators';
+import {
+  BookingHours, BookingOffer, CourtInput, ManagedVenue, ManagementStatus, VenueBlock, VenueBooking,
+  VenueBookingService, VenueOnlineStatus, VenuePayMethod
+} from '../../services/venue-booking.service';
+
+/** Id used by the demonstration panel; never a real venue. */
+export const DEMO_VENUE_ID = -1;
+const NAME = 'Clube Exemplo (demonstração)';
+
+/**
+ * In-memory venue for the demonstration panel ("Gerir reservas · demonstração").
+ * Same screens as a real venue, example data only: nothing reaches the server and it resets on reload.
+ */
+@Injectable()
+export class DemoVenueBookingService extends VenueBookingService {
+  private nextId = 1000;
+  private offerState: BookingOffer = {
+    venueId: DEMO_VENUE_ID, acceptsBookings: true,
+    courts: [
+      { id: 1, name: 'Campo 1', sport: 'Padel', priceCents: 2400, slotMinutes: 90, active: true },
+      { id: 2, name: 'Campo 2 (coberto)', sport: 'Padel', priceCents: 2800, slotMinutes: 90, active: true },
+      { id: 3, name: 'Campo de ténis', sport: 'Ténis', priceCents: 1500, slotMinutes: 60, active: true },
+    ],
+    hours: [1, 2, 3, 4, 5].map(d => ({ dayOfWeek: d, openTime: '09:00', closeTime: '23:00' }))
+      .concat([6, 7].map(d => ({ dayOfWeek: d, openTime: '08:00', closeTime: '20:00' }))),
+    paymentMethod: 'MBWAY', mbwayPhone: '912345678',
+  };
+  private requestsState: VenueBooking[] = demoRequests();
+  private blockedState: VenueBlock[] = [];
+
+  private reply<T>(value: T): Observable<T> { return of(structuredClone(value)).pipe(delay(250)); }
+  private update(id: number, change: (b: VenueBooking) => VenueBooking): Observable<VenueBooking> {
+    const current = this.requestsState.find(b => b.id === id);
+    if (!current) return throwError(() => ({ status: 404 }));
+    const next = change({ ...current });
+    this.requestsState = this.requestsState.map(b => b.id === id ? next : b);
+    return this.reply(next);
+  }
+
+  override managed(): Observable<ManagedVenue[]> {
+    return this.reply([{ venueId: DEMO_VENUE_ID, name: NAME, city: 'Lisboa', acceptsBookings: true,
+      pendingRequests: this.requestsState.filter(b => b.status === 'PENDING').length }]);
+  }
+  override managerOffer(): Observable<BookingOffer> { return this.reply(this.offerState); }
+  override status(): Observable<ManagementStatus> {
+    return this.reply({ manager: true, claimStatus: 'APPROVED', decisionNote: null, acceptsBookings: this.offerState.acceptsBookings });
+  }
+  override venueRequests(): Observable<VenueBooking[]> { return this.reply(this.requestsState); }
+  override blocked(): Observable<VenueBlock[]> { return this.reply(this.blockedState); }
+  override onlineStatus(): Observable<VenueOnlineStatus> { return this.reply({ available: false, connected: false, chargesEnabled: false }); }
+  override onlineOnboarding(): Observable<{ url: string }> { return throwError(() => ({ status: 409 })); }
+
+  override saveCourts(_venueId: number, courts: CourtInput[]): Observable<BookingOffer> {
+    this.offerState = { ...this.offerState, courts: courts.map(c => ({
+      id: c.id ?? this.nextId++, name: c.name, sport: c.sport ?? null, priceCents: c.priceCents ?? null, slotMinutes: c.slotMinutes, active: c.active })) };
+    this.offerState.acceptsBookings = this.offerState.courts.some(c => c.active) && this.offerState.hours.length > 0;
+    return this.reply(this.offerState);
+  }
+  override saveHours(_venueId: number, hours: BookingHours[]): Observable<BookingOffer> {
+    this.offerState = { ...this.offerState, hours: [...hours] };
+    this.offerState.acceptsBookings = this.offerState.courts.some(c => c.active) && hours.length > 0;
+    return this.reply(this.offerState);
+  }
+  override savePayment(_venueId: number, method: VenuePayMethod | null, phone: string | null): Observable<BookingOffer> {
+    this.offerState = { ...this.offerState, paymentMethod: method, mbwayPhone: phone ? phone.replace(/\D/g, '') : null };
+    return this.reply(this.offerState);
+  }
+  override confirm(id: number, note: string | null): Observable<VenueBooking> {
+    return this.update(id, b => ({ ...b, status: 'CONFIRMED', ownerNote: note, decidedAt: new Date().toISOString() }));
+  }
+  override decline(id: number, note: string | null): Observable<VenueBooking> {
+    return this.update(id, b => ({ ...b, status: 'DECLINED', ownerNote: note, decidedAt: new Date().toISOString() }));
+  }
+  override confirmPaid(id: number, paid: boolean): Observable<VenueBooking> {
+    return this.update(id, b => ({ ...b, paidConfirmedAt: paid ? new Date().toISOString() : null }));
+  }
+  override blockRequester(bookingId: number, reason: string): Observable<VenueBlock> {
+    const b = this.requestsState.find(x => x.id === bookingId);
+    const block: VenueBlock = { id: this.nextId++, username: b?.requesterUsername ?? '', reason: reason as VenueBlock['reason'],
+      createdAt: new Date().toISOString(), createdBy: 'demo' };
+    this.blockedState = [...this.blockedState, block];
+    return this.reply(block);
+  }
+  override unblock(_venueId: number, blockId: number): Observable<VenueBlock[]> {
+    this.blockedState = this.blockedState.filter(x => x.id !== blockId);
+    return this.reply(this.blockedState);
+  }
+}
+
+/** Example requests over the next days, at Lisbon times. */
+export function demoRequests(now = new Date()): VenueBooking[] {
+  const at = (days: number, hour: number, minutes = 0) => {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + days, hour, minutes));
+    return d.toISOString();
+  };
+  const base = (id: number, court: [number, string], user: string, d: number, h: number, mins: number, price: number) => ({
+    id, venueId: DEMO_VENUE_ID, venueName: NAME, courtId: court[0], courtName: court[1], requesterUsername: user,
+    startAt: at(d, h), endAt: new Date(new Date(at(d, h)).getTime() + mins * 60000).toISOString(),
+    priceCents: price, playerNote: null, ownerNote: null, sessionId: null, createdAt: at(-1, 10), decidedAt: null,
+    paymentMethod: 'MBWAY' as VenuePayMethod, mbwayPhone: '912345678', paidClaimedAt: null, paidConfirmedAt: null,
+  });
+  return [
+    { ...base(1, [1, 'Campo 1'], 'rui.silva', 1, 18, 90, 2400), status: 'PENDING', playerNote: 'Somos 4, trazemos bolas.' },
+    { ...base(2, [2, 'Campo 2 (coberto)'], 'marta_padel', 1, 20, 90, 2800), status: 'PENDING' },
+    { ...base(3, [3, 'Campo de ténis'], 'tiago.r', 2, 10, 60, 1500), status: 'PENDING', playerNote: 'Primeira vez no clube.' },
+    { ...base(4, [1, 'Campo 1'], 'joao.costa', 2, 19, 90, 2400), status: 'CONFIRMED', decidedAt: at(0, 9), paidClaimedAt: at(0, 9, 30) },
+    { ...base(5, [3, 'Campo de ténis'], 'ana.m', 3, 10, 60, 1500), status: 'CONFIRMED', decidedAt: at(0, 8),
+      paidClaimedAt: at(0, 8, 20), paidConfirmedAt: at(0, 8, 40) },
+    { ...base(6, [2, 'Campo 2 (coberto)'], 'pedro.lopes', 4, 21, 90, 2800), status: 'CONFIRMED', decidedAt: at(0, 11) },
+  ] as VenueBooking[];
+}
