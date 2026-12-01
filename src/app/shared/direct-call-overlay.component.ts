@@ -1296,6 +1296,8 @@ export class DirectCallOverlayComponent implements OnDestroy {
     this.layoutChoice = this.layoutChoice === 'auto' ? 'grid' : this.layoutChoice === 'grid' ? 'focus' : 'auto';
     try { localStorage.setItem('jynlo:call-layout', this.layoutChoice); } catch { /* private mode */ }
     if (this.layoutChoice !== 'focus') this.lastSpeakerIdentity = null;
+    // A camera enlarged from its tile would otherwise keep overriding the chosen view.
+    this.clearCameraFocus();
   }
   private cameraOn(person: LocalParticipant | RemoteParticipant): boolean {
     return [...person.videoTrackPublications.values()]

@@ -9305,4 +9305,7 @@ export const EN: Record<string, string> = {
   "Ver pagamentos": "See payments",
   "Ainda não são amigos.": "You are not friends yet.",
   "Pedido de amizade enviado.": "Friend request sent.",
+  "Enviar imagem ou ficheiro": "Send an image or file",
+  "O ficheiro é demasiado grande (máximo 20 MB).": "The file is too big (20 MB max).",
+  "Não foi possível enviar o ficheiro. Tenta novamente.": "Could not send the file. Please try again.",
 };

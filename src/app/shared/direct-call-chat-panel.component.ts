@@ -89,10 +89,13 @@ selector:'app-direct-call-chat-panel',
     }
    </div>
    @if (error) { <p class="call-chat-warning" role="alert">{{error}}</p> }
-   <form class="call-chat-composer" (ngSubmit)="sendMessage()">
+   <form class="call-chat-composer" (ngSubmit)="sendMessage()" (dragover)="$event.preventDefault()" (drop)="onDrop($event)">
     <app-emoji-quick (picked)="draft = (draft + $event).slice(0, 2000)"></app-emoji-quick>
+    <input #callFile type="file" hidden accept="image/*,application/pdf,video/mp4" (change)="onPick($event)">
+    <button type="button" class="call-chat-attach" [disabled]="sending || accessRevoked" (click)="callFile.click()"
+     [attr.aria-label]="'Enviar imagem ou ficheiro' | t" [title]="'Enviar imagem ou ficheiro' | t">📎</button>
     <textarea name="message" [(ngModel)]="draft" rows="2" maxlength="2000"
-     (keydown)="onComposerKey($event)"
+     (keydown)="onComposerKey($event)" (paste)="onPaste($event)"
      [attr.aria-label]="'Escrever mensagem na chamada' | t" [placeholder]="'Escrever mensagem…' | t"
      [disabled]="accessRevoked"></textarea>
     <button type="submit" [disabled]="sending || accessRevoked || !draft.trim()"
@@ -102,6 +105,8 @@ selector:'app-direct-call-chat-panel',
  `,
  styles:[`
   .call-chat-audio{width:100%;max-width:240px;height:36px}
+  .call-chat-attach{flex:0 0 auto;width:36px;height:36px;border-radius:10px;border:1px solid #3d8790;background:#0b2d3b;color:#eafff8;cursor:pointer}
+  .call-chat-attach:disabled{opacity:.5;cursor:default}
   .call-chat-link{color:#a7f3e4;text-decoration:underline;word-break:break-all}
   .call-chat-bubble.is-pending{opacity:.7}
   :host{display:flex;min-height:0;min-width:0}
@@ -340,6 +345,41 @@ export class DirectCallChatPanelComponent implements OnInit,OnChanges,OnDestroy 
   if(event.key!=='Enter'||event.shiftKey||event.isComposing)return;
   event.preventDefault();
   this.sendMessage();
+ }
+ /** Images and files can be sent during a call: 📎 button, paste (Ctrl+V) or drag and drop. */
+ onPick(event:Event):void{
+  const input=event.target as HTMLInputElement;const file=input.files?.[0];input.value='';
+  if(file)this.sendFile(file);
+ }
+ onPaste(event:ClipboardEvent):void{
+  const file=[...(event.clipboardData?.files??[])].find(f=>f.size>0);
+  if(file){event.preventDefault();this.sendFile(file);}
+ }
+ onDrop(event:DragEvent):void{
+  event.preventDefault();
+  const file=[...(event.dataTransfer?.files??[])].find(f=>f.size>0);
+  if(file)this.sendFile(file);
+ }
+ sendFile(file:File):void{
+  const peer=this.peer,version=this.generation,caption=this.draft.trim();
+  if(!peer||this.accessRevoked||this.writeBusy)return;
+  if(file.size>20*1024*1024){this.error=appTranslate('O ficheiro é demasiado grande (máximo 20 MB).');return;}
+  this.writeBusy=true;this.sending=true;this.error='';
+  this.pendingText='📎 '+file.name;
+  this.chat.sendAttachment(peer,file,caption).pipe(timeout(60_000)).subscribe({
+   next:message=>{
+    if(version!==this.generation||peer!==this.peer||this.accessRevoked)return;
+    if(typeof message?.id==='number'&&message.id>0){
+     this.locallyConfirmed.set(message.id,{message,at:Date.now()});
+     this.messages=this.messages.some(item=>item.id===message.id)?this.messages:
+      [...this.messages,message].sort((a,b)=>(a.id||0)-(b.id||0)).slice(-60);
+     if(caption&&this.draft.trim()===caption)this.draft='';
+     this.syncAttachments();
+    }
+    this.refresh(true);
+   },
+   error:()=>{ if(version===this.generation&&peer===this.peer)this.error=appTranslate('Não foi possível enviar o ficheiro. Tenta novamente.'); }
+  }).add(()=>{ if(version===this.generation&&peer===this.peer){this.writeBusy=false;this.sending=false;this.pendingText=null;} });
  }
  sendMessage():void{
   const peer=this.peer,body=this.draft.trim(),version=this.generation;

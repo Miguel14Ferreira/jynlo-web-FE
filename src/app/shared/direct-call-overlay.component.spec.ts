@@ -129,6 +129,10 @@ describe('Global incoming call popup', () => {
     overlay.cycleLayout();
     expect(overlay.layoutChoice).toBe('auto');
     expect(localStorage.getItem('jynlo:call-layout')).toBe('auto');
+    overlay.zoomCamera('rui');
+    overlay.cycleLayout();
+    expect(overlay.focusedCameraIdentity).toBeNull('changing the view releases a camera enlarged from its tile');
+    expect(overlay.cameraZoomed).toBeFalse();
   });
 
   it('does not label screen sharing alone as an active webcam', () => {
