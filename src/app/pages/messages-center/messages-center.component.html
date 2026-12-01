@@ -155,6 +155,23 @@
                    <span aria-hidden="true">👥＋</span>
                 </a>
               }
+              @if (conversation.kind !== 'direct' && composerAllowed && (calls?.available$ | async)) {
+                <button type="button" class="inbox-call-trigger"
+                    [attr.aria-label]="'Chamada de grupo' | t" [attr.title]="'Chamada de grupo' | t"
+                    (click)="startGroupCall(conversation, 'voice')">
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 2.09 4.18 2 2 0 0 1 4.08 2h3a2 2 0 0 1 2 1.72l.5 3a2 2 0 0 1-.57 1.74L7.1 10.3a16 16 0 0 0 6.6 6.6l1.84-1.91a2 2 0 0 1 1.74-.57l3 .5a2 2 0 0 1 1.72 2Z"/>
+                  </svg>
+                </button>
+                <button type="button" class="inbox-call-trigger"
+                    [attr.aria-label]="'Videochamada de grupo' | t" [attr.title]="'Videochamada de grupo' | t"
+                    (click)="startGroupCall(conversation, 'video')">
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                    <rect x="3" y="5" width="13" height="14" rx="2"/>
+                    <path d="m16 10 5-3v10l-5-3"/>
+                  </svg>
+                </button>
+              }
               @if (conversation.kind === 'direct' && composerAllowed && (calls?.available$ | async)) {
                 <button type="button" class="inbox-call-trigger"
                     [attr.aria-label]="'calls.voice' | t" [attr.title]="'calls.voice' | t"
@@ -182,6 +199,12 @@
               </button>
             </div>
           </header>
+          @if (groupCall?.active && groupCall?.key === conversation.key && !(calls?.state$ | async)) {
+            <div class="inbox-groupcall" role="status">
+              <span>{{ (groupCall!.media === 'video' ? '📹' : '📞') }} {{ 'Chamada a decorrer' | t }} · {{ (groupCall!.participants === 1 ? '1 pessoa' : '{{n}} pessoas') | t:{ n: groupCall!.participants } }}</span>
+              <button type="button" class="jynlo-action jynlo-action--primary" (click)="startGroupCall(conversation, groupCall!.media || 'voice')">{{ 'Entrar' | t }}</button>
+            </div>
+          }
           @if (muteError) { <p class="inbox-notice" role="alert">{{ muteError }}</p> }
           @if (isMuted(conversation)) {
             <p class="inbox-notice" role="status">🔕 {{ 'chat.muted' | t }}</p>

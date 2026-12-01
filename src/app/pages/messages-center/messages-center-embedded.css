@@ -167,3 +167,7 @@
 :host .inbox-page.inbox-dock .inbox-bubble:not(.is-mine) ::ng-deep .reaction-picker{left:0;right:auto}
 :host .inbox-page.inbox-dock .inbox-bubble ::ng-deep .reaction-picker{max-width:300px;flex-wrap:wrap}
 :host .inbox-page.inbox-dock .inbox-message-log{padding-top:40px}
+
+.inbox-groupcall{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:.4rem .8rem 0;padding:.5rem .8rem;
+ border-radius:12px;border:1px solid rgba(98,230,196,.45);background:rgba(98,230,196,.1);color:#bff5e6;font-weight:700;font-size:.9rem}
+.inbox-groupcall .jynlo-action{min-height:36px;padding:0 1rem}

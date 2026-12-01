@@ -584,6 +584,32 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     void this.calls?.start(String(conversation.id), media);
   }
 
+  /** The call going on in the open group conversation, if any (checked every 20 s). */
+  groupCall: { key: string; active: boolean; participants: number; media: 'voice' | 'video' | null } | null = null;
+  private groupCallTimer: ReturnType<typeof setInterval> | undefined;
+  refreshGroupCall(): void {
+    const c = this.selected;
+    if (!c || c.kind === 'direct' || !this.calls || !this.callsEnabled) { this.groupCall = null; return; }
+    if (!this.groupCallTimer) this.groupCallTimer = setInterval(() => this.refreshGroupCall(), 20_000);
+    const key = c.key;
+    this.calls.groupStatus(c.kind, String(c.id)).subscribe({
+      next: st => { if (this.selected?.key === key) { this.groupCall = { key, active: !!st?.active, participants: st?.participants ?? 0, media: st?.media ?? null }; } },
+      error: () => { if (this.selected?.key === key) this.groupCall = null; }
+    });
+  }
+  /** Starts the group's call (or joins it). The first person also posts a line in the chat so members know. */
+  async startGroupCall(conversation: InboxConversation, media: 'voice' | 'video'): Promise<void> {
+    if (conversation.kind === 'direct' || !this.composerAllowed || !this.callsEnabled || !this.calls) return;
+    const wasActive = this.groupCall?.key === conversation.key && this.groupCall.active;
+    const ok = await this.calls.startGroup(conversation.kind, String(conversation.id), conversation.title, wasActive ? (this.groupCall?.media ?? media) : media);
+    if (ok && !wasActive && this.selected?.key === conversation.key && !this.draft.trim()) {
+      this.draft = media === 'video' ? appTranslate('📹 Comecei uma videochamada. Entra pelo botão no topo da conversa.')
+        : appTranslate('📞 Comecei uma chamada. Entra pelo botão no topo da conversa.');
+      this.sendMessage();
+    }
+    this.refreshGroupCall();
+  }
+
   private teamPollTimer: ReturnType<typeof setInterval> | undefined;
   private viewingTimer: ReturnType<typeof setInterval> | undefined;
   private viewingKey: string | null = null;
@@ -739,6 +765,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   ngOnDestroy(): void {
+    if (this.groupCallTimer) clearInterval(this.groupCallTimer);
     this.composeSub.unsubscribe();
     this.sentSub.unsubscribe();
     this.activeChat?.unregister(this);
@@ -1254,6 +1281,8 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   selectConversation(conversation: InboxConversation): void {
+    this.groupCall = null;
+    setTimeout(() => this.refreshGroupCall(), 0);
     if (this.composeTarget) this.composeService.close();
     this.contactPreviewOpen = false;
     this.profilePeek?.close();

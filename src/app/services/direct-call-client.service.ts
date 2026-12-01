@@ -65,6 +65,8 @@ export interface DirectCallState {
   cameraEnabled: boolean;
   /** Timestamp is set once when connected, retained across reconnections. */
   startedAt?: number;
+  /** Set for a call in a group conversation (community, game, team, private group). */
+  group?: { kind: string; id: string };
 }
 interface CallSession {
   callId: string;
@@ -301,6 +303,69 @@ export class DirectCallClientService implements OnDestroy {
     }
   }
 
+  /**
+   * Starts the group conversation's call, or joins the one already on. Nobody is rung: members see the call
+   * in the conversation and join when they like. The call ends when the last person leaves.
+   */
+  async startGroup(kind: string, id: string, title: string, media: CallMedia): Promise<boolean> {
+    this.joinWithCamera = media === 'video';
+    if (this.state$.value || !this.available$.value) return false;
+    void loadLiveKit().catch(() => {});
+    const version = ++this.generation;
+    const group = { kind, id: String(id) };
+    this.state$.next({ id: '', peer: title, media, phase: 'connecting', micEnabled: false, cameraEnabled: false, group });
+    try {
+      const s = await firstValueFrom(this.http.post<{ callId: string; media: CallMedia; serverUrl: string; token: string; expiresAt: string }>(
+        this.groupUrl(group), { media }).pipe(timeout(10000)));
+      if (version !== this.generation) { this.leaveGroup(group); return false; }
+      const session: CallSession = { callId: s.callId, peer: title, media: s.media, serverUrl: s.serverUrl, token: s.token, expiresAt: s.expiresAt } as CallSession;
+      this.state$.next({ id: s.callId, peer: title, media: s.media, phase: 'connecting', micEnabled: false, cameraEnabled: false, group });
+      this.startGroupHeartbeat(group, version);
+      await this.join(session, version);
+      if (version === this.generation) this.update({ phase: 'active' });
+      return true;
+    } catch (error) {
+      if (version === this.generation) {
+        this.state$.next({ id: '', peer: title, media, phase: 'error', micEnabled: false, cameraEnabled: false,
+          error: this.startFailureMessage(error), group });
+      }
+      return false;
+    }
+  }
+
+  /** Whether a group conversation has a call on, and how many people are in it. */
+  groupStatus(kind: string, id: string) {
+    return this.http.get<{ active: boolean; media: CallMedia | null; participants: number; startedBy: string | null }>(
+      this.groupUrl({ kind, id: String(id) }));
+  }
+
+  private groupUrl(group: { kind: string; id: string }): string {
+    return environment.apiUrl + '/api/calls/group/' + encodeURIComponent(group.kind) + '/' + encodeURIComponent(group.id);
+  }
+  private groupHeartbeat?: ReturnType<typeof setInterval>;
+  private startGroupHeartbeat(group: { kind: string; id: string }, version: number): void {
+    this.stopGroupHeartbeat();
+    const beat = () => {
+      if (version !== this.generation || !this.state$.value?.group) { this.stopGroupHeartbeat(); return; }
+      this.http.post<{ members?: { username: string; identity: string }[] }>(this.groupUrl(group) + '/heartbeat', {}).subscribe({
+        next: status => {
+          if (version !== this.generation || !Array.isArray(status?.members)) return;
+          this.members$.next({ participants: status.members.filter(m => !!m && typeof m.username === 'string'
+            && typeof m.identity === 'string').slice(0, 8), pending: [] });
+          this.mediaChanged$.next(this.mediaChanged$.value + 1);
+        },
+        error: () => { /* media keeps working; the next beat retries */ }
+      });
+    };
+    beat();
+    this.groupHeartbeat = setInterval(beat, 25_000);
+  }
+  private stopGroupHeartbeat(): void { if (this.groupHeartbeat) clearInterval(this.groupHeartbeat); this.groupHeartbeat = undefined; }
+  private leaveGroup(group: { kind: string; id: string }): void {
+    this.stopGroupHeartbeat();
+    this.http.post<void>(this.groupUrl(group) + '/leave', {}).subscribe({ error: () => {} });
+  }
+
   async start(peer: string, media: CallMedia): Promise<void> {
     this.joinWithCamera=true;
     if (this.state$.value || !this.available$.value || !peer) return;
@@ -391,6 +456,7 @@ export class DirectCallClientService implements OnDestroy {
   refreshMembers(): void {
     const call = this.state$.value;
     if (!call || call.phase !== 'active' || !this.room) return;
+    if (call.group) return; // group members come with the heartbeat
     const version = this.generation;
     const identity = this.subjectFor(localStorage.getItem('t'));
     this.http.get<CallMembership>(this.base + '/' + encodeURIComponent(call.id)
@@ -421,6 +487,7 @@ export class DirectCallClientService implements OnDestroy {
   end(): void {
     const call=this.state$.value;
     this.dropCall();
+    if (call?.group) { this.leaveGroup(call.group); return; }
     if (call?.id) {
       this.http.post<void>(this.base + '/' + encodeURIComponent(call.id) + '/end', {})
         .subscribe({error:()=>{}});
@@ -925,6 +992,7 @@ export class DirectCallClientService implements OnDestroy {
    */
   private failConnection(session: CallSession, version: number, message: string): void {
     if (version !== this.generation) return;
+    const failedGroup = this.state$.value?.group;
     ++this.generation;
     this.transportReconnecting=false;
     this.clearRingTimer();
@@ -937,6 +1005,7 @@ export class DirectCallClientService implements OnDestroy {
     this.mediaChanged$.next(this.mediaChanged$.value+1);
     // Release the server-side call. Even if signalling fails, keep error
     // explanation visible until the user explicitly closes the dialog.
+    if (failedGroup) { this.state$.next({...this.state$.value!, group: failedGroup}); this.leaveGroup(failedGroup); return; }
     this.http.post<void>(this.base + '/' + encodeURIComponent(session.callId) + '/end', {})
       .subscribe({error:()=>{}});
   }
@@ -1015,7 +1084,7 @@ export class DirectCallClientService implements OnDestroy {
       // reconnect. Don't terminate the server call before it rejoins.
       this.clearPeerExitTimer();
       // Other group members may still be connected after one member leaves.
-      if (room.remoteParticipants.size > 0) {
+      if (room.remoteParticipants.size > 0 || this.state$.value?.group) {
         this.mediaChanged$.next(this.mediaChanged$.value + 1);
         this.refreshMembers();
         return;
@@ -1194,6 +1263,7 @@ export class DirectCallClientService implements OnDestroy {
 
   private dropCall(): void {
     this.dismissBackgroundCallNotification();
+    this.stopGroupHeartbeat();
     ++this.generation;
     this.transportReconnecting=false;
     this.clearRingTimer();

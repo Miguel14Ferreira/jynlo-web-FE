@@ -452,7 +452,7 @@ selector: 'app-direct-call-overlay',
                     {{ 'calls.sound' | t }}
                   </button>
                 }
-                @if (call.phase === 'active') {
+                @if (call.phase === 'active' && !call.group) {
                   <button type="button" class="connect-invite-button" [attr.aria-expanded]="inviteOpen"
                     (click)="toggleInvites()">
                     <svg class="call-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> <span class="call-btn-label">{{ 'calls.inviteMembers' | t }}</span>

@@ -9285,4 +9285,11 @@ export const EN: Record<string, string> = {
   "Voltar": "Back",
   "Não foi possível cancelar o jogo. Tenta outra vez.": "Couldn't cancel the game. Try again.",
   "Ninguém na Jynlo com esse nome.": "No one on Jynlo with that name.",
+  "Chamada de grupo": "Group call",
+  "Videochamada de grupo": "Group video call",
+  "Chamada a decorrer": "Call in progress",
+  "1 pessoa": "1 person",
+  "{{n}} pessoas": "{{n}} people",
+  "📹 Comecei uma videochamada. Entra pelo botão no topo da conversa.": "📹 I started a video call. Join with the button at the top of the chat.",
+  "📞 Comecei uma chamada. Entra pelo botão no topo da conversa.": "📞 I started a call. Join with the button at the top of the chat.",
 };
