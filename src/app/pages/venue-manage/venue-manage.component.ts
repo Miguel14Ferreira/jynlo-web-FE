@@ -157,6 +157,7 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
           <p class="vm__muted">{{ 'O jogador paga na app por MB WAY ou cartão e a reserva fica paga sozinha. O dinheiro vai direto para a conta Stripe do recinto. A Stripe desconta a comissão dela (cerca de 1,5% + 0,25 € por pagamento); a Jynlo não cobra nada.' | t }}</p>
           @if (online?.chargesEnabled) {
             <p class="vm__ok">✅ {{ 'A conta Stripe do recinto está ativa.' | t }}</p>
+            @if (demo) { <p class="vm__muted">{{ 'Na demonstração a ligação à Stripe é simulada. Nos recintos reais os pagamentos automáticos ainda não estão ligados.' | t }}</p> }
           } @else if (adminSetup) {
             <p class="vm__muted">{{ 'Só quem gere o recinto pode ligar a conta Stripe da empresa.' | t }}</p>
           } @else {
@@ -366,7 +367,13 @@ export class VenueManageComponent implements OnInit {
     this.onboarding = true;
     this.paymentError = '';
     this.api.onlineOnboarding(this.venueId).pipe(finalize(() => { this.onboarding = false; this.cdr.markForCheck(); })).subscribe({
-      next: link => { if (link?.url?.startsWith('https://')) window.location.href = link.url; },
+      next: link => {
+        if (this.demo) {
+          this.api.onlineStatus(this.venueId).subscribe(status => { this.online = status; this.cdr.markForCheck(); });
+          return;
+        }
+        if (link?.url?.startsWith('https://')) window.location.href = link.url;
+      },
       error: e => { this.paymentError = bookingError(e, 'Não foi possível abrir a Stripe. Tenta outra vez.'); }
     });
   }

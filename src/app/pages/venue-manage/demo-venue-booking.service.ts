@@ -50,8 +50,15 @@ export class DemoVenueBookingService extends VenueBookingService {
   }
   override venueRequests(): Observable<VenueBooking[]> { return this.reply(this.requestsState); }
   override blocked(): Observable<VenueBlock[]> { return this.reply(this.blockedState); }
-  override onlineStatus(): Observable<VenueOnlineStatus> { return this.reply({ available: false, connected: false, chargesEnabled: false }); }
-  override onlineOnboarding(): Observable<{ url: string }> { return throwError(() => ({ status: 409 })); }
+  /** Automatic payments are shown here even while Stripe is off for real venues; linking the account is simulated. */
+  private stripeLinked = false;
+  override onlineStatus(): Observable<VenueOnlineStatus> {
+    return this.reply({ available: true, connected: this.stripeLinked, chargesEnabled: this.stripeLinked });
+  }
+  override onlineOnboarding(): Observable<{ url: string }> {
+    this.stripeLinked = true;
+    return of({ url: '' }).pipe(delay(900));
+  }
 
   override saveCourts(_venueId: number, courts: CourtInput[]): Observable<BookingOffer> {
     this.offerState = { ...this.offerState, courts: courts.map(c => ({
