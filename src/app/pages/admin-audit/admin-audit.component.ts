@@ -27,6 +27,11 @@ export interface AdminGrowthWeek {
   users: number;
   sessions: number;
   communities: number;
+  /** Weekly use (sent with the trends): games that took place, people in them, link confirmations, booking requests. */
+  gamesPlayed?: number;
+  playersInGames?: number;
+  linkConfirmations?: number;
+  bookingRequests?: number;
 }
 
 export interface AdminGrowthTrends {
@@ -96,7 +101,7 @@ export interface AdminVenueGpsReviewPage {
   page:number; hasMore:boolean;
 }
 interface GrowthChart {
-  key: 'users' | 'sessions' | 'communities';
+  key: 'users' | 'sessions' | 'communities' | 'gamesPlayed' | 'playersInGames' | 'linkConfirmations' | 'bookingRequests';
   title: string;
   total: number;
   max: number;
@@ -348,17 +353,23 @@ export class AdminAuditComponent implements OnInit, OnDestroy {
     const series: { key: GrowthChart['key']; title: string }[] = [
       { key: 'users', title: 'Novos utilizadores' },
       { key: 'sessions', title: 'Sessões criadas' },
-      { key: 'communities', title: 'Comunidades criadas' }
+      { key: 'communities', title: 'Comunidades criadas' },
+      ...(this.growth.weeks.some(w => w.gamesPlayed !== undefined) ? [
+        { key: 'gamesPlayed' as const, title: 'Jogos realizados' },
+        { key: 'playersInGames' as const, title: 'Jogadores nos jogos (com e sem conta)' },
+        { key: 'linkConfirmations' as const, title: 'Confirmações pelo link do jogo' },
+        { key: 'bookingRequests' as const, title: 'Pedidos de reserva de campos' }
+      ] : [])
     ];
     return series.map(({ key, title }) => {
-      const values = this.growth!.weeks.map(week => week[key]);
+      const values = this.growth!.weeks.map(week => week[key] ?? 0);
       const max = Math.max(1, ...values);
       return {
         key, title, max,
         total: values.reduce((sum, value) => sum + value, 0),
         bars: this.growth!.weeks.map(week => ({
-          weekStart: week.weekStart, value: week[key],
-          height: Math.round(100 * week[key] / max)
+          weekStart: week.weekStart, value: week[key] ?? 0,
+          height: Math.round(100 * (week[key] ?? 0) / max)
         }))
       };
     });
