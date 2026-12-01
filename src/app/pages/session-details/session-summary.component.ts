@@ -210,6 +210,11 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     });
   }
 
+  onPayments(p: SessionPayments): void {
+    this.pay = p;
+    this.paid = { confirmed: p.confirmedCount, total: p.playerCount };
+    if (this.session) this.session = { ...this.session, paymentMethod: p.method ?? null } as SessionDetail;
+  }
   phone(value: string): string { return phoneLabel(value); }
   copyPhone(value: string): void {
     void navigator.clipboard?.writeText(value.replace(/\s/g, '')).then(() => { this.payCopied = true; this.cdr.markForCheck();

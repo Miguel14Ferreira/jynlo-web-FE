@@ -94,7 +94,7 @@
               <app-session-team-builder [sessionId]="session.id" [balanceSupported]="!!session.teamBalanceSupported"
                 (confirmed)="teamsConfirmed()"></app-session-team-builder>
             } @else {
-              <app-session-payments-panel [sessionId]="session.id" [priceAmount]="session.priceAmount" [startOpen]="true"></app-session-payments-panel>
+              <app-session-payments-panel [sessionId]="session.id" [priceAmount]="session.priceAmount" [startOpen]="true" (changed)="onPayments($event)"></app-session-payments-panel>
             }
           </section>
         }
@@ -263,7 +263,7 @@
             <a class="jynlo-action jynlo-action--neutral game-summary__cta" [routerLink]="['gerir']">{{ 'Mais opções (cancelar, avaliar, reportar)' | t }}</a>
           </div>
           @if (session.priceAmount > 0) {
-            <app-session-payments-panel [sessionId]="session.id" [priceAmount]="session.priceAmount"></app-session-payments-panel>
+            <app-session-payments-panel [sessionId]="session.id" [priceAmount]="session.priceAmount" (changed)="onPayments($event)"></app-session-payments-panel>
           }
         } @else if (session.waitlisted) {
           <div class="game-summary__card">

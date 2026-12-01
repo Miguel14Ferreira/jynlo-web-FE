@@ -1,6 +1,6 @@
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subscription, timeout } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
@@ -192,6 +192,8 @@ export class SessionPaymentsPanelComponent implements OnChanges, OnDestroy {
   }
   @Input({ required: true }) sessionId!: number;
   @Input() priceAmount: number | null = null;
+  /** The latest payment details, so the page around it (price, MB WAY number) updates without a refresh. */
+  @Output() changed = new EventEmitter<SessionPayments>();
   /** Opened from a "Pagamentos" button: show the list straight away. */
   @Input() set startOpen(value: boolean) { if (value) this.expanded = true; }
 
@@ -330,6 +332,7 @@ export class SessionPaymentsPanelComponent implements OnChanges, OnDestroy {
 
   private apply(data: SessionPayments): void {
     this.data = data;
+    this.changed.emit(data);
     this.loading = false;
     if (data.organiser) {
       this.phoneDraft = data.mbwayPhone ? this.phoneLabel(data.mbwayPhone) : this.phoneDraft;
