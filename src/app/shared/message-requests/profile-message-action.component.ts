@@ -6,7 +6,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate as t } from '../../i18n/i18n.service';
 import { MessageAvailability, MessageRequestsService } from '../../services/message-requests.service';
 
-const REASONS: Record<string, string> = {
+export const MESSAGE_BLOCK_REASONS: Record<string, string> = {
   BLOCKED: 'Não é possível enviar mensagens a esta pessoa.',
   DECLINED: 'Esta pessoa não aceitou o teu pedido de mensagem.',
   ONLY_FOLLOWING: 'Esta pessoa só recebe mensagens de quem segue.',
@@ -47,7 +47,7 @@ export class ProfileMessageActionComponent {
   }
   private handle(a: MessageAvailability): void {
     if (a.mode === 'DIRECT') { void this.router.navigate(['/menu/messages'], { queryParams: { kind: 'direct', id: this.username } }); return; }
-    if (a.mode === 'NOT_ALLOWED') { this.note = t(REASONS[a.reason || ''] || 'Não é possível enviar mensagens a esta pessoa.'); return; }
+    if (a.mode === 'NOT_ALLOWED') { this.note = t(MESSAGE_BLOCK_REASONS[a.reason || ''] || 'Não é possível enviar mensagens a esta pessoa.'); return; }
     // Request, pending or received: open the conversation inside Messages (Instagram style).
     const wide = typeof window !== 'undefined' && window.innerWidth >= 1024;
     if (wide) this.compose.open(this.username);

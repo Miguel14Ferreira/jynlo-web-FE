@@ -9275,4 +9275,5 @@ export const EN: Record<string, string> = {
   "Sex": "Fri",
   "Sáb": "Sat",
   "Dom": "Sun",
+  "Mais contas": "More accounts",
 };

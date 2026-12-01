@@ -84,6 +84,8 @@
             (conversationSelected)="selectConversation($event)"
           ></app-inbox-conversation-list>
         }
+        <app-inbox-people-results [term]="search" [exclude]="directPeers" [me]="me"
+          (openDirect)="openPersonChat($event)" (compose)="composeToPerson($event)"></app-inbox-people-results>
         <div class="inbox-side-footer">
           <a routerLink="/menu/friendList"><span aria-hidden="true">♙</span> {{ 'inbox.manageFriends' | t }}</a>
           <a routerLink="/menu/communities"><span aria-hidden="true">♧</span> {{ 'inbox.myCommunities' | t }}</a>

@@ -53,6 +53,7 @@ import { InboxEmojiGifPickerComponent } from './inbox-emoji-gif-picker.component
 import { InboxShareMenuComponent } from './inbox-share-menu.component';
 import { InboxSharePickerComponent } from './inbox-share-picker.component';
 import { InboxHistorySearchComponent } from './inbox-history-search.component';
+import { InboxPeopleResultsComponent } from './inbox-people-results.component';
 import { InboxConversationListComponent, InboxListFormatters } from './inbox-conversation-list.component';
 import { findCuratedGifs } from './curated-gifs';
 import { InboxStoryCardComponent } from './inbox-story-card.component';
@@ -70,7 +71,7 @@ const VOICE_NOTE_AUDIO_BITRATE = 48_000;
 @Component({
   selector: 'app-messages-center',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, ChatReactionsComponent, GiphyEmbedComponent, InboxConversationListComponent, InboxEmojiGifPickerComponent, ChatStickerComponent, InboxShareMenuComponent, InboxSharePickerComponent, InboxHistorySearchComponent, ChatImageInViewDirective, InboxStoryCardComponent, InboxCallUpCardComponent, InboxPollCardComponent, AutoGrowDirective, MessageRequestsPanelComponent, RequestComposePaneComponent, TypingBubbleComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, ChatReactionsComponent, GiphyEmbedComponent, InboxConversationListComponent, InboxEmojiGifPickerComponent, ChatStickerComponent, InboxShareMenuComponent, InboxSharePickerComponent, InboxHistorySearchComponent, ChatImageInViewDirective, InboxStoryCardComponent, InboxCallUpCardComponent, InboxPollCardComponent, AutoGrowDirective, MessageRequestsPanelComponent, RequestComposePaneComponent, TypingBubbleComponent, InboxPeopleResultsComponent],
   templateUrl: './messages-center.component.html',
   styleUrls: ['./messages-center.component.css', './messages-center-premium.component.css', './messages-center-v3-finish.css', './messages-center-embedded.css'],
   changeDetection: ChangeDetectionStrategy.Eager
@@ -546,6 +547,18 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   private readonly profileRouter=inject(Router);
+  /** Usernames that already have a direct conversation (not repeated under "Mais contas"). */
+  get directPeers(): string[] { return this.conversations.filter(c => c.kind === 'direct').map(c => String(c.id)); }
+  get me(): string { return this.currentUsername; }
+  /** "Mais contas": a friend opens the chat; anyone else gets the message-request composer. */
+  openPersonChat(username: string): void {
+    this.search = '';
+    void this.profileRouter.navigate(['/menu/messages'], { queryParams: { kind: 'direct', id: username } });
+  }
+  composeToPerson(username: string): void {
+    this.search = '';
+    this.composeService.open(username);
+  }
   openContact(username: string | null | undefined): void {
     if(!username?.trim())return;
     const safeUsername=username.trim().replace(/^@/,'');
