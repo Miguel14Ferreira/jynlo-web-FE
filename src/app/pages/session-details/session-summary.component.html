@@ -56,7 +56,7 @@
             @if (session.priceAmount > 0 && (pay?.method || session.paymentMethod); as method) {
               <small>{{ (method === 'MBWAY' ? 'MB WAY' : method === 'ONLINE' ? 'Pagamento na app' : 'Em mão, no dia') | t }}</small>
             }
-            @if (session.priceAmount > 0 && pay?.method === 'MBWAY' && pay?.mbwayPhone; as number) {
+            @if (!cancelled && session.priceAmount > 0 && pay?.method === 'MBWAY' && pay?.mbwayPhone; as number) {
               <div class="game-summary__mbway">
                 <span>{{ 'Enviar para' | t }} <strong>{{ phone(number) }}</strong></span>
                 <button type="button" class="game-summary__textlink" (click)="copyPhone(number)">{{ (payCopied ? 'Copiado ✓' : 'Copiar') | t }}</button>
@@ -160,7 +160,18 @@
       <aside class="game-summary__side">
         <span class="game-summary__status" [class.closed]="!open">{{ statusKey | t }}</span>
 
-        @if (isOrganizer()) {
+        @if (isOrganizer() && cancelled) {
+          <div class="game-summary__card">
+            <h2>{{ 'Cancelaste este jogo' | t }}</h2>
+            <p>{{ 'Os jogadores inscritos foram avisados.' | t }}</p>
+            @if (paid && paid.confirmed > 0) {
+              <p>{{ 'Já tinhas pagamentos registados: devolve o dinheiro a quem pagou.' | t }}</p>
+              <button type="button" class="jynlo-action jynlo-action--neutral game-summary__cta"
+                [attr.aria-expanded]="panel === 'payments'" (click)="toggle('payments')">
+                {{ (panel === 'payments' ? 'Fechar pagamentos' : 'Ver pagamentos') | t }}</button>
+            }
+          </div>
+        } @else if (isOrganizer()) {
           <div class="game-summary__card">
             <h2>{{ 'És o organizador' | t }}</h2>
             <p>{{ 'Equipas, pagamentos, convites, resultado e alterações estão em Gerir jogo.' | t }}</p>

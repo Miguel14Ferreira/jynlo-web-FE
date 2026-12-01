@@ -360,6 +360,7 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     return this.session ? Math.max(this.session.participantCount, this.roster.length) : 0;
   }
 
+  get cancelled(): boolean { return this.session?.status === 'CANCELLED'; }
   get statusKey(): string {
     const s = this.session;
     if (!s) return '';

@@ -9299,4 +9299,8 @@ export const EN: Record<string, string> = {
   "Toca no título de uma coluna para ordenar por ela.": "Tap a column title to sort by it.",
   'racePoints.presetF1': 'F1 · top 10 score',
   'racePoints.presetAll': 'Everyone scores · top 20',
+  "Cancelaste este jogo": "You cancelled this game",
+  "Os jogadores inscritos foram avisados.": "The players who joined were notified.",
+  "Já tinhas pagamentos registados: devolve o dinheiro a quem pagou.": "Some payments were already recorded: refund whoever paid.",
+  "Ver pagamentos": "See payments",
 };
