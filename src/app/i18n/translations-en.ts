@@ -9332,4 +9332,5 @@ export const EN: Record<string, string> = {
   "Liga a verificação em dois passos": "Turn on two-step verification",
   "As contas de administrador vão precisar dela para entrar nesta área. Sem ela, quem descobrir a tua palavra-passe entra na administração.": "Admin accounts will need it to enter this area. Without it, anyone who finds out your password gets into the admin area.",
   "Ligar agora": "Turn it on",
+  'O jogo já terminou: aponta o resultado e regista os pagamentos.': 'The game is over: record the result and the payments.',
 };

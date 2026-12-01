@@ -174,7 +174,7 @@
         } @else if (isOrganizer()) {
           <div class="game-summary__card">
             <h2>{{ 'És o organizador' | t }}</h2>
-            <p>{{ 'Equipas, pagamentos, convites, resultado e alterações estão em Gerir jogo.' | t }}</p>
+            <p>{{ (started ? 'O jogo já terminou: aponta o resultado e regista os pagamentos.' : 'Equipas, pagamentos, convites, resultado e alterações estão em Gerir jogo.') | t }}</p>
             @if (canRecordResult) {
               <button type="button" class="jynlo-action jynlo-action--primary game-summary__cta"
                 [attr.aria-expanded]="panel === 'result'" (click)="toggle('result')">
@@ -197,7 +197,9 @@
                 @else { {{ 'Registar pagamentos (opcional)' | t }} }
               </button>
             }
-            <a class="jynlo-action jynlo-action--neutral game-summary__cta game-summary__manage" [routerLink]="['gerir']">{{ 'Gerir jogo' | t }}</a>
+            @if (!started) {
+              <a class="jynlo-action jynlo-action--neutral game-summary__cta game-summary__manage" [routerLink]="['gerir']">{{ 'Gerir jogo' | t }}</a>
+            }
             @if (open) {
               @if (!cancelAsk) {
                 <button type="button" class="jynlo-action jynlo-action--danger game-summary__cta" (click)="cancelAsk = true; cancelError = ''">{{ 'Cancelar jogo' | t }}</button>
