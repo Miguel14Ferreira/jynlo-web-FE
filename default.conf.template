@@ -53,6 +53,7 @@ server {
         if ($link_preview_bot) {
             rewrite ^/sessions/([0-9]+)/?$ /api/share/sessions/$1 last;
         }
+        expires -1;
         try_files /index.html =404;
     }
 
@@ -61,6 +62,7 @@ server {
         if ($link_preview_bot) {
             rewrite ^/menu/communities/([0-9]+)/?$ /api/share/communities/$1 last;
         }
+        expires -1;
         try_files /index.html =404;
     }
 
@@ -68,6 +70,7 @@ server {
         if ($link_preview_bot) {
             rewrite ^/menu/(?:profiles|perfis)/([A-Za-z0-9._-]+)/?$ /api/share/profiles/$1 last;
         }
+        expires -1;
         try_files /index.html =404;
     }
 
@@ -95,6 +98,13 @@ server {
     }
 
     location / {
-        try_files $uri $uri/ /index.html;
+        try_files $uri $uri/ @spa;
+    }
+
+    # App routes (e.g. /menu/messages) serve index.html: never cache it, or browsers keep an old
+    # version of the site after a release. Hashed .js/.css files stay cacheable.
+    location @spa {
+        expires -1;
+        try_files /index.html =404;
     }
 }
