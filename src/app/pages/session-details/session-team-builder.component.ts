@@ -75,6 +75,7 @@ import { appTranslate as t } from '../../i18n/i18n.service';
   styles: [`
     .team-builder { display: grid; gap: 10px; }
     .team-builder__modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+    .team-builder__modes .jynlo-action { padding-inline: 8px; white-space: nowrap; font-size: .82rem; height: auto; min-height: 38px; }
     .team-builder__hint { margin: 0; color: #b6d6dd; font-size: .85rem; }
     .team-builder__error { margin: 0; color: #ffb4b4; font-size: .85rem; }
     .team-builder__teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
