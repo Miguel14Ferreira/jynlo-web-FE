@@ -8,6 +8,7 @@ import {
   BookingHours, BookingOffer, VenueBooking, VenueBookingService, formatPrice, lisbonDateTime, lisbonTime, VenuePayMethod, VenueOnlineStatus, VenueBlock } from '../../services/venue-booking.service';
 import { VenueService } from '../../services/venue.service';
 import { DEMO_VENUE_ID } from './demo-venue-booking.service';
+import { VenueCalendarComponent } from './venue-calendar.component';
 import { bookingError, currentLang } from '../../shared/venue-jynlo-booking/venue-jynlo-booking.component';
 
 interface CourtRow { id: number | null; name: string; sport: string; price: string; slotMinutes: number; active: boolean; }
@@ -21,7 +22,7 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
 @Component({
   selector: 'app-venue-manage',
   standalone: true,
-  imports: [FormsModule, RouterLink, TranslatePipe],
+  imports: [FormsModule, RouterLink, TranslatePipe, VenueCalendarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="vm">
@@ -49,9 +50,22 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
       @if (loaded) {
       @if (!adminSetup) {
       <section class="vm__card" aria-labelledby="vm-requests">
-        <h2 id="vm-requests">{{ 'Pedidos de reserva' | t }}</h2>
+        <div class="vm__requests-head">
+          <h2 id="vm-requests">{{ 'Pedidos de reserva' | t }}</h2>
+          <div class="vm__toggle" role="group" [attr.aria-label]="'Ver pedidos como' | t">
+            <button type="button" class="jynlo-action" [class.jynlo-action--primary]="view === 'list'" [attr.aria-pressed]="view === 'list'"
+              (click)="view = 'list'; selectedId = 0">{{ 'Lista' | t }}</button>
+            <button type="button" class="jynlo-action" [class.jynlo-action--primary]="view === 'calendar'" [attr.aria-pressed]="view === 'calendar'"
+              (click)="view = 'calendar'">📅 {{ 'Calendário' | t }}</button>
+          </div>
+        </div>
+        @if (view === 'calendar') {
+          <app-venue-calendar [bookings]="requests" [courts]="offer?.courts ?? []" [hours]="offer?.hours ?? []"
+            [selectedId]="selectedId" (select)="selectedId = $event"></app-venue-calendar>
+          @if (!selectedId) { <p class="vm__muted">{{ 'Toca numa reserva para ver os detalhes e responder.' | t }}</p> }
+        }
         @if (!requests.length) { <p class="vm__muted">{{ 'Ainda não há pedidos.' | t }}</p> }
-        @for (r of requests; track r.id) {
+        @for (r of shownRequests; track r.id) {
           <article class="vm__request" [attr.data-status]="r.status">
             <div class="vm__request-main">
               <strong>{{ when(r.startAt) }}–{{ time(r.endAt) }} · {{ r.courtName }}</strong>
@@ -215,6 +229,8 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
     </main>
   `,
   styles: [`
+    .vm__requests-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem; }
+    .vm__toggle { display:flex; gap:.4rem; }
     .vm__demo { margin:0; padding:.7rem .9rem; border-radius:14px; border:1px dashed rgba(252,211,77,.5); background:rgba(252,211,77,.08); color:#fde68a; font-weight:700; }
     :host { display:block; min-height:100vh; background:radial-gradient(circle at top right, rgba(99,102,241,.13), transparent 34rem), linear-gradient(145deg, #07111f, #102f46); }
     .vm { max-width:900px; margin:0 auto; padding:6.4rem 1rem 4rem; display:grid; gap:1rem; color:#eafff9; }
@@ -300,6 +316,12 @@ export class VenueManageComponent implements OnInit {
 
   /** Demonstration panel (example venue held in memory). */
   demo = false;
+  /** Booking requests as a list or on a calendar; on the calendar only the tapped booking is detailed below. */
+  view: 'list' | 'calendar' = 'list';
+  selectedId = 0;
+  get shownRequests(): VenueBooking[] {
+    return this.view === 'list' ? this.requests : this.requests.filter(r => r.id === this.selectedId);
+  }
 
   ngOnInit(): void {
     this.demo = !!this.route.snapshot.data['venueDemo'];
