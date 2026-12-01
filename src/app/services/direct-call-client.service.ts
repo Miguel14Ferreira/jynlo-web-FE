@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { callBackgroundImage, isCallBackground } from '../shared/call-backgrounds';
+import { CUSTOM_BACKGROUND_ID, callBackgroundImage, customBackgroundUrl, isCallBackground } from '../shared/call-backgrounds';
 import { Injectable, OnDestroy } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { JwtHelperService } from '@auth0/angular-jwt';
@@ -682,6 +682,9 @@ export class DirectCallClientService implements OnDestroy {
     const processor=this.backgroundProcessor;
     if (!processor) return;
     if (mode==='blur') await processor.switchTo({mode:'background-blur',blurRadius:10});
+    else if (mode===CUSTOM_BACKGROUND_ID && customBackgroundUrl()) await processor.switchTo({
+      mode:'virtual-background', imagePath:customBackgroundUrl()!
+    });
     else if (callBackgroundImage(mode)) await processor.switchTo({
       mode:'virtual-background',
       imagePath:new URL(callBackgroundImage(mode)!.file,document.baseURI).href

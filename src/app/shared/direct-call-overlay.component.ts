@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, QueryList, ViewChildren, inject, ChangeDetectorRef } from '@angular/core';
-import { CALL_BACKGROUND_IMAGES } from './call-backgrounds';
+import { CALL_BACKGROUND_IMAGES, CUSTOM_BACKGROUND_ID, customBackgroundUrl, photoToBackground, removeCustomBackground, saveCustomBackground } from './call-backgrounds';
 import { Router } from '@angular/router';
 import { CommunityService } from '../services/community.service';
 import { FriendSummary } from '../pages/model/friend-summary';
@@ -670,6 +670,18 @@ selector: 'app-direct-call-overlay',
             <button type="button" class="call-bg-tile call-bg-blur" [disabled]="!calls.backgroundSupported || (calls.backgroundBusy$ | async) || (calls.busyMedia$ | async)"
               [class.is-active]="(calls.backgroundMode$ | async) === 'blur'" [attr.aria-pressed]="(calls.backgroundMode$ | async) === 'blur'"
               (click)="chooseBackground('blur')"><span class="call-bg-icon" aria-hidden="true">◌</span><span class="call-bg-label">{{ 'Desfocar' | t }}</span></button>
+            @if (customBackground) {
+              <button type="button" class="call-bg-tile" [disabled]="!calls.backgroundSupported || (calls.backgroundBusy$ | async) || (calls.busyMedia$ | async)"
+                [class.is-active]="(calls.backgroundMode$ | async) === 'custom'" [attr.aria-pressed]="(calls.backgroundMode$ | async) === 'custom'"
+                [attr.aria-label]="'A tua foto' | t" (click)="chooseBackground('custom')">
+                <img [src]="customBackground" alt=""><span class="call-bg-label">{{ 'A tua foto' | t }}</span>
+              </button>
+            }
+            <input #bgPhoto type="file" accept="image/*" hidden (change)="onBackgroundPhoto($event)">
+            <button type="button" class="call-bg-tile call-bg-none" [disabled]="!calls.backgroundSupported || (calls.backgroundBusy$ | async) || (calls.busyMedia$ | async)"
+              [attr.aria-label]="(customBackground ? 'Trocar a tua foto de fundo' : 'Usar uma foto tua como fundo') | t" (click)="bgPhoto.click()">
+              <span class="call-bg-icon" aria-hidden="true">＋</span><span class="call-bg-label">{{ (customBackground ? 'Trocar foto' : 'A tua foto') | t }}</span>
+            </button>
             @for (bg of backgroundImages; track bg.id) {
               <button type="button" class="call-bg-tile" [disabled]="!calls.backgroundSupported || (calls.backgroundBusy$ | async) || (calls.busyMedia$ | async)"
                 [class.is-active]="(calls.backgroundMode$ | async) === bg.id" [attr.aria-pressed]="(calls.backgroundMode$ | async) === bg.id"
@@ -678,6 +690,10 @@ selector: 'app-direct-call-overlay',
               </button>
             }
           </div>
+          @if (customBackgroundError) { <small role="alert">{{ customBackgroundError }}</small> }
+          @if (customBackground) {
+            <button type="button" class="call-bg-remove" (click)="removeBackgroundPhoto()">{{ 'Apagar a tua foto de fundo' | t }}</button>
+          }
           @if (!calls.backgroundSupported) {
             <small>{{ 'Este navegador não suporta fundos virtuais. A câmara normal continua disponível.' | t }}</small>
           }
@@ -949,6 +965,7 @@ selector: 'app-direct-call-overlay',
     .call-bg-tray .call-bg-head{display:none}
     .call-bg-tray .call-bg-grid{display:flex;overflow-x:auto;gap:8px;padding-bottom:4px;scroll-snap-type:x mandatory}
     .call-bg-tray .call-bg-tile{flex:0 0 112px;scroll-snap-align:start}
+    .call-bg-remove{margin-top:6px;padding:0;border:0;background:none;color:#a7f3e4;font:inherit;font-size:.75rem;text-decoration:underline;cursor:pointer}
     .call-bg-tray-close{border:0;background:#ffffff14;color:#e6fff8;width:28px;height:28px;border-radius:50%;cursor:pointer}
     @keyframes call-bg-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
     @media (max-width:640px){.call-device-panel{grid-template-columns:1fr}.call-device-panel select{grid-row:auto}}
@@ -1109,7 +1126,7 @@ selector: 'app-direct-call-overlay',
     /* Self-contained people drawer: never overflow outside the call or cover
        the page unpredictably when chat or screen sharing is active. */
     .call-panel{position:relative}
-    .connect-invite-panel{position:absolute;z-index:20;right:14px;top:70px;bottom:75px;
+    .connect-invite-panel{position:absolute;z-index:40;right:14px;top:70px;bottom:75px;
       width:min(430px,calc(100% - 28px));box-sizing:border-box;display:flex;flex-direction:column;
       gap:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px;
       background:linear-gradient(155deg,#0d3440,#082430);border:1px solid #4b9990;
@@ -1566,6 +1583,33 @@ export class DirectCallOverlayComponent implements OnDestroy {
 
   chooseBackground(mode: string): void {
     void this.calls.setBackground(mode);
+  }
+
+  /** The user's own photo as a background: shrunk and kept only in this browser. */
+  customBackground: string | null = customBackgroundUrl();
+  customBackgroundError = '';
+  async onBackgroundPhoto(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    this.customBackgroundError = '';
+    try {
+      const dataUrl = await photoToBackground(file);
+      if (!saveCustomBackground(dataUrl)) {
+        this.customBackgroundError = appTranslate('Não foi possível guardar a foto neste navegador.');
+        return;
+      }
+      this.customBackground = dataUrl;
+      this.chooseBackground(CUSTOM_BACKGROUND_ID);
+    } catch {
+      this.customBackgroundError = appTranslate('Não foi possível usar esta imagem. Escolhe uma foto (JPG ou PNG).');
+    }
+  }
+  removeBackgroundPhoto(): void {
+    if ((this.calls.backgroundMode$.value as string) === CUSTOM_BACKGROUND_ID) this.chooseBackground('none');
+    removeCustomBackground();
+    this.customBackground = null;
   }
 
   constructor(public readonly calls: DirectCallClientService, private readonly community: CommunityService) {

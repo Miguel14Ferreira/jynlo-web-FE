@@ -19,6 +19,45 @@ export const CALL_BACKGROUND_IMAGES: readonly CallBackgroundImage[] = [
 export function callBackgroundImage(id: string): CallBackgroundImage | undefined {
   return CALL_BACKGROUND_IMAGES.find(item => item.id === id);
 }
+/** A background from the user's own photo, kept only in this browser (never uploaded). */
+export const CUSTOM_BACKGROUND_ID = 'custom';
+const CUSTOM_BACKGROUND_KEY = 'jynlo:call-bg-custom';
+export function customBackgroundUrl(): string | null {
+  try {
+    const value = typeof localStorage === 'undefined' ? null : localStorage.getItem(CUSTOM_BACKGROUND_KEY);
+    return value && value.startsWith('data:image/') ? value : null;
+  } catch { return null; }
+}
+export function saveCustomBackground(dataUrl: string): boolean {
+  try { localStorage.setItem(CUSTOM_BACKGROUND_KEY, dataUrl); return true; } catch { return false; }
+}
+export function removeCustomBackground(): void {
+  try { localStorage.removeItem(CUSTOM_BACKGROUND_KEY); } catch { /* private mode */ }
+}
+/** Shrinks a photo to 1280x720 (cover) as JPEG so it fits in the browser and processes fast. */
+export function photoToBackground(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) { reject(new Error('not an image')); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = 1280, h = 720;
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('no canvas');
+        const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+        const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      } catch (e) { reject(e); } finally { URL.revokeObjectURL(url); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable image')); };
+    img.src = url;
+  });
+}
 export function isCallBackground(value: unknown): boolean {
-  return value === 'none' || value === 'blur' || (typeof value === 'string' && !!callBackgroundImage(value));
+  return value === 'none' || value === 'blur' || (typeof value === 'string' && !!callBackgroundImage(value))
+    || (value === CUSTOM_BACKGROUND_ID && !!customBackgroundUrl());
 }

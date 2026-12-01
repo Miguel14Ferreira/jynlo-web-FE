@@ -9308,4 +9308,11 @@ export const EN: Record<string, string> = {
   "Enviar imagem ou ficheiro": "Send an image or file",
   "O ficheiro é demasiado grande (máximo 20 MB).": "The file is too big (20 MB max).",
   "Não foi possível enviar o ficheiro. Tenta novamente.": "Could not send the file. Please try again.",
+  "A tua foto": "Your photo",
+  "Trocar foto": "Change photo",
+  "Trocar a tua foto de fundo": "Change your background photo",
+  "Usar uma foto tua como fundo": "Use your own photo as background",
+  "Apagar a tua foto de fundo": "Delete your background photo",
+  "Não foi possível guardar a foto neste navegador.": "Could not save the photo in this browser.",
+  "Não foi possível usar esta imagem. Escolhe uma foto (JPG ou PNG).": "Could not use this image. Choose a photo (JPG or PNG).",
 };

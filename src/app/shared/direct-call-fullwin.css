@@ -78,7 +78,9 @@
   width:max-content;max-width:min(560px,calc(100vw - 32px));margin:0;padding:8px 12px;border-radius:10px;
   background:#0b2530;color:#ffd9a8;text-align:center;font-size:.8rem}
 .call-fullwin :is(.connect-invite-panel,.call-device-panel){position:fixed;bottom:104px;left:50%;transform:translateX(-50%);
-  width:min(520px,calc(100% - 24px));max-height:min(70dvh,620px);overflow:auto;z-index:6}
+  width:min(520px,calc(100% - 24px));max-height:min(70dvh,620px);overflow:auto;z-index:40}
+/* Camera tile controls must never show through these windows. */
+.call-fullwin:has(.connect-invite-panel, .call-device-panel) :is(.connect-camera-maximize,.connect-camera-focus-hit,.call-swap){visibility:hidden}
 
 /* The chat is fixed on the right; the video and the overlays make room for it. */
 .call-fullwin .call-panel.call-panel--chat-open{padding-right:360px !important}
