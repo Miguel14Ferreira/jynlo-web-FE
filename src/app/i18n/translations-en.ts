@@ -9280,7 +9280,6 @@ export const EN: Record<string, string> = {
   "Copiado ✓": "Copied ✓",
   "Marcaste como pago.": "You marked it as paid.",
   "Já paguei": "I've paid",
-  "Escolhe como recebes (ex.: MB WAY e o teu número) em Registar pagamentos.": "Choose how you get paid (e.g. MB WAY and your number) in Record payments.",
   "Cancelar este jogo?": "Cancel this game?",
   "Os jogadores inscritos são avisados. Não dá para desfazer.": "Players who joined are notified. This can't be undone.",
   "Voltar": "Back",

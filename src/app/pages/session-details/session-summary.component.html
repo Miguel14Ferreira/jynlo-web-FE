@@ -70,8 +70,6 @@
                   <button type="button" class="game-summary__textlink" [disabled]="payBusy" (click)="markPaid(true)">{{ 'Já paguei' | t }}</button>
                 }
               }
-            } @else if (session.priceAmount > 0 && isOrganizer() && pay && !pay.method) {
-              <small>{{ 'Escolhe como recebes (ex.: MB WAY e o teu número) em Registar pagamentos.' | t }}</small>
             }
           </div>
           <div class="game-summary__fact">
