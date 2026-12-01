@@ -1,3 +1,4 @@
+import { RACE_POINTS_PRESETS } from '../../shared/race-points-presets';
 import { JynloDateInputDirective } from '../../shared/date-input.directive';
 import { TournamentPaymentsPanelComponent } from '../../shared/tournament-payments-panel/tournament-payments-panel.component';
 import { appTranslate } from '../../i18n/i18n.service';
@@ -2663,6 +2664,7 @@ export class CommunityTournamentsComponent implements OnChanges {
   private speedRevision = 0;
   raceError = false;
   racePointsDraft = '';
+  readonly racePresets = RACE_POINTS_PRESETS;
   private raceRevision = 0;
 
   competitionView: 'championships' | 'tournaments' = 'championships';

@@ -112,6 +112,7 @@ import { ChatReadSyncService } from '../../services/chat-read-sync.service';
 import { CommunityProfile } from '../model/community-profile';
 import { SessionSummary } from '../model/session-summary';
 import { SPORTS_CATALOG } from '../../shared/sports-catalog';
+import { RACE_POINTS_PRESETS } from '../../shared/race-points-presets';
 import { ColumnSort, columnIndicator, nextColumnSort, sortRowsBy } from '../../shared/standings-sort';
 
 type CommunityTab = 'home' | 'feed' | 'chat' | 'sessions' | 'tournaments' | 'ranking' | 'stats' | 'members';
@@ -308,6 +309,7 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
   sportPointsSuccess = '';
   raceRuleSport: string | null = null;
   raceRulePoints = '25,18,15,12,10,8,6,4,2,1';
+  readonly racePresets = RACE_POINTS_PRESETS;
   raceRuleSaving = false;
   raceRuleError = '';
   raceRuleMessage = '';

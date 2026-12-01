@@ -32,6 +32,7 @@
         <label>{{ 'eventRanking.pointsByPlace' | t }}
           <input type="text" [(ngModel)]="pointsDraft" placeholder="25, 18, 15, 12, 10" [disabled]="busy">
         </label>
+        <div class="er-row">@for (preset of racePresets; track preset.value) {<button type="button" class="t-btn t-btn-secondary" [disabled]="busy" (click)="pointsDraft = preset.value">{{ preset.label | t }}</button>}</div>
         <div class="er-row">
           <button type="button" class="t-btn t-btn-primary" [disabled]="busy" (click)="savePoints()">{{ 'eventRanking.save' | t }}</button>
           <button type="button" class="t-btn t-btn-secondary" (click)="pointsOpen = false">{{ 'eventRanking.cancel' | t }}</button>

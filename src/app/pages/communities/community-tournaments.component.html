@@ -5353,6 +5353,7 @@
                     <label for="karting-race-points">{{ 'communities.karting.pointsLabel' | t }}</label>
                     <input id="karting-race-points" type="text" [(ngModel)]="racePointsDraft"
                       [disabled]="busy" placeholder="25,18,15,12,10,8,6,4,2,1">
+                    @for (preset of racePresets; track preset.value) {<button type="button" class="t-btn t-btn-secondary" [disabled]="busy" (click)="racePointsDraft = preset.value">{{ preset.label | t }}</button>}
                     <button type="button" class="t-btn t-btn-secondary" [disabled]="busy"
                       (click)="saveRacePoints()">{{ 'communities.karting.savePoints' | t }}</button>
                   </div>

@@ -3407,6 +3407,7 @@
                                       [disabled]="raceRuleSaving"
                                       [placeholder]="'communities.race.pointsExample' | t">
                                   </label>
+                                  <div class="racket-rule-actions">@for (preset of racePresets; track preset.value) {<button type="button" class="secondary-action jynlo-action jynlo-action--neutral jynlo-action--compact" [disabled]="raceRuleSaving" (click)="raceRulePoints = preset.value">{{ preset.label | t }}</button>}</div>
                                   <div class="racket-rule-actions">
                                     <button type="button" class="primary-action jynlo-action jynlo-action--primary jynlo-action--compact"
                                       [disabled]="raceRuleSaving" (click)="saveRaceRule(group)">

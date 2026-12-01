@@ -9297,4 +9297,6 @@ export const EN: Record<string, string> = {
   "{{names}} e mais {{n}}": "{{names}} and {{n}} more",
   "Ver membros": "See members",
   "Toca no título de uma coluna para ordenar por ela.": "Tap a column title to sort by it.",
+  'racePoints.presetF1': 'F1 · top 10 score',
+  'racePoints.presetAll': 'Everyone scores · top 20',
 };

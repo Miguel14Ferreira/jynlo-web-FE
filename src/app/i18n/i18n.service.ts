@@ -2585,6 +2585,8 @@ const PT: Dictionary = {
   'communities.identity.claimMembersOnly': 'Para associares um jogador histórico, tens de pertencer a esta comunidade.',
   'communities.identity.claimUnavailable': 'Não foi possível confirmar que este nome está livre para associação. Atualiza a classificação e tenta novamente.',
   'communities.identity.unlinked': 'Jogador histórico sem conta associada',
+  'racePoints.presetF1': 'F1 · pontuam os 10 primeiros',
+  'racePoints.presetAll': 'Todos pontuam · 20 primeiros',
   'communities.identity.showAll': 'Mostrar também membros sem jogos',
   'communities.matches.mode': 'Partidas de torneio',
   'communities.matches.hint': 'Importa confrontos antigos de torneios em Excel, CSV ou TSV. A confirmação guarda os resultados num arquivo independente, sem criar torneios, jogadores ou classificações.',

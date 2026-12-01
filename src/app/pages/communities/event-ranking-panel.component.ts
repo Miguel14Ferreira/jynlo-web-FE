@@ -1,3 +1,4 @@
+import { RACE_POINTS_PRESETS } from '../../shared/race-points-presets';
 import { JynloDateInputDirective } from '../../shared/date-input.directive';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
@@ -64,6 +65,7 @@ export class EventRankingPanelComponent implements OnChanges, OnDestroy {
   eventDate = '';
   rows: DraftRow[] = [];
   pointsDraft = '';
+  readonly racePresets = RACE_POINTS_PRESETS;
   pointsOpen = false;
   confirmComplete = false;
   expandedEventId: number | null = null;
