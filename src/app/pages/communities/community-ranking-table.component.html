@@ -3,19 +3,20 @@
     <table class="ranking-table">
       <thead>
         <tr>
-          <th>#</th>
-          <th>{{ 'communities.player' | t }}</th>
-          <th scope="col" [title]="'communities.tournaments.individualUi.playedTitle' | t">{{ 'communities.tournaments.finalUi.playedCol' | t }}</th>
-          <th scope="col" [title]="'communities.tournaments.individualUi.winTitle' | t">{{ 'communities.tournaments.finalUi.winsCol' | t }}</th>
-          <th scope="col" [title]="'communities.tournaments.individualUi.drawTitle' | t">{{ 'communities.tournaments.finalUi.drawsCol' | t }}</th>
-          <th scope="col" [title]="'communities.tournaments.individualUi.lossTitle' | t">{{ 'communities.tournaments.finalUi.lossesCol' | t }}</th>
-          <th>{{ 'communities.pointsShort' | t }}</th>
+          <th [attr.aria-sort]="aria('position')"><button type="button" class="ranking-sort" (click)="sortBy('position')">#{{ mark('position') }}</button></th>
+          <th [attr.aria-sort]="aria('name')"><button type="button" class="ranking-sort" (click)="sortBy('name')">{{ 'communities.player' | t }}{{ mark('name') }}</button></th>
+          <th scope="col" [title]="'communities.tournaments.individualUi.playedTitle' | t" [attr.aria-sort]="aria('games')"><button type="button" class="ranking-sort" (click)="sortBy('games')">{{ 'communities.tournaments.finalUi.playedCol' | t }}{{ mark('games') }}</button></th>
+          <th scope="col" [title]="'communities.tournaments.individualUi.winTitle' | t" [attr.aria-sort]="aria('wins')"><button type="button" class="ranking-sort" (click)="sortBy('wins')">{{ 'communities.tournaments.finalUi.winsCol' | t }}{{ mark('wins') }}</button></th>
+          <th scope="col" [title]="'communities.tournaments.individualUi.drawTitle' | t" [attr.aria-sort]="aria('draws')"><button type="button" class="ranking-sort" (click)="sortBy('draws')">{{ 'communities.tournaments.finalUi.drawsCol' | t }}{{ mark('draws') }}</button></th>
+          <th scope="col" [title]="'communities.tournaments.individualUi.lossTitle' | t" [attr.aria-sort]="aria('losses')"><button type="button" class="ranking-sort" (click)="sortBy('losses')">{{ 'communities.tournaments.finalUi.lossesCol' | t }}{{ mark('losses') }}</button></th>
+          <th scope="col" [title]="'publicRanking.winRateLong' | t" [attr.aria-sort]="aria('winRate')"><button type="button" class="ranking-sort" (click)="sortBy('winRate')">%V{{ mark('winRate') }}</button></th>
+          <th [attr.aria-sort]="aria('points')"><button type="button" class="ranking-sort" (click)="sortBy('points')">{{ 'communities.pointsShort' | t }}{{ mark('points') }}</button></th>
         </tr>
       </thead>
       <tbody>
-        @for (row of rows; track $index) {
+        @for (row of sortedRows; track $index) {
           <tr [class.podium]="$index < 3">
-            <td><strong>{{ $index + 1 }}</strong></td>
+            <td><strong>{{ rank(row) }}</strong></td>
             <td>
               <button type="button" class="ranking-player ranking-player--interactive"
                 [attr.title]="(row.username ? 'communities.identity.openProfileHint' : 'historicalStats.hint') | t"
@@ -40,6 +41,7 @@
             <td>{{ row.wins }}</td>
             <td>{{ row.draws }}</td>
             <td>{{ row.losses }}</td>
+            <td>{{ (row.winRate ?? 0) | number:'1.0-0' }}%</td>
             <td class="points-cell">{{ row.points }}</td>
           </tr>
         }

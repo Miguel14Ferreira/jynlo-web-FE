@@ -9296,4 +9296,5 @@ export const EN: Record<string, string> = {
   "{{n}} membros": "{{n}} members",
   "{{names}} e mais {{n}}": "{{names}} and {{n}} more",
   "Ver membros": "See members",
+  "Toca no título de uma coluna para ordenar por ela.": "Tap a column title to sort by it.",
 };

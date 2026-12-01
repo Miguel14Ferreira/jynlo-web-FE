@@ -1,3 +1,4 @@
+import { DEFAULT_STANDINGS_SORT, StandingsSort, StandingsSortKey, nextStandingsSort, sortIndicator, sortStandings } from '../../shared/standings-sort';
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
@@ -18,6 +19,13 @@ selector: 'app-public-ranking',
   styleUrls: ['../public-tournament/public-tournament.component.css']
 })
 export class PublicRankingComponent implements OnInit, OnDestroy {
+  /** Click a column header to sort by it (again to reverse); # is always the official position. */
+  sort: StandingsSort = DEFAULT_STANDINGS_SORT;
+  sortBy(key: StandingsSortKey): void { this.sort = nextStandingsSort(this.sort, key); }
+  sorted<T extends { position?: number; name?: string }>(rows: readonly T[]): T[] { return sortStandings(rows, this.sort); }
+  mark(key: StandingsSortKey): string { return sortIndicator(this.sort, key); }
+  aria(key: StandingsSortKey): string | null { return this.sort.key === key ? (this.sort.dir === 'asc' ? 'ascending' : 'descending') : null; }
+
   page: PublicRankingPage | null = null;
   loading = true;
   notFound = false;

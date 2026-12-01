@@ -209,3 +209,6 @@
   color:#f7caac;border-color:rgba(211,151,101,.42);background:rgba(155,104,64,.18);
 }
 :host .ranking-table tbody tr.podium .points-cell{font-weight:950;}
+
+.ranking-sort{all:unset;cursor:pointer;font:inherit;color:inherit;white-space:nowrap}
+.ranking-sort:hover,.ranking-sort:focus-visible{text-decoration:underline}

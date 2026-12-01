@@ -41,18 +41,18 @@
             <table class="pt-table">
               <thead>
                 <tr>
-                  <th scope="col">#</th>
-                  <th scope="col" class="pt-name">{{ 'publicTournament.player' | t }}</th>
-                  <th scope="col" [attr.title]="'publicTournament.playedLong' | t">J</th>
-                  <th scope="col" [attr.title]="'publicTournament.wonLong' | t">V</th>
-                  <th scope="col" class="pt-wide" [attr.title]="'publicTournament.drawnLong' | t">E</th>
-                  <th scope="col" class="pt-wide" [attr.title]="'publicTournament.lostLong' | t">D</th>
-                  <th scope="col" [attr.title]="'publicRanking.winRateLong' | t">%V</th>
-                  <th scope="col" class="pt-points">{{ 'Pts' | t }}</th>
+                  <th scope="col" [attr.aria-sort]="aria('position')"><button type="button" class="pt-sort" (click)="sortBy('position')">#{{ mark('position') }}</button></th>
+                  <th scope="col" class="pt-name" [attr.aria-sort]="aria('name')"><button type="button" class="pt-sort" (click)="sortBy('name')">{{ 'publicTournament.player' | t }}{{ mark('name') }}</button></th>
+                  <th scope="col" [attr.title]="'publicTournament.playedLong' | t" [attr.aria-sort]="aria('games')"><button type="button" class="pt-sort" (click)="sortBy('games')">J{{ mark('games') }}</button></th>
+                  <th scope="col" [attr.title]="'publicTournament.wonLong' | t" [attr.aria-sort]="aria('wins')"><button type="button" class="pt-sort" (click)="sortBy('wins')">V{{ mark('wins') }}</button></th>
+                  <th scope="col" class="pt-wide" [attr.title]="'publicTournament.drawnLong' | t" [attr.aria-sort]="aria('draws')"><button type="button" class="pt-sort" (click)="sortBy('draws')">E{{ mark('draws') }}</button></th>
+                  <th scope="col" class="pt-wide" [attr.title]="'publicTournament.lostLong' | t" [attr.aria-sort]="aria('losses')"><button type="button" class="pt-sort" (click)="sortBy('losses')">D{{ mark('losses') }}</button></th>
+                  <th scope="col" [attr.title]="'publicRanking.winRateLong' | t" [attr.aria-sort]="aria('winRate')"><button type="button" class="pt-sort" (click)="sortBy('winRate')">%V{{ mark('winRate') }}</button></th>
+                  <th scope="col" class="pt-points" [attr.aria-sort]="aria('points')"><button type="button" class="pt-sort" (click)="sortBy('points')">{{ 'Pts' | t }}{{ mark('points') }}</button></th>
                 </tr>
               </thead>
               <tbody>
-                @for (row of page.table; track row.position + row.name) {
+                @for (row of sorted(page.table); track row.position + row.name) {
                   <tr [class.is-first]="row.position === 1">
                     <td>{{ row.position }}</td>
                     <td class="pt-name">{{ row.name }}</td>
@@ -67,6 +67,7 @@
               </tbody>
             </table>
           </div>
+          <p class="pt-sort-hint">{{ 'Toca no título de uma coluna para ordenar por ela.' | t }}</p>
         } @else {
           <p class="pt-muted">{{ 'publicRanking.empty' | t }}</p>
         }

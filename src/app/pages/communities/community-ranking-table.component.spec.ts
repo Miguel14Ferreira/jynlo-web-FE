@@ -25,8 +25,8 @@ describe('CommunityRankingTableComponent', () => {
   it('preserves seven classification columns, player identity and numeric results', () => {
     const root = render([item]);
     const cells = root.querySelectorAll<HTMLTableCellElement>('tbody tr td');
-    expect(root.querySelectorAll('thead th').length).toBe(7);
-    expect(cells.length).toBe(7);
+    expect(root.querySelectorAll('thead th').length).toBe(8);
+    expect(cells.length).toBe(8);
     expect(cells[0].textContent?.trim()).toBe('1');
     expect(cells[1].textContent).toContain('Ana Silva');
     expect(cells[1].textContent).toContain('@ana');
@@ -34,7 +34,8 @@ describe('CommunityRankingTableComponent', () => {
     expect(cells[3].textContent?.trim()).toBe('8');
     expect(cells[4].textContent?.trim()).toBe('1');
     expect(cells[5].textContent?.trim()).toBe('1');
-    expect(cells[6].textContent?.trim()).toBe('25');
+    expect(cells[6].textContent?.trim()).toBe('80%');
+    expect(cells[7].textContent?.trim()).toBe('25');
     expect(root.querySelectorAll('tbody button.ranking-player--interactive').length).toBe(1);
     expect(root.querySelector('tbody input, tbody a')).toBeNull();
   });
@@ -44,7 +45,7 @@ describe('CommunityRankingTableComponent', () => {
     const wrap = root.querySelector<HTMLElement>('.ranking-table-wrap')!;
     const table = wrap.querySelector<HTMLElement>('table')!;
     expect(wrap).not.toBeNull();
-    expect(table.querySelectorAll('thead th').length).toBe(7);
+    expect(table.querySelectorAll('thead th').length).toBe(8);
     expect(getComputedStyle(wrap).overflowX).toBe('auto');
     expect(parseFloat(getComputedStyle(table).minWidth)).toBeGreaterThanOrEqual(600);
     const player = table.querySelector<HTMLButtonElement>('button.ranking-player');
@@ -109,6 +110,6 @@ describe('CommunityRankingTableComponent', () => {
     expect(img?.getAttribute('src')).toBe('https://images.example.com/ana.jpg');
     expect(rows[1].querySelector('.ranking-player__avatar')?.textContent?.trim()).toBe('F');
     expect(rows[1].querySelector('img')).toBeNull();
-    expect(root.querySelectorAll('thead th').length).toBe(7);
+    expect(root.querySelectorAll('thead th').length).toBe(8);
   });
 });
