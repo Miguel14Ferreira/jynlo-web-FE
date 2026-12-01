@@ -25,11 +25,18 @@ describe('venue calendar layout', () => {
     expect(layout.end).toBe(23 * 60);
     const wed = layout.columns[2];
     expect(wed.blocks.length).toBe(1);
-    expect(wed.blocks[0].lane).toBe(1);
-    expect(wed.blocks[0].lanes).toBe(2);
+    expect(wed.blocks[0].lane).toBe(0);
+    expect(wed.blocks[0].lanes).toBe(1); // alone at that time: full width
     expect(wed.blocks[0].top).toBeCloseTo((18 - 9) / 14 * 100, 3);
     const onlyCourt1 = calendarLayout({ bookings, courts, hours, dates, courtId: 1 });
     expect(onlyCourt1.columns.every(c => c.blocks.length === 0)).toBeTrue();
+  });
+
+  it('puts overlapping bookings side by side and leaves the others full width', () => {
+    const b = (id: number, court: number, from: string, to: string) => ({ id, status: 'CONFIRMED', courtId: court, courtName: 'C' + court,
+      requesterUsername: 'u', startAt: '2026-12-02T' + from + ':00Z', endAt: '2026-12-02T' + to + ':00Z', priceCents: null } as any);
+    const layout = calendarLayout({ bookings: [b(1, 1, '18:00', '19:30'), b(2, 2, '19:00', '20:30'), b(3, 1, '21:00', '22:00')], courts, hours, dates: ['2026-12-02'], courtId: null });
+    expect(layout.columns[0].blocks.map(x => [x.lane, x.lanes])).toEqual([[0, 2], [1, 2], [0, 1]]);
   });
 
   it('shows the demonstration bookings over the coming days', () => {

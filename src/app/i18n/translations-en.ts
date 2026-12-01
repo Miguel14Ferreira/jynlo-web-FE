@@ -9266,7 +9266,6 @@ export const EN: Record<string, string> = {
   "Semana anterior": "Previous week",
   "Semana seguinte": "Next week",
   "Todos os campos": "All courts",
-  "Cada coluna do dia é um campo, pela ordem:": "Each column in a day is a court, in this order:",
   "Paga": "Paid",
   "Seg": "Mon",
   "Ter": "Tue",

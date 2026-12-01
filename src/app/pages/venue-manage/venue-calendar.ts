@@ -35,9 +35,7 @@ export const hhmm = (min: number) => String(Math.floor(min / 60) % 24).padStart(
  */
 export function calendarLayout(input: { bookings: VenueBooking[]; courts: BookingCourt[]; hours: BookingHours[]; dates: string[]; courtId: number | null }): CalendarLayout {
   const { bookings, courts, hours, dates, courtId } = input;
-  const active = (courts || []).filter(c => c.active !== false && (courtId == null || c.id === courtId));
-  const lanes = courtId == null ? Math.max(1, active.length) : 1;
-  const laneOf = (id: number) => { const i = active.findIndex(c => c.id === id); return courtId == null ? (i < 0 ? 0 : i) : 0; };
+  const lanes = 1;
   const live = (bookings || []).filter(b => (b.status === 'PENDING' || b.status === 'CONFIRMED') && (courtId == null || b.courtId === courtId));
   let start = Infinity, end = -Infinity;
   for (const h of hours || []) { start = Math.min(start, toMin(h.openTime)); end = Math.max(end, toMin(h.closeTime) || 24 * 60); }
@@ -50,12 +48,31 @@ export function calendarLayout(input: { bookings: VenueBooking[]; courts: Bookin
   start = Math.floor(start / 60) * 60; end = Math.min(24 * 60, Math.ceil(end / 60) * 60);
   if (end - start < 60) end = start + 60;
   const span = end - start;
-  const columns = dates.map(date => ({ date, day: isoDay(date), blocks: placed.filter(x => x.date === date).map(x => ({
-    id: x.b.id, status: x.b.status, paid: !!x.b.paidConfirmedAt, claimed: !!x.b.paidClaimedAt,
-    courtName: x.b.courtName || '', user: x.b.requesterUsername, priceCents: x.b.priceCents,
-    top: (x.startMin - start) / span * 100, height: Math.max(2, (x.endMin - x.startMin) / span * 100),
-    lane: laneOf(x.b.courtId), lanes, startMin: x.startMin, endMin: x.endMin })) }));
+  const columns = dates.map(date => {
+    const day = placed.filter(x => x.date === date).sort((p, q) => p.startMin - q.startMin || p.endMin - q.endMin);
+    const lanesOf = overlapLanes(day);
+    return { date, day: isoDay(date), blocks: day.map((x, i) => ({
+      id: x.b.id, status: x.b.status, paid: !!x.b.paidConfirmedAt, claimed: !!x.b.paidClaimedAt,
+      courtName: x.b.courtName || '', user: x.b.requesterUsername, priceCents: x.b.priceCents,
+      top: (x.startMin - start) / span * 100, height: Math.max(2, (x.endMin - x.startMin) / span * 100),
+      lane: lanesOf[i].lane, lanes: lanesOf[i].lanes, startMin: x.startMin, endMin: x.endMin })) };
+  });
   const ticks = [];
   for (let m = start; m <= end; m += 60) ticks.push({ minutes: m, top: (m - start) / span * 100, label: hhmm(m) });
   return { start, end, columns, ticks, lanes };
+}
+
+/** Side-by-side lanes only where bookings overlap in time; a booking on its own takes the full width. */
+export function overlapLanes(sorted: { startMin: number; endMin: number }[]): { lane: number; lanes: number }[] {
+  const out: { lane: number; lanes: number }[] = [];
+  let group: number[] = [], ends: number[] = [], groupEnd = -1;
+  const close = () => { const n = Math.max(1, ends.length); for (const i of group) out[i].lanes = n; group = []; ends = []; };
+  sorted.forEach((x, i) => {
+    if (x.startMin >= groupEnd) { close(); groupEnd = -1; }
+    let lane = ends.findIndex(e => e <= x.startMin);
+    if (lane < 0) { lane = ends.length; ends.push(x.endMin); } else ends[lane] = x.endMin;
+    out[i] = { lane, lanes: 1 }; group.push(i); groupEnd = Math.max(groupEnd, x.endMin);
+  });
+  close();
+  return out;
 }

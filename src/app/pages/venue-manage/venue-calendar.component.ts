@@ -24,9 +24,6 @@ const DAY_SHORT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
           @for (c of activeCourts; track c.id) { <option [value]="c.id">{{ c.name }}</option> }
         </select>
       </div>
-      @if (layout.lanes > 1) {
-        <p class="vc__legend">{{ 'Cada coluna do dia é um campo, pela ordem:' | t }} {{ laneNames }}</p>
-      }
       <div class="vc__grid" [style.--vc-days]="layout.columns.length">
         <div class="vc__head"></div>
         @for (col of layout.columns; track col.date) {
@@ -109,7 +106,6 @@ export class VenueCalendarComponent implements OnInit, OnChanges {
   }
 
   get activeCourts(): BookingCourt[] { return this.courts.filter(c => c.active !== false); }
-  get laneNames(): string { return this.activeCourts.map(c => c.name).join(' · '); }
   get height(): number { return Math.max(360, (this.layout.end - this.layout.start) / 60 * 44); }
   get rangeLabel(): string {
     const cols = this.layout.columns; if (!cols.length) return '';
