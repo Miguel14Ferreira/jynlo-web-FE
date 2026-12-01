@@ -1147,6 +1147,22 @@
                 [disabled]="loading"
                 placeholder="0,00">
             </label>
+            @if ((priceAmount ?? 0) > 0) {
+              <div class="nested-field" role="radiogroup" [attr.aria-label]="'Como se paga?' | t">
+                <span>{{ 'Como se paga?' | t }}</span>
+                <label class="toggle-row"><input type="radio" name="payMethod" value="MBWAY" [(ngModel)]="payMethod" [disabled]="loading">
+                  <span><strong>📱 MB WAY</strong></span></label>
+                <label class="toggle-row"><input type="radio" name="payMethod" value="IN_PERSON" [(ngModel)]="payMethod" [disabled]="loading">
+                  <span><strong>🤝 {{ 'Em mão, no dia' | t }}</strong></span></label>
+              </div>
+              @if (payMethod === 'MBWAY') {
+                <label class="nested-field">
+                  <span>{{ 'Número que recebe' | t }}</span>
+                  <input type="tel" name="payPhone" [(ngModel)]="payPhone" autocomplete="tel" maxlength="20" placeholder="912 345 678" [disabled]="loading">
+                  <small>{{ 'Só os jogadores inscritos veem este número.' | t }}</small>
+                </label>
+              }
+            }
           }
         </section>
       </div>

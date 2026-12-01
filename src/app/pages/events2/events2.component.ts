@@ -3,6 +3,7 @@ import { sportMatchesQuery } from '../../shared/venue-catalogue-display';
 import { HttpErrorResponse } from '@angular/common/http';
 import { appTranslate as t } from '../../i18n/i18n.service';
 import { ChangeDetectionStrategy, Component, NgZone, OnDestroy, OnInit, inject } from '@angular/core';
+import { SessionPaymentService } from '../../services/session-payment.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { debounceTime, finalize, retry, Subject, timeout } from 'rxjs';
@@ -322,6 +323,11 @@ export class Events2Component implements OnInit, OnDestroy {
   password = '';
 
   hasPrice = false;
+  /** "Como se paga?" — asked with the price so players see the MB WAY number straight away (same as the app). */
+  payMethod: 'MBWAY' | 'IN_PERSON' | null = null;
+  payPhone = (() => { try { return localStorage.getItem('jynlo.lastMbwayPhone') || ''; } catch { return ''; } })();
+  private payments = inject(SessionPaymentService);
+  get payDigits(): string { return (this.payPhone || '').replace(/\D/g, '').replace(/^351/, ''); }
   priceAmount: number | null = null;
 
   photo?: File;
@@ -1185,6 +1191,11 @@ export class Events2Component implements OnInit, OnDestroy {
       this.errorMessage = validationError;
       return;
     }
+    const charging = this.hasPrice && Number(this.priceAmount ?? 0) > 0;
+    if (charging && !this.payMethod) { this.errorMessage = t('Escolhe como se paga: MB WAY ou em mão.'); return; }
+    if (charging && this.payMethod === 'MBWAY' && !/^9\d{8}$/.test(this.payDigits)) {
+      this.errorMessage = t('Escreve o número MB WAY com 9 dígitos (ex.: 912 345 678).'); return;
+    }
 
     const request: CreateSessionRequest = {
       sport: this.sport.trim(),
@@ -1249,6 +1260,12 @@ export class Events2Component implements OnInit, OnDestroy {
         // Every creator sees an appropriate share dialog on first entry.
         // Community/private links stay authenticated; public preview is never invented.
         next: session => {
+          if (charging && this.payMethod) {
+            const phone = this.payMethod === 'MBWAY' ? this.payDigits : null;
+            // A failure never blocks the game: it can still be set in the payments panel.
+            this.payments.setMethod(session.id, this.payMethod, phone).pipe(timeout(10_000)).subscribe({ error: () => {} });
+            if (phone) { try { localStorage.setItem('jynlo.lastMbwayPhone', phone); } catch { /* not remembered */ } }
+          }
           const open = (invited?: number) => this.router.navigate(
             ['/menu/events', session.id],
             { queryParams: invited === undefined ? { created: 1 } : { created: 1, invitedAgain: invited } }

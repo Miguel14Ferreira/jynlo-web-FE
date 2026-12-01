@@ -3,6 +3,7 @@ import { gameResultFormat } from './session-result-entry.component';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Observable, Subscription, catchError, forkJoin, of, timeout } from 'rxjs';
+import { CommunityGroupsService } from '../../services/community-groups.service';
 import { SessionService, SessionContext } from '../../services/session.service';
 import { SessionDetail } from '../model/session-detail';
 import { SessionParticipant } from '../model/session-participant';
@@ -77,6 +78,21 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   private readonly sessions = inject(SessionService);
   private readonly i18n = inject(I18nService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly groups = inject(CommunityGroupsService);
+  /** A community game can be opened to outside players to fill spots (owner/admin; the server checks). */
+  audienceAsk: 'public' | 'members' | null = null;
+  audienceBusy = false;
+  audienceError = '';
+  changeAudience(toPublic: boolean): void {
+    const s = this.session;
+    if (!s?.communityId || this.audienceBusy) return;
+    this.audienceBusy = true; this.audienceError = '';
+    (toPublic ? this.groups.openSessionToPublic(s.communityId, s.id) : this.groups.restrictSessionToMembers(s.communityId, s.id))
+      .pipe(timeout(10_000)).subscribe({
+        next: () => { (s as { audience?: string }).audience = toPublic ? 'PUBLIC' : 'COMMUNITY_ONLY'; this.audienceAsk = null; this.audienceBusy = false; this.cdr.markForCheck(); },
+        error: e => { this.audienceError = e?.error?.message || t('Não foi possível mudar a visibilidade do jogo.'); this.audienceBusy = false; this.cdr.markForCheck(); }
+      });
+  }
   private subscription?: Subscription;
   private readonly community = inject(CommunityService);
   private readonly payments = inject(SessionPaymentService);

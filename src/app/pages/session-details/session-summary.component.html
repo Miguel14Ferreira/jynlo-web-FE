@@ -189,6 +189,22 @@
               <button type="button" class="jynlo-action game-summary__cta" [class.jynlo-action--primary]="!full" [class.jynlo-action--neutral]="full"
                 [attr.aria-expanded]="inviteOpen" (click)="toggleInvite()">{{ (inviteOpen ? 'Fechar convites' : 'Convidar jogadores') | t }}</button>
             }
+            @if (open && session.communityId && session.audience === 'COMMUNITY_ONLY' && !full) {
+              @if (audienceAsk !== 'public') {
+                <button type="button" class="jynlo-action jynlo-action--neutral game-summary__cta" [disabled]="audienceBusy" (click)="audienceAsk = 'public'">🌍 {{ 'Tornar jogo público' | t }}</button>
+                <small>{{ 'Faltam jogadores? Abre o jogo a quem não é da comunidade.' | t }}</small>
+              } @else {
+                <div class="game-summary__cancel" role="group">
+                  <p>{{ 'O jogo passa a aparecer no Explorar para jogadores de fora da comunidade, que se podem inscrever nas vagas livres.' | t }}</p>
+                  <button type="button" class="jynlo-action jynlo-action--primary game-summary__cta" [disabled]="audienceBusy" (click)="changeAudience(true)">{{ 'Tornar público' | t }}</button>
+                  <button type="button" class="jynlo-action jynlo-action--neutral game-summary__cta" [disabled]="audienceBusy" (click)="audienceAsk = null">{{ 'Cancelar' | t }}</button>
+                </div>
+              }
+            }
+            @if (open && session.communityId && session.audience === 'PUBLIC') {
+              <small>🌍 {{ 'Jogo público' | t }} · <button type="button" class="game-summary__textlink" [disabled]="audienceBusy" (click)="changeAudience(false)">{{ 'Voltar a só membros' | t }}</button></small>
+            }
+            @if (audienceError) { <small role="alert">{{ audienceError }}</small> }
             @if (session.priceAmount > 0) {
               <button type="button" class="jynlo-action jynlo-action--neutral game-summary__cta"
                 [attr.aria-expanded]="panel === 'payments'" (click)="toggle('payments')">
