@@ -28,7 +28,7 @@ selector: 'app-chat-reactions',
   template: `
     <div class="chat-reactions" (keydown.escape)="dismissPicker($event)" (focusout)="onFocusOut($event)">
       <div class="reaction-badges">
-        @for (entry of entries; track entry.emoji) {
+        @for (entry of (hideBadges ? [] : entries); track entry.emoji) {
           <button type="button" class="reaction-count"
               [class.mine]="summary?.myEmoji === entry.emoji"
               [disabled]="store.isBusy(kind, conversationId, messageId)"
@@ -44,7 +44,7 @@ selector: 'app-chat-reactions',
             @if (entry.count > 1) { <span>{{ entry.count }}</span> }
           </button>
         }
-        @if (summary?.myEmoji && !disabled && entries.length > 0) {
+        @if (summary?.myEmoji && !disabled && entries.length > 0 && !hideBadges && !badgesOnly) {
           <button type="button" class="reaction-details-trigger"
               [attr.aria-label]="'chat.reactionDetails' | t"
               [attr.title]="'chat.reactionDetails' | t"
@@ -53,7 +53,7 @@ selector: 'app-chat-reactions',
             <span aria-hidden="true">ⓘ</span>
           </button>
         }
-        @if (!disabled && entries.length > 0) {
+        @if (!disabled && !badgesOnly && entries.length > 0) {
           <button type="button" class="reaction-add-compact"
               [attr.aria-expanded]="expanded" [attr.aria-controls]="pickerId"
               [attr.aria-label]="'chat.changeReaction' | t"
@@ -62,7 +62,7 @@ selector: 'app-chat-reactions',
             <span aria-hidden="true">＋</span>
           </button>
         }
-        @if (!disabled && entries.length === 0) {
+        @if (!disabled && !badgesOnly && entries.length === 0) {
           <button #reactionToggle type="button" class="reaction-open"
               [attr.aria-expanded]="expanded" [attr.aria-controls]="pickerId"
               [attr.aria-label]="'chat.react' | t"
@@ -100,7 +100,7 @@ selector: 'app-chat-reactions',
         </div>
       }
       @if (detailsOpen) {
-        <div class="reaction-details-backdrop" (click)="closeDetails()">
+        <div #detailsLayer class="reaction-details-backdrop" (click)="closeDetails()">
           <section [id]="detailsId" class="reaction-details-dialog" role="dialog" aria-modal="true"
               [attr.aria-labelledby]="detailsTitleId" (click)="$event.stopPropagation()"
               (keydown)="onDetailsKeydown($event)" tabindex="-1">
@@ -321,6 +321,20 @@ export class ChatReactionsComponent implements OnInit, OnChanges, OnDestroy {
   @Input() messageId!: number;
   @Input() disabled = false;
   @Input() toolbarMode = false;
+  /** Only the emoji pills (shown under the message bubble, like WhatsApp). */
+  @Input() badgesOnly = false;
+  /** Only the "react" buttons (the pills are shown elsewhere). */
+  @Input() hideBadges = false;
+  /** Open the people list over the whole page (needed inside clipped/transformed chat bubbles). */
+  @Input() detailsOverPage = false;
+  /**
+   * The people list opens over the whole page: moved to <body> so a parent with transform,
+   * filter or overflow cannot squeeze or clip it.
+   */
+  @ViewChild('detailsLayer') set detailsLayer(ref: ElementRef<HTMLElement> | undefined) {
+    const el = ref?.nativeElement;
+    if (el && this.detailsOverPage && typeof document !== 'undefined' && el.parentNode !== document.body) document.body.appendChild(el);
+  }
   @ViewChild('reactionToggle') private reactionToggle?: ElementRef<HTMLButtonElement>;
   @ViewChild('detailsClose') private detailsClose?: ElementRef<HTMLButtonElement>;
   @ViewChild('reactionChoice') private reactionChoice?: ElementRef<HTMLButtonElement>;

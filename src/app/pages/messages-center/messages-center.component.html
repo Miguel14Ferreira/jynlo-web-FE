@@ -533,7 +533,7 @@
                     [attr.aria-label]="('Ações da mensagem de @{{sender}}' | t:{sender: message.sender})">
                     @if (message.id > 0) {
                       <app-chat-reactions class="inbox-toolbar-reactions"
-                        [class.own-reaction]="isMine(message)" [toolbarMode]="true"
+                        [class.own-reaction]="isMine(message)" [toolbarMode]="true" [hideBadges]="true" [detailsOverPage]="true"
                         [kind]="$any(conversation.kind)" [conversationId]="conversation.id"
                         [messageId]="message.id" [disabled]="!composerAllowed"></app-chat-reactions>
                     }
@@ -564,6 +564,11 @@
                       @if (mutationError) { <p role="alert">{{ mutationError }}</p> }
                     </div>
                   }
+                }
+                @if (message.id > 0 && !message.deletedAt) {
+                  <app-chat-reactions class="inbox-bubble-reactions" [badgesOnly]="true" [detailsOverPage]="true"
+                    [kind]="$any(conversation.kind)" [conversationId]="conversation.id"
+                    [messageId]="message.id" [disabled]="!composerAllowed"></app-chat-reactions>
                 }
               </article>
             }
