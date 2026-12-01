@@ -12,3 +12,7 @@
 .community-chat-bubble.community-chat-search-active { outline: 2px solid #34d399; outline-offset: 2px; background: rgba(16,185,129,.12); }
 .community-chat-reply-jump { width: 100%; text-align: left; background: rgba(148,163,184,.12); color: inherit; border: 1px solid rgba(148,163,184,.3); border-radius: .5rem; padding: .35rem .55rem; cursor: pointer; font: inherit; }
 @media(max-width:600px) { .community-chat-column-header { flex-wrap: wrap; } .community-chat-search-navigation .jynlo-action { flex-basis: 100%; } }
+
+/* Sortable standings headers (racket and race tables). */
+.table-sort{all:unset;cursor:pointer;font:inherit;color:inherit;white-space:nowrap}
+.table-sort:hover,.table-sort:focus-visible{text-decoration:underline}

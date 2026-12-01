@@ -1701,7 +1701,3 @@ input,textarea,select {
 }
 .community-chat-compose-meta small { font-size:14px; line-height: 1.35; }
 .community-chat-compose-meta small:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
-
-/* Sortable standings headers (racket and race tables). */
-.table-sort{all:unset;cursor:pointer;font:inherit;color:inherit;white-space:nowrap}
-.table-sort:hover,.table-sort:focus-visible{text-decoration:underline}
