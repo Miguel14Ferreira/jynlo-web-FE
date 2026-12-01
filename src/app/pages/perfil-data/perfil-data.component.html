@@ -127,56 +127,6 @@
           </section>
         }
 
-        @if (activity) {
-          <section class="activity-section">
-            <div class="section-heading">
-              <div>
-                <span class="section-kicker">{{ 'profileData.activityKicker' | t }}</span>
-                <h3>{{ 'profileData.activityTitle' | t }}</h3>
-              </div>
-            </div>
-
-            <div class="activity-grid">
-              <div>
-                <strong>{{ activity.activitiesCompleted }}</strong>
-                <span>{{ 'profileData.activitiesCompleted' | t }}</span>
-              </div>
-              <div>
-                <strong>{{ activity.peoplePlayedWith }}</strong>
-                <span>{{ 'profileData.peoplePlayedWith' | t }}</span>
-              </div>
-              <div>
-                <strong>{{ activity.sportsPractised }}</strong>
-                <span>{{ 'profileData.sportsPractised' | t }}</span>
-              </div>
-              <div>
-                <strong>{{ activity.eventsCreated }}</strong>
-                <span>{{ 'profileData.eventsCreated' | t }}</span>
-              </div>
-              <div>
-                <strong>{{ activity.participantsMobilized }}</strong>
-                <span>{{ 'profileData.participantsMobilized' | t }}</span>
-              </div>
-              <div>
-                <strong>{{ activity.communitiesJoined }}</strong>
-                <span>{{ 'profileData.communitiesJoined' | t }}</span>
-              </div>
-            </div>
-
-            @if (activity.achievements.length > 0) {
-              <div class="achievement-block">
-                <span class="section-kicker">{{ 'profileData.achievements' | t }}</span>
-                <div class="achievement-list">
-                  @for (achievement of activity.achievements; track achievement) {
-                    <span class="achievement-badge">
-                      {{ ('profileData.achievement.' + achievement) | t }}
-                    </span>
-                  }
-                </div>
-              </div>
-            }
-          </section>
-        }
 
         @if (reliability) {
           <section class="reliability-card">

@@ -378,7 +378,6 @@
               </details>
             </div>
           </div>
-          <app-player-stats [username]="selectedProfile.username"></app-player-stats>
           @if (friendshipLoading) {
             <p class="profile-relationship-feedback jynlo-status-line" role="status"
                aria-live="polite">{{ 'profile.relationshipChecking' | t }}</p>
@@ -661,44 +660,6 @@
             </section>
           }
 
-          @if (selectedActivity) {
-            <section class="public-activity">
-              <span class="section-kicker">{{ 'profileData.activityKicker' | t }}</span>
-              <div class="public-activity-grid">
-                @if (selectedAttendance && selectedAttendance.completedSessions >= 3) {
-                  <div class="profile-activity-card">
-                    <span class="profile-stat-icon" aria-hidden="true">✓</span>
-                    <div class="profile-activity-copy"><strong>{{ selectedAttendance.attendanceRate | number:'1.0-0' }}%</strong><span>{{ 'Presença nos jogos' | t }}</span></div>
-                  </div>
-                }
-                <div class="profile-activity-card">
-                  <span class="profile-stat-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"></path></svg></span>
-                  <div class="profile-activity-copy"><strong>{{ selectedActivity.activitiesCompleted }}</strong><span>{{ 'profileData.activitiesCompleted' | t }}</span></div>
-                </div>
-                <div class="profile-activity-card">
-                  <span class="profile-stat-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"></path></svg></span>
-                  <div class="profile-activity-copy"><strong>{{ selectedActivity.peoplePlayedWith }}</strong><span>{{ 'profileData.peoplePlayedWith' | t }}</span></div>
-                </div>
-                <div class="profile-activity-card">
-                  <span class="profile-stat-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M3.5 9.5v5M9 10h6M9 14h6M18 7v10M20.5 9.5v5"></path><path d="M3.5 12H2M20.5 12H22"></path></svg></span>
-                  <div class="profile-activity-copy"><strong>{{ selectedActivity.sportsPractised }}</strong><span>{{ 'profileData.sportsPractised' | t }}</span></div>
-                </div>
-                <div class="profile-activity-card">
-                  <span class="profile-stat-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4M17 3v4M3 10h18"></path></svg></span>
-                  <div class="profile-activity-copy"><strong>{{ selectedActivity.eventsCreated }}</strong><span>{{ 'profileData.eventsCreated' | t }}</span></div>
-                </div>
-                <div class="profile-activity-card">
-                  <span class="profile-stat-icon" aria-hidden="true">◎</span>
-                  <div class="profile-activity-copy"><strong>{{ selectedActivity.participantsMobilized }}</strong><span>{{ 'profileData.participantsMobilized' | t }}</span></div>
-                </div>
-                <div class="profile-activity-card">
-                  <span class="profile-stat-icon" aria-hidden="true">♧</span>
-                  <div class="profile-activity-copy"><strong>{{ selectedActivity.communitiesJoined }}</strong><span>{{ 'profileData.communitiesJoined' | t }}</span></div>
-                </div>
-              </div>
-
-            </section>
-          }
 
           @if (isOwnProfile(selectedProfile)) {
             <section class="profile-privacy-settings" [attr.aria-label]="'Privacidade do perfil' | t">

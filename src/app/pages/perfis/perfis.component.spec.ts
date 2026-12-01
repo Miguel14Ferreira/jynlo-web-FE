@@ -1191,7 +1191,7 @@ describe('PerfisComponent', () => {
     expect(root.querySelector('.profile-invite-trigger')).toBeNull();
   });
 
-  it('shows attendance instead of badges once there are enough games', () => {
+  it('no longer shows the activity numbers on the profile', () => {
     component.profilePage = true;
     component.selectedProfile = { ...profile };
     component.selectedActivity = {
@@ -1203,7 +1203,7 @@ describe('PerfisComponent', () => {
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelectorAll('.profile-achievement-badge').length).toBe(0);
-    expect(root.textContent).toContain('96%');
+    expect(root.textContent).not.toContain('96%');
     component.selectedAttendance = { attendanceRate: 50, completedSessions: 2 } as any;
     fixture.detectChanges();
     expect(root.textContent).not.toContain('50%');
@@ -1714,8 +1714,7 @@ describe('PerfisComponent', () => {
     expect(root.querySelector('.profile-hero > .detail-actions')).toBeTruthy();
     expect(root.querySelectorAll('.profile-meta > .profile-meta-card').length).toBe(5);
     expect(root.querySelectorAll('.profile-meta .profile-stat-icon svg').length).toBe(5);
-    expect(root.querySelectorAll('.public-activity-grid > .profile-activity-card').length).toBe(6);
-    expect(root.querySelectorAll('.public-activity-grid svg').length).toBe(4);
+    expect(root.querySelector('.public-activity-grid')).toBeNull();
     expect(root.querySelector('.profile-invite-trigger')).toBeTruthy();
     expect(root.querySelector('.profile-safety summary')).toBeTruthy();
     expect(root.querySelector('.public-bio')?.textContent).toContain('Gosto de jogar');
