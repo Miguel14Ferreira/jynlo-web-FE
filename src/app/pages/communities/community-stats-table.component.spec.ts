@@ -28,7 +28,8 @@ describe('CommunityStatsTableComponent', () => {
     expect(cells[2].textContent?.trim()).toBe('9');
     expect(cells[6].textContent?.trim()).toBe('75%');
     expect(cells[8].textContent?.trim()).toBe('5');
-    expect(root.querySelector('button, input, a')).toBeNull();
+    expect(root.querySelectorAll('input, a').length).toBe(0);
+    expect(root.querySelectorAll('button.ranking-player--interactive').length).toBe(1);
   });
   it('shows unlinked player copy for absent usernames and leaves row ordering unchanged', () => {
     const root=render([{...row, username:null, fullName:'Historic Player', position:2},row]);

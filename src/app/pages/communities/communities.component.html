@@ -5512,7 +5512,8 @@
                     (clearRequested)="clearPlayerComparison($event)"
                   ></app-community-performance-insights>
 
-                  <app-community-stats-table [rows]="rankingParticipants"></app-community-stats-table>
+                  <app-community-stats-table [rows]="rankingParticipants"
+                    (historicalSelected)="openRankingHistoricalPlayer($event)"></app-community-stats-table>
                   }
                   @if (raceRankingGroups.length || specializedStatsUnavailableSports.length) {
                     <app-community-specialized-stats

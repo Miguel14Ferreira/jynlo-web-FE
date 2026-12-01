@@ -17,14 +17,16 @@
                         @for (row of rows; track $index) {
                           <tr>
                             <td>
-                              <div class="ranking-player">
+                              <button type="button" class="ranking-player ranking-player--interactive"
+                                [attr.title]="(row.username ? 'communities.identity.openProfileHint' : 'historicalStats.hint') | t"
+                                (click)="openPlayer(row)">
                                 <strong>{{ row.fullName || row.username }}</strong>
                                 @if (row.username) {
-                                     <span>@{{ row.username }}</span>
-                                   } @else {
-                                     <span>{{ 'communities.identity.unlinked' | t }}</span>
-                                   }
-                              </div>
+                                  <span>@{{ row.username }}</span>
+                                } @else {
+                                  <span>{{ 'communities.identity.unlinked' | t }}</span>
+                                }
+                              </button>
                             </td>
                             <td>{{ row.games }}</td>
                             <td>{{ row.goals }}</td>
