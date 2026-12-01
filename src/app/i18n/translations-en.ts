@@ -9315,4 +9315,11 @@ export const EN: Record<string, string> = {
   "Apagar a tua foto de fundo": "Delete your background photo",
   "Não foi possível guardar a foto neste navegador.": "Could not save the photo in this browser.",
   "Não foi possível usar esta imagem. Escolhe uma foto (JPG ou PNG).": "Could not use this image. Choose a photo (JPG or PNG).",
+  "Ajuda remota": "Remote help",
+  "Ajuda remota (controlar o computador)": "Remote help (control the computer)",
+  "Funciona em Windows, Mac e Linux com o Chrome Remote Desktop, da Google (gratuito). Quem pede ajuda instala um pequeno programa uma vez.": "Works on Windows, Mac and Linux with Google's Chrome Remote Desktop (free). The person asking for help installs a small program once.",
+  "Preciso de ajuda": "I need help",
+  "Vou ajudar": "I'll help",
+  "Na página que abriu, na parte para receber ajuda, gera um código e escreve-o no chat da chamada.": "On the page that opened, in the part for getting help, generate a code and type it in the call chat.",
+  "Na página que abriu, na parte para dar ajuda, escreve o código que te enviaram e liga-te.": "On the page that opened, in the part for giving help, type the code you were sent and connect.",
 };

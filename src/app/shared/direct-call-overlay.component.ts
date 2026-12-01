@@ -649,6 +649,15 @@ selector: 'app-direct-call-overlay',
                 }
                 <ng-container *ngTemplateOutlet="backgroundPicker"></ng-container>
                 <p>{{ 'calls.devicesHelp' | t }}</p>
+                <section class="call-remote-help" [attr.aria-label]="'Ajuda remota' | t">
+                  <strong>{{ 'Ajuda remota (controlar o computador)' | t }}</strong>
+                  <p>{{ 'Funciona em Windows, Mac e Linux com o Chrome Remote Desktop, da Google (gratuito). Quem pede ajuda instala um pequeno programa uma vez.' | t }}</p>
+                  <div class="call-remote-help-actions">
+                    <button type="button" (click)="openRemoteHelp('get')">{{ 'Preciso de ajuda' | t }}</button>
+                    <button type="button" (click)="openRemoteHelp('give')">{{ 'Vou ajudar' | t }}</button>
+                  </div>
+                  @if (remoteHelpHint) { <p class="call-remote-help-hint" role="status">{{ remoteHelpHint }}</p> }
+                </section>
               </div>
             }
           </footer>
@@ -965,6 +974,11 @@ selector: 'app-direct-call-overlay',
     .call-bg-tray .call-bg-head{display:none}
     .call-bg-tray .call-bg-grid{display:flex;overflow-x:auto;gap:8px;padding-bottom:4px;scroll-snap-type:x mandatory}
     .call-bg-tray .call-bg-tile{flex:0 0 112px;scroll-snap-align:start}
+    .call-remote-help{margin-top:12px;padding-top:12px;border-top:1px solid #2c6a70;display:grid;gap:6px}
+    .call-remote-help p{margin:0;font-size:.78rem;color:#c9d8db}
+    .call-remote-help-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .call-remote-help-actions button{min-height:36px;padding:0 14px;border-radius:10px;border:1px solid #4b9990;background:#0b2d3b;color:#eafff8;font:inherit;font-weight:700;cursor:pointer}
+    .call-remote-help-hint{color:#a7f3e4!important}
     .call-bg-remove{margin-top:6px;padding:0;border:0;background:none;color:#a7f3e4;font:inherit;font-size:.75rem;text-decoration:underline;cursor:pointer}
     .call-bg-tray-close{border:0;background:#ffffff14;color:#e6fff8;width:28px;height:28px;border-radius:50%;cursor:pointer}
     @keyframes call-bg-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -1579,6 +1593,15 @@ export class DirectCallOverlayComponent implements OnDestroy {
     if (!enable) this.backgroundTray = false;
     await this.calls.setCamera(enable);
     if (enable && this.calls.state$.value?.cameraEnabled && this.calls.backgroundSupported) this.backgroundTray = true;
+  }
+
+  /** Remote control is impossible from a web page; Chrome Remote Desktop works on every system. */
+  remoteHelpHint = '';
+  openRemoteHelp(role: 'get' | 'give'): void {
+    this.remoteHelpHint = role === 'get'
+      ? appTranslate('Na página que abriu, na parte para receber ajuda, gera um código e escreve-o no chat da chamada.')
+      : appTranslate('Na página que abriu, na parte para dar ajuda, escreve o código que te enviaram e liga-te.');
+    try { window.open('https://remotedesktop.google.com/support', '_blank', 'noopener'); } catch { /* blocked pop-up: the hint stays */ }
   }
 
   chooseBackground(mode: string): void {
