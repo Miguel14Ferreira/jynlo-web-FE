@@ -135,6 +135,10 @@
                 <h2>{{ conversation.title }}</h2>
                 <p><span class="inbox-detail-type">{{ kindLabel(conversation.kind) | t }}</span>
                   @if (conversation.subtitle) { <span aria-hidden="true"> · </span>{{ conversation.subtitle }} }</p>
+                @if (membersLine; as line) {
+                  <button type="button" class="inbox-members-line" [attr.aria-expanded]="membersOpen"
+                    [attr.title]="'Ver membros' | t" (click)="membersOpen = !membersOpen">{{ line }}</button>
+                }
               </div>
             </div>
             }
@@ -199,6 +203,24 @@
               </button>
             </div>
           </header>
+          @if (membersOpen && groupMembers?.key === conversation.key) {
+            <div class="inbox-members-panel" role="list" [attr.aria-label]="'Membros' | t">
+              @for (m of groupMembers!.members; track $index) {
+                @if (m.username) {
+                  <a class="inbox-member" role="listitem" [routerLink]="['/menu/profiles', m.username]">
+                    <span class="inbox-member-avatar" aria-hidden="true">{{ (m.fullName || m.username).charAt(0).toUpperCase() }}
+                      @if (memberPhoto(m); as src) { <img [src]="src" alt="" loading="lazy" (error)="$any($event.target).remove()"> }</span>
+                    <span><strong>{{ m.fullName || m.username }}</strong><small>&#64;{{ m.username }}</small></span>
+                  </a>
+                } @else {
+                  <div class="inbox-member" role="listitem">
+                    <span class="inbox-member-avatar" aria-hidden="true">{{ (m.fullName || '?').charAt(0).toUpperCase() }}</span>
+                    <span><strong>{{ m.fullName }}</strong><small>{{ 'Sem conta' | t }}</small></span>
+                  </div>
+                }
+              }
+            </div>
+          }
           @if (groupCall?.active && groupCall?.key === conversation.key && !(calls?.state$ | async)) {
             <div class="inbox-groupcall" role="status">
               <span>{{ (groupCall!.media === 'video' ? '📹' : '📞') }} {{ 'Chamada a decorrer' | t }} · {{ (groupCall!.participants === 1 ? '1 pessoa' : '{{n}} pessoas') | t:{ n: groupCall!.participants } }}</span>

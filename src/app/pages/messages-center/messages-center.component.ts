@@ -1,3 +1,6 @@
+import { HttpClient } from '@angular/common/http';
+import { environment } from 'src/environment/environment';
+import { playerAvatarUrl } from '../../shared/player-avatar';
 import { TypingBubbleComponent } from '../../shared/typing-bubble.component';
 import { reportSlowSend } from '../../shared/slow-send-report';
 import { IncomingMessageRequest, MessageRequestsService } from '../../services/message-requests.service';
@@ -547,6 +550,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   private readonly profileRouter=inject(Router);
+  private readonly profileHttp=(() => { try { return inject(HttpClient, { optional: true }); } catch { return null; } })();
   /** Usernames that already have a direct conversation (not repeated under "Mais contas"). */
   get directPeers(): string[] {
     const next = this.conversations.filter(c => c.kind === 'direct').map(c => String(c.id));
@@ -582,6 +586,43 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   startCall(conversation: InboxConversation, media: 'voice' | 'video'): void {
     if (conversation.kind !== 'direct' || !this.composerAllowed || !this.callsEnabled) return;
     void this.calls?.start(String(conversation.id), media);
+  }
+
+  /** Members of the open group conversation, for the line under its name (as in WhatsApp). */
+  groupMembers: { key: string; total: number; members: { username: string | null; fullName: string | null; profilePicUrl: string | null; guest: boolean }[] } | null = null;
+  membersOpen = false;
+  private loadGroupMembers(): void {
+    const c = this.selected;
+    this.membersOpen = false;
+    if (!c || c.kind === 'direct') { this.groupMembers = null; return; }
+    const key = c.key;
+    if (!this.profileHttp) return;
+    this.profileHttp.get<{ total: number; members: { username: string | null; fullName: string | null; profilePicUrl: string | null; guest: boolean }[] }>(
+      environment.apiUrl + '/api/conversations/' + encodeURIComponent(c.kind) + '/' + encodeURIComponent(String(c.id)) + '/members'
+    ).subscribe({
+      next: r => { if (this.selected?.key === key) this.groupMembers = { key, total: r?.total ?? 0, members: Array.isArray(r?.members) ? r.members : [] }; },
+      error: () => { if (this.selected?.key === key) this.groupMembers = null; }
+    });
+  }
+  memberName(m: { username: string | null; fullName: string | null }): string {
+    if (m.username && m.username.toLowerCase() === this.currentUsername.toLowerCase()) return appTranslate('Tu');
+    return (m.fullName || m.username || '').split(/\s+/)[0] || (m.username ?? '');
+  }
+  /** "Ana, Rui, Tiago e mais 9 · 12 membros", with you last. */
+  get membersLine(): string {
+    const g = this.groupMembers;
+    if (!g || g.key !== this.selected?.key || !g.total) return '';
+    const me = this.currentUsername.toLowerCase();
+    const others = g.members.filter(m => (m.username ?? '').toLowerCase() !== me);
+    const mine = g.members.length !== others.length;
+    const ordered = mine ? [...others, ...g.members.filter(m => (m.username ?? '').toLowerCase() === me)] : others;
+    const total = appTranslate(g.total === 1 ? '1 membro' : '{{n}} membros', { n: g.total });
+    if (g.total <= 4) return ordered.map(m => this.memberName(m)).join(', ') + ' · ' + total;
+    const shown = others.slice(0, 3).map(m => this.memberName(m));
+    return appTranslate('{{names}} e mais {{n}}', { names: shown.join(', '), n: g.total - shown.length }) + ' · ' + total;
+  }
+  memberPhoto(m: { profilePicUrl: string | null }): string | null {
+    return playerAvatarUrl(m.profilePicUrl, environment.apiUrl);
   }
 
   /** The call going on in the open group conversation, if any (checked every 20 s). */
@@ -1282,7 +1323,8 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
 
   selectConversation(conversation: InboxConversation): void {
     this.groupCall = null;
-    setTimeout(() => this.refreshGroupCall(), 0);
+    this.groupMembers = null;
+    setTimeout(() => { this.refreshGroupCall(); this.loadGroupMembers(); }, 0);
     if (this.composeTarget) this.composeService.close();
     this.contactPreviewOpen = false;
     this.profilePeek?.close();

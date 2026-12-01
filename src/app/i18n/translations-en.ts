@@ -9292,4 +9292,8 @@ export const EN: Record<string, string> = {
   "{{n}} pessoas": "{{n}} people",
   "📹 Comecei uma videochamada. Entra pelo botão no topo da conversa.": "📹 I started a video call. Join with the button at the top of the chat.",
   "📞 Comecei uma chamada. Entra pelo botão no topo da conversa.": "📞 I started a call. Join with the button at the top of the chat.",
+  "1 membro": "1 member",
+  "{{n}} membros": "{{n}} members",
+  "{{names}} e mais {{n}}": "{{names}} and {{n}} more",
+  "Ver membros": "See members",
 };
