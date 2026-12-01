@@ -22,6 +22,8 @@ server {
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
     # Compatibility-safe CSP for Google login, images and maps.
     add_header Content-Security-Policy "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" always;
+    # Stricter policy being trialled: only reports what it would block (to /api/csp-report), blocks nothing yet.
+    add_header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com https://appleid.cdn-apple.com https://connect.facebook.net https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://api.jynlosports.com wss://api.jynlosports.com https://api.d24sports.com wss://api.d24sports.com https://*.livekit.cloud wss://*.livekit.cloud https://api.giphy.com https://photon.komoot.io https://geocoding-api.open-meteo.com https://accounts.google.com https://*.facebook.com https://cdn.jsdelivr.net https://storage.googleapis.com; frame-src https://www.google.com https://www.openstreetmap.org https://giphy.com https://accounts.google.com https://appleid.apple.com https://*.facebook.com; worker-src 'self' blob:; form-action 'self' https://appleid.apple.com https://*.facebook.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; report-uri /api/csp-report" always;
 
     location = /healthz {
         access_log off;
