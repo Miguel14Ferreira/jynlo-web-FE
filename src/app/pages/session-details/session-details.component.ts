@@ -2849,6 +2849,12 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     return !!this.session && this.isCreator() && this.hasStarted() && this.session.status !== 'CANCELLED';
   }
 
+  /** "Top 5 vs Bottom 5" for a game of 10: the better half against the rest (extra player on the weaker side). */
+  get topBottomSplit(): [number, number] {
+    const total = this.session?.maxParticipants || 10;
+    return [Math.floor(total / 2), total - Math.floor(total / 2)];
+  }
+
   generateTeams(source: SessionTeamScoreSource = 'AUTO'): void {
     if (!this.sessionId || !this.canGenerateTeams() || this.teamsLoading || this.teamsConfirming) {
       return;

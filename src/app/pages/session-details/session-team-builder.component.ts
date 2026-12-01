@@ -21,6 +21,8 @@ import { appTranslate as t } from '../../i18n/i18n.service';
         @if (balanceSupported) {
           <button type="button" class="jynlo-action" [class.jynlo-action--primary]="source === 'AUTO'" [class.jynlo-action--neutral]="source !== 'AUTO'"
             [disabled]="loading || confirming" (click)="generate('AUTO')">{{ 'Equilibrar' | t }}</button>
+          <button type="button" class="jynlo-action" [class.jynlo-action--primary]="source === 'TOP_BOTTOM'" [class.jynlo-action--neutral]="source !== 'TOP_BOTTOM'"
+            [disabled]="loading || confirming" (click)="generate('TOP_BOTTOM')">{{ topBottomLabel }}</button>
         }
         <button type="button" class="jynlo-action" [class.jynlo-action--primary]="source === 'RANDOM'" [class.jynlo-action--neutral]="source !== 'RANDOM'"
           [disabled]="loading || confirming" (click)="generate('RANDOM')">{{ 'Aleatórias' | t }}</button>
@@ -28,6 +30,7 @@ import { appTranslate as t } from '../../i18n/i18n.service';
           [disabled]="loading || confirming" (click)="generate('MANUAL')">{{ 'À mão' | t }}</button>
       </div>
       <p class="team-builder__hint">{{ (source === 'AUTO' ? 'A Jynlo divide os jogadores pelos resultados anteriores do grupo.'
+        : source === 'TOP_BOTTOM' ? 'Os melhores da classificação contra os restantes.'
         : source === 'RANDOM' ? 'Sorteio sem classificação.' : 'Toca na seta para passar um jogador para a outra equipa.') | t }}</p>
       @if (loading) { <p class="team-builder__hint" role="status">{{ 'A preparar as equipas…' | t }}</p> }
       @if (error) { <p class="team-builder__error" role="alert">{{ error }}</p> }
@@ -43,7 +46,7 @@ import { appTranslate as t } from '../../i18n/i18n.service';
                   <span class="team-builder__names">
                     <strong>{{ p.displayName || p.username }}</strong>
                     @if (!p.guest && p.displayName && p.displayName !== p.username) { <small>{{ '@' + p.username }}</small> }
-                    @if (source === 'AUTO' || source === 'FORM') {
+                    @if (source === 'AUTO' || source === 'FORM' || source === 'TOP_BOTTOM') {
                       <small>{{ p.statsAvailable ? ('{{games}} jogos · {{wins}} vitórias' | t:{ games: p.games, wins: p.wins }) : ('Sem histórico' | t) }}</small>
                     }
                   </span>
@@ -98,6 +101,12 @@ export class SessionTeamBuilderComponent {
   private readonly cdr = inject(ChangeDetectorRef);
 
   source: SessionTeamScoreSource = 'AUTO';
+  /** "Top 5 vs Bottom 5" for a game of 10; the numbers follow the size of the game. */
+  get topBottomLabel(): string {
+    const total = this.suggestion ? this.suggestion.teamA.length + this.suggestion.teamB.length : 10;
+    const top = Math.floor(total / 2);
+    return t('Top {{a}} vs Bottom {{b}}', { a: top, b: total - top });
+  }
   suggestion: SessionTeamSuggestion | null = null;
   loading = false;
   confirming = false;

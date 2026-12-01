@@ -74,7 +74,7 @@ export interface SessionOverallRating {
   updatedAt: string;
 }
 
-export type SessionTeamScoreSource = 'AUTO' | 'FORM' | 'EXCEL_POINTS' | 'RANDOM' | 'MANUAL';
+export type SessionTeamScoreSource = 'AUTO' | 'FORM' | 'EXCEL_POINTS' | 'RANDOM' | 'MANUAL' | 'TOP_BOTTOM';
 
 export interface SessionTeamPlayer {
   username: string;

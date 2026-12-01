@@ -9252,4 +9252,6 @@ export const EN: Record<string, string> = {
   "Automática": "Automatic",
   "Lado a lado": "Side by side",
   "Em destaque": "Spotlight",
+  "Top {{a}} vs Bottom {{b}}": "Top {{a}} vs Bottom {{b}}",
+  "Os melhores da classificação contra os restantes.": "The best in the standings against the rest.",
 };

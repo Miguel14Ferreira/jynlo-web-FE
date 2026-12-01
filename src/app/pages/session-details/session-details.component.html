@@ -1325,6 +1325,15 @@
                       (click)="generateTeams('AUTO')">
                       {{ 'Equilibrar equipas' | t }}
                     </button>
+                    <button
+                      type="button"
+                      class="secondary-action jynlo-action jynlo-action--neutral"
+                      [disabled]="teamsLoading || teamsConfirming"
+                      [attr.aria-pressed]="teamsScoreSource === 'TOP_BOTTOM'"
+                      [title]="'Os melhores da classificação contra os restantes.' | t"
+                      (click)="generateTeams('TOP_BOTTOM')">
+                      {{ 'Top {{a}} vs Bottom {{b}}' | t:{ a: topBottomSplit[0], b: topBottomSplit[1] } }}
+                    </button>
                     }
                     <button
                       type="button"
