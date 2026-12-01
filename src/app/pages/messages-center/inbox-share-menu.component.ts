@@ -10,6 +10,8 @@ export class InboxShareMenuComponent {
   @Input() attachmentControlsReady = false;
   @Output() fileRequested = new EventEmitter<void>();
   @Output() shareRequested = new EventEmitter<void>();
+  /** Share the current, exact position (asked only on this tap). */
+  @Output() locationRequested = new EventEmitter<void>();
   @Input() callUpAvailable = false;
   @Output() callUpRequested = new EventEmitter<void>();
   @Input() pollAvailable = false;

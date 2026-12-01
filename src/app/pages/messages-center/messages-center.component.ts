@@ -50,6 +50,8 @@ import { RecoverableSend, restorePendingSends, savePendingSends } from './pendin
 import { encodeSticker, readSticker } from '../../shared/chat-stickers/chat-stickers';
 import { ChatStickerComponent } from '../../shared/chat-stickers/chat-sticker.component';
 import { GifChoice, encodeGiphyText, findGiphy, readGifProviderKey, readGiphyText } from './gif-picker.client';
+import { ChatLocation, chatLocationText, osmEmbedUrl, readChatLocation } from '../../shared/chat-location';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ShareChoice, ShareKind, encodeShareMessage, readSharedMessage } from './share-message';
 import { GiphyEmbedComponent } from './giphy-embed.component';
 import { InboxEmojiGifPickerComponent } from './inbox-emoji-gif-picker.component';
@@ -2729,6 +2731,45 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     this.attachmentMenuOpen = !this.attachmentMenuOpen;
   }
   closeAttachmentMenu(): void { this.attachmentMenuOpen = false; }
+
+  /** Location shared in chat: shown as a small map with "Abrir no mapa". */
+  private readonly sanitizer = inject(DomSanitizer);
+  private readonly locationMaps = new Map<string, SafeResourceUrl>();
+  readLocationMessage(text: string): ChatLocation | null { return readChatLocation(text); }
+  locationMapUrl(loc: ChatLocation): SafeResourceUrl {
+    const key = loc.lat.toFixed(6) + ',' + loc.lng.toFixed(6);
+    let url = this.locationMaps.get(key);
+    // Only validated numbers reach this trusted iframe URL.
+    if (!url) { url = this.sanitizer.bypassSecurityTrustResourceUrl(osmEmbedUrl(loc.lat, loc.lng)); this.locationMaps.set(key, url); }
+    return url;
+  }
+  locationBusy = false;
+  locationNotice = '';
+  /** Asks the browser for the exact position only on this tap; the person reviews the message before sending. */
+  shareCurrentLocation(): void {
+    this.closeAttachmentMenu();
+    if (this.locationBusy) return;
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      this.locationNotice = appTranslate('Este navegador não consegue obter a localização.');
+      return;
+    }
+    this.locationBusy = true;
+    this.locationNotice = appTranslate('A obter a tua localização…');
+    const key = this.selected?.key;
+    navigator.geolocation.getCurrentPosition(position => {
+      this.locationBusy = false;
+      if (this.selected?.key !== key) { this.locationNotice = ''; return; }
+      const { latitude, longitude, accuracy } = position.coords;
+      this.draft = [this.draft.trim(), chatLocationText(latitude, longitude, accuracy)].filter(Boolean).join('\n');
+      this.locationNotice = appTranslate('A localização está na mensagem. Revê e carrega em Enviar.');
+      setTimeout(() => this.composerTextarea?.nativeElement.focus(), 0);
+    }, error => {
+      this.locationBusy = false;
+      this.locationNotice = error?.code === 1
+        ? appTranslate('Não deste autorização para a localização. Podes ativá-la nas definições do navegador.')
+        : appTranslate('Não foi possível obter a localização. Tenta novamente.');
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  }
   closeSharePicker(): void {
     ++this.sharePickerVersion;
     this.sharePickerOpen = false;

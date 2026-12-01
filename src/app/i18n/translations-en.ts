@@ -9322,4 +9322,11 @@ export const EN: Record<string, string> = {
   "Vou ajudar": "I'll help",
   "Na página que abriu, na parte para receber ajuda, gera um código e escreve-o no chat da chamada.": "On the page that opened, in the part for getting help, generate a code and type it in the call chat.",
   "Na página que abriu, na parte para dar ajuda, escreve o código que te enviaram e liga-te.": "On the page that opened, in the part for giving help, type the code you were sent and connect.",
+  "Mapa da localização partilhada": "Map of the shared location",
+  "Abrir no mapa": "Open in maps",
+  "Este navegador não consegue obter a localização.": "This browser cannot get your location.",
+  "A obter a tua localização…": "Getting your location…",
+  "A localização está na mensagem. Revê e carrega em Enviar.": "Your location is in the message. Review it and press Send.",
+  "Não deste autorização para a localização. Podes ativá-la nas definições do navegador.": "You did not allow location access. You can turn it on in your browser settings.",
+  "Não foi possível obter a localização. Tenta novamente.": "Could not get your location. Please try again.",
 };

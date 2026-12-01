@@ -236,6 +236,7 @@
             </div>
           }
           @if (muteError) { <p class="inbox-notice" role="alert">{{ muteError }}</p> }
+          @if (locationNotice) { <p class="inbox-notice" role="status">{{ locationNotice }}</p> }
           @if (isMuted(conversation)) {
             <p class="inbox-notice" role="status">🔕 {{ 'chat.muted' | t }}</p>
           }
@@ -388,6 +389,17 @@
                   </div>
                 } @else if (readStickerMessage(message.text); as sticker) {
                   <app-chat-sticker class="inbox-sticker" [sticker]="sticker"></app-chat-sticker>
+                } @else if (readLocationMessage(message.text); as loc) {
+                  <div class="inbox-location-card">
+                    @if (locationMapUrl(loc); as mapUrl) {
+                      <iframe class="inbox-location-map" [src]="mapUrl" loading="lazy" referrerpolicy="no-referrer"
+                        [title]="'Mapa da localização partilhada' | t" tabindex="-1"></iframe>
+                    }
+                    <div class="inbox-location-foot">
+                      <span>{{ loc.label }}</span>
+                      <a [href]="loc.url" target="_blank" rel="noopener noreferrer">{{ 'Abrir no mapa' | t }}</a>
+                    </div>
+                  </div>
                 } @else if (readGiphyMessage(message.text); as giphy) {
                   <app-giphy-embed [id]="giphy.id" [pageUrl]="giphy.pageUrl"
                     [caption]="giphy.caption" [creator]="giphy.creator"></app-giphy-embed>
@@ -799,7 +811,8 @@
                         (callUpRequested)="openCallUpPicker()"
                         [pollAvailable]="pollAvailable()"
                         (pollRequested)="openPollEditor()"
-                        (shareRequested)="openSharePicker()"></div>
+                        (shareRequested)="openSharePicker()"
+                        (locationRequested)="shareCurrentLocation()"></div>
                     }
                     @if (pollEditorOpen) {
                       <section class="inbox-share-picker inbox-callup-picker inbox-poll-editor" role="dialog"

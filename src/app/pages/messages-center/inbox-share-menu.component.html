@@ -12,6 +12,9 @@
                           (click)="fileRequested.emit()">
                           📄 {{ 'chat.shareFile' | t }}
                         </button>
+                        <button type="button" class="inbox-share-menu-location" (click)="locationRequested.emit()">
+                          📍 {{ 'Localização' | t }}
+                        </button>
                         <button type="button" (click)="shareRequested.emit()">
                           ↗ {{ 'chat.shareJynlo' | t }}
                         </button>
