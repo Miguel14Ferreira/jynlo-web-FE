@@ -19,10 +19,11 @@ import type { CommunityProfile } from '../model/community-profile';
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (term.trim().length >= 2 && (loading || people.length)) {
+    @if (term.trim().length >= 2) {
       <section class="ipr" aria-labelledby="ipr-title">
         <h3 id="ipr-title">{{ 'Mais contas' | t }}</h3>
         @if (loading && !people.length) { <p class="ipr__muted" role="status">{{ 'A procurar…' | t }}</p> }
+        @if (!loading && !people.length) { <p class="ipr__muted">{{ 'Ninguém na Jynlo com esse nome.' | t }}</p> }
         @for (p of people; track p.username) {
           <button type="button" class="ipr__person" [disabled]="busy === p.username" (click)="open(p)">
             <span class="ipr__avatar" aria-hidden="true">

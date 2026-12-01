@@ -9284,4 +9284,5 @@ export const EN: Record<string, string> = {
   "Os jogadores inscritos são avisados. Não dá para desfazer.": "Players who joined are notified. This can't be undone.",
   "Voltar": "Back",
   "Não foi possível cancelar o jogo. Tenta outra vez.": "Couldn't cancel the game. Try again.",
+  "Ninguém na Jynlo com esse nome.": "No one on Jynlo with that name.",
 };
