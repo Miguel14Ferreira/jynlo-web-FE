@@ -313,10 +313,6 @@ export class AuthenticationService {
     }
   }
 
-  public saveRefreshToken(token: string): void {
-    localStorage.setItem('refreshToken', token);
-  }
-
   public loadToken(): void {
     this.token = localStorage.getItem('t');
   }
