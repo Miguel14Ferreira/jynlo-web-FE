@@ -9303,4 +9303,6 @@ export const EN: Record<string, string> = {
   "Os jogadores inscritos foram avisados.": "The players who joined were notified.",
   "Já tinhas pagamentos registados: devolve o dinheiro a quem pagou.": "Some payments were already recorded: refund whoever paid.",
   "Ver pagamentos": "See payments",
+  "Ainda não são amigos.": "You are not friends yet.",
+  "Pedido de amizade enviado.": "Friend request sent.",
 };

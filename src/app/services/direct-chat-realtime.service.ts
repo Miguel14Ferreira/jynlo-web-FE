@@ -143,6 +143,8 @@ export class DirectChatRealtimeService {
   private readonly socialFeedInvalidatedSubject = new Subject<void>();
   private readonly communityFeedInvalidatedSubject = new Subject<number>();
   private readonly personalLiveInvalidatedSubject = new Subject<void>();
+  private readonly notificationsChangedSubject = new Subject<void>();
+  private readonly inboxInvalidatedSubject = new Subject<void>();
 
   readonly messages$ = this.messageSubject.asObservable();
   readonly sessionMessages$ = this.sessionMessageSubject.asObservable();
@@ -158,6 +160,10 @@ export class DirectChatRealtimeService {
   readonly ownReads$ = this.ownReadSubject.asObservable();
   readonly connected$ = this.connectedSubject.asObservable();
   readonly socialFeedInvalidated$ = this.socialFeedInvalidatedSubject.asObservable();
+  /** A notification was stored for me: refresh the bell / list. */
+  readonly notificationsChanged$ = this.notificationsChangedSubject.asObservable();
+  /** Message requests or friendships changed: refresh the inbox and request lists. */
+  readonly inboxInvalidated$ = this.inboxInvalidatedSubject.asObservable();
   readonly communityFeedInvalidated$ = this.communityFeedInvalidatedSubject.asObservable();
   readonly personalLiveInvalidated$ = this.personalLiveInvalidatedSubject.asObservable();
 
@@ -244,6 +250,16 @@ export class DirectChatRealtimeService {
         if (envelope.type === 'COMMUNITY_FEED_INVALIDATED') {
           if (Number.isSafeInteger(envelope.communityId) && (envelope.communityId ?? 0)>0)
             this.communityFeedInvalidatedSubject.next(envelope.communityId!);
+          return;
+        }
+
+        if (envelope.type === 'NOTIFICATIONS_CHANGED') {
+          this.notificationsChangedSubject.next();
+          return;
+        }
+
+        if (envelope.type === 'INBOX_INVALIDATED') {
+          this.inboxInvalidatedSubject.next();
           return;
         }
 

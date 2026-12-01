@@ -3,7 +3,7 @@ import { environment } from 'src/environment/environment';
 import { playerAvatarUrl } from '../../shared/player-avatar';
 import { TypingBubbleComponent } from '../../shared/typing-bubble.component';
 import { reportSlowSend } from '../../shared/slow-send-report';
-import { IncomingMessageRequest, MessageRequestsService } from '../../services/message-requests.service';
+import { AcceptedMessagePeer, IncomingMessageRequest, MessageRequestsService } from '../../services/message-requests.service';
 import { RequestComposePaneComponent } from '../../shared/message-requests/request-compose-pane.component';
 import { MessageComposeService } from '../../services/message-compose.service';
 import { AutoGrowDirective } from '../../shared/auto-grow.directive';
@@ -17,7 +17,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MessageRequestsPanelComponent } from '../../shared/message-requests/message-requests-panel.component';
 import { JwtHelperService } from '@auth0/angular-jwt';
-import { catchError, finalize, forkJoin, map, Observable, of, Subscription, tap, TimeoutError, timeout } from 'rxjs';
+import { catchError, finalize, forkJoin, map, Observable, of, Subscription, tap, TimeoutError, timeout, auditTime } from 'rxjs';
 import { appTranslate as t } from '../../i18n/i18n.service';
 import { SessionDetail } from '../model/session-detail';
 import { ChatSearchResponse, InboxApiService, InboxKind as InboxApiKind, InboxSummary } from '../../services/inbox-api.service';
@@ -809,6 +809,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     if (this.groupCallTimer) clearInterval(this.groupCallTimer);
     this.composeSub.unsubscribe();
     this.sentSub.unsubscribe();
+    this.inboxRealtimeSub?.unsubscribe();
     this.activeChat?.unregister(this);
     if (this.viewingTimer) clearInterval(this.viewingTimer);
     this.dockHidden = true;
@@ -967,11 +968,44 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   readonly composeService = inject(MessageComposeService);
   /** Requests I sent that are still waiting: shown at the top of the list, like Instagram. */
   sentRequests: IncomingMessageRequest[] = [];
+  /** Direct chats opened by an accepted message request with someone who is not a friend (shows 'Adicionar amigo'). */
+  acceptedNotFriends = new Set<string>();
+  private acceptedPeerCache: AcceptedMessagePeer[] = [];
+  private acceptedPeerLoading = false;
+  /** Fetches accepted message-request peers; rebuilds the inbox only when that list changed. */
+  private refreshAcceptedPeers(): void {
+    const api = this.requestsApi;
+    if (!api?.accepted || this.acceptedPeerLoading) return;
+    this.acceptedPeerLoading = true;
+    api.accepted().pipe(timeout(10000), catchError(() => of(null)), finalize(() => { this.acceptedPeerLoading = false; }))
+      .subscribe(list => {
+        if (!list) return;
+        const sig = (l: AcceptedMessagePeer[]) => l.map(p => p.username + ':' + p.friend).sort().join('|');
+        if (sig(list) === sig(this.acceptedPeerCache)) return;
+        this.acceptedPeerCache = list;
+        this.loadInbox();
+      });
+  }
+  friendAsked = new Set<string>();
+  friendAsking = false;
+  /** Sends a friend request from a chat opened by an accepted message request. */
+  addFriendFromChat(username: string): void {
+    const name = (username || '').toLowerCase();
+    if (!name || this.friendAsking) return;
+    this.friendAsking = true;
+    this.contacts.sendFriendRequest(username).pipe(timeout(10000), finalize(() => { this.friendAsking = false; }))
+      .subscribe({ next: () => { this.friendAsked.add(name); }, error: () => { this.friendAsked.add(name); } });
+  }
   private readonly requestsApi = inject(MessageRequestsService, { optional: true });
   private loadSentRequests(): void {
     this.requestsApi?.sent?.()?.subscribe({ next: list => { this.sentRequests = list || []; }, error: () => {} });
   }
   private sentSub = this.composeService.changed$.subscribe(() => this.loadSentRequests());
+  /** Requests sent/accepted/declined elsewhere (e.g. the other person) refresh this screen on their own. */
+  private inboxRealtimeSub = this.realtime?.inboxInvalidated$?.pipe(auditTime(400)).subscribe(() => {
+    this.loadSentRequests();
+    this.loadInbox();
+  });
   private composeSub = this.composeService.target$.subscribe(target => {
     this.composeTarget = target;
     if (target) this.selectedKey = null;
@@ -1016,10 +1050,12 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
       teamList: (this.teams ? this.teams.mine() : of([])).pipe(timeout(10000), catchError(() => {
         failed('team');
         return of([]);
-      }))
+      })),
+      // Accepted message requests open a private chat without being friends (cached; refreshed below).
+      acceptedPeers: of(this.acceptedPeerCache)
     }).pipe(finalize(() => {
       if (request === this.inboxVersion) this.loading = false;
-    })).subscribe(({ friends, communities, sessions, teamList }) => {
+    })).subscribe(({ friends, communities, sessions, teamList, acceptedPeers }) => {
       if (request !== this.inboxVersion || this.accountSessionRevoked
           || (this.receiptSessionToken && !this.isAttachmentIdentityCurrent())
           || (recoverAfterReconnect && !this.isReceiptSessionCurrent())) return;
@@ -1035,6 +1071,24 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
           title: friend.nickname || friend.fullName || friend.username,
           subtitle: '@' + friend.username,
           avatarUrl: friend.profilePicUrl,
+          newThisVisit: 0
+        });
+      }
+
+      const friendNames = new Set(friends.map(f => (f.username || '').toLowerCase()));
+      this.acceptedNotFriends = new Set<string>();
+      for (const peer of acceptedPeers || []) {
+        const name = (peer.username || '').toLowerCase();
+        if (!name || friendNames.has(name)) continue;
+        friendNames.add(name);
+        if (!peer.friend) this.acceptedNotFriends.add(name);
+        entries.push({
+          key: inboxKey('direct', peer.username),
+          kind: 'direct',
+          id: peer.username,
+          title: peer.nickname || peer.fullName || peer.username,
+          subtitle: '@' + peer.username,
+          avatarUrl: peer.profilePicUrl,
           newThisVisit: 0
         });
       }
@@ -1140,6 +1194,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
       // Also revoke any open private previews if a session disappeared.
       this.scheduleSelectedSessionCutoff();
       this.refreshSummaries(request);
+      this.refreshAcceptedPeers();
       // Consume a link only once; a refresh must not override manual selection.
       this.openPendingDeepLink();
       // Leave the initial choice to the user: no N+1 history requests at page load.

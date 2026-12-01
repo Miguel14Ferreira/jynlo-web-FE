@@ -137,8 +137,12 @@ export class NavbarComponent implements OnInit, OnDestroy {
         this.activeChat.read$.pipe(auditTime(300)).subscribe(() => {
           if (this.authenticated) this.loadUnreadNotifications();
         }));
+      if (this.realtimeService.notificationsChanged$) this.subscriptions.add(
+        this.realtimeService.notificationsChanged$.pipe(auditTime(300)).subscribe(() => {
+          if (this.authenticated) this.loadUnreadNotifications();
+        }));
       for (const stream of [this.realtimeService.groupMessages$, this.realtimeService.teamContentInvalidated$,
-          this.realtimeService.ownReads$] as Array<Observable<unknown> | undefined>) {
+          this.realtimeService.ownReads$, this.realtimeService.inboxInvalidated$] as Array<Observable<unknown> | undefined>) {
         if (stream) this.subscriptions.add(stream.pipe(auditTime(500)).subscribe(() => this.loadUnreadMessages()));
       }
       this.subscriptions.add(

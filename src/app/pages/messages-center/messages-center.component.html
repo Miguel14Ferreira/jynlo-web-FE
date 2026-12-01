@@ -227,6 +227,14 @@
               <button type="button" class="jynlo-action jynlo-action--primary" (click)="startGroupCall(conversation, groupCall!.media || 'voice')">{{ 'Entrar' | t }}</button>
             </div>
           }
+          @if (conversation.kind === 'direct' && acceptedNotFriends.has(('' + conversation.id).toLowerCase())) {
+            <div class="inbox-groupcall" role="status">
+              <span>{{ (friendAsked.has(('' + conversation.id).toLowerCase()) ? 'Pedido de amizade enviado.' : 'Ainda não são amigos.') | t }}</span>
+              @if (!friendAsked.has(('' + conversation.id).toLowerCase())) {
+                <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="friendAsking" (click)="addFriendFromChat('' + conversation.id)">{{ 'Adicionar amigo' | t }}</button>
+              }
+            </div>
+          }
           @if (muteError) { <p class="inbox-notice" role="alert">{{ muteError }}</p> }
           @if (isMuted(conversation)) {
             <p class="inbox-notice" role="status">🔕 {{ 'chat.muted' | t }}</p>

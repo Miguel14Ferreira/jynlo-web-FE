@@ -1,9 +1,10 @@
 import { MessageComposeService } from '../../services/message-compose.service';
 import { playerAvatarInitials } from '../player-avatar';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, OnInit, Output, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
+import { DirectChatRealtimeService } from '../../services/direct-chat-realtime.service';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
+import { auditTime, finalize, Subscription } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate as t } from '../../i18n/i18n.service';
 import { CommunityService } from '../../services/community.service';
@@ -102,7 +103,7 @@ import { IncomingMessageRequest, MessagePolicy, MessageRequestsService } from '.
     .mrp__error{margin:0;color:#ffb8be;font-size:.8rem}
   `]
 })
-export class MessageRequestsPanelComponent implements OnInit {
+export class MessageRequestsPanelComponent implements OnInit, OnDestroy {
   @Output() accepted = new EventEmitter<string>();
   private readonly api = inject(MessageRequestsService);
   private readonly community = inject(CommunityService);
@@ -121,9 +122,17 @@ export class MessageRequestsPanelComponent implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.api.incoming().subscribe({ next: list => { this.requests = list || []; this.open = this.requests.length > 0; this.cdr.markForCheck(); }, error: () => {} });
+    this.reloadIncoming();
+    // New requests (or ones answered on another device) show up on their own.
+    this.realtimeSub = this.realtime?.inboxInvalidated$?.pipe(auditTime(300)).subscribe(() => this.reloadIncoming());
 
     this.api.policy().subscribe({ next: p => { this.policy = p.policy; this.cdr.markForCheck(); }, error: () => {} });
+  }
+  private readonly realtime = (() => { try { return inject(DirectChatRealtimeService); } catch { return null; } })();
+  private realtimeSub?: Subscription;
+  ngOnDestroy(): void { this.realtimeSub?.unsubscribe(); }
+  private reloadIncoming(): void {
+    this.api.incoming().subscribe({ next: list => { this.requests = list || []; if (this.requests.length) this.open = true; this.cdr.markForCheck(); }, error: () => {} });
   }
   private run(work: ReturnType<MessageRequestsService['accept']>, done: () => void): void {
     this.busy = true; this.error = '';

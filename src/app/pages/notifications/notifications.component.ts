@@ -2,7 +2,9 @@ import { inject } from '@angular/core';
 import { MessageAlertService } from '../../services/message-alert.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { appTranslate as t } from '../../i18n/i18n.service';
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { auditTime, Subscription } from 'rxjs';
+import { DirectChatRealtimeService } from '../../services/direct-chat-realtime.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize, map, Observable, retry, timeout } from 'rxjs';
 
@@ -20,7 +22,7 @@ import { AuthenticationService } from '../../services/authethication.service';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
-export class NotificationsComponent implements OnInit {
+export class NotificationsComponent implements OnInit, OnDestroy {
   private readonly dateTimeFormatter = new Intl.DateTimeFormat('pt-PT', {
     dateStyle: 'short',
     timeStyle: 'short'
@@ -99,8 +101,17 @@ export class NotificationsComponent implements OnInit {
     private router: Router
   ) {}
 
+  /** New notifications appear on their own (no refresh needed). */
+  private readonly realtime = (() => { try { return inject(DirectChatRealtimeService); } catch { return null; } })();
+  private realtimeSub?: Subscription;
+
   ngOnInit(): void {
     this.load();
+    this.realtimeSub = this.realtime?.notificationsChanged$?.pipe(auditTime(400)).subscribe(() => this.load());
+  }
+
+  ngOnDestroy(): void {
+    this.realtimeSub?.unsubscribe();
   }
 
   openPreferences(): void {
