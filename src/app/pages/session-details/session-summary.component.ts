@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { gameResultFormat } from './session-result-entry.component';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -67,7 +67,9 @@ export function gameWhen(iso: string, en: boolean, now = new Date()): { date: st
   standalone: true,
   imports: [CommonModule, RouterModule, TranslatePipe, SportNamePipe, PublicSessionChatComponent, SessionTeamBuilderComponent, SessionResultEntryComponent, SessionPaymentsPanelComponent, MessagesCenterComponent],
   templateUrl: './session-summary.component.html',
-  styleUrls: ['./session-summary.component.css']
+  styleUrls: ['./session-summary.component.css'],
+  // The embedded Messages chat updates outside this component's inputs, so it needs the eager strategy.
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class SessionSummaryComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);

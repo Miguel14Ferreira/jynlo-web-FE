@@ -96,4 +96,7 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 .game-summary__cancel{display:grid;gap:.45rem;padding:.7rem;border-radius:12px;border:1px solid rgba(255,140,140,.35);background:rgba(255,120,120,.07)}
 .game-summary__cancel small{color:#ffd0d0}
 .game-summary__chat h2{margin:0 0 .6rem;font-size:1.05rem}
-.game-summary__chat ::ng-deep .inbox-embedded .inbox-layout{height:min(62vh,620px);min-height:420px}
+.game-summary__chat app-messages-center{display:block;min-height:0 !important;height:auto !important}
+.game-summary__chat ::ng-deep .inbox-page.inbox-embedded{min-height:0 !important}
+.game-summary__chat ::ng-deep .inbox-embedded .inbox-layout{height:min(62vh,600px) !important;min-height:420px !important}
+.game-summary__chat ::ng-deep .inbox-embedded .inbox-unread-note{display:none}
