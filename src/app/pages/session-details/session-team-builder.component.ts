@@ -44,8 +44,7 @@ import { appTranslate as t } from '../../i18n/i18n.service';
               @for (p of (code === 'A' ? s.teamA : s.teamB); track p.username) {
                 <div class="team-builder__player">
                   <span class="team-builder__names">
-                    <strong>{{ p.displayName || p.username }}</strong>
-                    @if (!p.guest && p.displayName && p.displayName !== p.username) { <small>{{ '@' + p.username }}</small> }
+                    <strong>{{ p.displayName || p.username }}@if (!p.guest && p.displayName && p.displayName !== p.username) { <em class="team-builder__handle">{{ '@' + p.username }}</em> }</strong>
                     @if (source === 'AUTO' || source === 'FORM' || source === 'TOP_BOTTOM') {
                       <small>{{ p.statsAvailable ? ('{{games}} jogos · {{wins}} vitórias' | t:{ games: p.games, wins: p.wins }) : ('Sem histórico' | t) }}</small>
                     }
@@ -84,6 +83,8 @@ import { appTranslate as t } from '../../i18n/i18n.service';
     .team-builder__team h4 i { width: 8px; height: 8px; border-radius: 50%; background: #2ce0c6; }
     .team-builder__team h4 i.b { background: #ffd166; }
     .team-builder__team h4 span { margin-left: auto; color: #7dd3fc; font-size: .8rem; }
+    .team-builder__handle { font-style: normal; font-weight: 500; font-size: .75rem; color: #9fc4cc; margin-left: 4px; }
+    .team-builder__names strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .team-builder__player { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 8px; border-radius: 10px; background: rgba(18, 59, 74, .7); }
     .team-builder__names { display: grid; min-width: 0; flex: 1; line-height: 1.2; }
     .team-builder__names strong { overflow-wrap: anywhere; font-size: .9rem; }
