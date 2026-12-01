@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, Output, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, inject } from '@angular/core';
 import { Subscription, finalize } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate as t } from '../../i18n/i18n.service';
@@ -76,7 +76,17 @@ export class InboxPeopleResultsComponent implements OnChanges, OnDestroy {
   private timer?: ReturnType<typeof setTimeout>;
   private sub?: Subscription;
 
-  ngOnChanges(): void {
+  ngOnChanges(changes: SimpleChanges): void {
+    // The parent rebuilds "exclude" on every check; only a new search term starts a new search.
+    if (!changes['term']) {
+      if (changes['exclude'] && this.people.length) {
+        const skip = new Set(this.exclude.map(u => u.toLowerCase()));
+        const kept = this.people.filter(p => !skip.has(p.username.toLowerCase()));
+        if (kept.length !== this.people.length) { this.people = kept; this.cdr.markForCheck(); }
+      }
+      return;
+    }
+    if ((changes['term'].previousValue ?? '').trim() === this.term.trim() && !changes['term'].firstChange) return;
     if (this.timer) clearTimeout(this.timer);
     this.sub?.unsubscribe();
     const term = this.term.trim();

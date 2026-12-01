@@ -548,7 +548,12 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
 
   private readonly profileRouter=inject(Router);
   /** Usernames that already have a direct conversation (not repeated under "Mais contas"). */
-  get directPeers(): string[] { return this.conversations.filter(c => c.kind === 'direct').map(c => String(c.id)); }
+  get directPeers(): string[] {
+    const next = this.conversations.filter(c => c.kind === 'direct').map(c => String(c.id));
+    if (next.join('|') !== this.directPeersCache.join('|')) this.directPeersCache = next;
+    return this.directPeersCache;
+  }
+  private directPeersCache: string[] = [];
   get me(): string { return this.currentUsername; }
   /** "Mais contas": a friend opens the chat; anyone else gets the message-request composer. */
   openPersonChat(username: string): void {
