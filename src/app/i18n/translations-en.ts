@@ -9256,4 +9256,5 @@ export const EN: Record<string, string> = {
   "Os melhores da classificação contra os restantes.": "The best in the standings against the rest.",
   "Experimentar o painel": "Try the panel",
   "Demonstração: são os ecrãs que um recinto usa, com dados de exemplo. Podes experimentar tudo; nada fica guardado e ninguém vê.": "Demo: these are the screens a venue uses, with example data. Try anything; nothing is saved and nobody else sees it.",
+  "Na demonstração a ligação à Stripe é simulada. Nos recintos reais os pagamentos automáticos ainda não estão ligados.": "In the demo the Stripe connection is simulated. Automatic payments are not yet switched on for real venues.",
 };

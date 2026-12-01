@@ -249,7 +249,7 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
     .vm__day { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; padding:.45rem 0; border-top:1px solid rgba(96,176,182,.15); }
     .vm__day > strong { width:6.5rem; }
     .vm__range { display:inline-flex; align-items:center; gap:.3rem; }
-    .vm__range select { padding:0 .5rem; }
+    .vm__range select { min-width:6.2rem; padding:0 .8rem; font-size:1rem; font-weight:700; text-align:center; }
     .vm__remove, .vm__add { min-height:44px; min-width:44px; border-radius:10px; border:1px solid rgba(96,176,182,.35); background:transparent;
       color:#dff7f1; font:inherit; font-weight:700; cursor:pointer; padding:0 .6rem; }
     .vm__ok { margin:0; color:#7ae5c5; font-weight:700; }
