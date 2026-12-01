@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, Optional } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { finalize, Subscription, timeout } from 'rxjs';
 import { AuthenticationService } from '../../services/authethication.service';
 import { AdminPlayer, AdminPlayersService, CommunityQuota, ModerationAction } from '../../services/admin-players.service';
@@ -60,10 +61,16 @@ export class AdminPlayersComponent implements OnInit, OnDestroy {
   private moderationRequest?: Subscription;
   private request?: Subscription;
 
-  constructor(private service: AdminPlayersService, private auth: AuthenticationService) {}
+  constructor(private service: AdminPlayersService, private auth: AuthenticationService,
+              @Optional() private router?: Router, @Optional() private route?: ActivatedRoute) {}
 
   ngOnInit(): void {
-    this.load('', 0);
+    // Search and page live in the address, so coming back from a profile returns to the same page.
+    const query = this.route?.snapshot.queryParamMap;
+    const name = (query?.get('q') ?? '').trim();
+    const page = Math.max(0, Number.parseInt(query?.get('page') ?? '0', 10) || 0);
+    this.name = name;
+    this.load(name, page);
   }
 
   get canManageRoles(): boolean {
@@ -410,6 +417,8 @@ export class AdminPlayersComponent implements OnInit, OnDestroy {
           this.hasMore = result.hasMore;
           this.searchedName = name;
           this.searched = true;
+          void this.router?.navigate([], { relativeTo: this.route, replaceUrl: true, queryParamsHandling: 'merge',
+            queryParams: { q: name || null, page: result.page || null } });
         },
         error: () => {
           this.players = [];
