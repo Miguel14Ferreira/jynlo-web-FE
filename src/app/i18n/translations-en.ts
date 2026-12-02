@@ -9348,4 +9348,5 @@ export const EN: Record<string, string> = {
   'O jogo passa a aparecer no Explorar para jogadores de fora da comunidade, que se podem inscrever nas vagas livres.': 'The game shows in Explore for players outside the community, who can take the free spots.',
   'Voltar a só membros': 'Back to members only',
   'Não foi possível mudar a visibilidade do jogo.': "Couldn't change the game's visibility.",
+  'Publicado por': 'Posted by',
 };

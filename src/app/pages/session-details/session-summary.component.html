@@ -27,6 +27,9 @@
         }
         <p class="game-summary__eyebrow">{{ eyebrow | t }}@if (communityNames) { · {{ communityNames }} }</p>
         <h1>{{ session.sport | sportName }}</h1>
+        @if (session.creatorUsername) {
+          <p class="game-summary__organizer">{{ 'Publicado por' | t }} <a [routerLink]="['/menu/profiles', session.creatorUsername]">&#64;{{ session.creatorUsername }}</a></p>
+        }
         @if (context?.seasonGame) {
           <p class="game-summary__season"><span>🏆 {{ 'Conta para a classificação' | t }}</span> {{ context?.seasonName }}</p>
         }

@@ -100,3 +100,6 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 .game-summary__chat ::ng-deep .inbox-page.inbox-embedded{min-height:0 !important}
 .game-summary__chat ::ng-deep .inbox-embedded .inbox-layout{height:min(62vh,600px) !important;min-height:420px !important}
 .game-summary__chat ::ng-deep .inbox-embedded .inbox-unread-note{display:none}
+
+.game-summary__organizer{margin:-4px 0 6px;color:#9fb8c2;font-size:.92rem}
+.game-summary__organizer a{color:#5eead4;font-weight:700;text-decoration:none}
