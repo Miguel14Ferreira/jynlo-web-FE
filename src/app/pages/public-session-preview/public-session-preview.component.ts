@@ -1109,13 +1109,50 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
       this.http.post<{ priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean }>(
         environment.apiUrl + '/api/sessions/' + this.sessionId + '/guest-requests/payment', { receipt })
         .pipe(timeout(10000)).subscribe({
-          next: data => { if (this.guestPaymentFor === receipt) { this.guestPaymentData = data; } },
+          next: data => {
+            if (this.guestPaymentFor !== receipt) return;
+            this.guestPaymentData = data;
+            if (data?.paid) this.guestPaymentReturned = false;
+            else if (this.guestPaymentReturned && this.guestPayPolls === 0) this.refreshGuestPaymentAfterReturn();
+          },
           error: () => { /* No payment info: nothing to show. */ }
         });
     }
     const data = this.guestPaymentData;
     return data && Number(data.priceAmount) > 0 ? data : null;
   }
+  /** Guest pays in the app (Stripe): back from Stripe, the confirmation arrives a moment later. */
+  guestPaying = false;
+  guestPayError = '';
+  guestPaymentReturned = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('pagamento') === 'ok';
+  private guestPayPolls = 0;
+
+  payGuestOnline(): void {
+    const receipt = this.guestReceipt;
+    if (!receipt || !this.sessionId || this.guestPaying) return;
+    this.guestPaying = true;
+    this.guestPayError = '';
+    const back = typeof window !== 'undefined'
+      ? window.location.pathname + window.location.search.replace(/[?&]pagamento=[^&]*/g, '').replace(/^&/, '?')
+      : '/sessions/' + this.sessionId;
+    this.http.post<{ url: string }>(environment.apiUrl + '/api/sessions/' + this.sessionId + '/guest-requests/checkout',
+      { receipt, returnPath: back }).pipe(timeout(20000)).subscribe({
+      next: link => { this.guestPaying = false; if (link?.url?.startsWith('https://')) window.location.href = link.url; },
+      error: failure => {
+        this.guestPaying = false;
+        const message = failure?.error?.message;
+        this.guestPayError = typeof message === 'string' && message.length < 200 ? message : appTranslate('Não foi possível abrir o pagamento. Tenta outra vez.');
+      }
+    });
+  }
+
+  /** After Stripe sends them back, check a few times until the webhook has marked them paid. */
+  private refreshGuestPaymentAfterReturn(): void {
+    if (!this.guestPaymentReturned || this.guestPayPolls > 5) return;
+    this.guestPayPolls++;
+    setTimeout(() => { this.guestPaymentFor = ''; this.guestPayment(); this.refreshGuestPaymentAfterReturn(); }, 2500);
+  }
+
   guestAmount(value: number): string {
     return (Number(value) || 0).toFixed(2).replace('.', ',').replace(',00', '') + ' €';
   }

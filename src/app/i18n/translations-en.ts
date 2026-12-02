@@ -9374,4 +9374,7 @@ export const EN: Record<string, string> = {
   'Remover {{name}} do jogo': 'Remove {{name}} from the game',
   'Remover do jogo': 'Remove from the game',
   'Não foi possível remover. Tenta outra vez.': 'Could not remove. Try again.',
+  'Paga {{amount}} aqui, por MB WAY ou cartão. Ficas marcado como pago automaticamente.': 'Pay {{amount}} here by MB WAY or card. You are marked paid automatically.',
+  'Pagar {{amount}}': 'Pay {{amount}}',
+  'Pagamento recebido. Obrigado!': 'Payment received. Thank you!',
 };

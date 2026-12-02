@@ -368,7 +368,7 @@
                   <section class="guest-payment" aria-labelledby="guest-payment-title">
                     <h3 id="guest-payment-title">💶 {{ 'Pagamento' | t }}</h3>
                     @if (pay.paid) {
-                      <p>✅ {{ 'O organizador já marcou o teu pagamento.' | t }}</p>
+                      <p>✅ {{ (pay.method === 'ONLINE' ? 'Pagamento recebido. Obrigado!' : 'O organizador já marcou o teu pagamento.') | t }}</p>
                     } @else if (pay.method === 'MBWAY' && pay.mbwayPhone) {
                       <p>{{ 'Paga {{amount}} por MB WAY para:' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
                       <div class="guest-payment-row">
@@ -376,6 +376,15 @@
                         <button type="button" class="jynlo-action jynlo-action--neutral" (click)="copyGuestPhone(pay.mbwayPhone)">
                           {{ (guestPhoneCopied ? 'Copiado' : 'Copiar número') | t }}</button>
                       </div>
+                    } @else if (pay.method === 'ONLINE') {
+                      @if (guestPaymentReturned) {
+                        <p>⏳ {{ 'A confirmar o pagamento…' | t }}</p>
+                      } @else {
+                        <p>{{ 'Paga {{amount}} aqui, por MB WAY ou cartão. Ficas marcado como pago automaticamente.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
+                      }
+                      <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="guestPaying" (click)="payGuestOnline()">
+                        @if (guestPaying) { {{ 'chat.attachmentLoading' | t }} } @else { {{ 'Pagar {{amount}}' | t:{ amount: guestAmount(pay.priceAmount) } }} }</button>
+                      @if (guestPayError) { <small role="alert">{{ guestPayError }}</small> }
                     } @else if (pay.method === 'IN_PERSON') {
                       <p>{{ 'Paga {{amount}} em mão, no dia do jogo.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
                     } @else {
