@@ -587,7 +587,8 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
 
   startCall(conversation: InboxConversation, media: 'voice' | 'video'): void {
     if (conversation.kind !== 'direct' || !this.composerAllowed || !this.callsEnabled) return;
-    void this.calls?.start(String(conversation.id), media);
+    // Same as the app: a "voice" call is a call with the camera off that either person can turn on later.
+    void this.calls?.start(String(conversation.id), 'video', media === 'video');
   }
 
   /** Members of the open group conversation, for the line under its name (as in WhatsApp). */

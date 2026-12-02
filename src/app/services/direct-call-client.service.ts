@@ -366,8 +366,9 @@ export class DirectCallClientService implements OnDestroy {
     this.http.post<void>(this.groupUrl(group) + '/leave', {}).subscribe({ error: () => {} });
   }
 
-  async start(peer: string, media: CallMedia): Promise<void> {
-    this.joinWithCamera=true;
+  /** withCamera=false: a video-capable call that starts with the camera off (either person can turn it on), as in the app. */
+  async start(peer: string, media: CallMedia, withCamera = true): Promise<void> {
+    this.joinWithCamera=withCamera;
     if (this.state$.value || !this.available$.value || !peer) return;
     // Unlock Web Audio while the outgoing call click still has user activation;
     // the HTTP response and subsequent LiveKit connect are asynchronous.
