@@ -9349,4 +9349,5 @@ export const EN: Record<string, string> = {
   'Voltar a só membros': 'Back to members only',
   'Não foi possível mudar a visibilidade do jogo.': "Couldn't change the game's visibility.",
   'Publicado por': 'Posted by',
+  'Partilhar equipas': 'Share teams',
 };

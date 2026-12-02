@@ -104,7 +104,14 @@
 
         @if (insider) {
           <section class="game-summary__box" aria-labelledby="summary-roster">
-            <h2 id="summary-roster">{{ 'Quem vai' | t }} <span>{{ rosterCount }}/{{ session.maxParticipants }}</span></h2>
+            <div class="game-summary__roster-head">
+              <h2 id="summary-roster">{{ 'Quem vai' | t }} <span>{{ rosterCount }}/{{ session.maxParticipants }}</span></h2>
+              @if (isOrganizer() && hasTeams && session.status !== 'CANCELLED') {
+                <button type="button" class="game-summary__share-teams" [disabled]="teamsShareBusy" (click)="shareTeams()">
+                  {{ (teamsShareBusy ? 'A preparar…' : 'Partilhar equipas') | t }} ↗</button>
+              }
+            </div>
+            @if (teamsShareError) { <small class="game-summary__share-error" role="alert">{{ teamsShareError }}</small> }
             @if (hasTeams) {
               <div class="game-summary__teams">
                 @for (code of ['A', 'B']; track code) {
@@ -187,11 +194,6 @@
               <button type="button" class="jynlo-action game-summary__cta" [class.jynlo-action--primary]="!hasTeams" [class.jynlo-action--neutral]="hasTeams"
                 [attr.aria-expanded]="panel === 'teams'" (click)="toggle('teams')">
                 {{ (panel === 'teams' ? 'Fechar equipas' : hasTeams ? 'Alterar equipas' : 'Fazer equipas') | t }}</button>
-            }
-            @if (isOrganizer() && hasTeams && session.status !== 'CANCELLED') {
-              <button type="button" class="jynlo-action jynlo-action--neutral game-summary__cta game-summary__share-teams"
-                [disabled]="teamsShareBusy" (click)="shareTeams()">{{ (teamsShareBusy ? 'A preparar…' : 'Partilhar equipas no WhatsApp') | t }}</button>
-              @if (teamsShareError) { <small role="alert">{{ teamsShareError }}</small> }
             }
             @if (open) {
               <button type="button" class="jynlo-action game-summary__cta" [class.jynlo-action--primary]="!full" [class.jynlo-action--neutral]="full"

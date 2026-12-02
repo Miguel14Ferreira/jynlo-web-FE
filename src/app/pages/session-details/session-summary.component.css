@@ -103,3 +103,13 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 
 .game-summary__organizer{margin:-4px 0 6px;color:#9fb8c2;font-size:.92rem}
 .game-summary__organizer a{color:#5eead4;font-weight:700;text-decoration:none}
+
+.game-summary__roster-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 12px; }
+.game-summary__roster-head h2 { margin: 0; }
+.game-summary__share-teams {
+  border: 0; background: none; padding: .25rem 0; cursor: pointer;
+  color: #7cf6df; font: inherit; font-size: .85rem; font-weight: 700; white-space: nowrap;
+}
+.game-summary__share-teams:hover:not(:disabled) { text-decoration: underline; }
+.game-summary__share-teams:disabled { opacity: .6; cursor: default; }
+.game-summary__share-error { display: block; color: #fca5a5; margin-top: .25rem; }
