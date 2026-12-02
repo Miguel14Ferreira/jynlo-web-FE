@@ -1098,15 +1098,15 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
   }
 
   /** How a confirmed guest pays (MB WAY number or in person), fetched with their private receipt. */
-  private guestPaymentData: { priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean } | null = null;
+  private guestPaymentData: { priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean; payOpensAt?: string | null } | null = null;
   private guestPaymentFor = '';
   guestPhoneCopied = false;
-  guestPayment(): { priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean } | null {
+  guestPayment(): { priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean; payOpensAt?: string | null } | null {
     const receipt = this.guestReceipt;
     if (receipt && this.sessionId && receipt !== this.guestPaymentFor) {
       this.guestPaymentFor = receipt;
       this.guestPaymentData = null;
-      this.http.post<{ priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean }>(
+      this.http.post<{ priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean; payOpensAt?: string | null }>(
         environment.apiUrl + '/api/sessions/' + this.sessionId + '/guest-requests/payment', { receipt })
         .pipe(timeout(10000)).subscribe({
           next: data => {
@@ -1151,6 +1151,12 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
     if (!this.guestPaymentReturned || this.guestPayPolls > 5) return;
     this.guestPayPolls++;
     setTimeout(() => { this.guestPaymentFor = ''; this.guestPayment(); this.refreshGuestPaymentAfterReturn(); }, 2500);
+  }
+
+  /** Paying in the app opens after the game. */
+  payNotYet(opensAt?: string | null): boolean {
+    const at = opensAt ? Date.parse(opensAt) : NaN;
+    return Number.isFinite(at) && Date.now() < at;
   }
 
   guestAmount(value: number): string {

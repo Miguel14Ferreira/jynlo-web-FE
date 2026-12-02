@@ -126,7 +126,9 @@ selector: 'app-session-payments-panel',
           @if (data.me?.confirmedAt) {
             <p class="session-payments__ok">✅ {{ (data.method === 'ONLINE' ? 'Pagamento recebido. Obrigado!' : 'payments.youConfirmed') | t }}</p>
           } @else {
-            @if (data.method === 'ONLINE') {
+            @if (data.method === 'ONLINE' && payNotYet(data.payOpensAt)) {
+              <p>💳 {{ 'Pagas {{amount}} aqui na app depois do jogo (MB WAY ou cartão). O botão para pagar aparece no fim do jogo.' | t:{ amount: amountLabel() } }}</p>
+            } @else if (data.method === 'ONLINE') {
               @if (checking) {
                 <p class="session-payments__muted" role="status">⏳ {{ 'payments.onlineChecking' | t }}</p>
               } @else {
@@ -305,6 +307,12 @@ export class SessionPaymentsPanelComponent implements OnChanges, OnDestroy {
     this.methodDraft = 'IN_PERSON';
     if (this.data?.method !== 'IN_PERSON') this.run(this.payments.setMethod(this.sessionId, 'IN_PERSON', null));
   }
+  /** Paying in the app opens after the game. */
+  payNotYet(opensAt?: string | null): boolean {
+    const at = opensAt ? Date.parse(opensAt) : NaN;
+    return Number.isFinite(at) && Date.now() < at;
+  }
+
   remind(): void { this.run(this.payments.remind(this.sessionId)); }
   reminderBlocked(): boolean {
     const last = this.data?.lastReminderAt ? Date.parse(this.data.lastReminderAt) : NaN;

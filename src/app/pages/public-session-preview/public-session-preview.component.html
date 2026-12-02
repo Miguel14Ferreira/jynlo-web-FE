@@ -376,6 +376,8 @@
                         <button type="button" class="jynlo-action jynlo-action--neutral" (click)="copyGuestPhone(pay.mbwayPhone)">
                           {{ (guestPhoneCopied ? 'Copiado' : 'Copiar número') | t }}</button>
                       </div>
+                    } @else if (pay.method === 'ONLINE' && payNotYet(pay.payOpensAt)) {
+                      <p>💳 {{ 'Pagas {{amount}} aqui na app depois do jogo (MB WAY ou cartão). O botão para pagar aparece no fim do jogo.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
                     } @else if (pay.method === 'ONLINE') {
                       @if (guestPaymentReturned) {
                         <p>⏳ {{ 'A confirmar o pagamento…' | t }}</p>

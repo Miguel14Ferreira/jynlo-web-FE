@@ -20,6 +20,8 @@ export interface SessionPayments {
   playerCount: number;
   players: SessionPaymentPlayer[];
   lastReminderAt: string | null;
+  /** Paying in the app opens after the game. */
+  payOpensAt?: string | null;
   /** The organiser who receives the money (older backends omit it). */
   payee?: { username: string | null; fullName: string | null; profilePicUrl: string | null } | null;
 }

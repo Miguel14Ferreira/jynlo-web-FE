@@ -610,7 +610,7 @@
                       }
                     </div>
                     @if (payMethod === 'ONLINE') {
-                      <small>{{ 'Os jogadores pagam na app (MB WAY ou cartão) e ficam marcados como pagos sozinhos. O dinheiro vai direto para a tua conta Stripe; a Jynlo não fica com nada.' | t }}</small>
+                      <small>{{ 'Os jogadores pagam na app (MB WAY ou cartão) depois do jogo e ficam marcados como pagos sozinhos. O dinheiro vai direto para a tua conta Stripe; a Jynlo não fica com nada.' | t }}</small>
                   @let fee = stripeFee(detailsDraft.priceAmount);
                   <small class="stripe-fee-note">💸 {{ 'A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: a {{price}} por jogador, a Stripe fica com {{fee}} e recebes {{net}} de cada um ({{ten}} com 10 jogadores). Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.' | t:fee }}</small>
                       @if (!payOnline?.chargesEnabled) {
