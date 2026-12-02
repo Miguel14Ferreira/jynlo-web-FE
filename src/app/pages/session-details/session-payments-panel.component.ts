@@ -137,6 +137,8 @@ selector: 'app-session-payments-panel',
                   💳 {{ 'payments.payOnline' | t:{ amount: amountLabel() } }} ↗</button>
                 <small class="session-payments__muted">{{ 'payments.payOnlineHint' | t }}</small>
               }
+            } @else if (data.method === 'MBWAY' && payNotYet(data.payOpensAt)) {
+              <p>📱 {{ 'Pagas {{amount}} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.' | t:{ amount: amountLabel() } }}</p>
             } @else if (data.method === 'IN_PERSON') {
               <p>{{ 'payments.payInPerson' | t:{ amount: amountLabel() } }}</p>
             } @else if (data.mbwayPhone) {
@@ -150,7 +152,7 @@ selector: 'app-session-payments-panel',
             } @else {
               <p class="session-payments__muted">{{ 'payments.noMbway' | t }}</p>
             }
-            @if (data.method === 'ONLINE') {
+            @if (data.method === 'ONLINE' || payNotYet(data.payOpensAt)) {
             } @else if (askPaid && !data.me?.claimedAt) {
               <div class="session-payments__ask" role="status">
                 <strong>{{ 'payments.askPaid' | t:{ amount: amountLabel() } }}</strong>

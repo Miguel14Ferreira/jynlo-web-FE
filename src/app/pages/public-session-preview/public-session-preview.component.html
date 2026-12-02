@@ -369,6 +369,8 @@
                     <h3 id="guest-payment-title">💶 {{ 'Pagamento' | t }}</h3>
                     @if (pay.paid) {
                       <p>✅ {{ (pay.method === 'ONLINE' ? 'Pagamento recebido. Obrigado!' : 'O organizador já marcou o teu pagamento.') | t }}</p>
+                    } @else if (pay.method === 'MBWAY' && payNotYet(pay.payOpensAt)) {
+                      <p>📱 {{ 'Pagas {{amount}} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
                     } @else if (pay.method === 'MBWAY' && pay.mbwayPhone) {
                       <p>{{ 'Paga {{amount}} por MB WAY para:' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
                       <div class="guest-payment-row">

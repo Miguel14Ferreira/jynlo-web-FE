@@ -9384,4 +9384,6 @@ export const EN: Record<string, string> = {
   'O navegador do WhatsApp/Instagram não deixa abrir a janela da Apple. Abre jynlosports.com no Safari (menu ••• → Abrir no Safari) e tenta outra vez.': 'The WhatsApp/Instagram browser blocks the Apple window. Open jynlosports.com in Safari (••• menu → Open in Safari) and try again.',
   'Pagas {{amount}} aqui na app depois do jogo (MB WAY ou cartão). O botão para pagar aparece no fim do jogo.': 'You pay {{amount}} here in the app after the game (MB WAY or card). The pay button appears when the game ends.',
   'Os jogadores pagam na app (MB WAY ou cartão) depois do jogo e ficam marcados como pagos sozinhos. O dinheiro vai direto para a tua conta Stripe; a Jynlo não fica com nada.': 'Players pay in the app (MB WAY or card) after the game and are marked paid automatically. The money goes straight to your Stripe account; Jynlo keeps nothing.',
+  'Pagas {{amount}} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.': 'You pay {{amount}} by MB WAY after the game. The number to pay appears when the game ends.',
+  'Paga-se depois do jogo': 'Paid after the game',
 };

@@ -103,6 +103,11 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   paid: { confirmed: number; total: number } | null = null;
   /** Payment details for players and organiser: MB WAY number to pay and "already paid" state. */
   pay: SessionPayments | null = null;
+  /** Players pay after the game. */
+  payNotYet(opensAt?: string | null): boolean {
+    const at = opensAt ? Date.parse(opensAt) : NaN;
+    return Number.isFinite(at) && Date.now() < at;
+  }
   payCopied = false;
   payBusy = false;
   /** Organiser cancels the game from the summary, with an inline confirmation (no browser dialog). */

@@ -58,6 +58,9 @@
             <strong>{{ session.priceAmount > 0 ? (session.priceAmount | number:'1.2-2') + ' €' : ('common.free' | t) }}</strong>
             @if (session.priceAmount > 0 && (pay?.method || session.paymentMethod); as method) {
               <small>{{ (method === 'MBWAY' ? 'MB WAY' : method === 'ONLINE' ? 'Pagamento na app' : 'Em mão, no dia') | t }}</small>
+              @if (method !== 'IN_PERSON' && pay && !pay.organiser && payNotYet(pay.payOpensAt)) {
+                <small>{{ 'Paga-se depois do jogo' | t }}</small>
+              }
             }
             @if (!cancelled && session.priceAmount > 0 && pay?.method === 'MBWAY' && pay?.mbwayPhone; as number) {
               <div class="game-summary__mbway">
