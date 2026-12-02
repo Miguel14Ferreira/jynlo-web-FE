@@ -2,7 +2,7 @@
 export const STRIPE_FEE_PERCENT = 0.015;
 export const STRIPE_FEE_FIXED = 0.25;
 
-export interface StripeFeeExample { price: string; fee: string; net: string; ten: string; }
+export type StripeFeeExample = { price: string; fee: string; net: string; ten: string };
 
 const euros = (value: number): string =>
   (Math.round(value * 100) / 100).toFixed(2).replace('.', ',') + ' €';
