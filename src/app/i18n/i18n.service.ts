@@ -740,7 +740,7 @@ const PT: Dictionary = {
   'eventRanking.createHint': 'Classificação por provas: registas cada prova (tempo, pontuação/marca ou posições) e os lugares dão pontos — 25, 18, 15, 12, 10… Os atletas podem inscrever-se mesmo depois de começar.',
   'eventRanking.createButton': 'Criar classificação por provas',
   'payments.howLabel': 'Como se paga este jogo?',
-  'payments.methodMbway': 'MB WAY',
+  'payments.methodMbway': 'MB WAY (fora da app)',
   'payments.methodInPerson': 'Em mão, no dia',
   'payments.askPaid': 'Já pagaste {{amount}} no MB WAY?',
   'payments.askPaidYes': 'Sim, já paguei',

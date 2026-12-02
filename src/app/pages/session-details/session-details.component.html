@@ -599,14 +599,14 @@
                     <div class="session-pay-ask__options">
                       <label class="session-pay-ask__option" [class.is-selected]="payMethod === 'MBWAY'">
                         <input type="radio" name="editPayMethod" value="MBWAY" [(ngModel)]="payMethod" [disabled]="detailsSaving">
-                        <span>📱 MB WAY</span></label>
+                        <span>📱 {{ 'payments.methodMbway' | t }}</span></label>
                       <label class="session-pay-ask__option" [class.is-selected]="payMethod === 'IN_PERSON'">
                         <input type="radio" name="editPayMethod" value="IN_PERSON" [(ngModel)]="payMethod" [disabled]="detailsSaving">
                         <span>🤝 {{ 'Em mão, no dia' | t }}</span></label>
                       @if (payOnline?.available) {
                         <label class="session-pay-ask__option" [class.is-selected]="payMethod === 'ONLINE'">
                           <input type="radio" name="editPayMethod" value="ONLINE" [(ngModel)]="payMethod" [disabled]="detailsSaving">
-                          <span>⚡ {{ 'Automático na app' | t }}</span></label>
+                          <span>{{ 'payments.methodOnline' | t }}</span></label>
                       }
                     </div>
                     @if (payMethod === 'ONLINE') {

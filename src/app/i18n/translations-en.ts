@@ -734,7 +734,7 @@ export const EN: Record<string, string> = {
   'eventRanking.createHint': 'Event series ranking: record each event (time, score/mark or positions) and places earn points — 25, 18, 15, 12, 10… Athletes can join even after it starts.',
   'eventRanking.createButton': 'Create event series',
   'payments.howLabel': 'How do players pay?',
-  'payments.methodMbway': 'MB WAY',
+  'payments.methodMbway': 'MB WAY (outside the app)',
   'payments.methodInPerson': 'In person, on the day',
   'payments.askPaid': 'Did you pay {{amount}} on MB WAY?',
   'payments.askPaidYes': 'Yes, I paid',
@@ -9378,4 +9378,6 @@ export const EN: Record<string, string> = {
   'Pagar {{amount}}': 'Pay {{amount}}',
   'Pagamento recebido. Obrigado!': 'Payment received. Thank you!',
   'A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: a {{price}} por jogador, a Stripe fica com {{fee}} e recebes {{net}} de cada um ({{ten}} com 10 jogadores). Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.': 'Stripe charges 1.5% + €0.25 per payment. Example: at {{price}} per player, Stripe keeps {{fee}} and you receive {{net}} from each ({{ten}} with 10 players). If you refund a payment, the fee is not returned. Jynlo charges nothing.',
+  'Pagam-te por MB WAY e marcas tu quem pagou. Sem comissões.': 'They pay you by MB WAY and you mark who paid. No fees.',
+  'Pagam na app e ficam marcados como pagos sozinhos. Tem comissão da Stripe.': 'They pay in the app and are marked paid automatically. Stripe charges a fee.',
 };

@@ -1151,13 +1151,14 @@
               <div class="nested-field" role="radiogroup" [attr.aria-label]="'Como se paga?' | t">
                 <span>{{ 'Como se paga?' | t }}</span>
                 <label class="toggle-row"><input type="radio" name="payMethod" value="MBWAY" [(ngModel)]="payMethod" [disabled]="loading">
-                  <span><strong>📱 MB WAY</strong></span></label>
+                  <span><strong>📱 {{ 'payments.methodMbway' | t }}</strong>
+                    <small>{{ 'Pagam-te por MB WAY e marcas tu quem pagou. Sem comissões.' | t }}</small></span></label>
                 <label class="toggle-row"><input type="radio" name="payMethod" value="IN_PERSON" [(ngModel)]="payMethod" [disabled]="loading">
                   <span><strong>🤝 {{ 'Em mão, no dia' | t }}</strong></span></label>
                 @if (payOnline?.available) {
                   <label class="toggle-row"><input type="radio" name="payMethod" value="ONLINE" [(ngModel)]="payMethod" [disabled]="loading">
-                    <span><strong>⚡ {{ 'Automático na app' | t }}</strong>
-                      <small>{{ 'MB WAY ou cartão, marcado como pago sozinho' | t }}</small></span></label>
+                    <span><strong>{{ 'payments.methodOnline' | t }}</strong>
+                      <small>{{ 'Pagam na app e ficam marcados como pagos sozinhos. Tem comissão da Stripe.' | t }}</small></span></label>
                 }
               </div>
               @if (payMethod === 'ONLINE') {
