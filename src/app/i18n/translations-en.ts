@@ -9386,4 +9386,7 @@ export const EN: Record<string, string> = {
   'Os jogadores pagam na app (MB WAY ou cartão) depois do jogo e ficam marcados como pagos sozinhos. O dinheiro vai direto para a tua conta Stripe; a Jynlo não fica com nada.': 'Players pay in the app (MB WAY or card) after the game and are marked paid automatically. The money goes straight to your Stripe account; Jynlo keeps nothing.',
   'Pagas {{amount}} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.': 'You pay {{amount}} by MB WAY after the game. The number to pay appears when the game ends.',
   'Paga-se depois do jogo': 'Paid after the game',
+  'Organizador': 'Organiser',
+  '+{{n}}': '+{{n}}',
+  'Os outros jogadores e o chat aparecem quando entrares no jogo.': 'The other players and the chat appear once you join the game.',
 };

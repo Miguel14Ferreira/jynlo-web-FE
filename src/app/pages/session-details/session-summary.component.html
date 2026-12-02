@@ -187,7 +187,23 @@
             <app-messages-center [embeddedSessionId]="session.id"></app-messages-center>
           </section>
         } @else {
-          <p class="game-summary__note">{{ 'Quem vai e o chat aparecem quando entrares no jogo.' | t }}</p>
+          <section class="game-summary__box" aria-labelledby="summary-roster-outside">
+            <div class="game-summary__roster-head">
+              <h2 id="summary-roster-outside">{{ 'Quem vai' | t }} <span>{{ session.participantCount ?? 0 }}/{{ session.maxParticipants }}</span></h2>
+            </div>
+            <div class="game-summary__chips">
+              @if (session.creatorUsername) {
+                <span class="game-summary__chip-player">
+                  <a [routerLink]="['/menu/profiles', session.creatorUsername]"><strong>{{ '@' + session.creatorUsername }}</strong></a>
+                  <small>{{ 'Organizador' | t }}</small>
+                </span>
+              }
+              @if ((session.participantCount ?? 0) > 1) {
+                <span class="game-summary__chip-player"><strong>{{ '+{{n}}' | t:{ n: (session.participantCount ?? 0) - 1 } }}</strong></span>
+              }
+            </div>
+            <p class="game-summary__note">{{ 'Os outros jogadores e o chat aparecem quando entrares no jogo.' | t }}</p>
+          </section>
         }
       </main>
 
