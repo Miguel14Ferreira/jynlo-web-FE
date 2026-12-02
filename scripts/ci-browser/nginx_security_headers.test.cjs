@@ -34,9 +34,11 @@ test('nginx retains backend proxy routes', () => {
   assert.equal(config.split(upstream).length, 3);
 });
 
-test('a stricter CSP is trialled in report-only mode and reports to the API', () => {
-  const line = config.split('\n').find(l => l.includes('Content-Security-Policy-Report-Only'));
-  assert.ok(line, 'report-only CSP header present');
+test('the strict CSP is enforced and still reports violations to the API', () => {
+  const line = config.split('\n').find(l => l.includes('Content-Security-Policy') && l.includes("script-src 'self'"));
+  assert.ok(line, 'enforced CSP header present');
+  assert.ok(!config.includes('Content-Security-Policy-Report-Only'), 'no longer report-only');
+  assert.match(line, /connect\.facebook\.net/);
   assert.match(line, /script-src 'self'/);
   assert.match(line, /report-uri \/api\/csp-report/);
   assert.match(line, /\salways;\s*$/);
