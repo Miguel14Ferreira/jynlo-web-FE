@@ -552,7 +552,8 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       this.detailsError = t('sessionDetail.detailsInvalid');
       return;
     }
-    const charging = d.priceAmount > 0;
+    // Asked when the price is set or changed; an unchanged price never blocks other edits.
+    const charging = d.priceAmount > 0 && (d.priceAmount !== (this.session.priceAmount ?? 0) || !!this.payMethod);
     if (charging && !this.payMethod) { this.detailsError = t('Escolhe como se paga: MB WAY ou em mão.'); return; }
     if (charging && this.payMethod === 'MBWAY' && !/^9\d{8}$/.test(this.payDigits)) {
       this.detailsError = t('Escreve o número MB WAY com 9 dígitos (ex.: 912 345 678).'); return;

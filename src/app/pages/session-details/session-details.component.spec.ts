@@ -3011,6 +3011,7 @@ describe('SessionDetailsComponent', () => {
     expect(editor.textContent).not.toContain('sessionDetail.meetingPoint');
     component.detailsDraft.maxParticipants = 6;
     component.detailsDraft.priceAmount = 6.5;
+    component.payMethod = 'IN_PERSON';
     component.detailsDraft.description = '  Jogo para todos os níveis  ';
     component.saveDetailsEdit();
     fixture.detectChanges();
@@ -3081,6 +3082,7 @@ describe('SessionDetailsComponent', () => {
 
     component.detailsDraft.sport = 'Padel';
     component.detailsDraft.priceAmount = 7;
+    component.payMethod = 'IN_PERSON';
     component.saveDetailsEdit();
     expect(sessionService.updateDetails).toHaveBeenCalledOnceWith(7,
       jasmine.objectContaining({ sport: 'Padel', priceAmount: 7 }));
