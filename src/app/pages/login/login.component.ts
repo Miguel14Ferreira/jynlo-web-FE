@@ -152,7 +152,11 @@ export class LoginComponent implements OnInit, AfterViewInit {
     } catch (error: any) {
       // Closing the Apple window is not an error.
       if (error?.error !== 'popup_closed_by_user' && error?.error !== 'user_cancelled_authorize') {
-        this.ngZone.run(() => this.errorMessage = appTranslate('Não foi possível iniciar sessão com a Apple.'));
+        // Browsers inside apps (WhatsApp, Instagram, Facebook) block Apple's window: say how to get past it.
+        const inApp = /WhatsApp|Instagram|FBAN|FBAV|FB_IAB|Messenger|Line\/|TikTok|; wv\)/i.test(navigator.userAgent || '');
+        this.ngZone.run(() => this.errorMessage = inApp || error?.error === 'popup_blocked_by_browser'
+          ? appTranslate('O navegador do WhatsApp/Instagram não deixa abrir a janela da Apple. Abre jynlosports.com no Safari (menu ••• → Abrir no Safari) e tenta outra vez.')
+          : appTranslate('Não foi possível iniciar sessão com a Apple.'));
       }
       return;
     }

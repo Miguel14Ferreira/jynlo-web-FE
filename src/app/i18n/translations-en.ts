@@ -9381,4 +9381,5 @@ export const EN: Record<string, string> = {
   'Pagam-te por MB WAY e marcas tu quem pagou. Sem comissões.': 'They pay you by MB WAY and you mark who paid. No fees.',
   'Pagam na app e ficam marcados como pagos sozinhos. Tem comissão da Stripe.': 'They pay in the app and are marked paid automatically. Stripe charges a fee.',
   'Para usares pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro. Cria-a aqui em poucos minutos; até lá, escolhe MB WAY (fora da app) ou em mão.': 'To use payments in the app you need a (free) Stripe account, where the money goes. Create it here in a few minutes; until then, choose MB WAY (outside the app) or in person.',
+  'O navegador do WhatsApp/Instagram não deixa abrir a janela da Apple. Abre jynlosports.com no Safari (menu ••• → Abrir no Safari) e tenta outra vez.': 'The WhatsApp/Instagram browser blocks the Apple window. Open jynlosports.com in Safari (••• menu → Open in Safari) and try again.',
 };
