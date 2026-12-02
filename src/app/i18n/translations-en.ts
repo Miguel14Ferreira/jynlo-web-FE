@@ -9371,4 +9371,7 @@ export const EN: Record<string, string> = {
   'Devolver': 'Refund',
   'Pago na app. Devolve o dinheiro pelo Stripe.': 'Paid in the app. Refunds the money through Stripe.',
   'Não foi possível devolver. Tenta outra vez.': 'Could not refund. Try again.',
+  'Remover {{name}} do jogo': 'Remove {{name}} from the game',
+  'Remover do jogo': 'Remove from the game',
+  'Não foi possível remover. Tenta outra vez.': 'Could not remove. Try again.',
 };

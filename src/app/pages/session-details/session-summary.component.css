@@ -113,3 +113,10 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 .game-summary__share-teams:hover:not(:disabled) { text-decoration: underline; }
 .game-summary__share-teams:disabled { opacity: .6; cursor: default; }
 .game-summary__share-error { display: block; color: #fca5a5; margin-top: .25rem; }
+
+.game-summary__remove { margin-left: auto; flex-shrink: 0; width: 28px; height: 28px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, .3); background: none; color: #cbd5e1; cursor: pointer; font-size: .8rem; }
+.game-summary__remove:hover { border-color: #fca5a5; color: #fca5a5; }
+.game-summary__remove-ask { margin-left: auto; display: inline-flex; gap: 6px; flex-shrink: 0; }
+.game-summary__remove-yes { border: 1px solid #fca5a5; background: rgba(239, 68, 68, .15); color: #fecaca; border-radius: 999px; padding: 4px 10px; font-weight: 700; cursor: pointer; }
+.game-summary__remove-no { border: 1px solid rgba(148, 163, 184, .3); background: none; color: #cbd5e1; border-radius: 999px; width: 28px; height: 28px; cursor: pointer; }
+.game-summary__remove-error { display: block; color: #fca5a5; margin-top: 6px; }

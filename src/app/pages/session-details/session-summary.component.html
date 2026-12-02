@@ -126,6 +126,17 @@
                           <strong>{{ p.name }}</strong>
                           @if (p.username) { <a [routerLink]="['/menu/profiles', p.username]">{{ '@' + p.username }}</a> }
                         </span>
+                        @if (canRemove(p)) {
+                          @if (removeAsk === p.key) {
+                            <span class="game-summary__remove-ask">
+                              <button type="button" class="game-summary__remove-yes" [disabled]="removeBusy" (click)="removeFromGame(p)">{{ 'Remover' | t }}</button>
+                              <button type="button" class="game-summary__remove-no" [disabled]="removeBusy" (click)="removeAsk = null" [attr.aria-label]="'Cancelar' | t">↩</button>
+                            </span>
+                          } @else {
+                            <button type="button" class="game-summary__remove" (click)="removeAsk = p.key"
+                              [attr.aria-label]="'Remover {{name}} do jogo' | t:{name: p.name}" [title]="'Remover do jogo' | t">✕</button>
+                          }
+                        }
                       </div>
                     }
                   </div>
@@ -138,10 +149,20 @@
                     <strong>{{ p.name }}</strong>
                     @if (p.username && p.username !== p.name) { <small>{{ '@' + p.username }}</small> }
                     @if (p.guest) { <small>{{ 'Sem conta' | t }}</small> }
+                    @if (canRemove(p)) {
+                      @if (removeAsk === p.key) {
+                        <button type="button" class="game-summary__remove-yes" [disabled]="removeBusy" (click)="removeFromGame(p)">{{ 'Remover' | t }}</button>
+                        <button type="button" class="game-summary__remove-no" [disabled]="removeBusy" (click)="removeAsk = null" [attr.aria-label]="'Cancelar' | t">↩</button>
+                      } @else {
+                        <button type="button" class="game-summary__remove" (click)="removeAsk = p.key"
+                          [attr.aria-label]="'Remover {{name}} do jogo' | t:{name: p.name}" [title]="'Remover do jogo' | t">✕</button>
+                      }
+                    }
                   </span>
                 }
               </div>
             }
+            @if (removeError) { <small class="game-summary__remove-error" role="alert">{{ removeError }}</small> }
             @if (waitlist.length) {
               <div class="game-summary__waitlist">
                 <h3>⏳ {{ 'Lista de espera' | t }} <span>{{ waitlist.length }}</span></h3>

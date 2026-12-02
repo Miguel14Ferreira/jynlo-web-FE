@@ -318,6 +318,40 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     return !!creator && !!this.me && creator.toLowerCase() === this.me.toLowerCase();
   }
 
+  /** Organiser: take someone out of the game (they left the WhatsApp poll, for example). Never themselves. */
+  removeAsk: string | null = null;
+  removeBusy = false;
+  removeError = '';
+
+  canRemove(p: RosterPlayer): boolean {
+    const s = this.session;
+    if (!s || !this.isOrganizer() || this.started || s.status === 'CANCELLED' || s.status === 'COMPLETED') return false;
+    return p.guest || (!!p.username && p.username.toLowerCase() !== (this.me || '').toLowerCase());
+  }
+
+  removeFromGame(p: RosterPlayer): void {
+    const s = this.session;
+    const id = Number(p.key.slice(1));
+    if (!s || this.removeBusy || !Number.isSafeInteger(id)) return;
+    this.removeBusy = true;
+    this.removeError = '';
+    const request: Observable<unknown> = p.guest ? this.sessions.cancelGuestRequest(s.id, id) : this.sessions.removeParticipant(s.id, id);
+    request.pipe(timeout(10000)).subscribe({
+      next: () => {
+        this.removeBusy = false;
+        this.removeAsk = null;
+        this.roster = this.roster.filter(r => r.key !== p.key);
+        this.load(s.id);
+      },
+      error: failure => {
+        this.removeBusy = false;
+        const message = failure?.error?.message;
+        this.removeError = typeof message === 'string' && message.length < 200 ? message : t('Não foi possível remover. Tenta outra vez.');
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   get insider(): boolean { return !!this.session && (this.session.joined || this.isOrganizer()); }
 
   get when() {
