@@ -5731,9 +5731,11 @@
                           </button>
                         </div>
                       } @else if (selected.myRole === 'ADMIN' && member.role === 'MEMBER') {
-                        <button type="button" class="danger-action small jynlo-action jynlo-action--danger jynlo-action--compact" (click)="removeMember(member.username)">
-                          {{ 'communities.removeMember' | t }}
-                        </button>
+                        <div class="row-actions">
+                          <button type="button" class="danger-action small jynlo-action jynlo-action--danger jynlo-action--compact" (click)="removeMember(member.username)">
+                            {{ 'communities.removeMember' | t }}
+                          </button>
+                        </div>
                       }
                     </div>
                   }
