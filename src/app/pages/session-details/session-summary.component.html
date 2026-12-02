@@ -188,6 +188,11 @@
                 [attr.aria-expanded]="panel === 'teams'" (click)="toggle('teams')">
                 {{ (panel === 'teams' ? 'Fechar equipas' : hasTeams ? 'Alterar equipas' : 'Fazer equipas') | t }}</button>
             }
+            @if (isOrganizer() && hasTeams && session.status !== 'CANCELLED') {
+              <button type="button" class="jynlo-action jynlo-action--neutral game-summary__cta game-summary__share-teams"
+                [disabled]="teamsShareBusy" (click)="shareTeams()">{{ (teamsShareBusy ? 'A preparar…' : 'Partilhar equipas no WhatsApp') | t }}</button>
+              @if (teamsShareError) { <small role="alert">{{ teamsShareError }}</small> }
+            }
             @if (open) {
               <button type="button" class="jynlo-action game-summary__cta" [class.jynlo-action--primary]="!full" [class.jynlo-action--neutral]="full"
                 [attr.aria-expanded]="inviteOpen" (click)="toggleInvite()">{{ (inviteOpen ? 'Fechar convites' : 'Convidar jogadores') | t }}</button>

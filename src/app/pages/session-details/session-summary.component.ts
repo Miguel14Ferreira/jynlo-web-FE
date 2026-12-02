@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { gameResultFormat } from './session-result-entry.component';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { Observable, Subscription, catchError, forkJoin, of, timeout } from 'rxjs';
+import { Observable, Subscription, catchError, finalize, forkJoin, of, timeout } from 'rxjs';
 import { CommunityGroupsService } from '../../services/community-groups.service';
 import { SessionService, SessionContext } from '../../services/session.service';
 import { SessionDetail } from '../model/session-detail';
@@ -402,6 +402,35 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   }
 
   whatsapp(url: string): string { return 'https://wa.me/?text=' + encodeURIComponent(this.shareText() + '\n' + url); }
+
+  teamsShareBusy = false;
+  teamsShareError = '';
+
+  /** Opens WhatsApp with the teams page (game and both teams, no account needed), like in Gerir jogo. */
+  shareTeams(): void {
+    const s = this.session;
+    if (!s || this.teamsShareBusy) return;
+    // Open the window inside the click so pop-up blockers allow it; fill the address when the link arrives.
+    const win = typeof window !== 'undefined' ? window.open('', '_blank') : null;
+    this.teamsShareBusy = true;
+    this.teamsShareError = '';
+    this.sessions.shareTeams(s.id)
+      .pipe(timeout(10_000), finalize(() => { this.teamsShareBusy = false; this.cdr.markForCheck(); }))
+      .subscribe({
+        next: link => {
+          const when = s.gameDate ? new Date(s.gameDate).toLocaleString('pt-PT',
+            { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+          const text = t('Equipas para o jogo de {{sport}} · {{when}}', { sport: s.sport || '', when })
+            + '\n' + location.origin + link.path;
+          const url = 'https://wa.me/?text=' + encodeURIComponent(text);
+          if (win) win.location.href = url; else location.href = url;
+        },
+        error: error => {
+          win?.close();
+          this.teamsShareError = error?.error?.message || t('Não foi possível criar o link das equipas.');
+        }
+      });
+  }
 
   toggleInvite(): void {
     this.inviteOpen = !this.inviteOpen;
