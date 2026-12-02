@@ -9377,4 +9377,5 @@ export const EN: Record<string, string> = {
   'Paga {{amount}} aqui, por MB WAY ou cartão. Ficas marcado como pago automaticamente.': 'Pay {{amount}} here by MB WAY or card. You are marked paid automatically.',
   'Pagar {{amount}}': 'Pay {{amount}}',
   'Pagamento recebido. Obrigado!': 'Payment received. Thank you!',
+  'A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: a {{price}} por jogador, a Stripe fica com {{fee}} e recebes {{net}} de cada um ({{ten}} com 10 jogadores). Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.': 'Stripe charges 1.5% + €0.25 per payment. Example: at {{price}} per player, Stripe keeps {{fee}} and you receive {{net}} from each ({{ten}} with 10 players). If you refund a payment, the fee is not returned. Jynlo charges nothing.',
 };

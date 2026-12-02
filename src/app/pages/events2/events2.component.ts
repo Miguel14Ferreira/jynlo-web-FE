@@ -7,6 +7,7 @@ import { SessionPaymentService } from '../../services/session-payment.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, debounceTime, finalize, of, retry, Subject, timeout } from 'rxjs';
+import { stripeFeeExample } from '../../shared/stripe-fee';
 
 import { CreateSessionRequest } from '../model/create-session-request';
 import { CommunityGroup, CommunityCompetitionOverview } from '../model/community-group';
@@ -1006,6 +1007,7 @@ export class Events2Component implements OnInit, OnDestroy {
   venueMapLinkError = '';
   venueMapCandidateResolvedUrl = '';
 
+  readonly stripeFee = stripeFeeExample;
   constructor(
     private sessionService: SessionService,
     private presetService: SessionPresetService,

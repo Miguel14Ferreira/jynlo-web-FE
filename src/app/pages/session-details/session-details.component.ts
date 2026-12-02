@@ -8,6 +8,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { isSessionSkillLevel, sessionSkillLevelLabel, sessionSkillLevelOptions } from '../../shared/session-skill-level';
 import { JwtHelperService } from '@auth0/angular-jwt';
 import { catchError, concatMap, finalize, forkJoin, from, map, mergeMap, of, retry, Subscription, TimeoutError, timeout, toArray } from 'rxjs';
+import { stripeFeeExample } from '../../shared/stripe-fee';
 
 import { environment } from 'src/environment/environment';
 import { SocialFeedService } from '../../services/social-feed.service';
@@ -903,6 +904,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   private readonly realtimeSubscriptions = new Subscription();
   readonly typing: ChatTypingTracker;
 
+  readonly stripeFee = stripeFeeExample;
   constructor(
     private route: ActivatedRoute,
     private sessionService: SessionService,
