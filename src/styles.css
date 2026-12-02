@@ -782,3 +782,4 @@ app-alterardados .form-grid > label { align-content: start; align-self: start; }
 .session-pay-ask__option input { accent-color: #2ee6c5; }
 
 .stripe-fee-note{display:block;margin-top:.35rem;padding:.5rem .65rem;border-radius:10px;border:1px solid rgba(255,196,77,.35);background:rgba(255,196,77,.08);color:#ffd88a;line-height:1.45}
+.stripe-account-note{margin:.35rem 0;padding:.55rem .7rem;border-radius:10px;border:1px solid rgba(255,120,120,.4);background:rgba(255,120,120,.08);color:#ffc2c2;font-size:.85rem;line-height:1.45;font-weight:600}
