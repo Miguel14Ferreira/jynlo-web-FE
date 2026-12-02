@@ -241,7 +241,7 @@
                 [attr.aria-expanded]="panel === 'payments'" (click)="toggle('payments')">
                 @if (panel === 'payments') { {{ 'Fechar pagamentos' | t }} }
                 @else if (paid && paid.confirmed > 0) { {{ 'Pagamentos' | t }} · {{ '{{a}}/{{b}} pagos' | t:{ a: paid.confirmed, b: paid.total } }} }
-                @else { {{ 'Registar pagamentos (opcional)' | t }} }
+                @else { {{ ((pay?.method || session.paymentMethod) === 'ONLINE' ? 'Ver pagamentos' : 'Registar pagamentos (opcional)') | t }} }
               </button>
             }
             @if (!started) {

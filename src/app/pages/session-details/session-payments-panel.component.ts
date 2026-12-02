@@ -124,7 +124,7 @@ selector: 'app-session-payments-panel',
           }
         } @else {
           @if (data.me?.confirmedAt) {
-            <p class="session-payments__ok">✅ {{ 'payments.youConfirmed' | t }}</p>
+            <p class="session-payments__ok">✅ {{ (data.method === 'ONLINE' ? 'Pagamento recebido. Obrigado!' : 'payments.youConfirmed') | t }}</p>
           } @else {
             @if (data.method === 'ONLINE') {
               @if (checking) {
