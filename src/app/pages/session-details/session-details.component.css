@@ -1764,3 +1764,11 @@ h1 {
   opacity: 0.85;
 }
 
+
+.session-pay-ask { display: grid; gap: .6rem; padding: .85rem 1rem; border-radius: 12px;
+  border: 1px solid rgba(124, 246, 223, .35); background: rgba(44, 224, 198, .07); }
+.session-pay-ask__options { display: flex; flex-wrap: wrap; gap: .5rem; }
+.session-pay-ask__option { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .85rem;
+  border-radius: 999px; border: 1px solid rgba(148, 163, 184, .35); cursor: pointer; font-weight: 700; }
+.session-pay-ask__option.is-selected { border-color: #7cf6df; background: rgba(44, 224, 198, .15); }
+.session-pay-ask__option input { accent-color: #2ee6c5; }

@@ -9350,4 +9350,9 @@ export const EN: Record<string, string> = {
   'Não foi possível mudar a visibilidade do jogo.': "Couldn't change the game's visibility.",
   'Publicado por': 'Posted by',
   'Partilhar equipas': 'Share teams',
+  'Quanto paga cada jogador (€)': 'How much each player pays (€)',
+  '0 se o jogo for grátis.': '0 if the game is free.',
+  'Como queres que a malta te pague?': 'How should players pay you?',
+  'Número que recebe os pagamentos': 'Number that receives the payments',
+  'O jogo foi guardado, mas não foi possível guardar como se paga. Tenta em Pagamentos.': 'The game was saved, but how players pay could not be saved. Try again in Payments.',
 };

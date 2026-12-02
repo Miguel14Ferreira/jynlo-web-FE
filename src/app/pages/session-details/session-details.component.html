@@ -588,10 +588,30 @@
                   <input type="number" min="2" max="100" step="1"
                     [(ngModel)]="detailsDraft.minParticipants" [disabled]="detailsSaving">
                 </label>
-                <label>{{ 'mySessions.price' | t }} (€)
+                <label>{{ 'Quanto paga cada jogador (€)' | t }}
                   <input type="number" min="0" step="0.01"
                     [(ngModel)]="detailsDraft.priceAmount" [disabled]="detailsSaving">
+                  <small>{{ '0 se o jogo for grátis.' | t }}</small>
                 </label>
+                @if ((detailsDraft.priceAmount ?? 0) > 0) {
+                  <div class="session-details-editor-wide session-pay-ask" role="radiogroup" [attr.aria-label]="'Como queres que a malta te pague?' | t">
+                    <strong>{{ 'Como queres que a malta te pague?' | t }}</strong>
+                    <div class="session-pay-ask__options">
+                      <label class="session-pay-ask__option" [class.is-selected]="payMethod === 'MBWAY'">
+                        <input type="radio" name="editPayMethod" value="MBWAY" [(ngModel)]="payMethod" [disabled]="detailsSaving">
+                        <span>📱 MB WAY</span></label>
+                      <label class="session-pay-ask__option" [class.is-selected]="payMethod === 'IN_PERSON'">
+                        <input type="radio" name="editPayMethod" value="IN_PERSON" [(ngModel)]="payMethod" [disabled]="detailsSaving">
+                        <span>🤝 {{ 'Em mão, no dia' | t }}</span></label>
+                    </div>
+                    @if (payMethod === 'MBWAY') {
+                      <label>{{ 'Número que recebe os pagamentos' | t }}
+                        <input type="tel" name="editPayPhone" [(ngModel)]="payPhone" autocomplete="tel" maxlength="20" placeholder="912 345 678" [disabled]="detailsSaving">
+                        <small>{{ 'Só os jogadores inscritos veem este número.' | t }}</small>
+                      </label>
+                    }
+                  </div>
+                }
                 <label>{{ 'sessionDetail.cityLabel' | t }}
                   <input type="text" maxlength="120" [(ngModel)]="detailsDraft.city"
                     [disabled]="detailsSaving || !!session.venue">

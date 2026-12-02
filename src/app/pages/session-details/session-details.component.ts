@@ -17,6 +17,7 @@ import { CommunityService } from '../../services/community.service';
 import { DirectChatService } from '../../services/direct-chat.service';
 import { DirectCallClientService } from '../../services/direct-call-client.service';
 import { Injector } from '@angular/core';
+import { SessionPaymentService } from '../../services/session-payment.service';
 import { FriendSummary } from '../model/friend-summary';
 import { SessionDetail } from '../model/session-detail';
 import { SessionPreset } from '../model/session-preset';
@@ -448,6 +449,12 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   detailsSaving = false;
   detailsError = '';
   detailsSuccess = '';
+  /** How players pay the organiser, asked as soon as the game has a price. */
+  payMethod: 'MBWAY' | 'IN_PERSON' | null = null;
+  payPhone = '';
+  private payOriginal: { method: string | null; phone: string } = { method: null, phone: '' };
+  get payDigits(): string { return (this.payPhone || '').replace(/\D/g, '').replace(/^351/, ''); }
+
   detailsDraft = {
     sport: '', gameDate: '', maxParticipants: 2, minParticipants: 2,
     priceAmount: 0, city: '', address: '', description: '', meetingPointInstructions: ''
@@ -487,9 +494,25 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     this.detailsPresetNotice = '';
     this.detailsOriginalDraft = {...this.detailsDraft};
     this.loadDetailsPresets();
+    this.loadPaymentMethod(this.session.id);
     this.capacityEditing = false;
     this.meetingPointEditing = false;
     this.detailsEditing = true;
+  }
+
+  private loadPaymentMethod(sessionId: number): void {
+    let remembered = '';
+    try { remembered = localStorage.getItem('jynlo.lastMbwayPhone') || ''; } catch { /* not remembered */ }
+    this.payMethod = null;
+    this.payPhone = remembered;
+    this.payOriginal = { method: null, phone: '' };
+    this.payments.get(sessionId).pipe(timeout(10_000), catchError(() => of(null))).subscribe(current => {
+      if (!current || this.sessionId !== sessionId) return;
+      const method = current.method === 'MBWAY' || current.method === 'IN_PERSON' ? current.method : null;
+      this.payMethod = method;
+      if (current.mbwayPhone) this.payPhone = current.mbwayPhone;
+      this.payOriginal = { method, phone: current.mbwayPhone || '' };
+    });
   }
 
   discardDetailsEdit(): void {
@@ -529,6 +552,15 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       this.detailsError = t('sessionDetail.detailsInvalid');
       return;
     }
+    const charging = d.priceAmount > 0;
+    if (charging && !this.payMethod) { this.detailsError = t('Escolhe como se paga: MB WAY ou em mão.'); return; }
+    if (charging && this.payMethod === 'MBWAY' && !/^9\d{8}$/.test(this.payDigits)) {
+      this.detailsError = t('Escreve o número MB WAY com 9 dígitos (ex.: 912 345 678).'); return;
+    }
+    const payPhone = this.payMethod === 'MBWAY' ? this.payDigits : null;
+    const payChanged = charging && (this.payMethod !== this.payOriginal.method
+      || (payPhone ?? '') !== this.payOriginal.phone.replace(/\D/g, '').replace(/^351/, ''));
+    const payMethod = this.payMethod;
     const id = this.sessionId;
     this.detailsSaving = true;
     this.detailsError = '';
@@ -554,6 +586,13 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
         this.detailsEditing = false;
         this.detailsSuccess = t('sessionDetail.detailsSaved');
         this.loadSessionParticipants(true);
+        if (payChanged && payMethod) {
+          // Saved after the price, which the payment method depends on; it can still be changed in Pagamentos.
+          this.payments.setMethod(id, payMethod, payPhone).pipe(timeout(10_000)).subscribe({
+            error: () => { this.detailsError = t('O jogo foi guardado, mas não foi possível guardar como se paga. Tenta em Pagamentos.'); }
+          });
+          if (payPhone) { try { localStorage.setItem('jynlo.lastMbwayPhone', payPhone); } catch { /* not remembered */ } }
+        }
       },
       error: error => {
         this.detailsError = this.errorFrom(error, t('sessionDetail.detailsSaveError'));
@@ -838,6 +877,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   private readonly router = inject(Router);
   private readonly sessionCallInjector = inject(Injector);
   private readonly readSync = inject(ChatReadSyncService);
+  private readonly payments = inject(SessionPaymentService);
   private readonly zone = inject(NgZone);
   private readonly realtimeSubscriptions = new Subscription();
   readonly typing: ChatTypingTracker;
