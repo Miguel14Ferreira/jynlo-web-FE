@@ -9355,4 +9355,9 @@ export const EN: Record<string, string> = {
   'Como queres que a malta te pague?': 'How should players pay you?',
   'Número que recebe os pagamentos': 'Number that receives the payments',
   'O jogo foi guardado, mas não foi possível guardar como se paga. Tenta em Pagamentos.': 'The game was saved, but how players pay could not be saved. Try again in Payments.',
+  'O meu nome nesta comunidade': 'My name in this community',
+  'É o nome que aparece aos outros nos jogos, nas equipas e na classificação desta comunidade, em vez do teu @.': 'The name others see in this community\'s games, teams and table, instead of your @.',
+  'Ex.: Miguel F': 'E.g. Miguel F',
+  'Pronto. É assim que apareces nesta comunidade.': 'Done. This is how you appear in this community.',
+  'Não foi possível guardar o nome.': 'Could not save the name.',
 };

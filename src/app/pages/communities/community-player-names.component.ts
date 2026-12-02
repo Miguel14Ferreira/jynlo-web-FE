@@ -18,6 +18,17 @@ import { PlayerNameChange, PlayerNameSettings, PlayerNamesService, TableName } f
   imports: [CommonModule, FormsModule, TranslatePipe],
   template: `
     @if (settings) {
+      @if (!settings.mine.length) {
+        <form class="cpn" (ngSubmit)="saveMine()" aria-live="polite">
+          <strong>{{ 'O meu nome nesta comunidade' | t }}</strong>
+          <small class="cpn__muted">{{ 'É o nome que aparece aos outros nos jogos, nas equipas e na classificação desta comunidade, em vez do teu @.' | t }}</small>
+          <div class="cpn__edit">
+            <input name="mine" [(ngModel)]="mineDraft" maxlength="40" required [placeholder]="'Ex.: Miguel F' | t"
+              [attr.aria-label]="'O meu nome nesta comunidade' | t">
+            <button type="submit" class="jynlo-action jynlo-action--primary jynlo-action--compact" [disabled]="busy || !mineDraft.trim()">{{ 'Guardar' | t }}</button>
+          </div>
+        </form>
+      }
       @if (settings.mine.length) {
         <div class="cpn" aria-live="polite">
           <strong>{{ 'O teu nome na classificação' | t }}</strong>
@@ -117,6 +128,7 @@ export class CommunityPlayerNamesComponent implements OnChanges, OnDestroy {
   editId: number | null = null;
   unlinkId: number | null = null;
   draft = '';
+  mineDraft = '';
   filter = '';
   busy = false;
   message = '';
@@ -188,6 +200,26 @@ export class CommunityPlayerNamesComponent implements OnChanges, OnDestroy {
       error: (failure: unknown) => {
         this.busy = false;
         this.error = this.reason(failure, appTranslate('Não foi possível mudar o nome.'));
+        this.cdr.markForCheck();
+      }
+    }));
+  }
+
+  saveMine(): void {
+    const name = this.mineDraft.trim();
+    if (!name || this.busy) return;
+    this.busy = true; this.error = ''; this.message = '';
+    this.subs.add(this.api.setMine(this.communityId, name).pipe(timeout(15000)).subscribe({
+      next: saved => {
+        this.busy = false; this.mineDraft = '';
+        if (this.settings) this.settings = { ...this.settings, mine: [saved] };
+        this.message = appTranslate('Pronto. É assim que apareces nesta comunidade.');
+        this.changed.emit();
+        this.cdr.markForCheck();
+      },
+      error: (failure: unknown) => {
+        this.busy = false;
+        this.error = this.reason(failure, appTranslate('Não foi possível guardar o nome.'));
         this.cdr.markForCheck();
       }
     }));

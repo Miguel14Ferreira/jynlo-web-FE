@@ -19,6 +19,10 @@ export class PlayerNamesService {
   rename(id: number, playerId: number, name: string): Observable<TableName> {
     return this.http.put<TableName>(this.base(id) + '/' + playerId, { name });
   }
+  /** "O meu nome nesta comunidade": sets (or renames) the caller's own name in this community. */
+  setMine(id: number, name: string): Observable<TableName> {
+    return this.http.put<TableName>(this.base(id) + '/mine', { name });
+  }
   all(id: number): Observable<TableName[]> { return this.http.get<TableName[]>(this.base(id) + '/all'); }
   changes(id: number): Observable<PlayerNameChange[]> { return this.http.get<PlayerNameChange[]>(this.base(id) + '/changes'); }
   unlink(id: number, linkId: number): Observable<void> {
