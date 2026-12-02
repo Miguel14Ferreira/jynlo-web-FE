@@ -7,6 +7,8 @@ export interface SessionPaymentPlayer {
   username: string; profilePicUrl: string | null; claimedAt: string | null; confirmedAt: string | null;
   /** Set for players who confirmed through the WhatsApp link (no account): username is "guest:<id>". */
   displayName?: string | null; guest?: boolean;
+  /** Paid inside the app (Stripe): the organiser can refund it. */
+  paidOnline?: boolean;
 }
 export interface SessionPayments {
   priceAmount: number | null;
@@ -44,6 +46,10 @@ export class SessionPaymentService {
   }
   previousUnpaid(sessionId: number): Observable<PreviousUnpaid> {
     return this.http.get<PreviousUnpaid>(this.url(sessionId) + '/previous-unpaid');
+  }
+  /** Organiser: give back one player's in-app payment (Stripe). */
+  refund(sessionId: number, username: string): Observable<{ refunded: number }> {
+    return this.http.post<{ refunded: number }>(this.url(sessionId) + '/refund', { username });
   }
   remind(sessionId: number): Observable<SessionPayments> {
     return this.http.post<SessionPayments>(this.url(sessionId) + '/remind', {});

@@ -6,7 +6,7 @@ import { ChangeDetectionStrategy, Component, NgZone, OnDestroy, OnInit, inject }
 import { SessionPaymentService } from '../../services/session-payment.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import { debounceTime, finalize, retry, Subject, timeout } from 'rxjs';
+import { catchError, debounceTime, finalize, of, retry, Subject, timeout } from 'rxjs';
 
 import { CreateSessionRequest } from '../model/create-session-request';
 import { CommunityGroup, CommunityCompetitionOverview } from '../model/community-group';
@@ -324,7 +324,23 @@ export class Events2Component implements OnInit, OnDestroy {
 
   hasPrice = false;
   /** "Como se paga?" — asked with the price so players see the MB WAY number straight away (same as the app). */
-  payMethod: 'MBWAY' | 'IN_PERSON' | null = null;
+  payMethod: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | null = null;
+  /** In-app payments (Stripe): offered only when they are switched on. */
+  payOnline: { available: boolean; chargesEnabled: boolean } | null = null;
+
+  refreshOnlinePayments(): void {
+    this.payments.onlineStatus().pipe(timeout(10_000), catchError(() => of(null))).subscribe(st => { this.payOnline = st; });
+  }
+
+  /** Stripe's form opens in another tab so the game being created is not lost; checked again on return. */
+  activateOnlinePayments(): void {
+    const win = window.open('', '_blank');
+    this.payments.onlineOnboarding('/menu/createEvent').pipe(timeout(20_000)).subscribe({
+      next: link => { if (link?.url?.startsWith('https://') && win) win.location.href = link.url; else win?.close(); },
+      error: () => { win?.close(); this.errorMessage = t('Não foi possível abrir o Stripe. Tenta daqui a pouco.'); }
+    });
+    window.addEventListener('focus', () => this.refreshOnlinePayments(), { once: true });
+  }
   payPhone = (() => { try { return localStorage.getItem('jynlo.lastMbwayPhone') || ''; } catch { return ''; } })();
   private payments = inject(SessionPaymentService);
   get payDigits(): string { return (this.payPhone || '').replace(/\D/g, '').replace(/^351/, ''); }
@@ -1019,6 +1035,7 @@ export class Events2Component implements OnInit, OnDestroy {
   repeatFrom: number | null = null;
 
   ngOnInit(): void {
+    this.refreshOnlinePayments();
     this.minDate = this.toLocalDateTimeValue(new Date());
     this.loadPresets();
 
@@ -1193,6 +1210,9 @@ export class Events2Component implements OnInit, OnDestroy {
     }
     const charging = this.hasPrice && Number(this.priceAmount ?? 0) > 0;
     if (charging && !this.payMethod) { this.errorMessage = t('Escolhe como se paga: MB WAY ou em mão.'); return; }
+    if (charging && this.payMethod === 'ONLINE' && !this.payOnline?.chargesEnabled) {
+      this.errorMessage = t('Ativa primeiro os pagamentos na app (conta Stripe) ou escolhe outra forma.'); return;
+    }
     if (charging && this.payMethod === 'MBWAY' && !/^9\d{8}$/.test(this.payDigits)) {
       this.errorMessage = t('Escreve o número MB WAY com 9 dígitos (ex.: 912 345 678).'); return;
     }

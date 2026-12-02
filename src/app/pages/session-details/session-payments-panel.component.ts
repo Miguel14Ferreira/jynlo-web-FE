@@ -96,10 +96,21 @@ selector: 'app-session-payments-panel',
                   <span class="session-payments__state" [class.is-paid]="player.confirmedAt" [class.is-claimed]="!player.confirmedAt && player.claimedAt">
                     {{ (player.confirmedAt ? 'payments.stateConfirmed' : player.claimedAt ? 'payments.stateClaimed' : 'payments.stateUnpaid') | t }}
                   </span>
-                  <button type="button" class="jynlo-action" [class.jynlo-action--primary]="!player.confirmedAt" [disabled]="busy"
-                    (click)="confirm(player.username, !player.confirmedAt)">
-                    {{ (player.confirmedAt ? 'payments.undoConfirm' : 'payments.confirm') | t }}
-                  </button>
+                  @if (player.paidOnline) {
+                    @if (refundAsk === player.username) {
+                      <button type="button" class="jynlo-action jynlo-action--danger" [disabled]="busy" (click)="refund(player.username)">
+                        {{ 'Sim, devolver' | t }}</button>
+                      <button type="button" class="jynlo-action" [disabled]="busy" (click)="refundAsk = null">{{ 'Cancelar' | t }}</button>
+                    } @else {
+                      <button type="button" class="jynlo-action" [disabled]="busy" (click)="refundAsk = player.username"
+                        [title]="'Pago na app. Devolve o dinheiro pelo Stripe.' | t">{{ 'Devolver' | t }}</button>
+                    }
+                  } @else {
+                    <button type="button" class="jynlo-action" [class.jynlo-action--primary]="!player.confirmedAt" [disabled]="busy"
+                      (click)="confirm(player.username, !player.confirmedAt)">
+                      {{ (player.confirmedAt ? 'payments.undoConfirm' : 'payments.confirm') | t }}
+                    </button>
+                  }
                 </li>
               }
             </ul>
@@ -300,6 +311,22 @@ export class SessionPaymentsPanelComponent implements OnChanges, OnDestroy {
     return Number.isFinite(last) && Date.now() - last < 12 * 3600_000;
   }
   claim(paid: boolean): void { this.run(this.payments.claim(this.sessionId, paid)); }
+  /** Asked inline (no browser dialog) before giving back an in-app payment. */
+  refundAsk: string | null = null;
+  refund(username: string): void {
+    if (this.busy) return;
+    this.busy = true;
+    this.error = '';
+    this.payments.refund(this.sessionId, username).pipe(timeout(20000)).subscribe({
+      next: () => { this.busy = false; this.refundAsk = null; this.run(this.payments.get(this.sessionId)); },
+      error: failure => {
+        this.busy = false;
+        const message = failure?.error?.message || failure?.error?.reason;
+        this.error = typeof message === 'string' && message.length < 200 ? message : appTranslate('Não foi possível devolver. Tenta outra vez.');
+        this.cdr.markForCheck();
+      }
+    });
+  }
   confirm(username: string, paid: boolean): void { this.lastBatch = []; this.run(this.payments.confirm(this.sessionId, username, paid)); }
   /** Who "Marcar todos como pago" just marked, so "Desfazer" only touches those. */
   lastBatch: string[] = [];

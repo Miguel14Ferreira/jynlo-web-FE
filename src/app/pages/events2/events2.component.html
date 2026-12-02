@@ -1154,7 +1154,21 @@
                   <span><strong>📱 MB WAY</strong></span></label>
                 <label class="toggle-row"><input type="radio" name="payMethod" value="IN_PERSON" [(ngModel)]="payMethod" [disabled]="loading">
                   <span><strong>🤝 {{ 'Em mão, no dia' | t }}</strong></span></label>
+                @if (payOnline?.available) {
+                  <label class="toggle-row"><input type="radio" name="payMethod" value="ONLINE" [(ngModel)]="payMethod" [disabled]="loading">
+                    <span><strong>⚡ {{ 'Automático na app' | t }}</strong>
+                      <small>{{ 'MB WAY ou cartão, marcado como pago sozinho' | t }}</small></span></label>
+                }
               </div>
+              @if (payMethod === 'ONLINE') {
+                <div class="nested-field">
+                  <small>{{ 'Os jogadores pagam na app (MB WAY ou cartão) e ficam marcados como pagos sozinhos. O dinheiro vai direto para a tua conta Stripe; a Jynlo não fica com nada.' | t }}</small>
+                  @if (!payOnline?.chargesEnabled) {
+                    <button type="button" class="jynlo-action jynlo-action--primary" (click)="activateOnlinePayments()">{{ 'Ativar pagamentos na app' | t }} ↗</button>
+                    <small>{{ 'Abre o formulário do Stripe noutro separador. Só tens de o fazer uma vez; quando acabares, volta aqui.' | t }}</small>
+                  }
+                </div>
+              }
               @if (payMethod === 'MBWAY') {
                 <label class="nested-field">
                   <span>{{ 'Número que recebe' | t }}</span>

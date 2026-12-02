@@ -450,7 +450,9 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   detailsError = '';
   detailsSuccess = '';
   /** How players pay the organiser, asked as soon as the game has a price. */
-  payMethod: 'MBWAY' | 'IN_PERSON' | null = null;
+  payMethod: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | null = null;
+  /** In-app payments (Stripe): offered only when they are switched on. */
+  payOnline: { available: boolean; chargesEnabled: boolean } | null = null;
   payPhone = '';
   private payOriginal: { method: string | null; phone: string } = { method: null, phone: '' };
   get payDigits(): string { return (this.payPhone || '').replace(/\D/g, '').replace(/^351/, ''); }
@@ -506,13 +508,28 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     this.payMethod = null;
     this.payPhone = remembered;
     this.payOriginal = { method: null, phone: '' };
+    this.refreshOnlinePayments();
     this.payments.get(sessionId).pipe(timeout(10_000), catchError(() => of(null))).subscribe(current => {
       if (!current || this.sessionId !== sessionId) return;
-      const method = current.method === 'MBWAY' || current.method === 'IN_PERSON' ? current.method : null;
+      const method = current.method === 'MBWAY' || current.method === 'IN_PERSON' || current.method === 'ONLINE' ? current.method : null;
       this.payMethod = method;
       if (current.mbwayPhone) this.payPhone = current.mbwayPhone;
       this.payOriginal = { method, phone: current.mbwayPhone || '' };
     });
+  }
+
+  private refreshOnlinePayments(): void {
+    this.payments.onlineStatus().pipe(timeout(10_000), catchError(() => of(null))).subscribe(st => { this.payOnline = st; });
+  }
+
+  /** Stripe's form opens in another tab so the edit is not lost; the status is checked again on return. */
+  activateOnlinePayments(): void {
+    const win = window.open('', '_blank');
+    this.payments.onlineOnboarding('/menu/events/' + (this.sessionId ?? '')).pipe(timeout(20_000)).subscribe({
+      next: link => { if (link?.url?.startsWith('https://')) { if (win) win.location.href = link.url; else window.location.href = link.url; } else win?.close(); },
+      error: () => { win?.close(); this.detailsError = t('Não foi possível abrir o Stripe. Tenta daqui a pouco.'); }
+    });
+    window.addEventListener('focus', () => this.refreshOnlinePayments(), { once: true });
   }
 
   discardDetailsEdit(): void {
@@ -555,6 +572,9 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     // Asked when the price is set or changed; an unchanged price never blocks other edits.
     const charging = d.priceAmount > 0 && (d.priceAmount !== (this.session.priceAmount ?? 0) || !!this.payMethod);
     if (charging && !this.payMethod) { this.detailsError = t('Escolhe como se paga: MB WAY ou em mão.'); return; }
+    if (charging && this.payMethod === 'ONLINE' && !this.payOnline?.chargesEnabled) {
+      this.detailsError = t('Ativa primeiro os pagamentos na app (conta Stripe) ou escolhe outra forma.'); return;
+    }
     if (charging && this.payMethod === 'MBWAY' && !/^9\d{8}$/.test(this.payDigits)) {
       this.detailsError = t('Escreve o número MB WAY com 9 dígitos (ex.: 912 345 678).'); return;
     }
