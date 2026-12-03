@@ -454,11 +454,12 @@
                       || selected.type === 'TEAM_ADMIN_TRANSFER'
                       || selected.type === 'TEAM_ADMIN_ASSIGNED'
                       || selected.type === 'TOURNAMENT_RESULT'
-                      || selected.type === 'TOURNAMENT_LEADER')
+                      || selected.type === 'TOURNAMENT_LEADER'
+                      || (selected.type === 'PAYMENTS_COMPLETE' && !selected.sessionId))
                     && selected.communityId !== null && selected.communityId !== undefined) {
                   <button type="button" class="primary-action jynlo-action jynlo-action--primary"
                     (click)="openTeamCompetition(selected)">
-                    {{ (selected.type === 'TOURNAMENT_RESULT' || selected.type === 'TOURNAMENT_LEADER'
+                    {{ (selected.type === 'TOURNAMENT_RESULT' || selected.type === 'TOURNAMENT_LEADER' || selected.type === 'PAYMENTS_COMPLETE'
                       ? 'notifications.tournament.open' : 'notifications.team.openCompetition') | t }}
                   </button>
                 }

@@ -1726,6 +1726,7 @@ const PT: Dictionary = {
   'notifications.preferences.type.TOURNAMENT_LEADER': 'Mudanças de líder nos torneios',
   'notifications.tournament.open': 'Ver torneio',
   'notifications.preferences.type.PAYMENT_REMINDER': 'Lembretes de pagamento dos jogos',
+  'notifications.preferences.type.PAYMENTS_COMPLETE': 'Quando todos pagaram (organizador)',
   'notifications.preferences.type.NEARBY_SESSION': 'Novos jogos perto de ti',
   'notifications.preferences.type.COMMUNITY_SESSION_CREATED': 'Novos jogos nas tuas comunidades',
   'notifications.preferences.type.CALL_INCOMING': 'Chamadas a entrar',

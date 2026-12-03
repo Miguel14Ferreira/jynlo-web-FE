@@ -1720,6 +1720,7 @@ export const EN: Record<string, string> = {
   'notifications.preferences.type.TOURNAMENT_LEADER': 'Tournament leader changes',
   'notifications.tournament.open': 'View tournament',
   'notifications.preferences.type.PAYMENT_REMINDER': 'Game payment reminders',
+  'notifications.preferences.type.PAYMENTS_COMPLETE': 'When everyone has paid (organiser)',
   'notifications.preferences.type.NEARBY_SESSION': 'New games near you',
   'notifications.preferences.type.COMMUNITY_SESSION_CREATED': 'New games in your communities',
   'notifications.preferences.type.CALL_INCOMING': 'Incoming calls',
