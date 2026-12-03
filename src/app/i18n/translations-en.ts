@@ -9420,4 +9420,5 @@ export const EN: Record<string, string> = {
   "Inscrição paga. Obrigado!": "Entry fee paid. Thank you!",
   "Paga-se aqui na app (MB WAY ou cartão) quando te inscreveres.": "Paid here in the app (MB WAY or card) when you sign up.",
   "O pagamento vai direto para a conta Stripe do organizador. A Jynlo não recebe nem guarda dinheiro.": "The payment goes straight to the organiser's Stripe account. Jynlo never receives or holds money.",
+  'Atualizar': 'Refresh',
 };

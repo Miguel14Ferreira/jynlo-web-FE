@@ -106,6 +106,7 @@
               }
               @if (confirmedPlayersError) {
                 <p class="guest-confirmed-roster-error" role="alert">{{ 'publicSession.confirmedRosterError' | t }}</p>
+                <button type="button" class="guest-rsvp-back guest-roster-retry" [disabled]="confirmedPlayersLoading" (click)="loadConfirmedPlayers()">↻ {{ 'Atualizar' | t }}</button>
               }
               @if (hasTeams()) {
                 <div class="guest-teams" [attr.aria-label]="'Equipas do jogo' | t">
