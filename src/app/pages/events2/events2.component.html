@@ -1162,6 +1162,9 @@
                     <small>{{ 'Pagam-te por MB WAY e marcas tu quem pagou. Sem comissões.' | t }}</small></span></label>
                 <label class="toggle-row"><input type="radio" name="payMethod" value="IN_PERSON" [(ngModel)]="payMethod" [disabled]="loading">
                   <span><strong>🤝 {{ 'Em mão, no dia' | t }}</strong></span></label>
+                <label class="toggle-row"><input type="radio" name="payMethod" value="TRANSFER" [(ngModel)]="payMethod" [disabled]="loading">
+                  <span><strong>🏦 {{ 'Transferência (fora da app)' | t }}</strong>
+                    <small>{{ 'Pagam-te por transferência para o teu IBAN e marcas tu quem pagou. Sem comissões.' | t }}</small></span></label>
                 @if (payOnline?.available) {
                   <label class="toggle-row"><input type="radio" name="payMethod" value="ONLINE" [(ngModel)]="payMethod" [disabled]="loading">
                     <span><strong>{{ 'payments.methodOnline' | t }}</strong>
@@ -1179,6 +1182,17 @@
                     <small>{{ 'Abre o formulário do Stripe noutro separador. Só tens de o fazer uma vez; quando acabares, volta aqui.' | t }}</small>
                   }
                 </div>
+              }
+              @if (payMethod === 'TRANSFER') {
+                <label class="nested-field">
+                  <span>{{ 'IBAN que recebe' | t }}</span>
+                  <input type="text" name="payIban" [(ngModel)]="payIban" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="42" placeholder="PT50 0000 0000 0000 0000 0000 0" [disabled]="loading">
+                </label>
+                <label class="nested-field">
+                  <span>{{ 'Nome do titular da conta' | t }}</span>
+                  <input type="text" name="payIbanHolder" [(ngModel)]="payIbanHolder" autocomplete="name" maxlength="70" [disabled]="loading">
+                  <small>{{ 'Só os jogadores inscritos veem o IBAN, depois do jogo.' | t }}</small>
+                </label>
               }
               @if (payMethod === 'MBWAY') {
                 <label class="nested-field">

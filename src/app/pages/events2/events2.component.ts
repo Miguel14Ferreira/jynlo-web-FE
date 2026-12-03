@@ -25,6 +25,7 @@ import { JynloSelectOption } from '../../shared/jynlo-select/jynlo-select.compon
 import { MAINLAND_PORTUGAL_DISTRICTS, SEARCH_ALL_DISTRICTS } from '../../shared/portugal-districts';
 import { sessionSkillLevelOptions } from '../../shared/session-skill-level';
 
+import { groupIban, normaliseIban, validIban } from '../../shared/iban';
 @Component({
   selector: 'app-events2',
   templateUrl: './events2.component.html',
@@ -326,7 +327,9 @@ export class Events2Component implements OnInit, OnDestroy {
 
   hasPrice = false;
   /** "Como se paga?" — asked with the price so players see the MB WAY number straight away (same as the app). */
-  payMethod: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | null = null;
+  payMethod: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | 'TRANSFER' | null = null;
+  payIban = (() => { try { return groupIban(localStorage.getItem('jynlo.lastIban')); } catch { return ''; } })();
+  payIbanHolder = (() => { try { return localStorage.getItem('jynlo.lastIbanHolder') ?? ''; } catch { return ''; } })();
   /** In-app payments (Stripe): offered only when they are switched on. */
   payOnline: { available: boolean; chargesEnabled: boolean } | null = null;
 
@@ -1219,6 +1222,9 @@ export class Events2Component implements OnInit, OnDestroy {
     if (charging && this.payMethod === 'MBWAY' && !/^9\d{8}$/.test(this.payDigits)) {
       this.errorMessage = t('Escreve o número MB WAY com 9 dígitos (ex.: 912 345 678).'); return;
     }
+    if (charging && this.payMethod === 'TRANSFER' && (!validIban(this.payIban) || this.payIbanHolder.trim().length < 2)) {
+      this.errorMessage = t(!validIban(this.payIban) ? 'IBAN inválido. Confirma se o copiaste bem.' : 'Indica o nome do titular da conta.'); return;
+    }
 
     const request: CreateSessionRequest = {
       sport: this.sport.trim(),
@@ -1286,8 +1292,11 @@ export class Events2Component implements OnInit, OnDestroy {
         next: session => {
           if (charging && this.payMethod) {
             const phone = this.payMethod === 'MBWAY' ? this.payDigits : null;
+            const iban = this.payMethod === 'TRANSFER' ? normaliseIban(this.payIban) : null;
+            const holder = this.payMethod === 'TRANSFER' ? this.payIbanHolder.trim() : null;
             // A failure never blocks the game: it can still be set in the payments panel.
-            this.payments.setMethod(session.id, this.payMethod, phone).pipe(timeout(10_000)).subscribe({ error: () => {} });
+            this.payments.setMethod(session.id, this.payMethod, phone, iban, holder).pipe(timeout(10_000)).subscribe({ error: () => {} });
+            if (iban) { try { localStorage.setItem('jynlo.lastIban', iban); localStorage.setItem('jynlo.lastIbanHolder', holder ?? ''); } catch { /* not remembered */ } }
             if (phone) { try { localStorage.setItem('jynlo.lastMbwayPhone', phone); } catch { /* not remembered */ } }
           }
           const open = (invited?: number) => this.router.navigate(

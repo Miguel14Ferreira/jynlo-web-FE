@@ -398,6 +398,11 @@
                       <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="guestPaying" (click)="payGuestOnline()">
                         @if (guestPaying) { {{ 'chat.attachmentLoading' | t }} } @else { {{ 'Pagar {{amount}}' | t:{ amount: guestAmount(pay.priceAmount) } }} }</button>
                       @if (guestPayError) { <small role="alert">{{ guestPayError }}</small> }
+                    } @else if (pay.method === 'TRANSFER' && payNotYet(pay.payOpensAt)) {
+                      <p>🏦 {{ 'Pagas {{amount}} por transferência depois do jogo. O IBAN aparece no fim do jogo.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
+                    } @else if (pay.method === 'TRANSFER' && pay.iban) {
+                      <app-iban-details [iban]="pay.iban" [holder]="pay.ibanHolder ?? null" [amount]="guestAmount(pay.priceAmount)"
+                        [reference]="'Jynlo jogo ' + sessionId + (guestConfirmedName ? ' ' + guestConfirmedName : '')"></app-iban-details>
                     } @else if (pay.method === 'IN_PERSON') {
                       <p>{{ 'Paga {{amount}} em mão, no dia do jogo.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
                     } @else {

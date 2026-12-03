@@ -17,7 +17,7 @@ export interface SessionDetail extends SessionSummary {
   description?: string | null;
   canSeeExactAddress: boolean;
   /** How the organiser is paid (never the phone number): shown before joining. */
-  paymentMethod?: 'MBWAY' | 'IN_PERSON' | null;
+  paymentMethod?: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | 'TRANSFER' | null;
   /** Visible only when canSeeExactAddress is true. */
   meetingPointInstructions?: string | null;
   joined: boolean;

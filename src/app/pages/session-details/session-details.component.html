@@ -603,6 +603,9 @@
                       <label class="session-pay-ask__option" [class.is-selected]="payMethod === 'IN_PERSON'">
                         <input type="radio" name="editPayMethod" value="IN_PERSON" [(ngModel)]="payMethod" [disabled]="detailsSaving">
                         <span>🤝 {{ 'Em mão, no dia' | t }}</span></label>
+                      <label class="session-pay-ask__option" [class.is-selected]="payMethod === 'TRANSFER'">
+                        <input type="radio" name="editPayMethod" value="TRANSFER" [(ngModel)]="payMethod" [disabled]="detailsSaving">
+                        <span>🏦 {{ 'Transferência (fora da app)' | t }}</span></label>
                       @if (payOnline?.available) {
                         <label class="session-pay-ask__option" [class.is-selected]="payMethod === 'ONLINE'">
                           <input type="radio" name="editPayMethod" value="ONLINE" [(ngModel)]="payMethod" [disabled]="detailsSaving">
@@ -618,6 +621,15 @@
                         <button type="button" class="jynlo-action jynlo-action--primary" (click)="activateOnlinePayments()">{{ 'Ativar pagamentos na app' | t }} ↗</button>
                         <small>{{ 'Abre o formulário do Stripe noutro separador. Só tens de o fazer uma vez; quando acabares, volta aqui.' | t }}</small>
                       }
+                    }
+                    @if (payMethod === 'TRANSFER') {
+                      <label>{{ 'IBAN que recebe' | t }}
+                        <input type="text" name="editPayIban" [(ngModel)]="payIban" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="42" placeholder="PT50 0000 0000 0000 0000 0000 0" [disabled]="detailsSaving">
+                      </label>
+                      <label>{{ 'Nome do titular da conta' | t }}
+                        <input type="text" name="editPayIbanHolder" [(ngModel)]="payIbanHolder" autocomplete="name" maxlength="70" [disabled]="detailsSaving">
+                        <small>{{ 'Só os jogadores inscritos veem o IBAN, depois do jogo.' | t }}</small>
+                      </label>
                     }
                     @if (payMethod === 'MBWAY') {
                       <label>{{ 'Número que recebe os pagamentos' | t }}
@@ -714,6 +726,8 @@
                     <small class="session-payment-method">{{ 'payments.publicMbway' | t }}</small>
                   } @else if (session.paymentMethod === 'IN_PERSON') {
                     <small class="session-payment-method">{{ 'payments.publicInPerson' | t }}</small>
+                  } @else if (session.paymentMethod === 'TRANSFER') {
+                    <small class="session-payment-method">{{ 'Paga-se por transferência bancária ao organizador.' | t }}</small>
                   }
                 } @else {
                   {{ 'common.free' | t }}
@@ -1338,7 +1352,7 @@
 
 
           @if ((session.joined || isCreator()) && session.priceAmount > 0) {
-            <app-session-payments-panel [sessionId]="session.id" [priceAmount]="session.priceAmount"></app-session-payments-panel>
+            <app-session-payments-panel [sessionId]="session.id" [priceAmount]="session.priceAmount" [transferReference]="'Jynlo jogo ' + session.id"></app-session-payments-panel>
           }
 
           @if (session.joined || isCreator()) {

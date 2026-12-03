@@ -45,10 +45,11 @@ interface ConfirmedSessionPlayer {
   username?: string | null;
 }
 
+import { IbanDetailsComponent } from '../../shared/iban-details/iban-details.component';
 @Component({
   selector: 'app-public-session-preview',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, TranslatePipe, PublicSessionChatComponent],
+  imports: [CommonModule, RouterModule, FormsModule, TranslatePipe, PublicSessionChatComponent, IbanDetailsComponent],
   templateUrl: './public-session-preview.component.html',
   styleUrls: ['./public-session-preview.component.css'],
   changeDetection: ChangeDetectionStrategy.Eager
@@ -1181,7 +1182,7 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
   private guestPaymentData: { priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean; payOpensAt?: string | null } | null = null;
   private guestPaymentFor = '';
   guestPhoneCopied = false;
-  guestPayment(): { priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean; payOpensAt?: string | null } | null {
+  guestPayment(): { priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean; payOpensAt?: string | null; iban?: string | null; ibanHolder?: string | null } | null {
     const receipt = this.guestReceipt;
     if (receipt && this.sessionId && receipt !== this.guestPaymentFor) {
       this.guestPaymentFor = receipt;

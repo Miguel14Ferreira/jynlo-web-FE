@@ -10,11 +10,15 @@ export interface SessionPaymentPlayer {
   /** Paid inside the app (Stripe): the organiser can refund it. */
   paidOnline?: boolean;
 }
+export type PayMethod = 'MBWAY' | 'IN_PERSON' | 'ONLINE' | 'TRANSFER';
 export interface SessionPayments {
   priceAmount: number | null;
   organiser: boolean;
-  method: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | null;
+  method: PayMethod | null;
   mbwayPhone: string | null;
+  /** TRANSFER: bank transfer outside the app (shown when the MB WAY number would be). */
+  iban?: string | null;
+  ibanHolder?: string | null;
   me: { claimedAt: string | null; confirmedAt: string | null } | null;
   confirmedCount: number;
   playerCount: number;
@@ -43,8 +47,9 @@ export class SessionPaymentService {
   get(sessionId: number): Observable<SessionPayments> {
     return this.http.get<SessionPayments>(this.url(sessionId));
   }
-  setMethod(sessionId: number, method: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | null, phone: string | null): Observable<SessionPayments> {
-    return this.http.put<SessionPayments>(this.url(sessionId) + '/method', { method, phone });
+  setMethod(sessionId: number, method: PayMethod | null, phone: string | null,
+            iban: string | null = null, ibanHolder: string | null = null): Observable<SessionPayments> {
+    return this.http.put<SessionPayments>(this.url(sessionId) + '/method', { method, phone, iban, ibanHolder });
   }
   previousUnpaid(sessionId: number): Observable<PreviousUnpaid> {
     return this.http.get<PreviousUnpaid>(this.url(sessionId) + '/previous-unpaid');

@@ -18,7 +18,7 @@ import { CommunityService } from '../../services/community.service';
 import { DirectChatService } from '../../services/direct-chat.service';
 import { DirectCallClientService } from '../../services/direct-call-client.service';
 import { Injector } from '@angular/core';
-import { SessionPaymentService } from '../../services/session-payment.service';
+import { PayMethod, SessionPaymentService } from '../../services/session-payment.service';
 import { FriendSummary } from '../model/friend-summary';
 import { SessionDetail } from '../model/session-detail';
 import { SessionPreset } from '../model/session-preset';
@@ -40,6 +40,7 @@ import { ChatTypingTracker } from '../../services/chat-typing-tracker';
 import { chatContinuesGroup, chatDaySeparator } from '../../shared/chat-thread-presentation';
 import { ChatReadSyncService } from '../../services/chat-read-sync.service';
 
+import { groupIban, normaliseIban, validIban } from '../../shared/iban';
 @Component({
   selector: 'app-session-details',
   templateUrl: './session-details.component.html',
@@ -451,11 +452,13 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   detailsError = '';
   detailsSuccess = '';
   /** How players pay the organiser, asked as soon as the game has a price. */
-  payMethod: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | null = null;
+  payMethod: PayMethod | null = null;
+  payIban = '';
+  payIbanHolder = '';
   /** In-app payments (Stripe): offered only when they are switched on. */
   payOnline: { available: boolean; chargesEnabled: boolean } | null = null;
   payPhone = '';
-  private payOriginal: { method: string | null; phone: string } = { method: null, phone: '' };
+  private payOriginal: { method: string | null; phone: string; iban: string; holder: string } = { method: null, phone: '', iban: '', holder: '' };
   get payDigits(): string { return (this.payPhone || '').replace(/\D/g, '').replace(/^351/, ''); }
 
   detailsDraft = {
@@ -508,14 +511,17 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     try { remembered = localStorage.getItem('jynlo.lastMbwayPhone') || ''; } catch { /* not remembered */ }
     this.payMethod = null;
     this.payPhone = remembered;
-    this.payOriginal = { method: null, phone: '' };
+    this.payOriginal = { method: null, phone: '', iban: '', holder: '' };
+    try { this.payIban = groupIban(localStorage.getItem('jynlo.lastIban')); this.payIbanHolder = localStorage.getItem('jynlo.lastIbanHolder') ?? ''; } catch { /* not remembered */ }
     this.refreshOnlinePayments();
     this.payments.get(sessionId).pipe(timeout(10_000), catchError(() => of(null))).subscribe(current => {
       if (!current || this.sessionId !== sessionId) return;
-      const method = current.method === 'MBWAY' || current.method === 'IN_PERSON' || current.method === 'ONLINE' ? current.method : null;
+      const method = current.method === 'MBWAY' || current.method === 'IN_PERSON' || current.method === 'ONLINE' || current.method === 'TRANSFER' ? current.method : null;
       this.payMethod = method;
       if (current.mbwayPhone) this.payPhone = current.mbwayPhone;
-      this.payOriginal = { method, phone: current.mbwayPhone || '' };
+      if (current.iban) this.payIban = groupIban(current.iban);
+      if (current.ibanHolder) this.payIbanHolder = current.ibanHolder;
+      this.payOriginal = { method, phone: current.mbwayPhone || '', iban: current.iban || '', holder: current.ibanHolder || '' };
     });
   }
 
@@ -579,9 +585,15 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     if (charging && this.payMethod === 'MBWAY' && !/^9\d{8}$/.test(this.payDigits)) {
       this.detailsError = t('Escreve o número MB WAY com 9 dígitos (ex.: 912 345 678).'); return;
     }
+    if (charging && this.payMethod === 'TRANSFER' && (!validIban(this.payIban) || this.payIbanHolder.trim().length < 2)) {
+      this.detailsError = t(!validIban(this.payIban) ? 'IBAN inválido. Confirma se o copiaste bem.' : 'Indica o nome do titular da conta.'); return;
+    }
     const payPhone = this.payMethod === 'MBWAY' ? this.payDigits : null;
+    const payIban = this.payMethod === 'TRANSFER' ? normaliseIban(this.payIban) : null;
+    const payHolder = this.payMethod === 'TRANSFER' ? this.payIbanHolder.trim() : null;
     const payChanged = charging && (this.payMethod !== this.payOriginal.method
-      || (payPhone ?? '') !== this.payOriginal.phone.replace(/\D/g, '').replace(/^351/, ''));
+      || (payPhone ?? '') !== this.payOriginal.phone.replace(/\D/g, '').replace(/^351/, '')
+      || (payIban ?? '') !== this.payOriginal.iban || (payHolder ?? '') !== this.payOriginal.holder);
     const payMethod = this.payMethod;
     const id = this.sessionId;
     this.detailsSaving = true;
@@ -610,10 +622,11 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
         this.loadSessionParticipants(true);
         if (payChanged && payMethod) {
           // Saved after the price, which the payment method depends on; it can still be changed in Pagamentos.
-          this.payments.setMethod(id, payMethod, payPhone).pipe(timeout(10_000)).subscribe({
+          this.payments.setMethod(id, payMethod, payPhone, payIban, payHolder).pipe(timeout(10_000)).subscribe({
             error: () => { this.detailsError = t('O jogo foi guardado, mas não foi possível guardar como se paga. Tenta em Pagamentos.'); }
           });
           if (payPhone) { try { localStorage.setItem('jynlo.lastMbwayPhone', payPhone); } catch { /* not remembered */ } }
+          if (payIban) { try { localStorage.setItem('jynlo.lastIban', payIban); localStorage.setItem('jynlo.lastIbanHolder', payHolder ?? ''); } catch { /* not remembered */ } }
         }
       },
       error: error => {

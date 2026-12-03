@@ -11,8 +11,11 @@ import { formatPrice } from '../../services/venue-booking.service';
 import { stripeFeeExample } from '../stripe-fee';
 import { SessionPaymentService } from '../../services/session-payment.service';
 
+import { IbanDetailsComponent } from '../iban-details/iban-details.component';
+import { groupIban, normaliseIban, validIban } from '../iban';
 export interface TournamentPayments {
-  entryFeeCents: number | null; method: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | null; mbwayPhone: string | null;
+  entryFeeCents: number | null; method: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | 'TRANSFER' | null; mbwayPhone: string | null;
+  iban?: string | null; ibanHolder?: string | null;
   onlineReady?: boolean; onlineAccountUsername?: string | null;
   perTeam?: boolean;
   teams?: { id: number; name: string; captain: string | null; paidAt: string | null; paidOnline: boolean }[];
@@ -30,7 +33,7 @@ export function phoneLabel(phone: string): string {
 @Component({
   selector: 'app-tournament-payments-panel',
   standalone: true,
-  imports: [FormsModule, TranslatePipe],
+  imports: [FormsModule, TranslatePipe, IbanDetailsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (data && (data.organiser || data.method)) {
@@ -51,6 +54,8 @@ export function phoneLabel(phone: string): string {
                 [class.jynlo-action--primary]="methodDraft === 'MBWAY'" [disabled]="busy" (click)="methodDraft = 'MBWAY'">📱 {{ 'payments.methodMbway' | t }}</button>
               <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="methodDraft === 'IN_PERSON'"
                 [class.jynlo-action--primary]="methodDraft === 'IN_PERSON'" [disabled]="busy" (click)="methodDraft = 'IN_PERSON'">🤝 {{ 'No local' | t }}</button>
+              <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="methodDraft === 'TRANSFER'"
+                [class.jynlo-action--primary]="methodDraft === 'TRANSFER'" [disabled]="busy" (click)="methodDraft = 'TRANSFER'">🏦 {{ 'Transferência (fora da app)' | t }}</button>
               <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="methodDraft === 'ONLINE'"
                 [class.jynlo-action--primary]="methodDraft === 'ONLINE'" [disabled]="busy" (click)="pickOnline()">💳 {{ 'Na app (MB WAY ou cartão)' | t }}</button>
             </div>
@@ -63,6 +68,14 @@ export function phoneLabel(phone: string): string {
                 <p class="tpp__warn">⚠️ {{ 'Para receberes na app precisas de uma conta Stripe (gratuita). Cria-a uma vez e depois volta aqui.' | t }}</p>
                 <div class="tpp__row"><button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="activateOnline()">{{ 'Ativar pagamentos na app' | t }} ↗</button></div>
               }
+            }
+            @if (methodDraft === 'TRANSFER') {
+              <label for="tpp-iban">{{ 'IBAN que recebe' | t }}</label>
+              <input id="tpp-iban" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="42"
+                placeholder="PT50 0000 0000 0000 0000 0000 0" [(ngModel)]="ibanDraft" [disabled]="busy">
+              <label for="tpp-iban-holder">{{ 'Nome do titular da conta' | t }}</label>
+              <input id="tpp-iban-holder" type="text" autocomplete="name" maxlength="70" [(ngModel)]="ibanHolderDraft" [disabled]="busy">
+              <small class="tpp__muted">{{ 'Só os jogadores inscritos no torneio veem o IBAN.' | t }}</small>
             }
             @if (methodDraft === 'MBWAY') {
               <label for="tpp-phone">{{ 'payments.mbwayLabel' | t }}</label>
@@ -151,7 +164,9 @@ export function phoneLabel(phone: string): string {
               <p class="tpp__muted">{{ 'O organizador ainda está a ativar os pagamentos na app. Tenta mais tarde.' | t }}</p>
             }
           } @else {
-            @if (data.method === 'MBWAY' && data.mbwayPhone) {
+            @if (data.method === 'TRANSFER' && data.iban) {
+              <app-iban-details [iban]="data.iban" [holder]="data.ibanHolder ?? null" [amount]="fee()" [reference]="'Jynlo torneio ' + tournamentId"></app-iban-details>
+            } @else if (data.method === 'MBWAY' && data.mbwayPhone) {
               <p>{{ 'Paga a inscrição por MB WAY ao organizador:' | t }}</p>
               <div class="tpp__row">
                 <strong class="tpp__phone">{{ phone(data.mbwayPhone) }}</strong>
@@ -168,7 +183,7 @@ export function phoneLabel(phone: string): string {
             }
           }
         } @else {
-          <p class="tpp__muted">{{ (data.method === 'ONLINE' ? 'Paga-se aqui na app (MB WAY ou cartão) quando te inscreveres.' : data.method === 'MBWAY' ? 'Paga-se por MB WAY ao organizador depois de te inscreveres.' : 'Paga-se ao organizador, no local.') | t }}</p>
+          <p class="tpp__muted">{{ (data.method === 'ONLINE' ? 'Paga-se aqui na app (MB WAY ou cartão) quando te inscreveres.' : data.method === 'TRANSFER' ? 'Paga-se por transferência ao organizador depois de te inscreveres.' : data.method === 'MBWAY' ? 'Paga-se por MB WAY ao organizador depois de te inscreveres.' : 'Paga-se ao organizador, no local.') | t }}</p>
         }
         <small class="tpp__muted">{{ (data.method === 'ONLINE' ? 'O pagamento vai direto para a conta Stripe do organizador. A Jynlo não recebe nem guarda dinheiro.' : 'O pagamento é feito diretamente ao organizador. A Jynlo não recebe nem guarda dinheiro.') | t }}</small>
         @if (error) { <p class="tpp__error" role="alert">{{ error }}</p> }
@@ -210,7 +225,9 @@ export class TournamentPaymentsPanelComponent implements OnChanges, OnDestroy {
   copied = false;
   feeDraft = '';
   phoneDraft = '';
-  methodDraft: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | null = null;
+  methodDraft: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | 'TRANSFER' | null = null;
+  ibanDraft = '';
+  ibanHolderDraft = '';
   /** Organiser's own Stripe account (null = not checked yet). */
   onlineAccount: boolean | null = null;
   refundAsk: string | null = null;
@@ -313,8 +330,12 @@ export class TournamentPaymentsPanelComponent implements OnChanges, OnDestroy {
   save(): void {
     const cents = parsePrice(this.feeDraft);
     if (cents === undefined) { this.error = t('Indica o preço em euros, por exemplo 24 ou 24,50.'); return; }
+    const transfer = this.methodDraft === 'TRANSFER';
+    if (transfer && !validIban(this.ibanDraft)) { this.error = t('IBAN inválido. Confirma se o copiaste bem.'); return; }
+    if (transfer && this.ibanHolderDraft.trim().length < 2) { this.error = t('Indica o nome do titular da conta.'); return; }
     this.run(this.http!.put<TournamentPayments>(this.base,
-      { entryFeeCents: cents, method: this.methodDraft, phone: this.methodDraft === 'MBWAY' ? this.phoneDraft.trim() : null }));
+      { entryFeeCents: cents, method: this.methodDraft, phone: this.methodDraft === 'MBWAY' ? this.phoneDraft.trim() : null,
+        iban: transfer ? normaliseIban(this.ibanDraft) : null, ibanHolder: transfer ? this.ibanHolderDraft.trim() : null }));
   }
   clear(): void { this.methodDraft = null; this.run(this.http!.put<TournamentPayments>(this.base, { method: null })); }
   claim(paid: boolean): void { this.run(this.http!.post<TournamentPayments>(this.base + '/claim', { paid })); }
@@ -337,6 +358,8 @@ export class TournamentPaymentsPanelComponent implements OnChanges, OnDestroy {
       this.methodDraft = data.method ?? this.methodDraft;
       if (data.method === 'ONLINE' && this.onlineAccount === null) this.pickOnline();
       this.phoneDraft = data.mbwayPhone ? phoneLabel(data.mbwayPhone) : this.phoneDraft;
+      if (data.iban) this.ibanDraft = groupIban(data.iban);
+      if (data.ibanHolder) this.ibanHolderDraft = data.ibanHolder;
       this.feeDraft = data.entryFeeCents === null || data.entryFeeCents === undefined ? this.feeDraft
         : (data.entryFeeCents / 100).toFixed(2).replace('.', ',').replace(/,00$/, '');
     }

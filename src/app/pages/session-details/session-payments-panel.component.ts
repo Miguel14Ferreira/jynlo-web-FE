@@ -4,17 +4,19 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, In
 import { FormsModule } from '@angular/forms';
 import { Subscription, timeout } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
-import { OnlinePaymentStatus, SessionPayments, SessionPaymentService } from '../../services/session-payment.service';
+import { OnlinePaymentStatus, PayMethod, SessionPayments, SessionPaymentService } from '../../services/session-payment.service';
 
 /**
  * "Quem já pagou?" for a paid session. Players pay the organiser by MB WAY,
  * outside Jynlo; this panel shows where to pay and keeps the list.
  */
+import { IbanDetailsComponent } from '../../shared/iban-details/iban-details.component';
+import { groupIban, normaliseIban, validIban } from '../../shared/iban';
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
 selector: 'app-session-payments-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, TranslatePipe, IbanDetailsComponent],
   template: `
     <section class="session-payments" aria-labelledby="session-payments-title">
       <div class="session-payments__head">
@@ -46,6 +48,9 @@ selector: 'app-session-payments-panel',
               <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="methodDraft === 'IN_PERSON'"
                 [class.jynlo-action--primary]="methodDraft === 'IN_PERSON'" [disabled]="busy" (click)="chooseInPerson()">
                 🤝 {{ 'payments.methodInPerson' | t }}</button>
+              <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="methodDraft === 'TRANSFER'"
+                [class.jynlo-action--primary]="methodDraft === 'TRANSFER'" [disabled]="busy" (click)="methodDraft = 'TRANSFER'">
+                🏦 {{ 'Transferência (fora da app)' | t }}</button>
               @if (online?.available) {
                 <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="methodDraft === 'ONLINE'"
                   [class.jynlo-action--primary]="methodDraft === 'ONLINE'" [disabled]="busy" (click)="chooseOnline()">
@@ -73,6 +78,18 @@ selector: 'app-session-payments-panel',
                   (click)="saveMbway()">{{ 'payments.save' | t }}</button>
               </div>
               <small class="session-payments__muted">{{ 'payments.mbwayHint' | t }}</small>
+            }
+            @if (methodDraft === 'TRANSFER') {
+              <label for="session-iban">{{ 'IBAN que recebe' | t }}</label>
+              <input id="session-iban" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="42"
+                placeholder="PT50 0000 0000 0000 0000 0000 0" [(ngModel)]="ibanDraft" [disabled]="busy">
+              <label for="session-iban-holder">{{ 'Nome do titular da conta' | t }}</label>
+              <div class="session-payments__row">
+                <input id="session-iban-holder" type="text" autocomplete="name" maxlength="70" [(ngModel)]="ibanHolderDraft" [disabled]="busy">
+                <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy || !ibanDraft.trim() || !ibanHolderDraft.trim()"
+                  (click)="saveTransfer()">{{ 'payments.save' | t }}</button>
+              </div>
+              <small class="session-payments__muted">{{ 'Só os jogadores inscritos veem o IBAN, depois do jogo. Pagam-te por transferência, marcam "Já paguei" e confirmas tu quando o dinheiro chegar. Sem comissões.' | t }}</small>
             }
           </div>
           @if (data.players.length === 0) {
@@ -139,6 +156,10 @@ selector: 'app-session-payments-panel',
               }
             } @else if (data.method === 'MBWAY' && payNotYet(data.payOpensAt)) {
               <p>📱 {{ 'Pagas {{amount}} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.' | t:{ amount: amountLabel() } }}</p>
+            } @else if (data.method === 'TRANSFER' && payNotYet(data.payOpensAt)) {
+              <p>🏦 {{ 'Pagas {{amount}} por transferência depois do jogo. O IBAN aparece no fim do jogo.' | t:{ amount: amountLabel() } }}</p>
+            } @else if (data.method === 'TRANSFER' && data.iban) {
+              <app-iban-details [iban]="data.iban" [holder]="data.ibanHolder ?? null" [amount]="amountLabel()" [reference]="transferReference"></app-iban-details>
             } @else if (data.method === 'IN_PERSON') {
               <p>{{ 'payments.payInPerson' | t:{ amount: amountLabel() } }}</p>
             } @else if (data.mbwayPhone) {
@@ -220,7 +241,7 @@ export class SessionPaymentsPanelComponent implements OnChanges, OnDestroy {
   /** After copying the MB WAY number: once they come back, ask "Já pagaste?" with a one-tap answer. */
   askPaid = false;
   phoneDraft = '';
-  methodDraft: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | null = null;
+  methodDraft: PayMethod | null = null;
   online: OnlinePaymentStatus | null = null;
   checking = false;
   cancelled = false;
@@ -304,6 +325,18 @@ export class SessionPaymentsPanelComponent implements OnChanges, OnDestroy {
     try { void navigator.clipboard?.writeText(phone).then(done, () => {}); } catch { /* clipboard unavailable */ }
   }
 
+  ibanDraft = '';
+  ibanHolderDraft = '';
+  /** Suggested transfer description, e.g. "Jynlo jogo 1652". */
+  @Input() transferReference: string | null = null;
+
+  saveTransfer(): void {
+    if (!validIban(this.ibanDraft)) { this.error = appTranslate('IBAN inválido. Confirma se o copiaste bem.'); this.cdr.markForCheck(); return; }
+    const iban = normaliseIban(this.ibanDraft);
+    try { localStorage.setItem('jynlo.lastIban', iban); localStorage.setItem('jynlo.lastIbanHolder', this.ibanHolderDraft.trim()); } catch { /* not remembered */ }
+    this.run(this.payments.setMethod(this.sessionId, 'TRANSFER', null, iban, this.ibanHolderDraft.trim()));
+  }
+
   saveMbway(): void { this.run(this.payments.setMethod(this.sessionId, 'MBWAY', this.phoneDraft.trim())); }
   chooseInPerson(): void {
     this.methodDraft = 'IN_PERSON';
@@ -373,6 +406,9 @@ export class SessionPaymentsPanelComponent implements OnChanges, OnDestroy {
     this.loading = false;
     if (data.organiser) {
       this.phoneDraft = data.mbwayPhone ? this.phoneLabel(data.mbwayPhone) : this.phoneDraft;
+      if (data.iban) this.ibanDraft = groupIban(data.iban);
+      if (data.ibanHolder) this.ibanHolderDraft = data.ibanHolder;
+      if (!this.ibanDraft) { try { this.ibanDraft = groupIban(localStorage.getItem('jynlo.lastIban')); this.ibanHolderDraft = this.ibanHolderDraft || (localStorage.getItem('jynlo.lastIbanHolder') ?? ''); } catch { /* no memory */ } }
       this.methodDraft = data.method ?? this.methodDraft;
       if (!this.online) {
         this.payments.onlineStatus().pipe(timeout(10000)).subscribe({
