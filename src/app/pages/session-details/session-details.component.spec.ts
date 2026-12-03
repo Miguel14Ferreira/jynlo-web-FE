@@ -24,6 +24,7 @@ import { Component as NgComponent, Input as NgInput } from '@angular/core';
 class SessionPaymentsPanelStubComponent {
   @NgInput() sessionId!: number;
   @NgInput() priceAmount: number | null = null;
+  @NgInput() transferReference: string | null = null;
 }
 
 @NgComponent({ selector: 'app-session-address-visibility', standalone: true, template: '' })
