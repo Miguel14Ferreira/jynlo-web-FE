@@ -648,7 +648,8 @@ describe('NavbarComponent', () => {
     fixture.detectChanges();
     expect(details.textContent).not.toContain('Trocar de conta');
     expect(details.querySelectorAll('.logout-action').length).toBe(1);
-    expect(details.querySelector('.account-menu__panel a[href="/menu/profiles/bea"]')?.textContent).toContain('Ver o meu perfil');
+    expect(details.querySelector('.account-menu__panel a.account-menu__identity-link[href="/menu/profiles/bea"]')).not.toBeNull();
+    expect(details.querySelector('.account-menu__panel a:not(.account-menu__identity-link)[href="/menu/profiles/bea"]')?.textContent).toContain('Ver o meu perfil');
     expect(details.querySelector('.language-switch')).not.toBeNull();
   });
 

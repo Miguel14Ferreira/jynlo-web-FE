@@ -11,6 +11,10 @@ import { OnlinePaymentStatus, SessionPaymentService } from 'src/app/services/ses
   // Angular 22 defaults to OnPush; these update plain fields from HTTP callbacks.
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, TranslatePipe],
+  styles: [`
+    .online-payments__fee { margin: .35rem 0 0; font-size: .82rem; opacity: .8; }
+    .online-payments__actions { display: flex; margin-top: .85rem; }
+  `],
   template: `
     @if (status?.available) {
       <section class="account-box" aria-labelledby="online-payments-heading">
@@ -19,14 +23,18 @@ import { OnlinePaymentStatus, SessionPaymentService } from 'src/app/services/ses
         @if (status?.chargesEnabled) {
           <p>✅ {{ 'Ativos. Os jogadores dos teus jogos podem pagar na app (MB WAY ou cartão) e o dinheiro vai direto para a tua conta Stripe.' | t }}</p>
           <p>{{ 'Na Stripe vês os pagamentos recebidos, as transferências para o teu banco e podes mudar o IBAN.' | t }}</p>
-          <a class="jynlo-action jynlo-action--neutral" href="https://dashboard.stripe.com" target="_blank" rel="noopener">{{ 'Gerir na Stripe' | t }} ↗</a>
+          <div class="online-payments__actions">
+            <a class="jynlo-action jynlo-action--neutral" href="https://dashboard.stripe.com" target="_blank" rel="noopener">{{ 'Gerir na Stripe' | t }} ↗</a>
+          </div>
         } @else {
           <p>{{ status?.connected
             ? ('Começaste a ativar mas falta terminar o registo na Stripe.' | t)
             : ('Ainda não ativaste. Para receberes pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro.' | t) }}</p>
-          <small>{{ 'A Stripe cobra 1,5% + 0,25 € por cada pagamento. A Jynlo não cobra nada.' | t }}</small>
-          <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="activate()">
-            {{ (busy ? 'A abrir…' : (status?.connected ? 'Terminar registo na Stripe' : 'Ativar pagamentos na app')) | t }} ↗</button>
+          <p class="online-payments__fee">{{ 'A Stripe cobra 1,5% + 0,25 € por cada pagamento. A Jynlo não cobra nada.' | t }}</p>
+          <div class="online-payments__actions">
+            <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="activate()">
+              {{ (busy ? 'A abrir…' : (status?.connected ? 'Terminar registo na Stripe' : 'Ativar pagamentos na app')) | t }} ↗</button>
+          </div>
         }
         @if (error) { <p class="account-box__error" role="alert">{{ error }}</p> }
       </section>
