@@ -10,6 +10,7 @@ import { PhotoCropDialogComponent } from '../../shared/photo-crop-dialog.compone
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 import { AccountEmailChangeComponent } from '../account-security/account-email-change.component';
 import { AccountBlockedPeopleComponent } from '../account-security/account-blocked-people.component';
+import { AccountOnlinePaymentsComponent } from '../account-security/account-online-payments.component';
 
 // Load this screen only when its route is opened, not on the public home page.
 @NgModule({
@@ -22,6 +23,7 @@ import { AccountBlockedPeopleComponent } from '../account-security/account-block
     JynloSelectComponent,
     AccountEmailChangeComponent,
     AccountBlockedPeopleComponent,
+    AccountOnlinePaymentsComponent,
     PhotoCropDialogComponent,
     RouterModule.forChild([{ path: '', component: AlterardadosComponent }])
   ]

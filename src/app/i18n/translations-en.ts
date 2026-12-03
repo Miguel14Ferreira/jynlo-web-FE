@@ -9389,4 +9389,13 @@ export const EN: Record<string, string> = {
   'Organizador': 'Organiser',
   '+{{n}}': '+{{n}}',
   'Os outros jogadores e o chat aparecem quando entrares no jogo.': 'The other players and the chat appear once you join the game.',
+  'Organizar jogos': 'Organising games',
+  'Pagamentos na app': 'Payments in the app',
+  'Ativos. Os jogadores dos teus jogos podem pagar na app (MB WAY ou cartão) e o dinheiro vai direto para a tua conta Stripe.': 'Active. Players in your games can pay in the app (MB WAY or card) and the money goes straight to your Stripe account.',
+  'Na Stripe vês os pagamentos recebidos, as transferências para o teu banco e podes mudar o IBAN.': 'In Stripe you see payments received, transfers to your bank, and can change your IBAN.',
+  'Gerir na Stripe': 'Manage in Stripe',
+  'Começaste a ativar mas falta terminar o registo na Stripe.': 'You started activating but still need to finish signing up with Stripe.',
+  'Ainda não ativaste. Para receberes pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro.': 'Not active yet. To receive payments in the app you need a (free) Stripe account, where the money goes.',
+  'A Stripe cobra 1,5% + 0,25 € por cada pagamento. A Jynlo não cobra nada.': 'Stripe charges 1.5% + €0.25 per payment. Jynlo charges nothing.',
+  'Terminar registo na Stripe': 'Finish Stripe sign-up',
 };
