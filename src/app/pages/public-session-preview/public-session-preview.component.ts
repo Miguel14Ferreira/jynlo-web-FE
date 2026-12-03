@@ -141,6 +141,7 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
       // The Google button needs a mounted container after Angular renders this step.
       this.googleMountTimer = setTimeout(() => this.initializeInvitationGoogle(), 0);
       this.initializeInvitationFacebook();
+      this.initializeInvitationApple();
     }
   }
 
@@ -412,6 +413,85 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
 
   scrollToGuestPanel(): void {
     document.getElementById('guest-participate')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /** Apple sign-in right here, like Google and Facebook (same flow as the login page). */
+  invitationAppleReady = false;
+  invitationAppleLoading = false;
+  private initializeInvitationApple(): void {
+    if (this.invitationAppleReady || this.destroyed || typeof document === 'undefined') return;
+    const w = window as any;
+    this.authenticationService.appleConfig?.()?.pipe(timeout(8000)).subscribe({
+      next: config => {
+        const clientId = config?.webClientId?.trim();
+        if (!clientId) return;
+        const ready = () => {
+          if (!w.AppleID?.auth || this.destroyed) return;
+          w.AppleID.auth.init({ clientId, scope: 'name email', redirectURI: `${window.location.origin}/login`, usePopup: true });
+          this.zone.run(() => this.invitationAppleReady = true);
+        };
+        if (w.AppleID?.auth) { ready(); return; }
+        const url = 'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/pt_PT/appleid.auth.js';
+        const existing = document.querySelector<HTMLScriptElement>('script[src="' + url + '"]');
+        if (existing) { existing.addEventListener('load', ready, { once: true }); return; }
+        const script = document.createElement('script');
+        script.src = url; script.async = true; script.onload = ready;
+        document.head.appendChild(script);
+      },
+      error: () => { this.invitationAppleReady = false; }
+    });
+  }
+
+  async continueInvitationWithApple(): Promise<void> {
+    const w = window as any;
+    if (!w.AppleID?.auth || !this.guestToken || this.isAuthenticated || this.invitationAppleLoading
+        || this.invitationFacebookLoading || this.invitationGoogleLoading || this.invitationLoginBusy) return;
+    this.invitationGoogleError = '';
+    let result: any;
+    try {
+      result = await w.AppleID.auth.signIn();
+    } catch (error: any) {
+      if (error?.error !== 'popup_closed_by_user' && error?.error !== 'user_cancelled_authorize') {
+        const inApp = /WhatsApp|Instagram|FBAN|FBAV|FB_IAB|Messenger|Line\/|TikTok|; wv\)/i.test(navigator.userAgent || '');
+        this.zone.run(() => this.invitationGoogleError = inApp || error?.error === 'popup_blocked_by_browser'
+          ? 'O navegador do WhatsApp/Instagram não deixa abrir a janela da Apple. Abre jynlosports.com no Safari (menu ••• → Abrir no Safari) e tenta outra vez.'
+          : 'Não foi possível iniciar sessão com a Apple.');
+      }
+      return;
+    }
+    this.zone.run(() => {
+      const credential = result?.authorization?.id_token || '';
+      if (!credential) return;
+      const fullName = `${result?.user?.name?.firstName || ''} ${result?.user?.name?.lastName || ''}`.trim() || null;
+      try { if (fullName) sessionStorage.setItem('google-onboarding-apple-name', fullName); } catch { /* storage blocked */ }
+      this.invitationAppleLoading = true;
+      this.markAutoJoinIntent();
+      this.authenticationService.appleLogin(credential, fullName)
+        .pipe(timeout(15000), finalize(() => this.invitationAppleLoading = false)).subscribe({
+          next: response => {
+            if (response.onboardingRequired) {
+              try {
+                sessionStorage.setItem('google-onboarding-credential', credential);
+                sessionStorage.setItem('google-onboarding-provider', 'apple');
+                sessionStorage.setItem('google-onboarding-email', response.email || '');
+                sessionStorage.setItem('google-onboarding-name', response.fullName || fullName || '');
+                sessionStorage.setItem('google-onboarding-picture', response.pictureUrl || '');
+              } catch { /* storage may be blocked */ }
+              void this.router.navigate(['/login/google/complete-profile'],
+                { queryParams: { returnUrl: this.guestRegistrationReturnUrl } });
+              return;
+            }
+            if (response.mfaRequired) {
+              if (response.challengeId) this.beginInlineMfa(response.challengeId, response.challengeExpiresAt);
+              else this.failInlineAuthentication('inviteCenter.inlineLoginError');
+              return;
+            }
+            if (!response.token) { this.failInlineAuthentication('inviteCenter.inlineLoginError'); return; }
+            this.finishInlineAuthentication(response.token);
+          },
+          error: () => this.failInlineAuthentication('Não foi possível iniciar sessão com a Apple.')
+        });
+    });
   }
 
   /** Facebook sign-in right here, like Google: the person never leaves the invitation. */

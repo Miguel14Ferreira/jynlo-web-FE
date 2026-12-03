@@ -550,3 +550,10 @@ h1 {
 
 .guest-team-names { display:grid; gap:1px; min-width:0; }
 .guest-team-names small, .guest-confirmed-handle { font-size:.75rem; color:#9fc4c9; font-weight:500; }
+
+/* Google, Facebook and Apple buttons share one width so they line up. */
+.invite-google-auth,.invite-facebook-button,.invite-apple-button { width:100%; max-width:360px; margin-inline:auto; box-sizing:border-box; }
+.invite-apple-button { display:flex; align-items:center; justify-content:center; gap:.5rem;
+  min-height:42px; border:0; border-radius:999px; background:#fff; color:#000; font:inherit; font-weight:700; cursor:pointer; }
+.invite-apple-button:disabled { opacity:.6; cursor:not-allowed; }
+@media (max-width: 640px) { .invite-google-button { justify-content:center } }
