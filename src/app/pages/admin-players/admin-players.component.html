@@ -140,11 +140,12 @@
     }
 
     @if (!loading && players.length > 0) {
-      <p class="results-label">{{ searchedName ? ('adminPlayers.results' | t:{ name: searchedName }) : ('adminPlayers.allPlayers' | t) }}</p>
+      <p class="results-label">{{ searchedName ? ('adminPlayers.results' | t:{ name: searchedName }) : (('adminPlayers.allPlayers' | t) + ' · ' + ('mais recentes primeiro' | t)) }}</p>
       <div class="table-scroll">
         <table>
           <thead><tr>
             <th scope="col">{{ 'adminPlayers.player' | t }}</th>
+            <th scope="col">{{ 'Inscrição' | t }}</th>
             <th scope="col">{{ 'adminPlayers.role' | t }}</th>
             <th scope="col">{{ 'adminPlayers.status' | t }}</th>
             @if (canManageRoles || canModerate) { <th scope="col">{{ 'adminPlayers.actions' | t }}</th> }
@@ -158,6 +159,10 @@
                   }
                   @if (player.email) { <span class="player-name player-email">{{ player.email }}</span> }
                 </td>
+                <td class="player-joined">@if (player.joinDate) {
+                  <span>{{ player.joinDate | date:'dd/MM/yyyy' }}</span>
+                  <span class="player-name">{{ player.joinDate | date:'HH:mm' }}</span>
+                } @else { — }</td>
                 <td>{{ roleKey(player) | t }}</td>
                 <td><span class="status" [class.status--active]="player.enabled === true && player.notLocked === true"
                   [class.status--suspended]="!!player.moderationSuspendedAt">{{ statusKey(player) | t }}</span></td>

@@ -9407,4 +9407,5 @@ export const EN: Record<string, string> = {
   'Organizas sem ocupar lugar. Se quiseres jogar, entra na lista.': 'You organise without taking a spot. If you want to play, join the list.',
   'Sair da lista': 'Leave the list',
   'Vou jogar': 'I\'m playing',
+  'mais recentes primeiro': 'newest first',
 };

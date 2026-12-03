@@ -14,6 +14,8 @@ export interface AdminPlayer {
   moderationSuspendedAt?: string | null;
   /** Registered email (admin list only). */
   email?: string | null;
+  /** When the account was created (the list is newest first). */
+  joinDate?: string | null;
 }
 export interface AdminPlayerSearch {
   players: AdminPlayer[];
