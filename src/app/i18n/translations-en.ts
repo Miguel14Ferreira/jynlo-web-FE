@@ -9451,4 +9451,7 @@ export const EN: Record<string, string> = {
   "Titular: {{name}}": "Account holder: {{name}}",
   "Descrição sugerida: {{text}}": "Suggested description: {{text}}",
   "As transferências normais podem demorar 1 a 2 dias úteis; o organizador confirma quando o dinheiro chegar.": "Standard transfers can take 1 to 2 business days; the organiser confirms when the money arrives.",
+  "Recebem por MB WAY no número do clube, no local, ou na app (MB WAY, cartão, Apple Pay e Google Pay), direto para a conta Stripe do recinto. A Jynlo não fica com nada.": "You get paid by MB WAY to the club's number, at the venue, or in the app (MB WAY, card, Apple Pay and Google Pay), straight into the venue's Stripe account. Jynlo keeps nothing.",
+  "Por MB WAY no número que indicarem, no local, ou na app. Com MB WAY ou no local, o jogador marca que pagou e vocês confirmam no painel. Na app, a reserva fica paga sozinha; a Stripe cobra 1,5% + 0,25 € por pagamento.": "By MB WAY to the number you give, at the venue, or in the app. With MB WAY or at the venue, the player marks it as paid and you confirm in the dashboard. In the app, the booking is marked paid on its own; Stripe charges 1.5% + €0.25 per payment.",
+  "Sim. Criem uma comunidade do clube e organizem torneios e campeonatos, com inscrições pagas por MB WAY, transferência ou na app, e a inscrição só fica confirmada depois de pagar.": "Yes. Create a club community and run tournaments and leagues, with entry fees paid by MB WAY, bank transfer or in the app, and a sign-up is only confirmed once paid.",
 };

@@ -46,7 +46,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
         <article class="fv__card">
           <span class="fv__icon" aria-hidden="true">💶</span>
           <h2>{{ 'O dinheiro vai direto para vós' | t }}</h2>
-          <p>{{ 'Recebem por MB WAY no número do clube ou no local. A Jynlo não fica com nada.' | t }}</p>
+          <p>{{ 'Recebem por MB WAY no número do clube, no local, ou na app (MB WAY, cartão, Apple Pay e Google Pay), direto para a conta Stripe do recinto. A Jynlo não fica com nada.' | t }}</p>
         </article>
         <article class="fv__card">
           <span class="fv__icon" aria-hidden="true">👥</span>
@@ -109,11 +109,11 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
         </details>
         <details>
           <summary>{{ 'Como recebemos os pagamentos?' | t }}</summary>
-          <p>{{ 'Por MB WAY no número que indicarem, ou no local. O jogador marca que pagou e vocês confirmam no painel.' | t }}</p>
+          <p>{{ 'Por MB WAY no número que indicarem, no local, ou na app. Com MB WAY ou no local, o jogador marca que pagou e vocês confirmam no painel. Na app, a reserva fica paga sozinha; a Stripe cobra 1,5% + 0,25 € por pagamento.' | t }}</p>
         </details>
         <details>
           <summary>{{ 'Podemos organizar torneios?' | t }}</summary>
-          <p>{{ 'Sim. Criem uma comunidade do clube e organizem torneios e campeonatos, com inscrições pagas por MB WAY.' | t }}</p>
+          <p>{{ 'Sim. Criem uma comunidade do clube e organizem torneios e campeonatos, com inscrições pagas por MB WAY, transferência ou na app, e a inscrição só fica confirmada depois de pagar.' | t }}</p>
         </details>
       </section>
 
