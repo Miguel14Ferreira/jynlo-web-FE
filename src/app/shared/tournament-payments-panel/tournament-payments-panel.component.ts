@@ -14,6 +14,9 @@ import { SessionPaymentService } from '../../services/session-payment.service';
 export interface TournamentPayments {
   entryFeeCents: number | null; method: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | null; mbwayPhone: string | null;
   onlineReady?: boolean; onlineAccountUsername?: string | null;
+  perTeam?: boolean;
+  teams?: { id: number; name: string; captain: string | null; paidAt: string | null; paidOnline: boolean }[];
+  myTeam?: { id: number; name: string; paidAt: string | null } | null;
   organiser: boolean; participant: boolean; mine: { claimedAt: string | null; confirmedAt: string | null } | null;
   confirmedCount: number; playerCount: number;
   players: { username: string; fullName: string | null; claimedAt: string | null; confirmedAt: string | null; paidOnline?: boolean }[];
@@ -40,7 +43,7 @@ export function phoneLabel(phone: string): string {
         </div>
         @if (data.organiser) {
           <div class="tpp__setup">
-            <label for="tpp-fee">{{ 'Valor da inscrição por jogador (€)' | t }}</label>
+            <label for="tpp-fee">{{ (teamEntry ? 'Valor da inscrição por equipa (€)' : 'Valor da inscrição por jogador (€)') | t }}</label>
             <input id="tpp-fee" type="text" inputmode="decimal" maxlength="8" placeholder="10" [(ngModel)]="feeDraft" [disabled]="busy">
             <span class="tpp__label">{{ 'Como se paga a inscrição?' | t }}</span>
             <div class="tpp__row" role="radiogroup" [attr.aria-label]="'Como se paga a inscrição?' | t">
@@ -52,7 +55,9 @@ export function phoneLabel(phone: string): string {
                 [class.jynlo-action--primary]="methodDraft === 'ONLINE'" [disabled]="busy" (click)="pickOnline()">💳 {{ 'Na app (MB WAY ou cartão)' | t }}</button>
             </div>
             @if (methodDraft === 'ONLINE') {
-              <small class="tpp__muted">{{ 'Cada jogador paga ao inscrever-se e fica marcado como pago sozinho. O dinheiro vai direto para a tua conta Stripe.' | t }}</small>
+              <small class="tpp__muted">{{ (teamEntry
+                ? 'O capitão de cada equipa paga a inscrição da equipa. A equipa só fica inscrita depois de pagar, e o calendário só se gera com todas as equipas pagas. O dinheiro vai direto para a tua conta Stripe.'
+                : 'Cada jogador paga ao inscrever-se e a inscrição só fica confirmada depois de pagar. O dinheiro vai direto para a tua conta Stripe.') | t }}</small>
               <small class="tpp__muted">💸 {{ 'A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: numa inscrição de {{price}}, a Stripe fica com {{fee}} e recebes {{net}}. Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.' | t:feeExample() }}</small>
               @if (onlineAccount === false) {
                 <p class="tpp__warn">⚠️ {{ 'Para receberes na app precisas de uma conta Stripe (gratuita). Cria-a uma vez e depois volta aqui.' | t }}</p>
@@ -72,7 +77,28 @@ export function phoneLabel(phone: string): string {
               }
             </div>
           </div>
-          @if (data.method) {
+          @if (data.perTeam) {
+            @if (!data.teams?.length) {
+              <p class="tpp__muted">{{ 'Ainda não há equipas inscritas.' | t }}</p>
+            } @else {
+              <ul class="tpp__list">
+                @for (team of data.teams; track team.id) {
+                  <li>
+                    <span class="tpp__name">{{ team.name }}@if (team.captain) { <small class="tpp__muted"> · @{{ team.captain }}</small> }</span>
+                    <span class="tpp__state" [class.is-paid]="team.paidAt">{{ (team.paidAt ? 'Inscrita · paga' : 'Por pagar') | t }}</span>
+                    @if (team.paidOnline) {
+                      @if (refundAsk === 'team:' + team.id) {
+                        <button type="button" class="jynlo-action jynlo-action--danger" [disabled]="busy" (click)="refundTeam(team.id)">{{ 'Confirmar devolução' | t }}</button>
+                        <button type="button" class="jynlo-action" [disabled]="busy" (click)="refundAsk = null">{{ 'common.cancel' | t }}</button>
+                      } @else {
+                        <button type="button" class="jynlo-action" [disabled]="busy" (click)="refundAsk = 'team:' + team.id">{{ 'Devolver' | t }}</button>
+                      }
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          } @else if (data.method) {
             @if (!data.players.length) {
               <p class="tpp__muted">{{ 'Ainda não há jogadores inscritos.' | t }}</p>
             } @else {
@@ -98,15 +124,28 @@ export function phoneLabel(phone: string): string {
               </ul>
             }
           }
-        } @else if (data.participant) {
-          @if (data.mine?.confirmedAt) {
+        } @else if (data.participant || data.myTeam) {
+          @if (data.perTeam) {
+            @if (data.myTeam?.paidAt) {
+              <p class="tpp__ok">✅ {{ 'A tua equipa está inscrita e paga.' | t }}</p>
+            } @else if (data.myTeam) {
+              <p>{{ 'Como capitão, pagas a inscrição da equipa. A equipa só fica inscrita depois de pagar.' | t }}</p>
+              @if (data.onlineReady) {
+                <div class="tpp__row"><button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="pay()">💳 {{ 'Pagar inscrição da equipa' | t }}@if (fee(); as f) { · {{ f }} }</button></div>
+              } @else {
+                <p class="tpp__muted">{{ 'O organizador ainda está a ativar os pagamentos na app. Tenta mais tarde.' | t }}</p>
+              }
+            } @else {
+              <p class="tpp__muted">{{ 'A inscrição da equipa é paga pelo capitão.' | t }}</p>
+            }
+          } @else if (data.mine?.confirmedAt) {
             <p class="tpp__ok">✅ {{ (data.method === 'ONLINE' ? 'Inscrição paga. Obrigado!' : 'O organizador confirmou o teu pagamento.') | t }}</p>
           } @else if (data.method === 'ONLINE') {
             @if (returned) {
               <p class="tpp__muted" role="status">⏳ {{ 'A confirmar o pagamento…' | t }}</p>
             }
             @if (data.onlineReady) {
-              <p>{{ 'Paga a inscrição aqui na app, por MB WAY ou cartão. Fica confirmada logo.' | t }}</p>
+              <p>{{ 'A tua inscrição só fica confirmada depois de pagares. Paga aqui na app, por MB WAY ou cartão.' | t }}</p>
               <div class="tpp__row"><button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="pay()">💳 {{ 'Pagar inscrição' | t }}@if (fee(); as f) { · {{ f }} }</button></div>
             } @else {
               <p class="tpp__muted">{{ 'O organizador ainda está a ativar os pagamentos na app. Tenta mais tarde.' | t }}</p>
@@ -162,6 +201,8 @@ export function phoneLabel(phone: string): string {
 export class TournamentPaymentsPanelComponent implements OnChanges, OnDestroy {
   @Input() communityId: number | null = null;
   @Input() tournamentId: number | null = null;
+  /** INDIVIDUAL or TEAM: in team tournaments paid in the app the fee is per team. */
+  @Input() entryType: string | null = null;
 
   data: TournamentPayments | null = null;
   busy = false;
@@ -247,6 +288,13 @@ export class TournamentPaymentsPanelComponent implements OnChanges, OnDestroy {
       next: r => { window.location.href = r.url; },
       error: e => { this.busy = false; this.error = bookingError(e, 'Não foi possível abrir o pagamento. Tenta outra vez.'); this.cdr.markForCheck(); }
     });
+  }
+
+  get teamEntry(): boolean { return !!this.data?.perTeam || this.entryType === 'TEAM'; }
+
+  refundTeam(teamId: number): void {
+    this.refundAsk = null;
+    this.run(this.http!.post<TournamentPayments>(this.base + '/refund-team', { teamId }));
   }
 
   refund(username: string): void {
