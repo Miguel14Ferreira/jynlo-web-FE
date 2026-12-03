@@ -1299,7 +1299,7 @@ export const EN: Record<string, string> = {
 
   'mfa.eyebrow': 'Additional verification',
   'mfa.title': 'Confirm your MFA code',
-  'mfa.sent': 'Enter the 6-digit code from your Authenticator app.',
+  'mfa.sent': 'Open Google Authenticator (or another authenticator app) and enter the 6-digit Jynlo code.',
   'mfa.expiresIn': 'Code expires in',
   'mfa.expired': 'Code expired',
   'mfa.resendToContinue': 'Renew the challenge to continue',

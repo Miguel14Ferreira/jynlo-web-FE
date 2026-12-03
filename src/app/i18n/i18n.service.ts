@@ -1305,7 +1305,7 @@ const PT: Dictionary = {
 
   'mfa.eyebrow': 'Verificação adicional',
   'mfa.title': 'Confirma o código MFA',
-  'mfa.sent': 'Introduz o código de 6 dígitos da tua app Authenticator.',
+  'mfa.sent': 'Abre o Google Authenticator (ou outra app de autenticação) e introduz o código de 6 dígitos da Jynlo.',
   'mfa.expiresIn': 'O código expira em',
   'mfa.expired': 'Código expirado',
   'mfa.resendToContinue': 'Renova o desafio para continuar',
