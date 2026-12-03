@@ -9398,4 +9398,13 @@ export const EN: Record<string, string> = {
   'Ainda não ativaste. Para receberes pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro.': 'Not active yet. To receive payments in the app you need a (free) Stripe account, where the money goes.',
   'A Stripe cobra 1,5% + 0,25 € por cada pagamento. A Jynlo não cobra nada.': 'Stripe charges 1.5% + €0.25 per payment. Jynlo charges nothing.',
   'Terminar registo na Stripe': 'Finish Stripe sign-up',
+  'Eu também jogo': 'I\'m playing too',
+  'Ficas já na lista e ocupas um lugar.': 'You\'re on the list straight away and take a spot.',
+  'Lanças a convocatória sem ocupar lugar. Se depois quiseres jogar, carregas em "Vou" como os outros.': 'You send the call-up without taking a spot. If you want to play later, tap "I\'m in" like everyone else.',
+  'Estás na lista': 'You\'re on the list',
+  'Não estás na lista': 'You\'re not on the list',
+  'Organizas e jogas. Se afinal não puderes jogar, sais da lista e o jogo continua.': 'You organise and play. If you can\'t make it after all, leave the list and the game goes on.',
+  'Organizas sem ocupar lugar. Se quiseres jogar, entra na lista.': 'You organise without taking a spot. If you want to play, join the list.',
+  'Sair da lista': 'Leave the list',
+  'Vou jogar': 'I\'m playing',
 };

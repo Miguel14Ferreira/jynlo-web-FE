@@ -503,6 +503,13 @@
               </label>
             }
           </div>
+          <label class="create-share-community" [class.selected]="organiserPlays">
+            <input type="checkbox" name="organiserPlays" [(ngModel)]="organiserPlays" [disabled]="loading">
+            <span><strong>{{ 'Eu também jogo' | t }}</strong>
+              <small>{{ (organiserPlays
+                ? 'Ficas já na lista e ocupas um lugar.'
+                : 'Lanças a convocatória sem ocupar lugar. Se depois quiseres jogar, carregas em "Vou" como os outros.') | t }}</small></span>
+          </label>
           @if (recurrence !== 'NONE' && registrationOpeningMode === 'IMMEDIATE') {
             <p class="recurrence-plan-summary" role="status">
               {{ 'createSession.callupAllImmediate' | t:{ count: plannedSessions } }}

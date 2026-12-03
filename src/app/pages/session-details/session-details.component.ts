@@ -3386,7 +3386,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   canLeaveSession(): boolean {
     const session = this.session;
     if (!session || !(session.joined || session.waitlisted)
-      || this.isCreator()
+      || (this.isCreator() && !this.isCommunityGame())
       || (session.status !== 'OPEN' && session.status !== 'FULL')) {
       return false;
     }
@@ -3425,7 +3425,18 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       });
   }
 
-  canJoinSession(): boolean {
+  /** Community call-ups: the organiser may organise without taking a place. */
+  isCommunityGame(): boolean {
+    const session = this.session;
+    return !!session && (session.communityId != null || session.audience === 'COMMUNITY_ONLY');
+  }
+
+  organiserCanToggleOwnPlace(): boolean {
+    if (!this.isCreator() || !this.isCommunityGame()) return false;
+    return this.session!.joined ? this.canLeaveSession() : this.canJoinSession();
+  }
+
+    canJoinSession(): boolean {
     if (this.joinOutcomeUnknown || !this.session || this.session.joined || this.session.waitlisted
       || (this.session.status !== 'OPEN' && this.session.status !== 'FULL')) {
       return false;

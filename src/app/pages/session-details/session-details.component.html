@@ -1171,6 +1171,27 @@
               }
             </section>
           } @else if (isCreator()) {
+            @if (organiserCanToggleOwnPlace()) {
+              <section class="participation-panel">
+                <div>
+                  <h2>{{ (session.joined ? 'Estás na lista' : 'Não estás na lista') | t }}</h2>
+                  <p>{{ (session.joined
+                    ? 'Organizas e jogas. Se afinal não puderes jogar, sais da lista e o jogo continua.'
+                    : 'Organizas sem ocupar lugar. Se quiseres jogar, entra na lista.') | t }}</p>
+                </div>
+                @if (session.joined) {
+                  <button type="button" class="danger-action jynlo-action jynlo-action--danger"
+                    [disabled]="actionLoading" (click)="leaveSession()">
+                    {{ actionLoading ? ('common.processing' | t) : ('Sair da lista' | t) }}
+                  </button>
+                } @else {
+                  <button type="button" class="primary-action jynlo-action jynlo-action--primary"
+                    [disabled]="actionLoading" (click)="joinSession()">
+                    {{ actionLoading ? ('common.processing' | t) : ('Vou jogar' | t) }}
+                  </button>
+                }
+              </section>
+            }
             @if (session.problemType || canReportProblem()) {
             <section class="participation-panel">
               @if (session.problemType) {
