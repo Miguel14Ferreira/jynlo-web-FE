@@ -8,12 +8,15 @@ import { appTranslate as t } from '../../i18n/i18n.service';
 import { parsePrice } from '../../pages/venue-manage/venue-manage.component';
 import { bookingError, currentLang } from '../venue-jynlo-booking/venue-jynlo-booking.component';
 import { formatPrice } from '../../services/venue-booking.service';
+import { stripeFeeExample } from '../stripe-fee';
+import { SessionPaymentService } from '../../services/session-payment.service';
 
 export interface TournamentPayments {
-  entryFeeCents: number | null; method: 'MBWAY' | 'IN_PERSON' | null; mbwayPhone: string | null;
+  entryFeeCents: number | null; method: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | null; mbwayPhone: string | null;
+  onlineReady?: boolean; onlineAccountUsername?: string | null;
   organiser: boolean; participant: boolean; mine: { claimedAt: string | null; confirmedAt: string | null } | null;
   confirmedCount: number; playerCount: number;
-  players: { username: string; fullName: string | null; claimedAt: string | null; confirmedAt: string | null }[];
+  players: { username: string; fullName: string | null; claimedAt: string | null; confirmedAt: string | null; paidOnline?: boolean }[];
 }
 
 export function phoneLabel(phone: string): string {
@@ -45,7 +48,17 @@ export function phoneLabel(phone: string): string {
                 [class.jynlo-action--primary]="methodDraft === 'MBWAY'" [disabled]="busy" (click)="methodDraft = 'MBWAY'">📱 {{ 'payments.methodMbway' | t }}</button>
               <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="methodDraft === 'IN_PERSON'"
                 [class.jynlo-action--primary]="methodDraft === 'IN_PERSON'" [disabled]="busy" (click)="methodDraft = 'IN_PERSON'">🤝 {{ 'No local' | t }}</button>
+              <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="methodDraft === 'ONLINE'"
+                [class.jynlo-action--primary]="methodDraft === 'ONLINE'" [disabled]="busy" (click)="pickOnline()">💳 {{ 'Na app (MB WAY ou cartão)' | t }}</button>
             </div>
+            @if (methodDraft === 'ONLINE') {
+              <small class="tpp__muted">{{ 'Cada jogador paga ao inscrever-se e fica marcado como pago sozinho. O dinheiro vai direto para a tua conta Stripe.' | t }}</small>
+              <small class="tpp__muted">💸 {{ 'A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: numa inscrição de {{price}}, a Stripe fica com {{fee}} e recebes {{net}}. Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.' | t:feeExample() }}</small>
+              @if (onlineAccount === false) {
+                <p class="tpp__warn">⚠️ {{ 'Para receberes na app precisas de uma conta Stripe (gratuita). Cria-a uma vez e depois volta aqui.' | t }}</p>
+                <div class="tpp__row"><button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="activateOnline()">{{ 'Ativar pagamentos na app' | t }} ↗</button></div>
+              }
+            }
             @if (methodDraft === 'MBWAY') {
               <label for="tpp-phone">{{ 'payments.mbwayLabel' | t }}</label>
               <input id="tpp-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"
@@ -68,9 +81,18 @@ export function phoneLabel(phone: string): string {
                   <li>
                     <span class="tpp__name">{{ p.fullName || p.username }}</span>
                     <span class="tpp__state" [class.is-paid]="p.confirmedAt" [class.is-claimed]="!p.confirmedAt && p.claimedAt">
-                      {{ (p.confirmedAt ? 'payments.stateConfirmed' : p.claimedAt ? 'payments.stateClaimed' : 'payments.stateUnpaid') | t }}</span>
+                      {{ (p.paidOnline ? 'Pago na app' : p.confirmedAt ? 'payments.stateConfirmed' : p.claimedAt ? 'payments.stateClaimed' : 'payments.stateUnpaid') | t }}</span>
+                    @if (p.paidOnline) {
+                      @if (refundAsk === p.username) {
+                        <button type="button" class="jynlo-action jynlo-action--danger" [disabled]="busy" (click)="refund(p.username)">{{ 'Confirmar devolução' | t }}</button>
+                        <button type="button" class="jynlo-action" [disabled]="busy" (click)="refundAsk = null">{{ 'common.cancel' | t }}</button>
+                      } @else {
+                        <button type="button" class="jynlo-action" [disabled]="busy" (click)="refundAsk = p.username">{{ 'Devolver' | t }}</button>
+                      }
+                    } @else if (data.method !== 'ONLINE') {
                     <button type="button" class="jynlo-action" [class.jynlo-action--primary]="!p.confirmedAt" [disabled]="busy"
                       (click)="confirm(p.username, !p.confirmedAt)">{{ (p.confirmedAt ? 'payments.undoConfirm' : 'payments.confirm') | t }}</button>
+                    }
                   </li>
                 }
               </ul>
@@ -78,7 +100,17 @@ export function phoneLabel(phone: string): string {
           }
         } @else if (data.participant) {
           @if (data.mine?.confirmedAt) {
-            <p class="tpp__ok">✅ {{ 'O organizador confirmou o teu pagamento.' | t }}</p>
+            <p class="tpp__ok">✅ {{ (data.method === 'ONLINE' ? 'Inscrição paga. Obrigado!' : 'O organizador confirmou o teu pagamento.') | t }}</p>
+          } @else if (data.method === 'ONLINE') {
+            @if (returned) {
+              <p class="tpp__muted" role="status">⏳ {{ 'A confirmar o pagamento…' | t }}</p>
+            }
+            @if (data.onlineReady) {
+              <p>{{ 'Paga a inscrição aqui na app, por MB WAY ou cartão. Fica confirmada logo.' | t }}</p>
+              <div class="tpp__row"><button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="pay()">💳 {{ 'Pagar inscrição' | t }}@if (fee(); as f) { · {{ f }} }</button></div>
+            } @else {
+              <p class="tpp__muted">{{ 'O organizador ainda está a ativar os pagamentos na app. Tenta mais tarde.' | t }}</p>
+            }
           } @else {
             @if (data.method === 'MBWAY' && data.mbwayPhone) {
               <p>{{ 'Paga a inscrição por MB WAY ao organizador:' | t }}</p>
@@ -97,9 +129,9 @@ export function phoneLabel(phone: string): string {
             }
           }
         } @else {
-          <p class="tpp__muted">{{ (data.method === 'MBWAY' ? 'Paga-se por MB WAY ao organizador depois de te inscreveres.' : 'Paga-se ao organizador, no local.') | t }}</p>
+          <p class="tpp__muted">{{ (data.method === 'ONLINE' ? 'Paga-se aqui na app (MB WAY ou cartão) quando te inscreveres.' : data.method === 'MBWAY' ? 'Paga-se por MB WAY ao organizador depois de te inscreveres.' : 'Paga-se ao organizador, no local.') | t }}</p>
         }
-        <small class="tpp__muted">{{ 'O pagamento é feito diretamente ao organizador. A Jynlo não recebe nem guarda dinheiro.' | t }}</small>
+        <small class="tpp__muted">{{ (data.method === 'ONLINE' ? 'O pagamento vai direto para a conta Stripe do organizador. A Jynlo não recebe nem guarda dinheiro.' : 'O pagamento é feito diretamente ao organizador. A Jynlo não recebe nem guarda dinheiro.') | t }}</small>
         @if (error) { <p class="tpp__error" role="alert">{{ error }}</p> }
       </section>
     }
@@ -123,6 +155,7 @@ export function phoneLabel(phone: string): string {
     .tpp__muted{opacity:.75;font-size:.82rem;margin:0}
     .tpp__ok{color:#6ff0d4;font-weight:800;margin:0}
     .tpp__error{color:#ffb4a8;margin:0}
+    .tpp__warn{color:#ffd27a;margin:0;font-size:.85rem}
     .tpp p{margin:0}
   `]
 })
@@ -136,7 +169,14 @@ export class TournamentPaymentsPanelComponent implements OnChanges, OnDestroy {
   copied = false;
   feeDraft = '';
   phoneDraft = '';
-  methodDraft: 'MBWAY' | 'IN_PERSON' | null = null;
+  methodDraft: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | null = null;
+  /** Organiser's own Stripe account (null = not checked yet). */
+  onlineAccount: boolean | null = null;
+  refundAsk: string | null = null;
+  returned = false;
+  private polls = 0;
+  private pollTimer?: ReturnType<typeof setTimeout>;
+  private readonly payments = inject(SessionPaymentService, { optional: true });
 
   // Optional so pages that embed the panel keep working in tests without HttpClient.
   private readonly http = inject(HttpClient, { optional: true });
@@ -152,13 +192,67 @@ export class TournamentPaymentsPanelComponent implements OnChanges, OnDestroy {
     this.data = null;
     this.error = '';
     if (!this.http || !this.communityId || !this.tournamentId) return;
+    this.returned = typeof window !== 'undefined' && /[?&]pagamento=ok\b/.test(window.location.search);
+    this.polls = 0;
+    this.fetch();
+  }
+
+  private fetch(): void {
+    if (!this.http) return;
+    this.load?.unsubscribe();
     this.load = this.http.get<TournamentPayments>(this.base).pipe(timeout(10000)).subscribe({
-      next: data => this.apply(data),
+      next: data => {
+        this.apply(data);
+        // Back from Stripe: the webhook usually lands within seconds.
+        if (this.returned && data.method === 'ONLINE' && data.participant && !data.mine?.confirmedAt && this.polls++ < 10) {
+          this.pollTimer = setTimeout(() => this.fetch(), 3000);
+        } else if (data.mine?.confirmedAt) {
+          this.returned = false;
+          this.cdr.markForCheck();
+        }
+      },
       error: () => { /* optional panel: hidden when it cannot load */ }
     });
   }
 
-  ngOnDestroy(): void { this.load?.unsubscribe(); }
+  ngOnDestroy(): void { this.load?.unsubscribe(); if (this.pollTimer) clearTimeout(this.pollTimer); }
+
+  feeExample() { return stripeFeeExample(this.feeDraft || 10); }
+
+  pickOnline(): void {
+    this.methodDraft = 'ONLINE';
+    if (this.onlineAccount === null && this.payments) {
+      this.payments.onlineStatus().subscribe({
+        next: s => { this.onlineAccount = !!s.chargesEnabled; this.cdr.markForCheck(); },
+        error: () => { this.onlineAccount = null; }
+      });
+    }
+  }
+
+  activateOnline(): void {
+    if (!this.payments) return;
+    const tab = window.open('', '_blank');
+    this.payments.onlineOnboarding(window.location.pathname).subscribe({
+      next: r => { if (tab) tab.location.href = r.url; else window.location.href = r.url;
+        const back = () => { window.removeEventListener('focus', back); this.onlineAccount = null; this.pickOnline(); };
+        window.addEventListener('focus', back); },
+      error: e => { tab?.close(); this.error = bookingError(e, 'Não foi possível abrir a Stripe. Tenta outra vez.'); this.cdr.markForCheck(); }
+    });
+  }
+
+  pay(): void {
+    if (this.busy || !this.http) return;
+    this.busy = true; this.error = ''; this.cdr.markForCheck();
+    this.http.post<{ url: string }>(this.base + '/checkout', {}).pipe(timeout(15000)).subscribe({
+      next: r => { window.location.href = r.url; },
+      error: e => { this.busy = false; this.error = bookingError(e, 'Não foi possível abrir o pagamento. Tenta outra vez.'); this.cdr.markForCheck(); }
+    });
+  }
+
+  refund(username: string): void {
+    this.refundAsk = null;
+    this.run(this.http!.post<TournamentPayments>(this.base + '/refund', { username }));
+  }
 
   fee(): string | null { return formatPrice(this.data?.entryFeeCents, currentLang()); }
   phone(value: string): string { return phoneLabel(value); }
@@ -193,6 +287,7 @@ export class TournamentPaymentsPanelComponent implements OnChanges, OnDestroy {
     this.data = data;
     if (data.organiser) {
       this.methodDraft = data.method ?? this.methodDraft;
+      if (data.method === 'ONLINE' && this.onlineAccount === null) this.pickOnline();
       this.phoneDraft = data.mbwayPhone ? phoneLabel(data.mbwayPhone) : this.phoneDraft;
       this.feeDraft = data.entryFeeCents === null || data.entryFeeCents === undefined ? this.feeDraft
         : (data.entryFeeCents / 100).toFixed(2).replace('.', ',').replace(/,00$/, '');
