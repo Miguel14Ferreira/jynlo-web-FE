@@ -64,7 +64,9 @@
             <span class="account-identity-chevron" aria-hidden="true"><svg class="jynlo-nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
           </summary>
           <div class="account-menu__panel">
-            <div class="account-menu__identity">
+            <a class="account-menu__identity account-menu__identity-link" [routerLink]="['/menu/profiles', activeAccountUsername]"
+               [attr.aria-label]="('Ver o meu perfil: {{activeAccountUsername}}' | t:{activeAccountUsername: activeAccountUsername})"
+               (click)="closeAccountMenu()">
               <span class="account-identity-avatar account-identity-avatar--large" aria-hidden="true">
                 @if (!accountImageUnavailable && accountImage(); as picture) {
                   <img [src]="picture" alt="" loading="lazy" (error)="markAccountImageUnavailable()">
@@ -76,7 +78,7 @@
                 <strong>{{ accountDisplayName || ('nav.account.profile' | t) }}</strong>
                 <small>@{{ activeAccountUsername || ('nav.account.profile' | t) }}</small>
               </div>
-            </div>
+            </a>
             <div class="account-menu__divider" aria-hidden="true"></div>
             <a routerLink="/menu/my-sessions" routerLinkActive="active-link" (click)="closeAccountMenu()">{{ 'Os meus jogos' | t }}</a>
             @if (bookingsOpen) {

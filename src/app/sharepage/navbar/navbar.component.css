@@ -703,3 +703,8 @@
 .jynlo-chat-toast__list li { overflow-wrap:anywhere; }
 /* Only shown in the computer sidebar (see styles/jynlo-desktop-layout.css). */
 .site-nav__links .nav-sidebar-extra, .nav-sidebar-text { display: none; }
+
+.account-menu__panel a.account-menu__identity-link {
+  gap:.7rem;padding:.55rem .45rem .65rem;min-height:0;
+  border-radius:.8rem;text-decoration:none;cursor:pointer;
+}
