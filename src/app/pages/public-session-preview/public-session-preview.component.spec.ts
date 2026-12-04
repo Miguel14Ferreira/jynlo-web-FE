@@ -216,10 +216,13 @@ describe('PublicSessionPreviewComponent', () => {
     localStorage.setItem('jynlo-guest-receipt:42:'+secret.slice(0,18),receipt);
     http.post.and.callFake(((url:string) => {
       if(url.endsWith('/guest-preview')) return of({id:42,sport:'Futebol',city:'Parede',
-        gameDate:new Date(Date.now()+3600_000).toISOString(),status:'OPEN',
-        priceAmount:0,maxParticipants:10,participantCount:2,gamePhoto:null});
+        gameDate:new Date(Date.now()+3600_000).toISOString(),status:'FULL',
+        priceAmount:0,maxParticipants:10,participantCount:10,gamePhoto:null});
       if(url.endsWith('/guest-requests/status')) return of({status:'APPROVED',playerName:'Barata'});
       if(url.endsWith('/guest-requests/history')) return of({gamesAsGuest:7,rosterPlayer:true});
+      if(url.endsWith('/guest-roster'))
+        return of({sessionId:42,communityId:5,players:[{id:17,name:'Barata'}]});
+      if(url.endsWith('/guest-confirmed-players')) return of([{key:'guest:33',name:'Barata',hasAccount:false}]);
       return of({});
     }) as any);
     fixture.detectChanges();
