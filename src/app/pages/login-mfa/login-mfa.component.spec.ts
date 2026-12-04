@@ -79,7 +79,7 @@ describe('LoginMFAComponent', () => {
 
     const submit = fixture.nativeElement.querySelector('form button[type="submit"]') as HTMLButtonElement;
     const renew = Array.from(fixture.nativeElement.querySelectorAll('.secondary-actions button'))
-      .find((button: any) => button.textContent.includes('Renovar desafio')) as HTMLButtonElement;
+      .find((button: any) => button.textContent.includes('Tentar novamente')) as HTMLButtonElement;
     expect(submit.disabled).toBeTrue();
     expect(renew).toBeDefined();
     renew.click();
