@@ -1302,7 +1302,7 @@ export const EN: Record<string, string> = {
   'mfa.sent': 'Open Google Authenticator (or another authenticator app) and enter the 6-digit Jynlo code.',
   'mfa.expiresIn': 'Code expires in',
   'mfa.expired': 'Code expired',
-  'mfa.resendToContinue': 'Tap “Try again” to continue',
+  'mfa.resendToContinue': 'Tap “Try again” to continue.',
   'mfa.code': 'Code',
   'mfa.codePlaceholder': 'Authenticator app code',
   'mfa.confirm': 'Confirm and sign in',

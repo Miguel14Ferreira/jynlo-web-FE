@@ -130,13 +130,23 @@ button:disabled {
   letter-spacing: .05em;
 }
 .countdown-expired {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: .25rem;
   border-color: rgba(248,113,113,.32);
   background: rgba(248,113,113,.08);
   color: #fecaca;
 }
+.countdown-expired span {
+  font-size: .95rem;
+}
 .countdown-expired strong {
-  font-size: .82rem;
+  font-size: .85rem;
+  font-weight: 600;
   letter-spacing: 0;
+  line-height: 1.4;
+  color: #fde2e2;
 }
 @media (max-width: 900px) {
   .mfa-page { padding-top: calc(8.5rem + env(safe-area-inset-top)); }
