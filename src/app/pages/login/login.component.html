@@ -7,8 +7,11 @@
 
     <div class="login-card">
       <div>
-        <p class="eyebrow">{{ 'login.welcome' | t }}</p>
-        <h2>{{ 'login.title' | t }}</h2>
+        <p class="eyebrow">{{ (signupIntent ? 'login.signup.eyebrow' : 'login.welcome') | t }}</p>
+        <h2>{{ (signupIntent ? 'login.signup.title' : 'login.title') | t }}</h2>
+        @if (signupIntent) {
+          <p class="signup-hint">{{ 'login.signup.hint' | t }}</p>
+        }
       </div>
 
       @if (loginContextKey) {

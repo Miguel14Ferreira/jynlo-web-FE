@@ -297,3 +297,5 @@
 }
 .apple-login:hover:not(:disabled) { background: #f2f2f2; }
 .apple-login:disabled { opacity: .7; cursor: progress; }
+
+.signup-hint { margin: -.2rem 0 .9rem; color: #a7c4c9; font-size: .88rem; line-height: 1.45; }

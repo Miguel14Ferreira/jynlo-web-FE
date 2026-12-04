@@ -416,3 +416,19 @@ textarea {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+.social-signup {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  margin: 0 0 1rem;
+  padding: .9rem 1rem;
+  border: 1px solid rgba(94,234,212,.35);
+  border-radius: .9rem;
+  background: rgba(94,234,212,.08);
+  color: #e6fffa;
+  text-decoration: none;
+}
+.social-signup:hover { background: rgba(94,234,212,.14); }
+.social-signup__label { font-size: .8rem; color: #9ee7d8; font-weight: 700; }
+.social-signup strong { font-size: 1rem; }

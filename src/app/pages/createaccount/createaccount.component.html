@@ -19,6 +19,11 @@
       </div>
     }
 
+    <a class="social-signup" routerLink="/login" [queryParams]="{ intent: 'signup' }" queryParamsHandling="merge">
+      <span class="social-signup__label">{{ 'register.social.label' | t }}</span>
+      <strong>{{ 'register.social.action' | t }}</strong>
+    </a>
+
     @if (errorMessage && !existingAccountRecovery) {
       <div class="feedback error-feedback">{{ errorMessage }}</div>
     }

@@ -47,6 +47,8 @@ export class LoginComponent implements OnInit, AfterViewInit {
   private resendCooldownTimer?: ReturnType<typeof setInterval>;
 
   private returnUrl = '/menu/feed';
+  /** Came from «Criar conta» to sign up with Google, Apple or Facebook. */
+  signupIntent = false;
 
   constructor(
     private router: Router,
@@ -57,6 +59,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     this.returnUrl = safeLoginReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
+    this.signupIntent = this.route.snapshot.queryParamMap.get('intent') === 'signup';
 
     this.successMessage = sessionStorage.getItem('auth-success-message') || '';
     this.errorMessage = sessionStorage.getItem('auth-error-message') || '';
