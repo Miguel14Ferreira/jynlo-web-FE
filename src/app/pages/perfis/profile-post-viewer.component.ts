@@ -5,6 +5,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, HostListener, Input, 
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ProtectedMediaDirective } from '../../shared/protected-media.directive';
+import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { catchError, finalize, of, timeout } from 'rxjs';
 import { FeedItem, SocialComment } from '../model/feed-item';
 import { SocialFeedService } from '../../services/social-feed.service';
@@ -14,7 +15,7 @@ import { SocialFeedService } from '../../services/social-feed.service';
   changeDetection: ChangeDetectionStrategy.Eager,
 selector: 'app-profile-post-viewer',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, RouterModule, ProtectedMediaDirective],
+  imports: [TranslatePipe, CommonModule, FormsModule, RouterModule, ProtectedMediaDirective, JyIconComponent],
   template: `
     <div class="post-viewer-backdrop" (click)="closed.emit()">
       <section class="post-viewer" role="dialog" aria-modal="true"
@@ -27,7 +28,10 @@ selector: 'app-profile-post-viewer',
                 @if (asset.mimeType.startsWith('video/')) {
                   <video [jynloProtectedSrc]="asset.url" controls playsinline preload="metadata" [attr.aria-label]="'Vídeo da publicação' | t"></video>
                 } @else {
-                  <img [jynloProtectedSrc]="asset.url" [alt]="('Fotografia {{v}} de {{length}}' | t:{v: (i+1), length: media.length})">
+                  <img class="post-viewer-zoomable" [jynloProtectedSrc]="asset.url" [alt]="('Fotografia {{v}} de {{length}}' | t:{v: (i+1), length: media.length})"
+                    (click)="zoomed = true">
+                  <button type="button" class="post-viewer-zoom" (click)="zoomed = true" [attr.aria-label]="'Ampliar fotografia' | t" [title]="'Ampliar fotografia' | t">
+                    <jy-icon name="ion:search-outline" [size]="18"></jy-icon></button>
                 }
               }
             }
@@ -35,6 +39,21 @@ selector: 'app-profile-post-viewer',
               <button type="button" class="post-viewer-prev" (click)="change(-1)" [attr.aria-label]="'Anterior' | t">‹</button>
               <button type="button" class="post-viewer-next" (click)="change(1)" [attr.aria-label]="'Seguinte' | t">›</button>
               <span class="post-viewer-count">{{index+1}} / {{media.length}}</span>
+            }
+            @if (zoomed && media[index]; as asset) {
+              <div class="post-viewer-full" role="dialog" aria-modal="true" [attr.aria-label]="'Fotografia ampliada' | t" (click)="zoomed = false; $event.stopPropagation()">
+                <button type="button" class="post-viewer-full-close" (click)="zoomed = false; $event.stopPropagation()" [attr.aria-label]="'Fechar' | t">×</button>
+                @if (asset.mimeType.startsWith('video/')) {
+                  <video [jynloProtectedSrc]="asset.url" controls playsinline (click)="$event.stopPropagation()"></video>
+                } @else {
+                  <img [jynloProtectedSrc]="asset.url" [alt]="('Fotografia {{v}} de {{length}}' | t:{v: (index+1), length: media.length})" (click)="$event.stopPropagation()">
+                }
+                @if (media.length>1) {
+                  <button type="button" class="post-viewer-full-prev" (click)="change(-1); $event.stopPropagation()" [attr.aria-label]="'Anterior' | t">‹</button>
+                  <button type="button" class="post-viewer-full-next" (click)="change(1); $event.stopPropagation()" [attr.aria-label]="'Seguinte' | t">›</button>
+                  <span class="post-viewer-full-count">{{index+1}} / {{media.length}}</span>
+                }
+              </div>
             }
           } @else {
             <p class="post-viewer-empty">{{ 'Publicação de texto' | t }}</p>
@@ -115,6 +134,16 @@ selector: 'app-profile-post-viewer',
       border:0;border-radius:50%;background:#071b29d9;color:#fff;width:40px;height:40px;
       cursor:pointer;font-size:32px}
     .post-viewer-prev{left:14px}.post-viewer-next{right:14px}
+    .post-viewer-zoomable{cursor:zoom-in}
+    .post-viewer-zoom{position:absolute;top:12px;left:12px;width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;
+      background:#061622cc;color:#fff;cursor:pointer}
+    .post-viewer-zoom:hover{background:#0d3340}
+    .post-viewer-full{position:fixed;inset:0;z-index:2300;display:grid;place-items:center;padding:56px 16px 24px;background:rgba(2,10,16,.94);cursor:zoom-out}
+    .post-viewer-full img,.post-viewer-full video{max-width:calc(100vw - 32px);max-height:calc(100vh - 80px);width:auto;height:auto;object-fit:contain;cursor:default}
+    .post-viewer-full-close{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:1px solid #ffffff40;background:#0d2c3ce6;color:#fff;font-size:1.5rem;cursor:pointer}
+    .post-viewer-full-prev,.post-viewer-full-next{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:#0d2c3ce6;color:#fff;font-size:2rem;cursor:pointer}
+    .post-viewer-full-prev{left:16px}.post-viewer-full-next{right:16px}
+    .post-viewer-full-count{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#061622ca;color:#fff;border-radius:18px;padding:4px 12px}
     .post-viewer-count{position:absolute;bottom:14px;background:#061622ca;border-radius:18px;padding:4px 12px}
     .post-viewer-details{display:flex;flex-direction:column;min-height:0;padding:22px 20px 14px;gap:12px}
     .post-viewer-details header{display:flex;justify-content:space-between;gap:10px;padding-right:25px}
@@ -156,9 +185,10 @@ export class ProfilePostViewerComponent implements OnChanges {
   @Output() closed=new EventEmitter<void>();
   private readonly feed=inject(SocialFeedService);
   index=0;
+  zoomed=false;
   private swipeStartX:number|null=null;
   @HostListener('document:keydown.escape')
-  onEscape():void {this.closed.emit();}
+  onEscape():void {if(this.zoomed){this.zoomed=false;return;}this.closed.emit();}
   @HostListener('document:keydown.arrowright')
   onArrowRight():void {this.change(1);}
   @HostListener('document:keydown.arrowleft')
@@ -187,7 +217,7 @@ export class ProfilePostViewerComponent implements OnChanges {
       ...(this.post.extraMedia||[])
     ];
   }
-  ngOnChanges():void{this.index=0;this.editingCommentId=null;this.commentEditDraft='';this.loadComments();}
+  ngOnChanges():void{this.index=0;this.zoomed=false;this.editingCommentId=null;this.commentEditDraft='';this.loadComments();}
   change(step:number):void{if(this.media.length)this.index=(this.index+step+this.media.length)%this.media.length;}
   encode(value:string):string{return encodeURIComponent(value);}
   loadComments():void{

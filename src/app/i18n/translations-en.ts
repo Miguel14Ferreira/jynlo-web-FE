@@ -9486,4 +9486,6 @@ export const EN: Record<string, string> = {
   "Jogos marcados": "Games scheduled",
   "Seguidor": "Follower",
   "Seguidores": "Followers",
+  "Ampliar fotografia": "Enlarge photo",
+  "Fotografia ampliada": "Enlarged photo",
 };
