@@ -106,10 +106,12 @@
 :host .communities-page.jynlo-community-main-premium:not(.community-detail-page)
   .community-discovery-grid > button.community-card .community-discovery-card-footer {
   box-sizing: border-box;
-  display: grid;
-  grid-template-columns: max-content minmax(0,1fr);
+  /* Flex + wrap: on narrow cards the link drops to its own line instead of overflowing onto the pill. */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 8px 10px;
   width: 100%;
   min-width: 0;
   min-height: 46px;
@@ -140,7 +142,7 @@
   justify-content: flex-end;
   min-width: 0;
   max-width: 100%;
-  margin: 0;
+  margin: 0 0 0 auto;
   padding: 5px 0;
   font-size: .875rem;
   font-weight: 750;
