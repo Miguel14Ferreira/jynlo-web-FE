@@ -22,7 +22,7 @@ type ExploreCategory = 'all' | 'venues' | 'sessions' | 'people' | 'communities';
 @Component({
   selector: 'app-discover',
   templateUrl: './discover.component.html',
-  styleUrls: ['./discover.component.css', './discover-neon-glass.css'],
+  styleUrls: ['./discover.component.css', './discover-neon-glass.css', './discover-hybrid.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })

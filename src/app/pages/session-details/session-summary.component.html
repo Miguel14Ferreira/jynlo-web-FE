@@ -31,31 +31,20 @@
           <p class="game-summary__organizer">{{ 'Publicado por' | t }} <a [routerLink]="['/menu/profiles', session.creatorUsername]">&#64;{{ session.creatorUsername }}</a></p>
         }
         @if (context?.seasonGame) {
-          <p class="game-summary__season"><span>🏆 {{ 'Conta para a classificação' | t }}</span> {{ context?.seasonName }}</p>
+          <p class="game-summary__season"><span><jy-icon name="ion:trophy-outline" [size]="13"></jy-icon> {{ 'Conta para a classificação' | t }}</span> {{ context?.seasonName }}</p>
         }
 
         <div class="game-summary__facts">
-          <div class="game-summary__fact game-summary__fact--wide">
-            <span>{{ 'common.location' | t }}</span>
-            <strong>{{ place }}</strong>
-            @if (session.canSeeExactAddress && session.address && session.address !== place) { <small>{{ session.address }}</small> }
-            @if (mapsUrl; as url) {
-              <a [href]="url" target="_blank" rel="noopener noreferrer">{{ 'Abrir no Google Maps' | t }} ↗</a>
-            }
-            @if (session.canSeeExactAddress && session.meetingPointInstructions) {
-              <small class="game-summary__meeting">📍 {{ session.meetingPointInstructions }}</small>
-            }
-          </div>
           <div class="game-summary__fact">
             <span>{{ 'Quando' | t }}</span>
             @if (when; as w) {
-              <strong>{{ w.date }} <em>{{ w.time }}</em></strong>
+              <strong class="game-summary__big">{{ w.time }}</strong><small>{{ w.date }}</small>
               @if (w.relative) { <b class="game-summary__chip">{{ w.relative }}</b> }
             }
           </div>
           <div class="game-summary__fact">
             <span>{{ 'Preço' | t }}</span>
-            <strong>{{ session.priceAmount > 0 ? (session.priceAmount | number:'1.2-2') + ' €' : ('common.free' | t) }}</strong>
+            <strong class="game-summary__big">{{ session.priceAmount > 0 ? (session.priceAmount | number:'1.2-2') + ' €' : ('common.free' | t) }}</strong>
             @if (session.priceAmount > 0 && (pay?.method || session.paymentMethod); as method) {
               <small>{{ (method === 'MBWAY' ? 'MB WAY' : method === 'ONLINE' ? 'Pagamento na app' : method === 'TRANSFER' ? 'Transferência bancária' : 'Em mão, no dia') | t }}</small>
               @if (method !== 'IN_PERSON' && pay && !pay.organiser && payNotYet(pay.payOpensAt)) {
@@ -70,7 +59,7 @@
               @if (!pay?.organiser && pay?.me; as mine) {
                 @if (mine.confirmedAt) { <small class="game-summary__ok">✓ {{ 'O organizador confirmou o teu pagamento.' | t }}</small> }
                 @else if (mine.claimedAt) {
-                  <small>⏳ {{ 'Marcaste como pago.' | t }}</small>
+                  <small><jy-icon name="ion:hourglass-outline"></jy-icon> {{ 'Marcaste como pago.' | t }}</small>
                   <button type="button" class="game-summary__textlink" [disabled]="payBusy" (click)="markPaid(false)">{{ 'Desfazer' | t }}</button>
                 } @else {
                   <button type="button" class="game-summary__textlink" [disabled]="payBusy" (click)="markPaid(true)">{{ 'Já paguei' | t }}</button>
@@ -80,8 +69,19 @@
           </div>
           <div class="game-summary__fact">
             <span>{{ 'Jogadores' | t }}</span>
-            <strong>{{ session.participantCount }}/{{ session.maxParticipants }}</strong>
+            <strong class="game-summary__big">{{ session.participantCount }}<small>/{{ session.maxParticipants }}</small></strong>
             @if (session.courtBooked) { <small class="game-summary__ok">✓ {{ 'Campo reservado' | t }}</small> }
+          </div>
+          <div class="game-summary__fact game-summary__fact--wide">
+            <span>{{ 'common.location' | t }}</span>
+            <strong>{{ place }}</strong>
+            @if (session.canSeeExactAddress && session.address && session.address !== place) { <small>{{ session.address }}</small> }
+            @if (mapsUrl; as url) {
+              <a [href]="url" target="_blank" rel="noopener noreferrer">{{ 'Abrir no Google Maps' | t }} ↗</a>
+            }
+            @if (session.canSeeExactAddress && session.meetingPointInstructions) {
+              <small class="game-summary__meeting"><jy-icon name="ion:location-outline" [size]="13"></jy-icon> {{ session.meetingPointInstructions }}</small>
+            }
           </div>
         </div>
 
@@ -118,8 +118,9 @@
             @if (hasTeams) {
               <div class="game-summary__teams">
                 @for (code of ['A', 'B']; track code) {
-                  <div class="game-summary__team">
-                    <h3><i [class.b]="code === 'B'"></i>{{ (code === 'A' ? 'Equipa A' : 'Equipa B') | t }}</h3>
+                  @if (code === 'B') { <span class="game-summary__vs" aria-hidden="true">{{ 'vs' | t }}</span> }
+                  <div class="game-summary__team" [class.game-summary__team--b]="code === 'B'">
+                    <h3><i [class.b]="code === 'B'"></i>{{ (code === 'A' ? 'Equipa A' : 'Equipa B') | t }}<span class="game-summary__team-count">{{ team($any(code)).length }}</span></h3>
                     @for (p of team($any(code)); track p.key) {
                       <div class="game-summary__player">
                         <span class="game-summary__avatar">
@@ -168,7 +169,7 @@
             @if (removeError) { <small class="game-summary__remove-error" role="alert">{{ removeError }}</small> }
             @if (waitlist.length) {
               <div class="game-summary__waitlist">
-                <h3>⏳ {{ 'Lista de espera' | t }} <span>{{ waitlist.length }}</span></h3>
+                <h3><jy-icon name="ion:hourglass-outline"></jy-icon> {{ 'Lista de espera' | t }} <span>{{ waitlist.length }}</span></h3>
                 <ol>
                   @for (w of waitlist; track w.position) {
                     <li><b>{{ w.position }}</b> {{ w.username ? '@' + w.username : w.name }} @if (w.guest) { <small>{{ 'Sem conta' | t }}</small> }
@@ -241,7 +242,7 @@
             }
             @if (open && session.communityId && session.audience === 'COMMUNITY_ONLY' && !full) {
               @if (audienceAsk !== 'public') {
-                <button type="button" class="jynlo-action jynlo-action--neutral game-summary__cta" [disabled]="audienceBusy" (click)="audienceAsk = 'public'">🌍 {{ 'Tornar jogo público' | t }}</button>
+                <button type="button" class="jynlo-action jynlo-action--neutral game-summary__cta" [disabled]="audienceBusy" (click)="audienceAsk = 'public'"><jy-icon name="ion:globe-outline"></jy-icon> {{ 'Tornar jogo público' | t }}</button>
                 <small>{{ 'Faltam jogadores? Abre o jogo a quem não é da comunidade.' | t }}</small>
               } @else {
                 <div class="game-summary__cancel" role="group">
@@ -252,7 +253,7 @@
               }
             }
             @if (open && session.communityId && session.audience === 'PUBLIC') {
-              <small>🌍 {{ 'Jogo público' | t }} · <button type="button" class="game-summary__textlink" [disabled]="audienceBusy" (click)="changeAudience(false)">{{ 'Voltar a só membros' | t }}</button></small>
+              <small><jy-icon name="ion:globe-outline"></jy-icon> {{ 'Jogo público' | t }} · <button type="button" class="game-summary__textlink" [disabled]="audienceBusy" (click)="changeAudience(false)">{{ 'Voltar a só membros' | t }}</button></small>
             }
             @if (audienceError) { <small role="alert">{{ audienceError }}</small> }
             @if (session.priceAmount > 0) {
@@ -346,7 +347,7 @@
           }
         } @else if (session.waitlisted) {
           <div class="game-summary__card">
-            <h2>⏳ {{ 'Estás na lista de espera' | t }}</h2>
+            <h2><jy-icon name="ion:hourglass-outline"></jy-icon> {{ 'Estás na lista de espera' | t }}</h2>
             @if (session.waitlistPosition) { <p>{{ 'Posição {{n}}. Se alguém sair, a vaga passa para ti automaticamente.' | t:{ n: session.waitlistPosition } }}</p> }
             <a class="jynlo-action jynlo-action--neutral game-summary__cta" [routerLink]="['gerir']">{{ 'Mais opções' | t }}</a>
           </div>

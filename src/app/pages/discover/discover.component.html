@@ -158,7 +158,7 @@
 
       @if (activeTab === 'communities') {
         <section class="explore-community-entry">
-          <span class="explore-community-icon" aria-hidden="true">👥</span>
+          <span class="explore-community-icon" aria-hidden="true"><jy-icon name="ion:people-outline" [size]="20"></jy-icon></span>
           <div>
             <p class="eyebrow">{{ 'discover.explore.communities' | t }}</p>
             <h2>{{ 'discover.explore.communityHeadline' | t }}</h2>
@@ -285,7 +285,7 @@
       <div class="discovery-grid" [class.is-focused]="activeTab !== 'all'">
         <section class="pillar-panel featured-panel" id="explore-sessions" [attr.hidden]="showSection('sessions') ? null : ''">
           <header class="pillar-heading">
-            <div class="pillar-icon">📅</div>
+            <div class="pillar-icon"><jy-icon name="ion:calendar-outline" [size]="22"></jy-icon></div>
             <div>
               <p>{{ 'discover.when.kicker' | t }}</p>
               <h2>{{ 'discover.when.title' | t }}</h2>
@@ -364,43 +364,34 @@
                    [queryParams]="{ from: 'discover', sport: sport.trim(), city: location.trim(),
                       player: playerName.trim() || null,
                       join: sessionEntryAction(session) === 'details' ? null : '1' }">
-                  <span class="session-time" aria-hidden="true">
-                    <b>{{ sessionDisplayDate(session) | date:'HH:mm' }}</b>
-                    <small>{{ sessionDisplayDate(session) | date:'dd/MM' }}</small>
+                  <span class="hc-top">
+                    <span class="hc-icon" aria-hidden="true"><jy-icon [sport]="session.sport" [size]="24"></jy-icon></span>
+                    <span class="hc-id">
+                      <strong>{{ session.sport | sportName }}</strong>
+                      <span class="hc-city"><jy-icon name="ion:location-outline" [size]="13"></jy-icon> {{ session.city }}@if (session.distanceKm !== null && session.distanceKm !== undefined) { · {{ session.distanceKm | number:'1.0-1' }} km }</span>
+                    </span>
+                    <span class="hc-when" [attr.aria-label]="(sessionDisplayDate(session) | date:'dd/MM HH:mm') || ('publicSession.notSpecified' | t)">
+                      <small>{{ sessionDisplayDate(session) | date:'EEE dd/MM' }}</small>
+                      <b>{{ sessionDisplayDate(session) | date:'HH:mm' }}</b>
+                    </span>
                   </span>
-                  <div class="session-main">
-                    <strong>{{ session.sport | sportName }}</strong>
-                    <span>{{ session.city }} · {{ (sessionDisplayDate(session) | date:'dd/MM HH:mm') || ('publicSession.notSpecified' | t) }}</span>
+                  <span class="hc-players">
+                    <span class="hc-count">{{ session.participantCount }}<small>/{{ session.maxParticipants }}</small></span>
+                    <span class="hc-label">{{ 'jogadores' | t }}</span>
+                    <span class="hc-spacer"></span>
+                    <span class="hc-pill" [class.hc-pill--ok]="session.joinedByViewer" [class.hc-pill--open]="!session.joinedByViewer && session.status?.toUpperCase() !== 'FULL'">
+                      {{ session.joinedByViewer ? ('discover.when.alreadyJoined' | t)
+                        : session.waitlistedByViewer ? ('discover.when.waitlisted' | t)
+                        : session.status?.toUpperCase() === 'FULL' ? ('events.full' | t)
+                        : (vacancies(session) + ' ' + ('discover.when.vacancies' | t)) }}</span>
+                  </span>
+                  <span class="hc-bar" aria-hidden="true"><span [style.width.%]="session.maxParticipants > 0 ? (100 * session.participantCount / session.maxParticipants) : 0"></span></span>
+                  <span class="hc-foot">
+                    <b>@if (session.priceAmount > 0) { {{ session.priceAmount | number:'1.2-2' }} € } @else { {{ 'common.free' | t }} }</b>
                     @if (session.courtBooked) { <span class="court-booked-badge">{{ '✓ Campo reservado' | t }}</span> }
+                    <span class="hc-spacer"></span>
                     <app-friends-going [sessionId]="session.id"></app-friends-going>
-                    <span class="session-summary-meta">
-                      @if (session.priceAmount > 0) {
-                        {{ session.priceAmount | number:'1.2-2' }} €
-                      } @else {
-                        {{ 'common.free' | t }}
-                      }
-                      @if (session.distanceKm !== null && session.distanceKm !== undefined) {
-                        · {{ session.distanceKm | number:'1.0-1' }} km
-                      }
-                    </span>
-                  </div>
-                  <div class="session-side">
-                    @if (session.status?.toUpperCase() === 'FULL') {
-                      <strong>{{ 'events.full' | t }}</strong>
-                    } @else {
-                      <strong>{{ vacancies(session) }}</strong>
-                      <span>{{ 'discover.when.vacancies' | t }}</span>
-                    }
-                    <span class="session-entry-hint"
-                      [class.session-entry-hint--member]="session.joinedByViewer || session.waitlistedByViewer">
-                      {{ (session.joinedByViewer ? 'discover.when.alreadyJoined'
-                        : session.waitlistedByViewer ? 'discover.when.waitlisted'
-                        : sessionEntryAction(session) === 'waitlist' ? 'session.joinWaitlist'
-                        : sessionEntryAction(session) === 'join' ? 'discover.when.viewJoin'
-                        : 'mySessions.details') | t }}
-                      <span aria-hidden="true">→</span>
-                    </span>
-                  </div>
+                  </span>
                 </a>
               }
             </div>
@@ -426,7 +417,7 @@
 
         <section class="pillar-panel" id="explore-people" [attr.hidden]="showSection('people') ? null : ''">
           <header class="pillar-heading">
-            <div class="pillar-icon">👥</div>
+            <div class="pillar-icon"><jy-icon name="ion:people-outline" [size]="22"></jy-icon></div>
             <div>
               <p>{{ 'discover.who.kicker' | t }}</p>
               <h2>{{ 'discover.who.title' | t }}</h2>

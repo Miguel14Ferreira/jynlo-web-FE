@@ -12,15 +12,16 @@ import { OnlinePaymentStatus, PayMethod, SessionPayments, SessionPaymentService 
  */
 import { IbanDetailsComponent } from '../../shared/iban-details/iban-details.component';
 import { groupIban, normaliseIban, validIban } from '../../shared/iban';
+import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
 selector: 'app-session-payments-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, IbanDetailsComponent],
+  imports: [CommonModule, FormsModule, TranslatePipe, IbanDetailsComponent, JyIconComponent],
   template: `
     <section class="session-payments" aria-labelledby="session-payments-title">
       <div class="session-payments__head">
-        <h2 id="session-payments-title">💶 {{ 'payments.title' | t }}</h2>
+        <h2 id="session-payments-title"><jy-icon name="ion:cash-outline"></jy-icon> {{ 'payments.title' | t }}</h2>
         @if (data) {
           <span class="session-payments__count" role="status">
             {{ 'payments.confirmedCount' | t:{ done: data.confirmedCount, total: data.playerCount } }}
@@ -44,13 +45,13 @@ selector: 'app-session-payments-panel',
             <div class="session-payments__row">
               <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="methodDraft === 'MBWAY'"
                 [class.jynlo-action--primary]="methodDraft === 'MBWAY'" [disabled]="busy" (click)="methodDraft = 'MBWAY'">
-                📱 {{ 'payments.methodMbway' | t }}</button>
+                <jy-icon name="ion:phone-portrait-outline"></jy-icon> {{ 'payments.methodMbway' | t }}</button>
               <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="methodDraft === 'IN_PERSON'"
                 [class.jynlo-action--primary]="methodDraft === 'IN_PERSON'" [disabled]="busy" (click)="chooseInPerson()">
-                🤝 {{ 'payments.methodInPerson' | t }}</button>
+                <jy-icon name="mdi:handshake-outline"></jy-icon> {{ 'payments.methodInPerson' | t }}</button>
               <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="methodDraft === 'TRANSFER'"
                 [class.jynlo-action--primary]="methodDraft === 'TRANSFER'" [disabled]="busy" (click)="methodDraft = 'TRANSFER'">
-                🏦 {{ 'Transferência (fora da app)' | t }}</button>
+                <jy-icon name="ion:business-outline"></jy-icon> {{ 'Transferência (fora da app)' | t }}</button>
               @if (online?.available) {
                 <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="methodDraft === 'ONLINE'"
                   [class.jynlo-action--primary]="methodDraft === 'ONLINE'" [disabled]="busy" (click)="chooseOnline()">
@@ -134,7 +135,7 @@ selector: 'app-session-payments-panel',
             @if (data.method && data.confirmedCount < data.playerCount) {
               <div class="session-payments__row">
                 <button type="button" class="jynlo-action" [disabled]="busy || reminderBlocked()" (click)="remind()">
-                  🔔 {{ 'payments.remind' | t:{ count: data.playerCount - data.confirmedCount } }}</button>
+                  <jy-icon name="ion:notifications-outline"></jy-icon> {{ 'payments.remind' | t:{ count: data.playerCount - data.confirmedCount } }}</button>
                 @if (reminderBlocked()) { <small class="session-payments__muted">{{ 'payments.remindedRecently' | t }}</small> }
               </div>
             }
@@ -144,20 +145,20 @@ selector: 'app-session-payments-panel',
             <p class="session-payments__ok">✅ {{ (data.method === 'ONLINE' ? 'Pagamento recebido. Obrigado!' : 'payments.youConfirmed') | t }}</p>
           } @else {
             @if (data.method === 'ONLINE' && payNotYet(data.payOpensAt)) {
-              <p>💳 {{ 'Pagas {{amount}} aqui na app depois do jogo (MB WAY ou cartão). O botão para pagar aparece no fim do jogo.' | t:{ amount: amountLabel() } }}</p>
+              <p><jy-icon name="ion:card-outline"></jy-icon> {{ 'Pagas {{amount}} aqui na app depois do jogo (MB WAY ou cartão). O botão para pagar aparece no fim do jogo.' | t:{ amount: amountLabel() } }}</p>
             } @else if (data.method === 'ONLINE') {
               @if (checking) {
-                <p class="session-payments__muted" role="status">⏳ {{ 'payments.onlineChecking' | t }}</p>
+                <p class="session-payments__muted" role="status"><jy-icon name="ion:hourglass-outline"></jy-icon> {{ 'payments.onlineChecking' | t }}</p>
               } @else {
                 @if (cancelled) { <p class="session-payments__muted">{{ 'payments.onlineCancelled' | t }}</p> }
                 <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="payOnline()">
-                  💳 {{ 'payments.payOnline' | t:{ amount: amountLabel() } }} ↗</button>
+                  <jy-icon name="ion:card-outline"></jy-icon> {{ 'payments.payOnline' | t:{ amount: amountLabel() } }} ↗</button>
                 <small class="session-payments__muted">{{ 'payments.payOnlineHint' | t }}</small>
               }
             } @else if (data.method === 'MBWAY' && payNotYet(data.payOpensAt)) {
-              <p>📱 {{ 'Pagas {{amount}} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.' | t:{ amount: amountLabel() } }}</p>
+              <p><jy-icon name="ion:phone-portrait-outline"></jy-icon> {{ 'Pagas {{amount}} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.' | t:{ amount: amountLabel() } }}</p>
             } @else if (data.method === 'TRANSFER' && payNotYet(data.payOpensAt)) {
-              <p>🏦 {{ 'Pagas {{amount}} por transferência depois do jogo. O IBAN aparece no fim do jogo.' | t:{ amount: amountLabel() } }}</p>
+              <p><jy-icon name="ion:business-outline"></jy-icon> {{ 'Pagas {{amount}} por transferência depois do jogo. O IBAN aparece no fim do jogo.' | t:{ amount: amountLabel() } }}</p>
             } @else if (data.method === 'TRANSFER' && data.iban) {
               <app-iban-details [iban]="data.iban" [holder]="data.ibanHolder ?? null" [amount]="amountLabel()" [reference]="transferReference"></app-iban-details>
             } @else if (data.method === 'IN_PERSON') {
@@ -183,7 +184,7 @@ selector: 'app-session-payments-panel',
                 </div>
               </div>
             } @else if (data.me?.claimedAt) {
-              <p class="session-payments__muted">⏳ {{ 'payments.youClaimed' | t }}</p>
+              <p class="session-payments__muted"><jy-icon name="ion:hourglass-outline"></jy-icon> {{ 'payments.youClaimed' | t }}</p>
               <button type="button" class="jynlo-action" [disabled]="busy" (click)="claim(false)">{{ 'payments.undoClaim' | t }}</button>
             } @else {
               <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="claim(true)">{{ 'payments.claim' | t }}</button>

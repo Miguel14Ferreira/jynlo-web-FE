@@ -37,7 +37,7 @@
             <h2>{{ profile.nickname || profile.fullName || profile.username }}</h2>
             <p>@{{ profile.username }}</p>
             @if (followStatus) {
-              <div class="my-follow-summary" style="display:flex;gap:.7rem;flex-wrap:wrap;margin:.6rem 0">
+              <div class="my-follow-summary">
                 <button type="button" (click)="openFollowList('followers')"><strong>{{ followStatus.followers }}</strong><span>{{ 'social.followers' | t }}</span></button>
                 <button type="button" (click)="openFollowList('following')"><strong>{{ followStatus.following }}</strong><span>{{ 'social.following' | t }}</span></button>
               </div>
@@ -45,10 +45,10 @@
 
             <div class="sports-identity-line">
               @if (profile.country) {
-                <span>📍 {{ profile.country }}</span>
+                <span><jy-icon name="ion:location-outline" [size]="14"></jy-icon> {{ profile.country }}</span>
               }
               @if (profile.skillLevel) {
-                <span>◎ {{ ('profile.level.' + profile.skillLevel) | t }}</span>
+                <span><jy-icon name="ion:speedometer-outline" [size]="14"></jy-icon> {{ ('profile.level.' + profile.skillLevel) | t }}</span>
               }
             </div>
 
@@ -116,7 +116,7 @@
               <a class="profile-improve-link" routerLink="/menu/edit-profile">{{ 'profileCompletion.improve' | t }}</a>
             </div>
           } @else {
-            <span class="profile-complete-badge">🏅 {{ 'profileCompletion.badge' | t }}</span>
+            <span class="profile-complete-badge"><jy-icon name="ion:medal-outline" [size]="14"></jy-icon> {{ 'profileCompletion.badge' | t }}</span>
           }
         </section>
 

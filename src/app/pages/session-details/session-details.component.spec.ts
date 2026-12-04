@@ -4611,7 +4611,7 @@ describe('SessionDetailsComponent', () => {
     expect(contact.open).toBeTrue();
     expect(Array.from(contact.querySelectorAll('button'))
       .map(button => button.textContent?.trim())).toEqual(
-        jasmine.arrayContaining(['💬 Mensagem', '📞 Voz', '📹 Vídeo']));
+        jasmine.arrayContaining(['Mensagem', 'Voz', 'Vídeo']));
     expect(root.querySelectorAll('a.session-player-card__profile').length).toBeGreaterThan(0);
   });
 

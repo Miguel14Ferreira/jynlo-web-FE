@@ -1,0 +1,11 @@
+/* Hybrid look (clean base + scoreboard touches): big time and players on the next game, fewer outlines. Same as the app. */
+:host .week-next-card .week-next-when strong{font-size:.85rem;color:#a6c6cd;font-weight:700}
+:host .week-next-card .week-next-when span{font-size:2.6rem;line-height:1;color:#f6fcfe;font-weight:800;letter-spacing:-.04em}
+:host .week-next-title strong{display:inline-flex;align-items:center;gap:6px;color:#f6fcfe}
+:host .week-next-title strong jy-icon{color:#5ce1d3}
+:host .week-next-tags{align-items:baseline}
+:host .week-count{font-size:1.6rem;font-weight:800;color:#f6fcfe;letter-spacing:-.03em;margin-right:4px}
+:host .week-count small{font-size:1rem;color:#a6c6cd;font-weight:700;letter-spacing:0}
+:host .week-missing{color:#ffb547;font-weight:800;font-size:.82rem;margin-right:6px}
+:host .week-league{display:block;margin-top:12px}
+:host .feed-v3-shell .week-hub-card{border-color:transparent}

@@ -1,0 +1,17 @@
+/* Hybrid look (same as the app): time, players and price as big scoreboard numbers; teams side by side with "vs". */
+.game-summary__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.game-summary__fact { border: 0; background: #0d3340; }
+.game-summary__fact--wide { background: #0b2c38; }
+.game-summary__big { font-size: 1.75rem; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; color: #f6fcfe; }
+.game-summary__big small { font-size: 1rem; color: #a6c6cd; font-weight: 700; letter-spacing: 0; }
+.game-summary__teams { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 8px; }
+.game-summary__vs { align-self: center; color: #a6c6cd; font-size: .78rem; font-weight: 900; text-transform: uppercase; }
+.game-summary__team { border: 0; border-top: 3px solid #2ce0c6; background: #0d3340; }
+.game-summary__team--b { border-top-color: #ffb547; }
+.game-summary__team-count { margin-left: auto; color: #a6c6cd; font-size: .78rem; font-weight: 700; }
+@media (max-width: 720px) {
+  .game-summary__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .game-summary__fact--wide { grid-column: 1 / -1; }
+  .game-summary__big { font-size: 1.35rem; }
+  .game-summary__teams { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+}

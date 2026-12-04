@@ -1,0 +1,7 @@
+/* Hybrid look (same as the app): followers and following as big numbers on soft tiles. */
+.my-follow-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 160px)); gap: 8px; margin: .7rem 0; }
+.my-follow-summary button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; border: 0; border-radius: 14px; background: #0d3340; color: #f6fcfe; cursor: pointer; text-align: left; }
+.my-follow-summary button:hover { background: #11404e; }
+.my-follow-summary strong { font-size: 1.6rem; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; }
+.my-follow-summary span { color: #a6c6cd; font-size: .78rem; font-weight: 700; }
+.sports-identity-line span { display: inline-flex; align-items: center; gap: 5px; }

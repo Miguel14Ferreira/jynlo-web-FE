@@ -14,6 +14,7 @@ import { SessionSummaryComponent } from './session-summary.component';
 import { ChatReactionsComponent } from '../../shared/chat-reactions/chat-reactions.component';
 import { SessionPaymentsPanelComponent } from './session-payments-panel.component';
 import { PreviousUnpaidWarningComponent } from './previous-unpaid-warning.component';
+import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 
 const routes: Routes = [
@@ -24,6 +25,6 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [SessionDetailsComponent],
-  imports: [PublicSessionChatComponent, SessionAddressVisibilityComponent, JynloDateInputDirective, SportNamePipe, CommonModule, FormsModule, ReactiveFormsModule, RouterModule.forChild(routes), TranslatePipe, ChatReactionsComponent, SessionPaymentsPanelComponent, PreviousUnpaidWarningComponent, SessionCourtBookingComponent, FriendsGoingComponent]
+  imports: [JyIconComponent, PublicSessionChatComponent, SessionAddressVisibilityComponent, JynloDateInputDirective, SportNamePipe, CommonModule, FormsModule, ReactiveFormsModule, RouterModule.forChild(routes), TranslatePipe, ChatReactionsComponent, SessionPaymentsPanelComponent, PreviousUnpaidWarningComponent, SessionCourtBookingComponent, FriendsGoingComponent]
 })
 export class SessionDetailsModule {}

@@ -339,7 +339,7 @@
                   @if (hasTeamInvitationDeepLink) {
                     <section class="community-team-onboarding" [attr.aria-label]="'communities.teamInviteOnboarding.region' | t">
                       <span class="community-team-onboarding-kicker">
-                        <span aria-hidden="true">🏆</span> {{ 'communities.teamInviteOnboarding.eyebrow' | t }}
+                        <jy-icon name="ion:trophy-outline"></jy-icon> {{ 'communities.teamInviteOnboarding.eyebrow' | t }}
                       </span>
                       <strong>{{ 'communities.teamInviteOnboarding.title' | t }}</strong>
                       @if (communityPresentation.visibility === 'PUBLIC') {
@@ -531,13 +531,16 @@
                   </div>
                   <h2>{{ selected.name }}</h2>
                   <p>{{ selected.description || ('communities.noDescription' | t) }}</p>
+                  <div class="community-stats">
+                    <span class="community-stat"><strong>{{ selected.memberCount }}</strong><small>{{ 'Membros' | t }}</small></span>
+                    <span class="community-stat"><strong>{{ communitySessions.length }}</strong><small>{{ 'Jogos marcados' | t }}</small></span>
+                    @if (selected.visibility === 'PUBLIC' && communityFollowState; as followState) {
+                      <span class="community-stat"><strong>{{ followState.count }}</strong><small>{{ (followState.count === 1 ? 'Seguidor' : 'Seguidores') | t }}</small></span>
+                    }
+                  </div>
                   @if (selected.visibility === 'PUBLIC') {
                     <div class="community-follow-control" [attr.aria-label]="'Seguir comunidade' | t">
                       @if (communityFollowState; as followState) {
-                        <span class="community-follow-count">
-                          <strong>{{ followState.count }}</strong>
-                          {{ followState.count===1 ? 'seguidor' : 'seguidores' }}
-                        </span>
                         <button type="button" [disabled]="communityFollowBusy"
                           [attr.aria-pressed]="followState.following"
                           (click)="toggleCommunityFollow()">
@@ -550,9 +553,6 @@
                     </div>
                   }
                   <div class="community-hero-meta">
-                    <span>{{ selected.memberCount === 1
-                      ? ('communities.memberOne' | t:{ count: selected.memberCount })
-                      : ('communities.memberMany' | t:{ count: selected.memberCount }) }}</span>
                     @if (hasCompetitions(selected)) {
                       <span>{{ 'communities.features.competitionsTab' | t }}</span>
                     }
@@ -861,21 +861,21 @@
                 </div>
                 <div class="community-start__grid">
                   <article>
-                    <h3>📊 {{ 'Já tens o histórico num Excel?' | t }}</h3>
+                    <h3><jy-icon name="ion:stats-chart-outline"></jy-icon> {{ 'Já tens o histórico num Excel?' | t }}</h3>
                     <p>{{ 'Importa o ficheiro (Excel, CSV ou TSV). Revês tudo antes de confirmar e cada jogador fica com a sua classificação e estatísticas.' | t }}</p>
                     <button type="button" class="jynlo-action jynlo-action--primary" (click)="openHistoryImport()">
                       {{ (selected.rankingsEnabled ? 'Importar histórico' : 'Ativar classificações para importar') | t }}
                     </button>
                   </article>
                   <article>
-                    <h3>🏆 {{ 'Organiza um torneio' | t }}</h3>
+                    <h3><jy-icon name="ion:trophy-outline"></jy-icon> {{ 'Organiza um torneio' | t }}</h3>
                     <p>{{ 'Individual ou por equipas, só para o grupo ou aberto a quem quiser.' | t }}</p>
                     <button type="button" class="jynlo-action jynlo-action--neutral" (click)="openTournamentsStart()">
                       {{ (hasCompetitions(selected) ? 'Criar torneio' : 'Ativar torneios') | t }}
                     </button>
                   </article>
                   <article>
-                    <h3>⚽ {{ 'Marca o próximo jogo' | t }}</h3>
+                    <h3><jy-icon name="mdi:soccer"></jy-icon> {{ 'Marca o próximo jogo' | t }}</h3>
                     <p>{{ 'Cria o jogo e partilha no WhatsApp: cada um confirma a presença.' | t }}</p>
                     <button type="button" class="jynlo-action jynlo-action--neutral" (click)="setTab('sessions')">
                       {{ 'Ver jogos' | t }}
@@ -1371,7 +1371,7 @@
                                 <div class="srt__tools">
                                   <button type="button" class="jynlo-action jynlo-action--neutral jynlo-action--compact"
                                     [disabled]="sessionResultSaving || resultPlayersIn('A').length + resultPlayersIn('B').length + resultPlayersIn('NONE').length < 2"
-                                    (click)="shuffleSessionResultTeams()">🔀 {{ 'Equipas aleatórias' | t }}</button>
+                                    (click)="shuffleSessionResultTeams()"><jy-icon name="ion:shuffle-outline"></jy-icon> {{ 'Equipas aleatórias' | t }}</button>
                                 </div>
                                 <div class="srt__cols">
                                   @for (side of resultTeamSides; track side) {
@@ -3381,7 +3381,7 @@
                         @for (group of raceRankingGroups; track group.sport) {
                           <div class="racket-standings-group">
                             <div class="racket-standings-group-head">
-                              <h4>🏁 {{ group.sport | sportName }}</h4>
+                              <h4><jy-icon name="ion:flag-outline"></jy-icon> {{ group.sport | sportName }}</h4>
                               @if (group.rule) {
                                 <span class="competition-badge">{{ 'communities.race.scoringOn' | t }}</span>
                               } @else {
@@ -3692,7 +3692,7 @@
                           @if (roundView(round) === 'race') {
                             <section class="race-round-record" [attr.aria-label]="'communities.race.recordTitle' | t">
                               <div class="race-round-heading">
-                                <span aria-hidden="true">🏁</span>
+                                <jy-icon name="ion:flag-outline"></jy-icon>
                                 <div>
                                   <strong>{{ (isInlineSpeedHeatEvent(round.eventType) ? 'communities.speedSkating.placedHeatRecordTitle'
                                     : round.eventType === 'INLINE_TRACK_500D_FIRST_ROUND' ? 'communities.speedSkating.track500RecordTitle'
@@ -4529,7 +4529,7 @@
 
                 @if (!competition?.settings?.rankingsEnabled) {
                   <div class="module-empty">
-                    <span>🏆</span>
+                    <span><jy-icon name="ion:trophy-outline"></jy-icon></span>
                     <h3>{{ 'communities.competitionDisabledTitle' | t }}</h3>
                     <p>{{ 'communities.competitionDisabledText' | t }}</p>
                   </div>
@@ -4543,7 +4543,7 @@
                             <h3>{{ 'communities.import.title' | t }}</h3>
                             <p>{{ 'communities.import.hint' | t }}</p>
                           </div>
-                          <span class="import-wizard-header-icon" aria-hidden="true">📥</span>
+                          <span class="import-wizard-header-icon" aria-hidden="true"><jy-icon name="ion:download-outline" [size]="20"></jy-icon></span>
                         </div>
 
                         @if (importResult && importMode === 'ROUNDS') {
@@ -4587,7 +4587,7 @@
                               [attr.aria-pressed]="importMode === 'ROUNDS'"
                               (click)="selectImportMode('ROUNDS')">
                               <span class="import-wizard-option-top">
-                                <span class="import-wizard-option-icon" aria-hidden="true">📅</span>
+                                <span class="import-wizard-option-icon" aria-hidden="true"><jy-icon name="ion:calendar-outline" [size]="20"></jy-icon></span>
                                 <span class="import-wizard-option-check" aria-hidden="true">{{ importMode === 'ROUNDS' ? '✓' : '' }}</span>
                               </span>
                               <strong>{{ 'communities.import.wizard.roundsTitle' | t }}</strong>
@@ -4600,7 +4600,7 @@
                               [attr.aria-pressed]="importMode === 'STANDINGS'"
                               (click)="selectImportMode('STANDINGS')">
                               <span class="import-wizard-option-top">
-                                <span class="import-wizard-option-icon" aria-hidden="true">🏆</span>
+                                <span class="import-wizard-option-icon" aria-hidden="true"><jy-icon name="ion:trophy-outline" [size]="20"></jy-icon></span>
                                 <span class="import-wizard-option-check" aria-hidden="true">{{ importMode === 'STANDINGS' ? '✓' : '' }}</span>
                               </span>
                               <strong>{{ 'communities.import.wizard.standingsTitle' | t }}</strong>
@@ -5470,7 +5470,7 @@
               <section class="community-tab-panel">
                 @if (!competition?.settings?.rankingsEnabled) {
                   <div class="module-empty">
-                    <span>📊</span>
+                    <span><jy-icon name="ion:stats-chart-outline"></jy-icon></span>
                     <h3>{{ 'communities.competitionDisabledTitle' | t }}</h3>
                     <p>{{ 'communities.competitionDisabledText' | t }}</p>
                   </div>

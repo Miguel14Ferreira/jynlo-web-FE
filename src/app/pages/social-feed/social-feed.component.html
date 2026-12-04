@@ -28,7 +28,7 @@
             @if (nextGame; as game) {
               <div class="week-next-head">
                 <a class="week-next-title" [routerLink]="['/menu/events', game.id]">
-                  <strong>{{ game.sport | sportName }}</strong>
+                  <strong><jy-icon [sport]="game.sport" [size]="18"></jy-icon> {{ game.sport | sportName }}</strong>
                   <span>{{ nextGameInfo?.id === game.id ? nextGameInfo!.place : game.city }}</span>
                 </a>
                 <div class="week-next-when">
@@ -37,7 +37,10 @@
                 </div>
               </div>
               <div class="week-next-tags">
-                <span class="week-tag" [class.week-tag--ok]="game.participantCount >= game.maxParticipants">{{ game.participantCount }}/{{ game.maxParticipants }}</span>
+                <span class="week-count" [attr.aria-label]="('{{a}} de {{b}} jogadores' | t:{ a: game.participantCount, b: game.maxParticipants })">{{ game.participantCount }}<small>/{{ game.maxParticipants }}</small></span>
+                @if (game.maxParticipants > game.participantCount) {
+                  <span class="week-missing">{{ (game.maxParticipants - game.participantCount) === 1 ? ('falta 1' | t) : (('faltam' | t) + ' ' + (game.maxParticipants - game.participantCount)) }}</span>
+                }
                 @if (nextGameInfo?.id === game.id && nextGameInfo!.organizer && nextGameInfo!.teamsReady !== null) {
                   <span class="week-tag" [class.week-tag--warn]="!nextGameInfo!.teamsReady" [class.week-tag--ok]="nextGameInfo!.teamsReady">
                     {{ (nextGameInfo!.teamsReady ? 'Equipas feitas' : 'Equipas por fazer') | t }}</span>
@@ -97,6 +100,7 @@
           <a class="week-card-link" routerLink="/menu/discover">{{ 'Encontrar mais jogos' | t }} →</a>
         </article>
       </div>
+      <app-my-league-card class="week-league"></app-my-league-card>
     </section>
     <app-social-stories [lives]="personalLiveEvents" (openLive)="watchPersonalLive($event)"></app-social-stories>
 
@@ -404,7 +408,7 @@
             @if (postLocationLoading) { <p role="status">{{ 'A pesquisar locais reais…' | t }}</p> }
             @for (place of postRealPlaces; track place.id) {
               <button type="button" (click)="selectPostRealPlace(place)">
-                <span aria-hidden="true">📍</span>
+                <jy-icon name="ion:location-outline"></jy-icon>
                 <span><strong>{{ place.label }}</strong><small>{{ place.subtitle }}</small></span>
               </button>
             }
@@ -853,7 +857,7 @@
                   @if (item.location) {
                     <a class="feed-post-place" [href]="'https://www.google.com/maps/search/?api=1&query=' + encodeLocation(item.location)"
                       target="_blank" rel="noopener noreferrer" [attr.aria-label]="('Ver {{location}} no mapa' | t:{location: item.location})">
-                      📍 {{ item.location }}
+                      <jy-icon name="ion:location-outline"></jy-icon> {{ item.location }}
                     </a>
                   }
                 </div>
@@ -1090,7 +1094,7 @@
                   </button>
                   <button type="button" class="feed-post-reaction"
                     (click)="openPostFriendShare(item)" [attr.aria-label]="'Enviar publicação aos meus amigos' | t">
-                    <span aria-hidden="true">✉</span> {{ 'Amigos' | t }}
+                    <jy-icon name="ion:mail-outline"></jy-icon> {{ 'Amigos' | t }}
                   </button>
                 }
 

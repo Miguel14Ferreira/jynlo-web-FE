@@ -23,6 +23,7 @@ import { shareCardUrl } from '../../shared/share-card-url';
 import { compactSessionShareMessage } from '../../shared/session-share-message';
 import { CommunityService } from '../../services/community.service';
 import { appTranslate as t } from '../../i18n/i18n.service';
+import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 
 interface RosterPlayer { key: string; name: string; username: string | null; team: 'A' | 'B' | null; guest: boolean; photo: string | null; }
 interface WaitEntry { position: number; name: string; username: string | null; guest: boolean; requestId?: number | null; }
@@ -66,9 +67,9 @@ export function gameWhen(iso: string, en: boolean, now = new Date()): { date: st
 @Component({
   selector: 'app-session-summary',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslatePipe, SportNamePipe, PublicSessionChatComponent, SessionTeamBuilderComponent, SessionResultEntryComponent, SessionPaymentsPanelComponent, MessagesCenterComponent],
+  imports: [CommonModule, RouterModule, TranslatePipe, SportNamePipe, PublicSessionChatComponent, SessionTeamBuilderComponent, SessionResultEntryComponent, SessionPaymentsPanelComponent, MessagesCenterComponent, JyIconComponent],
   templateUrl: './session-summary.component.html',
-  styleUrls: ['./session-summary.component.css'],
+  styleUrls: ['./session-summary.component.css', './session-summary-hybrid.css'],
   // The embedded Messages chat updates outside this component's inputs, so it needs the eager strategy.
   changeDetection: ChangeDetectionStrategy.Eager
 })

@@ -16,14 +16,15 @@ import { ReliabilityService } from '../../services/reliability.service';
 import { sportIcon } from '../../shared/sports-catalog';
 import { calculateProfileCompletion, ProfileCompletion, ProfileCompletionItem } from '../../shared/profile-completion';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
+import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 
 @Component({
   selector: 'app-perfil-data',
   templateUrl: './perfil-data.component.html',
-  styleUrls: ['./perfil-data.component.css', './perfil-data-v3-finish.css'],
+  styleUrls: ['./perfil-data.component.css', './perfil-data-v3-finish.css', './perfil-data-hybrid.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
-  imports: [SportNamePipe, CommonModule, FormsModule, RouterLink, TranslatePipe]
+  imports: [SportNamePipe, CommonModule, FormsModule, RouterLink, TranslatePipe, JyIconComponent]
 })
 export class PerfilDataComponent implements OnInit {
   profile?: MyProfile;

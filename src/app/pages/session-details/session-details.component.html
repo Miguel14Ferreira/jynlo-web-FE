@@ -94,7 +94,7 @@
               }
               <h1>{{ session.city }}</h1>
               @if (session.gameDate) {
-                <p class="session-when">🗓 <time [attr.datetime]="session.gameDate">{{ session.gameDate | date:'dd/MM/yyyy' }} · {{ session.gameDate | date:'HH:mm' }}</time></p>
+                <p class="session-when"><jy-icon name="ion:calendar-outline"></jy-icon> <time [attr.datetime]="session.gameDate">{{ session.gameDate | date:'dd/MM/yyyy' }} · {{ session.gameDate | date:'HH:mm' }}</time></p>
               }
             </div>
             <div class="badges">
@@ -104,7 +104,7 @@
               @if (session.privateGame) {
                 <span>{{ 'events.private' | t }}</span>
               }
-              <span class="session-level-badge">🎯 {{ levelLabel(session.skillLevel) }}</span>
+              <span class="session-level-badge"><jy-icon name="ion:speedometer-outline"></jy-icon> {{ levelLabel(session.skillLevel) }}</span>
             </div>
           </div>
 
@@ -251,7 +251,7 @@
                   [attr.aria-expanded]="sessionChatOpen"
                   aria-controls="session-inline-chat"
                   (click)="toggleInlineSessionChat()">
-                  <span aria-hidden="true">💬</span>
+                  <jy-icon name="ion:chatbubble-outline"></jy-icon>
                   {{ (sessionChatOpen ? 'sessionDetail.hideChat' : 'sessionDetail.openChat') | t }}
                 </button>
               } @else {
@@ -599,13 +599,13 @@
                     <div class="session-pay-ask__options">
                       <label class="session-pay-ask__option" [class.is-selected]="payMethod === 'MBWAY'">
                         <input type="radio" name="editPayMethod" value="MBWAY" [(ngModel)]="payMethod" [disabled]="detailsSaving">
-                        <span>📱 {{ 'payments.methodMbway' | t }}</span></label>
+                        <span><jy-icon name="ion:phone-portrait-outline"></jy-icon> {{ 'payments.methodMbway' | t }}</span></label>
                       <label class="session-pay-ask__option" [class.is-selected]="payMethod === 'IN_PERSON'">
                         <input type="radio" name="editPayMethod" value="IN_PERSON" [(ngModel)]="payMethod" [disabled]="detailsSaving">
-                        <span>🤝 {{ 'Em mão, no dia' | t }}</span></label>
+                        <span><jy-icon name="mdi:handshake-outline"></jy-icon> {{ 'Em mão, no dia' | t }}</span></label>
                       <label class="session-pay-ask__option" [class.is-selected]="payMethod === 'TRANSFER'">
                         <input type="radio" name="editPayMethod" value="TRANSFER" [(ngModel)]="payMethod" [disabled]="detailsSaving">
-                        <span>🏦 {{ 'Transferência (fora da app)' | t }}</span></label>
+                        <span><jy-icon name="ion:business-outline"></jy-icon> {{ 'Transferência (fora da app)' | t }}</span></label>
                       @if (payOnline?.available) {
                         <label class="session-pay-ask__option" [class.is-selected]="payMethod === 'ONLINE'">
                           <input type="radio" name="editPayMethod" value="ONLINE" [(ngModel)]="payMethod" [disabled]="detailsSaving">
@@ -615,7 +615,7 @@
                     @if (payMethod === 'ONLINE') {
                       <small>{{ 'Os jogadores pagam na app (MB WAY ou cartão) depois do jogo e ficam marcados como pagos sozinhos. O dinheiro vai direto para a tua conta Stripe; a Jynlo não fica com nada.' | t }}</small>
                   @let fee = stripeFee(detailsDraft.priceAmount);
-                  <small class="stripe-fee-note">💸 {{ 'A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: a {{price}} por jogador, a Stripe fica com {{fee}} e recebes {{net}} de cada um ({{ten}} com 10 jogadores). Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.' | t:fee }}</small>
+                  <small class="stripe-fee-note"><jy-icon name="ion:cash-outline"></jy-icon> {{ 'A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: a {{price}} por jogador, a Stripe fica com {{fee}} e recebes {{net}} de cada um ({{ten}} com 10 jogadores). Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.' | t:fee }}</small>
                       @if (!payOnline?.chargesEnabled) {
                         <p class="stripe-account-note">⚠️ {{ 'Para usares pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro. Cria-a aqui em poucos minutos; até lá, escolhe MB WAY (fora da app) ou em mão.' | t }}</p>
                         <button type="button" class="jynlo-action jynlo-action--primary" (click)="activateOnlinePayments()">{{ 'Ativar pagamentos na app' | t }} ↗</button>
@@ -1609,17 +1609,17 @@
                                 </summary>
                                 <button type="button" class="jynlo-action jynlo-action--neutral"
                                   (click)="contactSessionMember(participant.username)">
-                                  <span aria-hidden="true">💬</span> {{ 'Mensagem' | t }}
+                                  <jy-icon name="ion:chatbubble-outline"></jy-icon> {{ 'Mensagem' | t }}
                                 </button>
                                 <button type="button" class="jynlo-action jynlo-action--neutral"
                                   [disabled]="!(sessionCallAvailability$ | async) || (sessionCallState$ | async) !== null"
                                   (click)="callSessionMember(participant.username, 'voice')">
-                                  <span aria-hidden="true">📞</span> {{ 'Voz' | t }}
+                                  <jy-icon name="ion:call-outline"></jy-icon> {{ 'Voz' | t }}
                                 </button>
                                 <button type="button" class="jynlo-action jynlo-action--neutral"
                                   [disabled]="!(sessionCallAvailability$ | async) || (sessionCallState$ | async) !== null"
                                   (click)="callSessionMember(participant.username, 'video')">
-                                  <span aria-hidden="true">📹</span> {{ 'Vídeo' | t }}
+                                  <jy-icon name="ion:videocam-outline"></jy-icon> {{ 'Vídeo' | t }}
                                 </button>
                               </details>
                             }
@@ -1696,17 +1696,17 @@
                                 </summary>
                                 <button type="button" class="jynlo-action jynlo-action--neutral"
                                   (click)="contactSessionMember(participant.username)">
-                                  <span aria-hidden="true">💬</span> {{ 'Mensagem' | t }}
+                                  <jy-icon name="ion:chatbubble-outline"></jy-icon> {{ 'Mensagem' | t }}
                                 </button>
                                 <button type="button" class="jynlo-action jynlo-action--neutral"
                                   [disabled]="!(sessionCallAvailability$ | async) || (sessionCallState$ | async) !== null"
                                   (click)="callSessionMember(participant.username, 'voice')">
-                                  <span aria-hidden="true">📞</span> {{ 'Voz' | t }}
+                                  <jy-icon name="ion:call-outline"></jy-icon> {{ 'Voz' | t }}
                                 </button>
                                 <button type="button" class="jynlo-action jynlo-action--neutral"
                                   [disabled]="!(sessionCallAvailability$ | async) || (sessionCallState$ | async) !== null"
                                   (click)="callSessionMember(participant.username, 'video')">
-                                  <span aria-hidden="true">📹</span> {{ 'Vídeo' | t }}
+                                  <jy-icon name="ion:videocam-outline"></jy-icon> {{ 'Vídeo' | t }}
                                 </button>
                               </details>
                             }
@@ -1783,17 +1783,17 @@
                                 </summary>
                                 <button type="button" class="jynlo-action jynlo-action--neutral"
                                   (click)="contactSessionMember(participant.username)">
-                                  <span aria-hidden="true">💬</span> {{ 'Mensagem' | t }}
+                                  <jy-icon name="ion:chatbubble-outline"></jy-icon> {{ 'Mensagem' | t }}
                                 </button>
                                 <button type="button" class="jynlo-action jynlo-action--neutral"
                                   [disabled]="!(sessionCallAvailability$ | async) || (sessionCallState$ | async) !== null"
                                   (click)="callSessionMember(participant.username, 'voice')">
-                                  <span aria-hidden="true">📞</span> {{ 'Voz' | t }}
+                                  <jy-icon name="ion:call-outline"></jy-icon> {{ 'Voz' | t }}
                                 </button>
                                 <button type="button" class="jynlo-action jynlo-action--neutral"
                                   [disabled]="!(sessionCallAvailability$ | async) || (sessionCallState$ | async) !== null"
                                   (click)="callSessionMember(participant.username, 'video')">
-                                  <span aria-hidden="true">📹</span> {{ 'Vídeo' | t }}
+                                  <jy-icon name="ion:videocam-outline"></jy-icon> {{ 'Vídeo' | t }}
                                 </button>
                               </details>
                             }
@@ -1852,7 +1852,7 @@
               }
               @if (waitlistEntries.length) {
                 <div class="session-waitlist" aria-labelledby="session-waitlist-title">
-                  <h3 id="session-waitlist-title">⏳ {{ 'Lista de espera' | t }} <span>{{ waitlistEntries.length }}</span></h3>
+                  <h3 id="session-waitlist-title"><jy-icon name="ion:hourglass-outline"></jy-icon> {{ 'Lista de espera' | t }} <span>{{ waitlistEntries.length }}</span></h3>
                   <p>{{ 'Se alguém sair, a vaga passa automaticamente para o primeiro da lista.' | t }}</p>
                   <ol>
                     @for (entry of waitlistEntries; track entry.position) {

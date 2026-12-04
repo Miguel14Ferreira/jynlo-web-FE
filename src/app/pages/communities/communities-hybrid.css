@@ -1,0 +1,6 @@
+/* Hybrid look (same as the app): the community's numbers as big scoreboard tiles. */
+.community-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 10px; max-width: 520px; }
+.community-stats .community-stat { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: #0d3340; min-width: 0; }
+.community-stats .community-stat strong { font-size: 1.7rem; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; color: #f6fcfe; }
+.community-stats .community-stat small { color: #a6c6cd; font-size: .72rem; font-weight: 700; line-height: 1.2;
+  overflow-wrap: normal !important; word-break: normal !important; hyphens: none !important; }

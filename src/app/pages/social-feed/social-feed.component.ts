@@ -42,7 +42,7 @@ export interface PostDestination { kind: 'community' | 'team'; id: number; name:
 @Component({
   selector: 'app-social-feed',
   templateUrl: './social-feed.component.html',
-  styleUrls: ['./social-feed.component.css', './social-feed-concept-one-refresh.css', './social-feed-neon-glass.css', './social-feed-action-polish.css', './feed-create-entry.css', './social-feed-visual-redesign.css', './week-hub-v2.css'],
+  styleUrls: ['./social-feed.component.css', './social-feed-concept-one-refresh.css', './social-feed-neon-glass.css', './social-feed-action-polish.css', './feed-create-entry.css', './social-feed-visual-redesign.css', './week-hub-v2.css', './week-hub-hybrid.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })

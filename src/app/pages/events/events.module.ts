@@ -7,12 +7,13 @@ import { RouterModule } from '@angular/router';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { EventsComponent } from './events.component';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
+import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { FriendsGoingComponent } from '../../shared/friends-going/friends-going.component';
 
 // Keep this feature out of the public application's initial JavaScript bundle.
 @NgModule({
   declarations: [EventsComponent],
-  imports: [PlayTabsComponent, JynloDateInputDirective, SportNamePipe, FriendsGoingComponent, 
+  imports: [JyIconComponent, PlayTabsComponent, JynloDateInputDirective, SportNamePipe, FriendsGoingComponent, 
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
