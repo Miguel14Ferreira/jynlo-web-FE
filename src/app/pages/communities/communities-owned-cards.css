@@ -106,12 +106,10 @@
 :host .communities-page.jynlo-community-main-premium:not(.community-detail-page)
   .community-discovery-grid > button.community-card .community-discovery-card-footer {
   box-sizing: border-box;
-  /* Flex + wrap: on narrow cards the link drops to its own line instead of overflowing onto the pill. */
+  /* The Pública/Privada pill lives next to the sports tags; the footer only holds the link. */
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  gap: 8px 10px;
   width: 100%;
   min-width: 0;
   min-height: 46px;
@@ -296,4 +294,23 @@
   :host .communities-page.jynlo-community-main-premium.community-detail-page .community-chat-bubble {
     max-width:94%;
   }
+}
+
+/* Sports tags and the Pública/Privada pill share one row and wrap together when the card is narrow. */
+:host .communities-page.jynlo-community-main-premium:not(.community-detail-page)
+  .community-discovery-grid > button.community-card .community-discovery-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+:host .communities-page.jynlo-community-main-premium:not(.community-detail-page)
+  .community-discovery-grid > button.community-card .community-discovery-meta > .community-discovery-sports {
+  display: contents;
+}
+:host .communities-page.jynlo-community-main-premium:not(.community-detail-page)
+  .community-discovery-grid > button.community-card .community-discovery-meta > .community-visibility-pill {
+  padding: 3px 9px;
+  font-size: .75rem;
 }

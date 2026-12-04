@@ -136,31 +136,29 @@
                   </div>
                   <div class="community-card-copy">
                     <strong>{{ community.name }}</strong>
-                    <div class="sport-tags community-discovery-sports" role="list"
-                      [attr.aria-label]="('communities.sportLabel' | t) + ': ' + communitySports(community).join(', ')">
-                      @for (item of communitySports(community).slice(0, 3); track item) {
-                        <span class="sport-tag" role="listitem">{{ item | sportName }}</span>
-                      } @empty {
-                        <span class="sport-blank">{{ 'communities.noSportsSelected' | t }}</span>
-                      }
-                      @if (communitySports(community).length > 3) {
-                        <span class="sport-tag sport-tag--overflow"
-                          role="listitem"
-                          [title]="communitySports(community).slice(3).join(', ')"
-                          [attr.aria-label]="communitySports(community).slice(3).join(', ')">
-                          +{{ communitySports(community).length - 3 }}
-                        </span>
-                      }
+                    <div class="community-discovery-meta">
+                      <div class="sport-tags community-discovery-sports" role="list"
+                        [attr.aria-label]="('communities.sportLabel' | t) + ': ' + communitySports(community).join(', ')">
+                        @for (item of communitySports(community).slice(0, 3); track item) {
+                          <span class="sport-tag" role="listitem">{{ item | sportName }}</span>
+                        } @empty {
+                          <span class="sport-blank">{{ 'communities.noSportsSelected' | t }}</span>
+                        }
+                        @if (communitySports(community).length > 3) {
+                          <span class="sport-tag sport-tag--overflow"
+                            role="listitem"
+                            [title]="communitySports(community).slice(3).join(', ')"
+                            [attr.aria-label]="communitySports(community).slice(3).join(', ')">
+                            +{{ communitySports(community).length - 3 }}
+                          </span>
+                        }
+                      </div>
+                      <span class="visibility community-visibility-pill">{{ community.visibility === 'PRIVATE' ? ('communities.private' | t) : ('communities.public' | t) }}</span>
                     </div>
                     <small class="community-discovery-description">{{ community.description || ('communities.noDescription' | t) }}</small>
                   </div>
                 </div>
                 <div class="community-discovery-card-footer">
-                  <span class="visibility community-visibility-pill">
-                    {{ community.visibility === 'PRIVATE'
-                      ? ('communities.private' | t)
-                      : ('communities.public' | t) }}
-                  </span>
                   <span class="community-discovery-card-link">
                     {{ 'communities.viewCommunity' | t }} <span aria-hidden="true">→</span>
                   </span>
@@ -269,30 +267,28 @@
                 </div>
                 <div class="community-card-copy">
                   <strong>{{ community.name }}</strong>
-                  <div class="sport-tags community-discovery-sports" role="list"
-                    [attr.aria-label]="('communities.sportLabel' | t) + ': ' + communitySports(community).join(', ')">
-                    @for (item of communitySports(community).slice(0, 3); track item) {
-                      <span class="sport-tag" role="listitem">{{ item | sportName }}</span>
-                    } @empty {
-                      <span class="sport-blank">{{ 'communities.noSportsSelected' | t }}</span>
-                    }
-                    @if (communitySports(community).length > 3) {
-                      <span class="sport-tag sport-tag--overflow" role="listitem"
-                        [title]="communitySports(community).slice(3).join(', ')"
-                        [attr.aria-label]="communitySports(community).slice(3).join(', ')">
-                        +{{ communitySports(community).length - 3 }}
-                      </span>
-                    }
+                  <div class="community-discovery-meta">
+                    <div class="sport-tags community-discovery-sports" role="list"
+                      [attr.aria-label]="('communities.sportLabel' | t) + ': ' + communitySports(community).join(', ')">
+                      @for (item of communitySports(community).slice(0, 3); track item) {
+                        <span class="sport-tag" role="listitem">{{ item | sportName }}</span>
+                      } @empty {
+                        <span class="sport-blank">{{ 'communities.noSportsSelected' | t }}</span>
+                      }
+                      @if (communitySports(community).length > 3) {
+                        <span class="sport-tag sport-tag--overflow" role="listitem"
+                          [title]="communitySports(community).slice(3).join(', ')"
+                          [attr.aria-label]="communitySports(community).slice(3).join(', ')">
+                          +{{ communitySports(community).length - 3 }}
+                        </span>
+                      }
+                    </div>
+                    <span class="visibility community-visibility-pill">{{ community.visibility === 'PRIVATE' ? ('communities.private' | t) : ('communities.public' | t) }}</span>
                   </div>
                   <small class="community-discovery-description">{{ community.description || ('communities.noDescription' | t) }}</small>
                 </div>
               </div>
               <div class="community-discovery-card-footer">
-                <span class="visibility community-visibility-pill">
-                  {{ community.visibility === 'PRIVATE'
-                    ? ('communities.private' | t)
-                    : ('communities.public' | t) }}
-                </span>
                 <span class="community-discovery-card-link">
                   {{ 'communities.viewCommunity' | t }} <span aria-hidden="true">→</span>
                 </span>
