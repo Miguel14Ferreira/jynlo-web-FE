@@ -142,11 +142,17 @@ export class LoginMFAComponent implements OnInit, OnDestroy {
           this.successMessage = t('feedback.mfa.resent');
           this.startResendCooldown();
         },
-        error: error => {
-          this.errorMessage = this.errorFrom(
-            error,
-            t('feedback.mfa.resendError')
-          );
+        error: (error: HttpErrorResponse) => {
+          if (error.status === 429) {
+            this.errorMessage = t('feedback.mfa.resendWait');
+            this.startResendCooldown();
+          } else if (error.status === 400 || error.status === 404) {
+            // The login request is too old to renew: the password has to be entered again.
+            this.restartNeeded = true;
+            this.errorMessage = '';
+          } else {
+            this.errorMessage = this.errorFrom(error, t('feedback.mfa.resendError'));
+          }
         }
       });
   }
@@ -165,6 +171,17 @@ export class LoginMFAComponent implements OnInit, OnDestroy {
     const minutes = Math.floor(this.remainingSeconds / 60);
     const seconds = this.remainingSeconds % 60;
     return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  }
+
+  /** Up to 15 minutes after the code expires the server still renews it; after that, back to the login. */
+  restartNeeded = false;
+
+  canRenew(): boolean {
+    if (this.restartNeeded || !this.expiresAt) {
+      return !this.restartNeeded;
+    }
+    const parsed = Date.parse(this.expiresAt);
+    return Number.isNaN(parsed) || Date.now() - parsed < 14 * 60_000;
   }
 
   isChallengeExpired(): boolean {

@@ -14,7 +14,7 @@
     } @else if (isChallengeExpired()) {
       <div class="countdown countdown-expired" aria-live="polite">
         <span>{{ 'mfa.expired' | t }}</span>
-        <strong>{{ 'mfa.resendToContinue' | t }}</strong>
+        <strong>{{ (canRenew() ? 'mfa.resendToContinue' : 'mfa.loginAgain') | t }}</strong>
       </div>
     }
 
@@ -46,7 +46,7 @@
     </form>
 
     <div class="secondary-actions">
-      @if (isChallengeExpired() && challengeId) {
+      @if (isChallengeExpired() && challengeId && canRenew()) {
         <button class="jynlo-action jynlo-action--neutral" type="button"
                 [disabled]="resending || resendCooldownSeconds > 0"
                 (click)="resendCode()">
