@@ -1,3 +1,4 @@
+import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -35,6 +36,9 @@ class StubPostSaveShareComponent {
   @Input() saved = false;
   @Output() savedChange = new EventEmitter<boolean>();
 }
+
+@Component({ selector: 'app-my-league-card', standalone: true, template: '' })
+class StubMyLeagueCardComponent {}
 
 describe('SocialFeedComponent discovery sidebar', () => {
   let fixture: ComponentFixture<SocialFeedComponent>;
@@ -79,7 +83,7 @@ describe('SocialFeedComponent discovery sidebar', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SocialFeedComponent],
-      imports: [SportNamePipe, ...TEST_IMPORTS, StubStoriesComponent, StubPostSaveShareComponent, StubFirstStepsPromptComponent, StubCommunitySuggestionsComponent, VenueSportsBadgesComponent, MovableTextComponent, ProtectedMediaDirective],
+      imports: [JyIconComponent, StubMyLeagueCardComponent, SportNamePipe, ...TEST_IMPORTS, StubStoriesComponent, StubPostSaveShareComponent, StubFirstStepsPromptComponent, StubCommunitySuggestionsComponent, VenueSportsBadgesComponent, MovableTextComponent, ProtectedMediaDirective],
       providers: [
         ...TEST_PROVIDERS,
         { provide: AuthenticationService, useValue: auth },

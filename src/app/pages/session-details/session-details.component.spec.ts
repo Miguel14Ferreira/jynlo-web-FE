@@ -1,3 +1,4 @@
+import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
@@ -241,7 +242,7 @@ describe('SessionDetailsComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SessionDetailsComponent],
-      imports: [SportNamePipe, ...TEST_IMPORTS, ChatReactionsStubComponent, SessionPaymentsPanelStubComponent, PreviousUnpaidWarningStubComponent, SessionCourtBookingStubComponent, SessionAddressVisibilityStubComponent, MessagesCenterStubComponent],
+      imports: [JyIconComponent, SportNamePipe, ...TEST_IMPORTS, ChatReactionsStubComponent, SessionPaymentsPanelStubComponent, PreviousUnpaidWarningStubComponent, SessionCourtBookingStubComponent, SessionAddressVisibilityStubComponent, MessagesCenterStubComponent],
       providers: [
         ...TEST_PROVIDERS,
         { provide: ChatReadSyncService, useValue: readSync },

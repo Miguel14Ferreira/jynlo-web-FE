@@ -1,3 +1,4 @@
+import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
@@ -47,7 +48,7 @@ describe('DiscoverComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [DiscoverComponent],
-      imports: TEST_IMPORTS,
+      imports: [JyIconComponent, ...TEST_IMPORTS],
       providers: [
         ...TEST_PROVIDERS,
         { provide: VenueService, useValue: venueService },

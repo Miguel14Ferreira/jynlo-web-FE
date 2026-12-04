@@ -1,3 +1,4 @@
+import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of, Subject } from 'rxjs';
@@ -18,7 +19,7 @@ describe('EventsComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [EventsComponent],
-      imports: TEST_IMPORTS,
+      imports: [JyIconComponent, ...TEST_IMPORTS],
       providers: [
         ...TEST_PROVIDERS,
         { provide: SessionService, useValue: sessionService }
