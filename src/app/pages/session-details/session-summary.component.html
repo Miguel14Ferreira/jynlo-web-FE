@@ -97,7 +97,7 @@
               <app-session-result-entry [communityId]="resultCommunityId" [sessionId]="session.id" [names]="memberNames" [sport]="session.sport"
                 (saved)="resultRecorded()"></app-session-result-entry>
             } @else if (panel === 'teams') {
-              <app-session-team-builder [sessionId]="session.id" [balanceSupported]="!!session.teamBalanceSupported"
+              <app-session-team-builder [sessionId]="session.id" [missingPlayers]="missingForTeams" [balanceSupported]="!!session.teamBalanceSupported"
                 (confirmed)="teamsConfirmed()"></app-session-team-builder>
             } @else {
               <app-session-payments-panel [sessionId]="session.id" [priceAmount]="session.priceAmount" [transferReference]="'Jynlo jogo ' + session.id" [startOpen]="true" (changed)="onPayments($event)"></app-session-payments-panel>

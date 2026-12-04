@@ -2888,6 +2888,12 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
 
   private fragmentScrolled = false;
 
+  /** Places still open when the organiser makes the teams early (they can redo them later). */
+  missingForTeams(): number {
+    const s = this.session;
+    return s ? Math.max(0, (s.maxParticipants ?? 0) - (s.participantCount ?? 0)) : 0;
+  }
+
   canGenerateTeams(): boolean {
     const sport = this.session?.sport;
     const eligibleTeamSports = new Set([
@@ -2907,7 +2913,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       && this.isCreator()
       && sport && eligibleTeamSports.has(sport)
       && validFormat
-      && this.isFull()
+      && (this.session.participantCount ?? 0) >= 4
       && this.session.status !== 'CANCELLED'
       && this.session.status !== 'COMPLETED'
       && !this.hasStarted()

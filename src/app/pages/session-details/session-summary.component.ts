@@ -305,7 +305,7 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     if (this.session) this.loadPaid(this.session.id);
   }
 
-  /** Same rules as the full page: an even, full team game that has not started. */
+  /** Same rules as the full page: an even team game with at least 4 confirmed that has not started. */
   get canMakeTeams(): boolean {
     const s = this.session;
     if (!s || !this.isOrganizer() || this.started || s.status === 'CANCELLED' || s.status === 'COMPLETED') return false;
@@ -315,7 +315,7 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     const cap = s.maxParticipants ?? 0;
     const format = cap >= 4 && cap % 2 === 0 && (s.sport !== 'Basquetebol 3x3' || cap === 6)
       && (s.sport !== 'Rugby Sevens' || cap === 14) && (s.sport !== 'Voleibol de Praia' || cap === 4);
-    return teamSports.includes(s.sport) && format && this.full;
+    return teamSports.includes(s.sport) && format && (s.participantCount ?? 0) >= 4;
   }
 
   isOrganizer(): boolean {
@@ -369,6 +369,11 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
 
   get open(): boolean {
     return !!this.session && (this.session.status === 'OPEN' || this.session.status === 'FULL') && !this.started;
+  }
+
+  get missingForTeams(): number {
+    const s = this.session;
+    return s ? Math.max(0, (s.maxParticipants ?? 0) - (s.participantCount ?? 0)) : 0;
   }
 
   get full(): boolean {

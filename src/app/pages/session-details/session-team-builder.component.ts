@@ -32,6 +32,9 @@ import { appTranslate as t } from '../../i18n/i18n.service';
       <p class="team-builder__hint">{{ (source === 'AUTO' ? 'A Jynlo divide os jogadores pelos resultados anteriores do grupo.'
         : source === 'TOP_BOTTOM' ? 'Os melhores da classificação contra os restantes.'
         : source === 'RANDOM' ? 'Sorteio sem classificação.' : 'Toca na seta para passar um jogador para a outra equipa.') | t }}</p>
+      @if (missingPlayers > 0) {
+        <p class="team-builder__hint">{{ 'Ainda faltam {{n}}. Quem entrar depois fica sem equipa até voltares a fazer as equipas.' | t:{ n: missingPlayers } }}</p>
+      }
       @if (loading) { <p class="team-builder__hint" role="status">{{ 'A preparar as equipas…' | t }}</p> }
       @if (error) { <p class="team-builder__error" role="alert">{{ error }}</p> }
 
@@ -97,6 +100,8 @@ import { appTranslate as t } from '../../i18n/i18n.service';
 export class SessionTeamBuilderComponent {
   @Input({ required: true }) sessionId!: number;
   @Input() balanceSupported = false;
+  /** Teams made before the game fills up: say who is still missing. */
+  @Input() missingPlayers = 0;
   @Output() confirmed = new EventEmitter<void>();
 
   private readonly sessions = inject(SessionService);

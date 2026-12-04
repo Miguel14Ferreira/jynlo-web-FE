@@ -9217,6 +9217,7 @@ export const EN: Record<string, string> = {
   "Confirmar: o jogo não se realizou": "Confirm: the game didn't happen",
   "O jogo não se realizou": "The game didn't happen",
   "Já confirmei a presença": "I've confirmed I'm going",
+  "Ainda faltam {{n}}. Quem entrar depois fica sem equipa até voltares a fazer as equipas.": "{{n}} still missing. Anyone who joins later has no team until you make the teams again.",
   "Fazer equipas": "Make teams",
   "Ver equipas": "See teams",
   "O teu próximo jogo": "Your next game",

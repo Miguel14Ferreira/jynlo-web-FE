@@ -1376,6 +1376,9 @@
                   <div>
                     <strong>{{ 'sessionDetail.teamsTitle' | t }}</strong>
                     <p>{{ 'sessionDetail.teamsText' | t }}</p>
+                    @if (missingForTeams() > 0) {
+                      <p class="team-builder-early">{{ 'Ainda faltam {{n}}. Quem entrar depois fica sem equipa até voltares a fazer as equipas.' | t:{ n: missingForTeams() } }}</p>
+                    }
                   </div>
                   <div class="team-generator-actions">
                     <button type="button"

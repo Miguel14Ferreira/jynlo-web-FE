@@ -4017,8 +4017,12 @@ describe('SessionDetailsComponent', () => {
     component.session = { ...component.session!, gameDate: new Date(Date.now() + 86_400_000).toISOString() };
       expect(component.canGenerateTeams()).withContext(String(size)).toBeTrue();
     }
+    // Teams can be made before the game fills up (from 4 confirmed players).
     component.session = { ...component.session!, participantCount: 9, maxParticipants: 10 };
     component.session = { ...component.session!, gameDate: new Date(Date.now() + 86_400_000).toISOString() };
+    expect(component.canGenerateTeams()).toBeTrue();
+    expect(component.missingForTeams()).toBe(1);
+    component.session = { ...component.session!, participantCount: 3, maxParticipants: 10 };
     expect(component.canGenerateTeams()).toBeFalse();
     component.session = { ...component.session!, participantCount: 10, maxParticipants: 10, teamBalanceSupported: false };
     component.session = { ...component.session!, gameDate: new Date(Date.now() + 86_400_000).toISOString() };
