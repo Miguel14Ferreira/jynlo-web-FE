@@ -372,7 +372,7 @@
                     </span>
                     <span class="hc-when" [attr.aria-label]="(sessionDisplayDate(session) | date:'dd/MM HH:mm') || ('publicSession.notSpecified' | t)">
                       <small>{{ sessionDisplayDate(session) | date:'EEE dd/MM' }}</small>
-                      <b>{{ sessionDisplayDate(session) | date:'HH:mm' }}</b>
+                      <b>{{ (sessionDisplayDate(session) | date:'HH:mm') || ('publicSession.notSpecified' | t) }}</b>
                     </span>
                   </span>
                   <span class="hc-players">
@@ -389,8 +389,14 @@
                   <span class="hc-foot">
                     <b>@if (session.priceAmount > 0) { {{ session.priceAmount | number:'1.2-2' }} € } @else { {{ 'common.free' | t }} }</b>
                     @if (session.courtBooked) { <span class="court-booked-badge">{{ '✓ Campo reservado' | t }}</span> }
-                    <span class="hc-spacer"></span>
                     <app-friends-going [sessionId]="session.id"></app-friends-going>
+                    <span class="hc-spacer"></span>
+                    <span class="hc-cta">
+                      {{ (session.joinedByViewer ? 'discover.when.alreadyJoined'
+                        : session.waitlistedByViewer ? 'discover.when.waitlisted'
+                        : sessionEntryAction(session) === 'waitlist' ? 'session.joinWaitlist'
+                        : sessionEntryAction(session) === 'join' ? 'discover.when.viewJoin'
+                        : 'mySessions.details') | t }} <jy-icon name="ion:chevron-forward" [size]="14"></jy-icon></span>
                   </span>
                 </a>
               }

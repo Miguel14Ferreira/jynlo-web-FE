@@ -21,3 +21,4 @@
 :host .hc-bar{display:block;height:6px;border-radius:99px;background:#123f4b;overflow:hidden}
 :host .hc-bar span{display:block;height:100%;background:#5ce1d3;border-radius:99px}
 :host .hc-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.9rem}
+:host .hc-cta{color:#5ce1d3;font-weight:800;font-size:.85rem;display:inline-flex;align-items:center;gap:2px}
