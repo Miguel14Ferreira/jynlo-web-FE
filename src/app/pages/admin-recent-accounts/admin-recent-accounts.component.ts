@@ -7,6 +7,7 @@ import { appTranslate as t } from '../../i18n/i18n.service';
 import { AdminPlayersService, RecentAccount } from '../../services/admin-players.service';
 
 const FLAG_LABELS: Record<string, string> = {
+  TESTE_DA_LOJA: 'Teste da loja (robô da Google/Apple)',
   EMAIL_PADRAO_ALEATORIO: 'Email com números aleatórios',
   EMAIL_NAO_CONFIRMADO: 'Email por confirmar',
   SEM_FOTO: 'Sem foto',

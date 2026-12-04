@@ -154,6 +154,9 @@
             @for (player of players; track player.id) {
               <tr>
                 <td><strong>{{ player.username }}</strong>
+                  @if (player.reviewAccount) {
+                    <span class="status status--review" title="Conta de revisão da loja: escondida das sugestões, pesquisa e estatísticas">{{ 'adminPlayers.reviewAccount' | t }}</span>
+                  }
                   @if (player.nickname || player.fullName) {
                     <span class="player-name">{{ player.nickname || player.fullName }}</span>
                   }

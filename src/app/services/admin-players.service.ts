@@ -16,6 +16,7 @@ export interface AdminPlayer {
   email?: string | null;
   /** When the account was created (the list is newest first). */
   joinDate?: string | null;
+  reviewAccount?: boolean;
 }
 export interface AdminPlayerSearch {
   players: AdminPlayer[];

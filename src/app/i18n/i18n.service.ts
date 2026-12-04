@@ -5598,6 +5598,7 @@ const PT: Dictionary = {
   'adminPlayers.results': 'Resultados para “{{name}}”',
   'adminPlayers.player': 'Jogador',
   'adminPlayers.role': 'Role',
+  'adminPlayers.reviewAccount': 'Teste da loja',
   'adminPlayers.status': 'Estado da conta',
   'adminPlayers.inactive': 'Inativa',
   'adminPlayers.locked': 'Bloqueada',
