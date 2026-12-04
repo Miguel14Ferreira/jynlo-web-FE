@@ -133,7 +133,7 @@ describe('PublicSessionPreviewComponent', () => {
     expect(fixture.componentInstance.guestStep).toBe('approved');
     expect(page.querySelector('.guest-rsvp-upgrade')).not.toBeNull();
     expect(page.textContent).toContain('Presença confirmada');
-    expect(page.textContent).toContain('Criar conta Jynlo');
+    expect(page.textContent).toContain('Criar conta em 1 toque');
     localStorage.removeItem('jynlo-guest-receipt:42:'+secret.slice(0,18));
   });
 

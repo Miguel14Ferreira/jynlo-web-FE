@@ -484,9 +484,13 @@
                         {{ (guestLinking ? 'guestRsvp.linking' : 'guestRsvp.linkAccount') | t }}
                       </button>
                     } @else {
-                      <a class="guest-rsvp-primary" routerLink="/login/registerNewUser"
+                      <a class="guest-rsvp-primary" routerLink="/login"
+                        [queryParams]="{returnUrl: guestRegistrationReturnUrl, intent: 'signup'}">
+                        {{ 'guestRsvp.createAccountSocial' | t }}
+                      </a>
+                      <a class="guest-rsvp-back" routerLink="/login/registerNewUser"
                         [queryParams]="{returnUrl: guestRegistrationReturnUrl}">
-                        {{ 'guestRsvp.createAccount' | t }}
+                        {{ 'guestRsvp.createAccountEmail' | t }}
                       </a>
                       <a class="guest-rsvp-back" routerLink="/login"
                         [queryParams]="{returnUrl: guestRegistrationReturnUrl}">
