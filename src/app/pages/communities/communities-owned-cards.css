@@ -108,7 +108,7 @@
   box-sizing: border-box;
   /* The Pública/Privada pill lives next to the sports tags; the footer only holds the link. */
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   align-items: center;
   width: 100%;
   min-width: 0;
@@ -136,16 +136,16 @@
   .community-discovery-grid > button.community-card .community-discovery-card-link {
   box-sizing: border-box;
   display: inline-flex;
-  justify-self: end;
-  justify-content: flex-end;
+  justify-self: center;
+  justify-content: center;
   min-width: 0;
   max-width: 100%;
-  margin: 0 0 0 auto;
+  margin: 0 auto;
   padding: 5px 0;
   font-size: .875rem;
   font-weight: 750;
   color: #8cf4df;
-  text-align: right;
+  text-align: center;
   white-space: nowrap;
 }
 .community-session-create-action { margin-left: auto; justify-content: flex-end; }
