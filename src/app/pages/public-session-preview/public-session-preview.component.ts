@@ -93,6 +93,10 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
   guestRejoining = false;
   guestCancelledBySelf = false;
   guestSavedBookings: {receipt:string;name:string}[] = [];
+  /** Games this guest already played (same roster name / same organiser): regulars get a stronger invitation. */
+  guestGamesAsGuest = 0;
+  guestRosterPlayer = false;
+  private guestHistoryFor = '';
   memberJoining = false;
   memberJoinError = '';
   memberPresence: 'UNKNOWN'|'NONE'|'PARTICIPANT'|'WAITLISTED'|'ORGANIZER' = 'UNKNOWN';
@@ -919,6 +923,7 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
         this.guestStep='approved';
         this.guestConfirmCancellation=false;
         this.guestEditingIdentity=false;
+        this.loadGuestHistory();
         this.rememberGuestBooking(response.receipt,this.guestConfirmedName);
         try {localStorage.setItem(this.receiptKey(),response.receipt);}catch{}
         this.loadPreview();
@@ -1025,6 +1030,24 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Optional: if it fails the page keeps the normal invitation. */
+  loadGuestHistory(): void {
+    const receipt=this.guestReceipt;
+    if (!this.sessionId || !receipt || this.guestHistoryFor===receipt) return;
+    this.guestHistoryFor=receipt;
+    this.http.post<{gamesAsGuest?:number;rosterPlayer?:boolean}>(
+      environment.apiUrl + '/api/sessions/' + this.sessionId + '/guest-requests/history',
+      {receipt}
+    ).pipe(timeout(10000)).subscribe({
+      next: r => {
+        if (this.guestReceipt!==receipt) return;
+        this.guestGamesAsGuest=Number(r?.gamesAsGuest) || 0;
+        this.guestRosterPlayer=r?.rosterPlayer===true;
+      },
+      error: () => { this.guestHistoryFor=''; }
+    });
+  }
+
   checkGuestStatus(): void {
     if (!this.sessionId || !this.guestReceipt || this.guestSending) return;
     this.guestSending=true;
@@ -1054,6 +1077,7 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
           r.status==='APPROVED'?'approved':
           r.status==='REJECTED'?'rejected':
           r.status==='CANCELLED'?'cancelled':'pending';
+        if (r.status==='APPROVED') this.loadGuestHistory();
       },
       error: (error: unknown) => {
         // A revoked or unknown receipt must not block a different guest on

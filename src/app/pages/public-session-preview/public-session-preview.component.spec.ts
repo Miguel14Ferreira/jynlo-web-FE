@@ -210,6 +210,26 @@ describe('PublicSessionPreviewComponent', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Zé Manel');
   });
 
+  it('invites a regular guest (3+ games) to keep the history with an account', () => {
+    const secret='H'.repeat(43),receipt='J'.repeat(43);
+    routeQueryParamMap=convertToParamMap({guest:secret});
+    localStorage.setItem('jynlo-guest-receipt:42:'+secret.slice(0,18),receipt);
+    http.post.and.callFake(((url:string) => {
+      if(url.endsWith('/guest-preview')) return of({id:42,sport:'Futebol',city:'Parede',
+        gameDate:new Date(Date.now()+3600_000).toISOString(),status:'OPEN',
+        priceAmount:0,maxParticipants:10,participantCount:2,gamePhoto:null});
+      if(url.endsWith('/guest-requests/status')) return of({status:'APPROVED',playerName:'Barata'});
+      if(url.endsWith('/guest-requests/history')) return of({gamesAsGuest:7,rosterPlayer:true});
+      return of({});
+    }) as any);
+    fixture.detectChanges();
+    const component=fixture.componentInstance;
+    expect(component.guestStep).toBe('approved');
+    fixture.detectChanges();
+    expect(component.guestGamesAsGuest).toBe(7);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Já jogaste 7 jogos como convidado');
+  });
+
   it('does not remove the guest booking merely by opening or closing the edit form', () => {
     const secret='V'.repeat(43),receipt='W'.repeat(43);
     routeQueryParamMap=convertToParamMap({guest:secret});

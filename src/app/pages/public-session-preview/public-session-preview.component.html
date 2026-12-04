@@ -476,8 +476,13 @@
                   @if (!guestEditingIdentity && !guestChangingIdentity
                        && !guestConfirmCancellation && !guestCancelling) {
                     <div class="guest-rsvp-upgrade">
-                      <h3>{{ 'guestRsvp.createAccountTitle' | t }}</h3>
-                    <p>{{ 'guestRsvp.createAccountHelp' | t }}</p>
+                      @if (guestGamesAsGuest >= 3) {
+                        <h3>{{ 'guestRsvp.regularTitle' | t:{ games: guestGamesAsGuest } }}</h3>
+                        <p>{{ (guestRosterPlayer ? 'guestRsvp.regularHelpRoster' : 'guestRsvp.regularHelp') | t }}</p>
+                      } @else {
+                        <h3>{{ 'guestRsvp.createAccountTitle' | t }}</h3>
+                        <p>{{ 'guestRsvp.createAccountHelp' | t }}</p>
+                      }
                     @if (isAuthenticated) {
                       <button type="button" class="guest-rsvp-primary"
                         [disabled]="guestLinking" (click)="linkGuestAccount()">
