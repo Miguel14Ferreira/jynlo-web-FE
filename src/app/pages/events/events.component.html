@@ -185,52 +185,40 @@
       <div class="session-list">
         @for (session of sessions; track session.id) {
           <article class="session-row" [class.session-row--full]="vacancies(session) === 0">
-            <div class="session-identity">
-              <span class="sport-label">{{ session.sport | sportName }}</span>
-              <strong>{{ session.city }}</strong>
-              @if (session.distanceKm !== null) {
-                <small><jy-icon name="ion:location-outline"></jy-icon> {{ session.distanceKm | number:'1.1-1' }} km</small>
+            <div class="er-top">
+              <span class="er-icon" aria-hidden="true"><jy-icon [sport]="session.sport" [size]="24"></jy-icon></span>
+              <span class="er-id">
+                <strong>{{ session.sport | sportName }}</strong>
+                <span class="er-city"><jy-icon name="ion:location-outline" [size]="13"></jy-icon> {{ session.city }}@if (session.distanceKm !== null) { · {{ session.distanceKm | number:'1.1-1' }} km }</span>
+              </span>
+              <span class="er-when" [attr.aria-label]="('events.date' | t) + ' ' + (session.gameDate | date:'dd/MM · HH:mm')">
+                <small>{{ session.gameDate | date:'dd/MM' }}</small>
+                <b>{{ session.gameDate | date:'HH:mm' }}</b>
+              </span>
+            </div>
+            <div class="er-players">
+              <span class="er-count">{{ session.participantCount }}<small>/{{ session.maxParticipants }}</small></span>
+              <span class="er-label">{{ 'jogadores' | t }}</span>
+              <span class="er-spacer"></span>
+              @if (missingForGame(session) > 0) {
+                <strong class="er-pill er-pill--warn">{{ (missingForGame(session) === 1 ? 'Falta 1 para haver jogo' : 'Faltam {{n}} para haver jogo') | t:{ n: missingForGame(session) } }}</strong>
+              } @else if (vacancies(session) > 0) {
+                <strong class="er-pill er-pill--open">{{ vacancies(session) === 1 ? ('1 vaga' | t) : ('events.vacanciesAvailable' | t:{ count: vacancies(session) }) }}</strong>
+              } @else {
+                <strong class="er-pill">{{ 'events.full' | t }}</strong>
               }
+            </div>
+            <span class="er-bar" aria-hidden="true"><span [style.width.%]="session.maxParticipants > 0 ? (100 * session.participantCount / session.maxParticipants) : 0"></span></span>
+            <div class="er-foot">
+              <b>@if (session.priceAmount > 0) { {{ session.priceAmount | number:'1.2-2' }} € } @else { {{ 'common.free' | t }} }</b>
               @if (session.skillLevel) {
                 <small class="session-level-tag"><jy-icon name="ion:speedometer-outline"></jy-icon> {{ levelLabel(session.skillLevel) }}</small>
               }
               @if (session.courtBooked) { <small class="court-booked-badge">{{ '✓ Campo reservado' | t }}</small> }
-            </div>
-
-            <div class="session-fact session-fact--date">
-              <span><jy-icon name="ion:calendar-outline"></jy-icon> {{ 'events.date' | t }}</span>
-              <strong>{{ session.gameDate | date:'dd/MM · HH:mm' }}</strong>
-            </div>
-
-            <div class="session-fact session-vacancies" [class.available]="vacancies(session) > 0">
-              <span><jy-icon name="ion:people-outline"></jy-icon> {{ session.participantCount }}/{{ session.maxParticipants }}</span>
-              <app-friends-going [sessionId]="session.id"></app-friends-going>
-              @if (missingForGame(session) > 0) {
-                <strong class="session-missing">{{ (missingForGame(session) === 1 ? 'Falta 1 para haver jogo' : 'Faltam {{n}} para haver jogo') | t:{ n: missingForGame(session) } }}</strong>
-              } @else if (vacancies(session) > 0) {
-                <strong>{{ 'events.vacanciesAvailable' | t:{ count: vacancies(session) } }}</strong>
-              } @else {
-                <strong>{{ 'events.full' | t }}</strong>
-              }
-            </div>
-
-            <div class="session-fact session-fact--price">
-              <span><jy-icon name="ion:cash-outline"></jy-icon> {{ 'events.price' | t }}</span>
-              <strong>
-                @if (session.priceAmount > 0) {
-                  {{ session.priceAmount | number:'1.2-2' }} €
-                } @else {
-                  {{ 'common.free' | t }}
-                }
-              </strong>
-            </div>
-
-            <div class="session-state">
               @if (session.privateGame) {
                 <span class="private-badge"><jy-icon name="ion:lock-closed-outline"></jy-icon> {{ 'events.private' | t }}</span>
-              } @else {
-                <span class="status">● {{ ('session.status.' + session.status) | t }}</span>
               }
+              <app-friends-going [sessionId]="session.id"></app-friends-going>
             </div>
 
 <div class="session-actions">

@@ -141,7 +141,7 @@
               [disabled]="saving"
               [attr.aria-invalid]="fieldErrors.email ? 'true' : 'false'"
               (input)="clearFieldError('email')">
-            <small class="email-locked-hint">🔒 {{ 'Por segurança, o email muda-se à parte.' | t }}
+            <small class="email-locked-hint"><jy-icon name="ion:lock-closed-outline"></jy-icon> {{ 'Por segurança, o email muda-se à parte.' | t }}
               <button type="button" class="email-locked-link" (click)="goToEmailChange()">{{ 'Mudar email' | t }}</button></small>
             @if (fieldErrors.email) {
               <small class="field-error">{{ fieldErrors.email }}</small>
@@ -249,7 +249,7 @@
                     class="sport-chip"
                     [disabled]="saving"
                     (click)="removeSport(sport)">
-                    <span class="sport-chip__icon">{{ iconForSport(sport) }}</span>
+                    <span class="sport-chip__icon"><jy-icon [sport]="sport" [size]="16"></jy-icon></span>
                     <span>{{ sport | sportName }}</span>
                     <span aria-hidden="true">×</span>
                   </button>
@@ -274,7 +274,7 @@
                     type="button"
                     [disabled]="saving"
                     (click)="addSport(sport)">
-                    <span>{{ iconForSport(sport) }}</span>
+                    <span><jy-icon [sport]="sport" [size]="16"></jy-icon></span>
                     <span>{{ sport | sportName }}</span>
                   </button>
                 }

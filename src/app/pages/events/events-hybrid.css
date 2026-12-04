@@ -1,0 +1,23 @@
+/* Hybrid game card (same as the app): big time and players, no inner boxes. */
+:host .session-list .session-row{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:10px !important;
+  padding:16px !important;border:0 !important;border-radius:18px !important;background:#0d3340 !important;grid-template-columns:none !important}
+:host .er-top{display:flex;align-items:center;gap:12px;min-width:0}
+:host .er-icon{width:46px;height:46px;border-radius:14px;background:#123f4b;color:#5ce1d3;display:inline-flex;align-items:center;justify-content:center;flex:none}
+:host .er-id{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+:host .er-id strong{font-size:1.1rem;font-weight:800;color:#f6fcfe}
+:host .er-city{color:#a6c6cd;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:host .er-when{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+:host .er-when small{color:#a6c6cd;font-size:.78rem;font-weight:700;text-transform:capitalize}
+:host .er-when b{font-size:1.7rem;line-height:1.1;font-weight:800;letter-spacing:-.03em;color:#f6fcfe}
+:host .er-players{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+:host .er-count{font-size:1.4rem;font-weight:800;letter-spacing:-.02em;color:#f6fcfe}
+:host .er-count small{font-size:.95rem;color:#a6c6cd;font-weight:700}
+:host .er-label{color:#a6c6cd;font-size:.85rem}
+:host .er-spacer{flex:1}
+:host .er-pill{font-size:.75rem;font-weight:800;padding:4px 10px;border-radius:999px;background:#123f4b;color:#bfe7e4;align-self:center}
+:host .er-pill--open{background:rgba(92,225,211,.14);color:#5ce1d3}
+:host .er-pill--warn{background:rgba(255,181,71,.14);color:#ffb547}
+:host .er-bar{display:block;height:6px;border-radius:99px;background:#123f4b;overflow:hidden}
+:host .er-bar span{display:block;height:100%;background:#5ce1d3;border-radius:99px}
+:host .er-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.9rem;color:#f6fcfe}
+:host .session-row .session-actions{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:0 !important}

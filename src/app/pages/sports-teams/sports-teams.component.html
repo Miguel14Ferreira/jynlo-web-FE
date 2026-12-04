@@ -12,10 +12,10 @@
         </div>
       </div>
       <div class="hero-benefits" [attr.aria-label]="'O que podes fazer com uma equipa' | t">
-        <div><span aria-hidden="true">⚽</span><strong>{{ 'Um plantel, uma identidade' | t }}</strong><small>{{ 'Reúne os jogadores e gere os convites.' | t }}</small></div>
-        <div><span aria-hidden="true">🏆</span><strong>{{ 'Torneios e campeonatos' | t }}</strong><small>{{ 'Participa e acompanha as competições.' | t }}</small></div>
-        <div><span aria-hidden="true">📊</span><strong>{{ 'Histórico e troféus' | t }}</strong><small>{{ 'Guarda o percurso e as conquistas.' | t }}</small></div>
-        <div><span aria-hidden="true">🤝</span><strong>{{ 'Comunidades desportivas' | t }}</strong><small>{{ 'Liga a tua equipa a comunidades.' | t }}</small></div>
+        <div><jy-icon name="mdi:soccer"></jy-icon><strong>{{ 'Um plantel, uma identidade' | t }}</strong><small>{{ 'Reúne os jogadores e gere os convites.' | t }}</small></div>
+        <div><jy-icon name="ion:trophy-outline"></jy-icon><strong>{{ 'Torneios e campeonatos' | t }}</strong><small>{{ 'Participa e acompanha as competições.' | t }}</small></div>
+        <div><jy-icon name="ion:stats-chart-outline"></jy-icon><strong>{{ 'Histórico e troféus' | t }}</strong><small>{{ 'Guarda o percurso e as conquistas.' | t }}</small></div>
+        <div><jy-icon name="mdi:handshake-outline"></jy-icon><strong>{{ 'Comunidades desportivas' | t }}</strong><small>{{ 'Liga a tua equipa a comunidades.' | t }}</small></div>
       </div>
     </header>
 
@@ -58,7 +58,7 @@
         </a>
       </div>
       <div class="empty-state" *ngIf="!mineLoading && !mineError && !mine.length">
-        <span class="empty-icon" aria-hidden="true">⚽</span>
+        <span class="empty-icon" aria-hidden="true"><jy-icon name="mdi:soccer" [size]="20"></jy-icon></span>
         <h3>{{ 'Ainda não criaste nenhuma equipa' | t }}</h3>
         <p>{{ 'O teu primeiro plantel começa com um nome. Cria a equipa e convida a malta a juntar-se.' | t }}</p>
         <button type="button" class="action action-primary" (click)="createExpanded = true">{{ 'Criar a primeira equipa' | t }}</button>

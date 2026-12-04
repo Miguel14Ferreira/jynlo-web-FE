@@ -87,8 +87,8 @@
         <app-inbox-people-results [term]="search" [exclude]="directPeers" [me]="me"
           (openDirect)="openPersonChat($event)" (compose)="composeToPerson($event)"></app-inbox-people-results>
         <div class="inbox-side-footer">
-          <a routerLink="/menu/friendList"><span aria-hidden="true">♙</span> {{ 'inbox.manageFriends' | t }}</a>
-          <a routerLink="/menu/communities"><span aria-hidden="true">♧</span> {{ 'inbox.myCommunities' | t }}</a>
+          <a routerLink="/menu/friendList"><jy-icon name="ion:person-outline"></jy-icon> {{ 'inbox.manageFriends' | t }}</a>
+          <a routerLink="/menu/communities"><jy-icon name="ion:people-outline"></jy-icon> {{ 'inbox.myCommunities' | t }}</a>
         </div>
       </aside>
 
@@ -128,7 +128,7 @@
                   <img class="inbox-avatar-image" [src]="conversation.avatarUrl" alt=""
                     referrerpolicy="no-referrer" (error)="failedAvatarKeys.add(conversation.key)">
                 } @else {
-                  {{ conversation.kind === 'community' ? '👥' : conversation.kind === 'team' ? conversation.title.slice(0, 1).toUpperCase() : '⚽' }}
+                  @if (conversation.kind === 'community') { <jy-icon name="ion:people-outline" [size]="20"></jy-icon> } @else if (conversation.kind === 'team') { {{ conversation.title.slice(0, 1).toUpperCase() }} } @else { <jy-icon name="mdi:soccer" [size]="20"></jy-icon> }
                 }
               </span>
               <div class="inbox-detail-info">
@@ -149,14 +149,14 @@
                   [attr.aria-label]="(isMuted(conversation) ? 'chat.unmuteConversation' : 'chat.muteConversation') | t"
                   [attr.title]="(isMuted(conversation) ? 'chat.unmuteConversation' : 'chat.muteConversation') | t"
                   (click)="toggleConversationMute(conversation)">
-                <span aria-hidden="true">{{ isMuted(conversation) ? '🔕' : '🔔' }}</span>
+                <jy-icon [name]="isMuted(conversation) ? 'ion:notifications-off-outline' : 'ion:notifications-outline'"></jy-icon>
               </button>
               @if(conversation.kind==='direct' && composerAllowed){
                 <a routerLink="/menu/groups" [queryParams]="{from:conversation.id}"
                    class="inbox-call-trigger inbox-group-create"
                    [attr.title]="'groups.addMembers' | t"
                    [attr.aria-label]="'groups.addMembers' | t">
-                   <span aria-hidden="true">👥＋</span>
+                   <jy-icon name="ion:person-add-outline"></jy-icon>
                 </a>
               }
               @if (conversation.kind !== 'direct' && composerAllowed && (calls?.available$ | async)) {
@@ -223,7 +223,7 @@
           }
           @if (groupCall?.active && groupCall?.key === conversation.key && !(calls?.state$ | async)) {
             <div class="inbox-groupcall" role="status">
-              <span>{{ (groupCall!.media === 'video' ? '📹' : '📞') }} {{ 'Chamada a decorrer' | t }} · {{ (groupCall!.participants === 1 ? '1 pessoa' : '{{n}} pessoas') | t:{ n: groupCall!.participants } }}</span>
+              <span><jy-icon [name]="groupCall!.media === 'video' ? 'ion:videocam-outline' : 'ion:call-outline'"></jy-icon> {{ 'Chamada a decorrer' | t }} · {{ (groupCall!.participants === 1 ? '1 pessoa' : '{{n}} pessoas') | t:{ n: groupCall!.participants } }}</span>
               <button type="button" class="jynlo-action jynlo-action--primary" (click)="startGroupCall(conversation, groupCall!.media || 'voice')">{{ 'Entrar' | t }}</button>
             </div>
           }
@@ -238,7 +238,7 @@
           @if (muteError) { <p class="inbox-notice" role="alert">{{ muteError }}</p> }
           @if (locationNotice) { <p class="inbox-notice" role="status">{{ locationNotice }}</p> }
           @if (isMuted(conversation)) {
-            <p class="inbox-notice" role="status">🔕 {{ 'chat.muted' | t }}</p>
+            <p class="inbox-notice" role="status"><jy-icon name="ion:notifications-off-outline"></jy-icon> {{ 'chat.muted' | t }}</p>
           }
           @if (conversation.kind === 'direct' && composerAllowed && calls
                 && !(calls.available$ | async)) {
@@ -438,7 +438,7 @@
                           <button type="button" class="inbox-voice-mute"
                             [attr.aria-label]="(voiceMuted.has(message.id) ? 'chat.voiceUnmute' : 'chat.voiceMute') | t"
                             (click)="toggleVoiceMute(message.id, voicePlayer)">
-                            <span aria-hidden="true">{{ voiceMuted.has(message.id) ? '🔇' : '🔊' }}</span>
+                            <jy-icon [name]="voiceMuted.has(message.id) ? 'ion:volume-mute-outline' : 'ion:volume-high-outline'"></jy-icon>
                           </button>
                         } @else {
                           <button type="button" class="inbox-voice-control"
@@ -462,7 +462,7 @@
                         <button type="button" class="inbox-attachment-button"
                           [disabled]="attachmentLoading.has(message.id)"
                           (click)="openAttachment(message)">
-                          🎬 {{ message.attachmentName }} · {{ attachmentLoading.has(message.id) ? ('A carregar…' | t) : ('Ver vídeo' | t) }}
+                          <jy-icon name="ion:film-outline"></jy-icon> {{ message.attachmentName }} · {{ attachmentLoading.has(message.id) ? ('A carregar…' | t) : ('Ver vídeo' | t) }}
                         </button>
                       }
                     } @else if (isAudioAttachment(message)) {
@@ -474,7 +474,7 @@
                       } @else {
                         <button type="button" class="inbox-attachment-button"
                           [disabled]="attachmentLoading.has(message.id)"
-                          (click)="openAttachment(message)">🎵 {{ message.attachmentName }}</button>
+                          (click)="openAttachment(message)"><jy-icon name="ion:musical-notes-outline"></jy-icon> {{ message.attachmentName }}</button>
                       }
                     } @else if (isInlineImage(message)) {
                       @if (attachmentPreviews.get(message.id); as imageUrl) {
@@ -487,7 +487,7 @@
                       } @else if (inlineImageFailures.has(message.id)) {
                         <button type="button" class="inbox-inline-image-retry"
                           (click)="retryInlineImage(message)">
-                          <span aria-hidden="true">🖼️</span>
+                          <jy-icon name="ion:image-outline"></jy-icon>
                           {{ 'chat.imageRetry' | t }}
                         </button>
                       } @else {
@@ -502,7 +502,7 @@
                       <button type="button" class="inbox-attachment-button"
                         [disabled]="attachmentLoading.has(message.id)"
                         (click)="openAttachment(message)">
-                        <span aria-hidden="true">📄</span>
+                        <jy-icon name="ion:document-outline"></jy-icon>
                         <span>{{ message.attachmentName }}</span>
                         <small>{{ (attachmentLoading.has(message.id) ? 'chat.attachmentLoading'
                           : 'chat.attachmentOpen') | t }}</small>
@@ -561,7 +561,7 @@
                     @if (canDeleteSentMessage(message)) {
                       <button type="button" class="inbox-mutation-trigger inbox-mutation-trigger--danger"
                         [attr.aria-label]="'chat.deleteMessage' | t" [title]="'chat.deleteMessage' | t"
-                        (click)="promptDeleteMessage(message)"><span aria-hidden="true">🗑</span></button>
+                        (click)="promptDeleteMessage(message)"><jy-icon name="ion:trash-outline"></jy-icon></button>
                     }
                   </div>
                   @if (confirmingDeleteMessageId === message.id) {
@@ -637,7 +637,7 @@
             }
             @if (selectedPoll; as poll) {
               <div class="inbox-attachment-draft inbox-share-draft">
-                <span aria-hidden="true">📊</span>
+                <jy-icon name="ion:stats-chart-outline"></jy-icon>
                 <button type="button" class="inbox-poll-draft-edit" (click)="openPollEditor()">{{ 'chat.poll.title' | t }}: {{ poll.question }}</button>
                 <button type="button" [disabled]="sending || deliveryUncertain"
                   (click)="removeSelectedPoll()">{{ 'chat.attachmentRemove' | t }}</button>
@@ -648,7 +648,7 @@
             }
             @if (selectedCallUp; as callUp) {
               <div class="inbox-attachment-draft inbox-share-draft">
-                <span aria-hidden="true">📣</span>
+                <jy-icon name="ion:megaphone-outline"></jy-icon>
                 <span>{{ 'chat.callUp.title' | t }}: {{ callUp.title }} · {{ callUp.subtitle }}</span>
                 <button type="button" [disabled]="sending || deliveryUncertain"
                   (click)="removeSelectedCallUp()">{{ 'chat.attachmentRemove' | t }}</button>
@@ -695,7 +695,7 @@
                     <button type="button" class="inbox-voice-mute"
                       [attr.aria-label]="(voicePreviewMuted ? 'chat.voiceUnmute' : 'chat.voiceMute') | t"
                       (click)="toggleVoicePreviewMute(draftVoicePlayer)">
-                      <span aria-hidden="true">{{ voicePreviewMuted ? '🔇' : '🔊' }}</span>
+                      <jy-icon [name]="voicePreviewMuted ? 'ion:volume-mute-outline' : 'ion:volume-high-outline'"></jy-icon>
                     </button>
                   </div>
                   <button type="button" class="inbox-voice-draft-remove"
@@ -713,7 +713,7 @@
                       <img class="inbox-pasted-image-preview" [src]="imagePreview" [alt]="'chat.pastedImage' | t">
                     }
                   } @else {
-                    <span aria-hidden="true">📎</span>
+                    <jy-icon name="ion:attach-outline"></jy-icon>
                   }
                   <span>{{ file.name }}</span>
                   <button type="button" [disabled]="sending || deliveryUncertain"
@@ -731,7 +731,7 @@
                       <video class="inbox-pasted-image-preview" [src]="item.url" controls preload="metadata"></video>
                     } @else if (item.url && item.file.type.startsWith('audio/')) {
                       <audio [src]="item.url" controls preload="metadata"></audio>
-                    } @else { <span aria-hidden="true">📎</span> }
+                    } @else { <jy-icon name="ion:attach-outline"></jy-icon> }
                     <span>{{ item.file.name }}</span>
                     <button type="button" [disabled]="sending || deliveryUncertain"
                       (click)="removeExtraSelectedAttachment(i)">{{ 'Remover' | t }}</button>
@@ -781,7 +781,7 @@
                     [attr.aria-label]="(voiceRecording ? 'chat.voiceStop' : 'chat.voiceStart') | t"
                     [attr.title]="(voiceRecording ? 'chat.voiceStop' : 'chat.voiceStart') | t"
                     (click)="voiceRecording ? stopVoiceRecording() : startVoiceRecording()">
-                    <span aria-hidden="true">{{ voiceRecording ? '■' : '🎙️' }}</span>
+                    @if (voiceRecording) { <span aria-hidden="true">■</span> } @else { <jy-icon name="ion:mic-outline"></jy-icon> }
                   </button>
                   @if (voiceRecording) {
                     <button type="button" class="inbox-voice-cancel"
@@ -801,7 +801,7 @@
                       [attr.title]="'chat.attachmentAdd' | t"
                       [attr.aria-label]="'chat.attachmentAdd' | t"
                       [attr.aria-expanded]="attachmentMenuOpen || sharePickerOpen"
-                      (click)="toggleAttachmentMenu()" aria-haspopup="dialog">📎</button>
+                      (click)="toggleAttachmentMenu()" aria-haspopup="dialog"><jy-icon name="ion:attach-outline" [size]="20"></jy-icon></button>
                     @if (attachmentMenuOpen) {
                       <div app-inbox-share-menu class="inbox-share-menu" role="dialog"
                         [attr.aria-label]="'chat.shareMenu' | t"
@@ -818,7 +818,7 @@
                       <section class="inbox-share-picker inbox-callup-picker inbox-poll-editor" role="dialog"
                         [attr.aria-label]="'chat.poll.createTitle' | t">
                         <div class="inbox-callup-picker-head">
-                          <strong>📊 {{ 'chat.poll.createTitle' | t }}</strong>
+                          <strong><jy-icon name="ion:stats-chart-outline"></jy-icon> {{ 'chat.poll.createTitle' | t }}</strong>
                           <button type="button" (click)="closePollEditor()" [attr.aria-label]="'chat.poll.close' | t">✕</button>
                         </div>
                         <div class="inbox-poll-templates">
@@ -855,7 +855,7 @@
                       <section class="inbox-share-picker inbox-callup-picker" role="dialog"
                         [attr.aria-label]="'chat.callUp.pickerTitle' | t">
                         <div class="inbox-callup-picker-head">
-                          <strong>📣 {{ 'chat.callUp.pickerTitle' | t }}</strong>
+                          <strong><jy-icon name="ion:megaphone-outline"></jy-icon> {{ 'chat.callUp.pickerTitle' | t }}</strong>
                           <button type="button" (click)="closeCallUpPicker()" [attr.aria-label]="'chat.callUp.close' | t">✕</button>
                         </div>
                         <p>{{ 'chat.callUp.pickerHelp' | t }}</p>
@@ -933,7 +933,7 @@
           </form>
         } @else {
           <div class="inbox-welcome">
-            <span class="inbox-welcome-icon" aria-hidden="true">✉</span>
+            <span class="inbox-welcome-icon" aria-hidden="true"><jy-icon name="ion:mail-outline" [size]="20"></jy-icon></span>
             <h2>{{ 'inbox.welcomeTitle' | t }}</h2>
             <p>{{ 'inbox.welcomeText' | t }}</p>
             <span class="inbox-privacy">{{ 'inbox.secure' | t }}</span>

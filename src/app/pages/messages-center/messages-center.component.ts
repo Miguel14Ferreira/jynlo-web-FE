@@ -68,6 +68,7 @@ import { InboxPollCardComponent } from './inbox-poll-card.component';
 import { POLL_TEMPLATES } from './poll-message';
 import { ChatPollContent, encodePoll, POLL_MAX_OPTION, POLL_MAX_OPTIONS, POLL_MAX_QUESTION, readPoll } from './poll-message';
 import { storyIdFromChatText, storyShareFromChatText } from './inbox-story-share';
+import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { SportsTeamsService, TeamContentEntry } from '../../services/sports-teams.service';
 
 export const VOICE_NOTE_MAX_DURATION_MS = 5 * 60_000;
@@ -76,7 +77,7 @@ const VOICE_NOTE_AUDIO_BITRATE = 48_000;
 @Component({
   selector: 'app-messages-center',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, ChatReactionsComponent, GiphyEmbedComponent, InboxConversationListComponent, InboxEmojiGifPickerComponent, ChatStickerComponent, InboxShareMenuComponent, InboxSharePickerComponent, InboxHistorySearchComponent, ChatImageInViewDirective, InboxStoryCardComponent, InboxCallUpCardComponent, InboxPollCardComponent, AutoGrowDirective, MessageRequestsPanelComponent, RequestComposePaneComponent, TypingBubbleComponent, InboxPeopleResultsComponent],
+  imports: [JyIconComponent, CommonModule, FormsModule, RouterLink, TranslatePipe, ChatReactionsComponent, GiphyEmbedComponent, InboxConversationListComponent, InboxEmojiGifPickerComponent, ChatStickerComponent, InboxShareMenuComponent, InboxSharePickerComponent, InboxHistorySearchComponent, ChatImageInViewDirective, InboxStoryCardComponent, InboxCallUpCardComponent, InboxPollCardComponent, AutoGrowDirective, MessageRequestsPanelComponent, RequestComposePaneComponent, TypingBubbleComponent, InboxPeopleResultsComponent],
   templateUrl: './messages-center.component.html',
   styleUrls: ['./messages-center.component.css', './messages-center-premium.component.css', './messages-center-v3-finish.css', './messages-center-embedded.css'],
   changeDetection: ChangeDetectionStrategy.Eager

@@ -15,3 +15,4 @@
   .game-summary__big { font-size: 1.35rem; }
   .game-summary__teams { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
 }
+@media (max-width: 900px) { .game-summary__side { order: 0; } }

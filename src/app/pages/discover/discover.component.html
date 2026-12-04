@@ -371,7 +371,7 @@
                       <span class="hc-city"><jy-icon name="ion:location-outline" [size]="13"></jy-icon> {{ session.city }}@if (session.distanceKm !== null && session.distanceKm !== undefined) { · {{ session.distanceKm | number:'1.0-1' }} km }</span>
                     </span>
                     <span class="hc-when" [attr.aria-label]="(sessionDisplayDate(session) | date:'dd/MM HH:mm') || ('publicSession.notSpecified' | t)">
-                      <small>{{ sessionDisplayDate(session) | date:'EEE dd/MM' }}</small>
+                      <small>{{ sessionDisplayDate(session) | date:'dd/MM' }}</small>
                       <b>{{ (sessionDisplayDate(session) | date:'HH:mm') || ('publicSession.notSpecified' | t) }}</b>
                     </span>
                   </span>

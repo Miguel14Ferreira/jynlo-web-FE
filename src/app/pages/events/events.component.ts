@@ -18,7 +18,7 @@ import { sessionSkillLevelLabel, sessionSkillLevelOptions } from '../../shared/s
 @Component({
   selector: 'app-events',
   templateUrl: './events.component.html',
-  styleUrls: ['./events.component.css', '../../../styles/jynlo-activities-neon-glass.css', './events-v3-neon-cards.css', './events-rows.css'],
+  styleUrls: ['./events.component.css', '../../../styles/jynlo-activities-neon-glass.css', './events-v3-neon-cards.css', './events-rows.css', './events-hybrid.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })

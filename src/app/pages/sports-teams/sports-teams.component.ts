@@ -8,13 +8,14 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SportsTeam, SportsTeamInvitation, SportsTeamsService } from '../../services/sports-teams.service';
 import { SPORTS_CATALOG } from '../../shared/sports-catalog';
 import { CompetitionTeamInvitation, TeamCompetitionInvitationsService } from '../../services/team-competition-invitations.service';
+import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
 selector: 'app-sports-teams',
   standalone: true,
-  imports: [TranslatePipe, SportNamePipe, CommonModule, FormsModule, RouterLink],
+  imports: [JyIconComponent, TranslatePipe, SportNamePipe, CommonModule, FormsModule, RouterLink],
   templateUrl: './sports-teams.component.html',
   styleUrls: ['./sports-teams.component.css']
 })

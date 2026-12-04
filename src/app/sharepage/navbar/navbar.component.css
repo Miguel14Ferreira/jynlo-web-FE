@@ -625,7 +625,7 @@
     color: #07111f;
   }
   .site-nav--authed .nav-label-full { display: none; }
-  .site-nav--authed .nav-label-short { display: inline; }
+  .site-nav--authed .nav-label-short { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: .72rem; letter-spacing: -.01em; }
   .site-nav--authed .site-nav__links > .notification-link { position: relative; }
   .site-nav--authed .site-nav__links > .notification-link .notification-badge {
     position: absolute; top: .2rem; left: calc(50% + 4px);
