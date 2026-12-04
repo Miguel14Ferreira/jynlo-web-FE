@@ -73,6 +73,16 @@ describe('AdminAuditComponent — platform overview in audit page', () => {
     expect(http.get).toHaveBeenCalledTimes(3);
   });
 
+  it('loads the guest funnel only when asked', () => {
+    http.get.and.returnValue(of({ days: 60, confirmed: 5, distinctGuests: 3 }));
+    component.toggleGuestFunnel();
+    expect(http.get).toHaveBeenCalledOnceWith(environment.apiUrl + '/api/admin/overview/guest-funnel');
+    expect(component.guestFunnel?.distinctGuests).toBe(3);
+    component.toggleGuestFunnel();
+    component.toggleGuestFunnel();
+    expect(http.get).toHaveBeenCalledTimes(1);
+  });
+
   it('can retry venue coverage independently from activity indicators', () => {
     http.get.and.returnValue(throwError(() => new Error('connection lost')));
     component.toggleVenueQuality();

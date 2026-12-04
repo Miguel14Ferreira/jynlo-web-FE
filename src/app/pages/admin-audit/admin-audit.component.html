@@ -398,6 +398,29 @@
         </ng-container>
       </section>
 
+      <div class="growth-trends guest-funnel">
+        <button type="button" class="jynlo-action jynlo-action--neutral" [attr.aria-expanded]="guestFunnelOpen"
+          (click)="toggleGuestFunnel()">{{ guestFunnelOpen ? 'Esconder convidados por link' : 'Ver convidados por link (60 dias)' }}</button>
+      </div>
+      <div *ngIf="guestFunnelOpen && guestFunnel as f" class="growth-trends guest-funnel" aria-label="Convidados por link nos últimos 60 dias">
+        <div class="growth-trends-heading">
+          <div>
+            <h3>Convidados por link (últimos {{ f.days }} dias)</h3>
+            <p>Só contagens. Um convidado conta uma vez por organizador, mesmo que jogue várias vezes.</p>
+          </div>
+        </div>
+        <dl class="guest-funnel-grid">
+          <div><dt>Presenças confirmadas</dt><dd>{{ f.confirmed | number }}</dd></div>
+          <div><dt>Pessoas diferentes</dt><dd>{{ f.distinctGuests | number }}</dd></div>
+          <div><dt>Voltaram 2+ vezes</dt><dd>{{ f.guestsWithTwoOrMoreGames | number }}</dd></div>
+          <div><dt>Voltaram 3+ vezes</dt><dd>{{ f.guestsWithThreeOrMoreGames | number }}</dd></div>
+          <div><dt>Criaram conta a partir do link</dt><dd>{{ f.guestsWhoCreatedAccount | number }}</dd></div>
+          <div><dt>Nome da classificação já com conta</dt><dd>{{ f.rosterPlayersWithAccount | number }}</dd></div>
+          <div><dt>Jogos com convidados</dt><dd>{{ f.sessionsWithGuests | number }}</dd></div>
+          <div><dt>Organizadores</dt><dd>{{ f.organisersWithGuests | number }}</dd></div>
+        </dl>
+      </div>
+
       <div class="growth-trends" aria-label="Evolução semanal da Jynlo">
         <div class="growth-trends-heading">
           <div>

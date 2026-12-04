@@ -132,3 +132,8 @@ h1 {
 .venue-gps-research strong{color:#e2e8f0;font-size:.875rem}
 .venue-gps-research small{overflow-wrap:anywhere}
 .venue-gps-research a{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+
+.guest-funnel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .75rem; margin: .9rem 0 0; }
+.guest-funnel-grid > div { padding: .75rem .9rem; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; }
+.guest-funnel-grid dt { font-size: .8125rem; color: #a7c4cc; }
+.guest-funnel-grid dd { margin: .25rem 0 0; font-size: 1.4rem; font-weight: 800; color: #e6fffa; }

@@ -108,6 +108,13 @@ interface GrowthChart {
   bars: { weekStart: string; value: number; height: number }[];
 }
 
+interface AdminGuestFunnel {
+  days: number; requests: number; confirmed: number; distinctGuests: number;
+  guestsWithTwoOrMoreGames: number; guestsWithThreeOrMoreGames: number;
+  linkedSeats: number; guestsWhoCreatedAccount: number; rosterPlayersWithAccount: number;
+  sessionsWithGuests: number; organisersWithGuests: number; fromRosterPick: number; fromNewName: number;
+}
+
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
 selector: 'app-admin-audit',
@@ -373,6 +380,22 @@ export class AdminAuditComponent implements OnInit, OnDestroy {
         }))
       };
     });
+  }
+
+  /** Guest → account funnel (counts only). Optional: the screen works without it. */
+  guestFunnel: AdminGuestFunnel | null = null;
+  guestFunnelOpen = false;
+  toggleGuestFunnel(): void {
+    this.guestFunnelOpen = !this.guestFunnelOpen;
+    if (this.guestFunnelOpen && !this.guestFunnel) this.loadGuestFunnel();
+  }
+  loadGuestFunnel(): void {
+    this.http.get<AdminGuestFunnel>(environment.apiUrl + '/api/admin/overview/guest-funnel')
+      .pipe(timeout(this.requestTimeoutMs))
+      .subscribe({
+        next: funnel => { if (!this.destroyed) { this.guestFunnel = funnel; this.refreshView(); } },
+        error: () => { /* optional panel: hide on failure */ }
+      });
   }
 
   /** A stalled network request (including token refresh) must not freeze this screen. */
