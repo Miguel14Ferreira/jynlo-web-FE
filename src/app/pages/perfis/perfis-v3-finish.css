@@ -752,3 +752,18 @@
   :host .community-page.jynlo-social.profile-page-open .profile-stat-icon {background:transparent !important;border:0 !important;width:28px !important;height:28px !important;}
   :host .community-page.jynlo-social.profile-page-open .profile-meta-copy strong {text-align:right;overflow-wrap:normal;word-break:normal;}
 }
+
+/* Computer: Jogos · Seguidores · A seguir always on one line, as one block. */
+@media (min-width: 721px) {
+  :host .community-page.jynlo-social.profile-page-open .social-summary {
+    display:inline-grid !important;grid-auto-flow:column;grid-auto-columns:minmax(96px,1fr);gap:0 !important;
+    border-radius:14px;border:1px solid rgba(90,206,189,.18);overflow:hidden;
+  }
+  :host .community-page.jynlo-social.profile-page-open .social-summary button,
+  :host .community-page.jynlo-social.profile-page-open .social-summary .social-summary-games {
+    border:0 !important;border-radius:0 !important;
+  }
+  :host .community-page.jynlo-social.profile-page-open .social-summary > * + * {border-left:1px solid rgba(90,206,189,.18) !important;}
+  :host .community-page.jynlo-social.profile-page-open .social-summary .follows-you-badge {grid-row:2;grid-column:1/-1;border-left:0 !important;}
+  :host .community-page.jynlo-social.profile-page-open .profile-meta-copy {background:transparent !important;border:0 !important;box-shadow:none !important;}
+}
