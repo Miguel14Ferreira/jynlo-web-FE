@@ -9513,4 +9513,7 @@ export const EN: Record<string, string> = {
   "Jogos só para membros, privados ou sem local exato não aparecem no mapa.": "Members-only, private games or games without an exact place are not shown on the map.",
   "A abrir a conversa…": "Opening the chat…",
   "Gerir": "Manage",
+  "Ganhou a Equipa A · marcador não indicado": "Team A won · no score given",
+  "Ganhou a Equipa B · marcador não indicado": "Team B won · no score given",
+  "Empate · marcador não indicado": "Draw · no score given",
 };

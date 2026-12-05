@@ -102,6 +102,8 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   panel: 'teams' | 'payments' | 'result' | null = null;
   resultSaved = false;
   score: { a: number; b: number } | null = null;
+  /** Who won when the round was recorded without a score. */
+  outcome: 'A' | 'B' | 'DRAW' | null = null;
   paid: { confirmed: number; total: number } | null = null;
   /** Payment details for players and organiser: MB WAY number to pay and "already paid" state. */
   pay: SessionPayments | null = null;
@@ -209,6 +211,8 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
       this.sessions.officialResult(id).pipe(timeout(10000), catchError(() => of(null))).subscribe(r => {
         const a = (r as any)?.scoreA, b = (r as any)?.scoreB;
         this.score = Number.isFinite(a) && Number.isFinite(b) ? { a, b } : null;
+        const o = (r as any)?.outcome;
+        this.outcome = o === 'A' || o === 'B' || o === 'DRAW' ? o : null;
       });
     }
     const context$: Observable<SessionContext | null> = this.sessions.context(id).pipe(timeout(10000), catchError(() => of(null)));
