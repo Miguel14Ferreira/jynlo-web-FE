@@ -44,6 +44,9 @@ const routes: Routes = [
   // One page per game: shared and invitation links (/sessions/:id?guest=…) open the game page.
   {path:'sessions/:id',redirectTo:({params,queryParams,fragment}) =>
     inject(Router).createUrlTree(['/menu/events', params['id']], {queryParams, fragment: fragment ?? undefined})},
+  // Shared posts (/posts/:id, from the app and the share page) open the feed on that post.
+  {path:'posts/:id',redirectTo:({params}) =>
+    inject(Router).createUrlTree(['/menu/feed'], {queryParams: {post: params['id']}})},
   // Opt-in shareable tournament table and results, readable without an account.
   {path:'equipas/:id',loadComponent:() => import('./pages/public-teams/public-teams.component').then(m => m.PublicTeamsComponent),data:{seo:{index:false}}},
   {path:'rankings/:id',loadComponent:() => import('./pages/public-ranking/public-ranking.component').then(m => m.PublicRankingComponent),data:{seo:{index:false}}},
