@@ -98,7 +98,7 @@ export interface SessionConfirmedGuest {
 
 /** Metadata visible only to viewers authorized to open the session itself. */
 export interface SessionContext {
-  communities: { id: number; name: string }[];
+  communities: { id: number; name: string; photoUrl?: string | null }[];
   seasonGame: boolean;
   seasonName: string | null;
 }

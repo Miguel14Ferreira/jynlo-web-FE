@@ -396,6 +396,11 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     return kind;
   }
 
+  /** A community game shows the community's picture in the band (same as the app). */
+  get communityPhoto(): string | null {
+    return (this.context?.communities || []).find(c => !!c.photoUrl)?.photoUrl || null;
+  }
+
   get communityNames(): string {
     return (this.context?.communities || []).map(c => c.name).join(', ');
   }

@@ -1184,14 +1184,14 @@
               </div>
               @if (payMethod === 'ONLINE') {
                 <div class="nested-field">
-                  <small>{{ 'Os jogadores pagam na app (MB WAY ou cartão) depois do jogo e ficam marcados como pagos sozinhos. O dinheiro vai direto para a tua conta Stripe; a Jynlo não fica com nada.' | t }}</small>
-                  @let fee = stripeFee(hasPrice ? priceAmount : null);
-                  <small class="stripe-fee-note">💸 {{ 'A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: a {{price}} por jogador, a Stripe fica com {{fee}} e recebes {{net}} de cada um ({{ten}} com 10 jogadores). Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.' | t:fee }}</small>
                   @if (!payOnline?.chargesEnabled) {
-                    <p class="stripe-account-note">⚠️ {{ 'Para usares pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro. Cria-a aqui em poucos minutos; até lá, escolhe MB WAY (fora da app) ou em mão.' | t }}</p>
+                    <p class="stripe-account-note">{{ 'Para usares pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro. Cria-a aqui em poucos minutos; até lá, escolhe MB WAY (fora da app) ou em mão.' | t }}</p>
                     <button type="button" class="jynlo-action jynlo-action--primary" (click)="activateOnlinePayments()">{{ 'Ativar pagamentos na app' | t }} ↗</button>
                     <small>{{ 'Abre o formulário do Stripe noutro separador. Só tens de o fazer uma vez; quando acabares, volta aqui.' | t }}</small>
                   }
+                  <small>{{ 'Os jogadores pagam na app (MB WAY ou cartão) depois do jogo e ficam marcados como pagos sozinhos. O dinheiro vai direto para a tua conta Stripe; a Jynlo não fica com nada.' | t }}</small>
+                  @let fee = stripeFee(hasPrice ? priceAmount : null);
+                  <small class="stripe-fee-note">{{ 'A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: a {{price}} por jogador, a Stripe fica com {{fee}} e recebes {{net}} de cada um ({{ten}} com 10 jogadores). Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.' | t:fee }}</small>
                 </div>
               }
               @if (payMethod === 'TRANSFER') {

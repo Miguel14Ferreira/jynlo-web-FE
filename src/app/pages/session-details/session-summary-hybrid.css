@@ -28,3 +28,8 @@
   border-radius:999px;padding:.35rem .8rem;cursor:pointer}
 .game-summary__free:hover{background:rgba(255,181,71,.1)}
 .game-summary__hint{margin:0;color:var(--jy-muted,#9fb8bc);font-size:.92rem}
+
+/* Community picture on the right of the band, fading into the colour. */
+.game-summary__band-photo{position:absolute;top:0;right:0;bottom:0;width:58%;pointer-events:none;overflow:hidden}
+.game-summary__band-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.game-summary__band-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0F4F52 0%,rgba(15,79,82,.55) 55%,rgba(15,79,82,.15) 100%)}

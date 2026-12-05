@@ -26,7 +26,11 @@
           </div>
         }
         <div class="game-summary__band">
-          <span class="game-summary__band-mark" aria-hidden="true"><jy-icon [sport]="session.sport" [size]="200"></jy-icon></span>
+          @if (communityPhoto; as photo) {
+            <span class="game-summary__band-photo" aria-hidden="true"><img [src]="photo" alt=""></span>
+          } @else {
+            <span class="game-summary__band-mark" aria-hidden="true"><jy-icon [sport]="session.sport" [size]="200"></jy-icon></span>
+          }
           <p class="game-summary__eyebrow">{{ eyebrow | t }}@if (communityNames) { · {{ communityNames }} }</p>
           <h1><jy-icon [sport]="session.sport" [size]="30"></jy-icon> {{ session.sport | sportName }}</h1>
         </div>
