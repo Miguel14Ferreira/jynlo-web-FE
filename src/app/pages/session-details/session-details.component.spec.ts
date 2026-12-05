@@ -4018,10 +4018,10 @@ describe('SessionDetailsComponent', () => {
     component.session = { ...component.session!, gameDate: new Date(Date.now() + 86_400_000).toISOString() };
       expect(component.canGenerateTeams()).withContext(String(size)).toBeTrue();
     }
-    // Teams can be made before the game fills up (from 4 confirmed players).
+    // Teams are made once the game is full (same as the app); before that, only the countdown.
     component.session = { ...component.session!, participantCount: 9, maxParticipants: 10 };
     component.session = { ...component.session!, gameDate: new Date(Date.now() + 86_400_000).toISOString() };
-    expect(component.canGenerateTeams()).toBeTrue();
+    expect(component.canGenerateTeams()).toBeFalse();
     expect(component.missingForTeams()).toBe(1);
     component.session = { ...component.session!, participantCount: 3, maxParticipants: 10 };
     expect(component.canGenerateTeams()).toBeFalse();
