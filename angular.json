@@ -28,6 +28,7 @@
               "src/.well-known"
             ],
             "styles": [
+              "node_modules/@fontsource-variable/inter/index.css",
               "src/styles.css"
             ],
             "scripts": []
@@ -96,6 +97,7 @@
               "src/assets"
             ],
             "styles": [
+              "node_modules/@fontsource-variable/inter/index.css",
               "src/styles.css"
             ],
             "scripts": []
