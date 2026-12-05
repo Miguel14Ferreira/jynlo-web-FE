@@ -1,5 +1,6 @@
 import { Directive, ElementRef, Input, OnChanges, OnDestroy, Renderer2, inject } from '@angular/core';
 import { PrivateProfileMediaService } from '../services/private-profile-media.service';
+import { environment } from 'src/environment/environment';
 
 /**
  * Works for both ordinary CDN assets and authenticated private post/story media.
@@ -17,9 +18,12 @@ export class ProtectedMediaDirective implements OnChanges, OnDestroy {
 
   ngOnChanges(): void {
     const revision = ++this.revision;
-    const source = this.jynloProtectedSrc || '';
+    let source = this.jynloProtectedSrc || '';
     this.clear();
     if (!source) return;
+    // Callers often prefix the API host (resolvePostMedia): a private file is still a private file.
+    const api = environment.apiUrl.replace(/\/+$/, '');
+    if (api && source.startsWith(api + '/api/profile-media/')) source = source.slice(api.length);
     if (!source.startsWith('/api/profile-media/')) {
       this.renderer.setAttribute(this.element.nativeElement,'src',source);
       return;
