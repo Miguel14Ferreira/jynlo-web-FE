@@ -675,15 +675,13 @@ describe('PublicSessionPreviewComponent', () => {
       const component = fixture.componentInstance;
       const publicUrl = 'https://jynlosports.com/sessions/42';
       await component.shareSession();
-      expect(nativeShare).toHaveBeenCalledWith(jasmine.objectContaining({
-        text: shareText('pt-PT'), url: publicUrl
-      }));
+      // Only the link: the chat app builds the preview from it.
+      expect(nativeShare).toHaveBeenCalledWith({ url: publicUrl });
       i18n.setLanguage('en');
       nativeShare.calls.reset();
       await component.shareSession();
-      expect(nativeShare).toHaveBeenCalledWith(jasmine.objectContaining({
-        text: shareText('en-GB'), url: publicUrl
-      }));
+      // Only the link: the chat app builds the preview from it.
+      expect(nativeShare).toHaveBeenCalledWith({ url: publicUrl });
     } finally {
       if (prior) Object.defineProperty(navigator, 'share', prior);
       else Reflect.deleteProperty(navigator, 'share');
