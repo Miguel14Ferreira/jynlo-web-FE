@@ -307,6 +307,38 @@
           </div>
           @if (inviteOpen) {
             <div class="game-summary__card game-summary__invite" id="summary-invite">
+              @if (isOrganizer()) {
+                <!-- Same as the app: invite people who are already on Jynlo. -->
+                <h3>{{ 'Convidar jogadores' | t }}</h3>
+                <input class="game-summary__invite-search" type="search" [(ngModel)]="inviteQuery"
+                  [placeholder]="'Procurar ou escrever @utilizador' | t" [attr.aria-label]="'Procurar pessoas para convidar' | t">
+                @if (invitePeopleLoading) { <p class="game-summary__hint">{{ 'A carregar…' | t }}</p> }
+                <div class="game-summary__invite-list">
+                  @if (inviteTyped; as typed) {
+                    <div class="game-summary__invite-row">
+                      <span class="game-summary__chip-avatar" aria-hidden="true">@</span>
+                      <span class="game-summary__invite-name"><strong>{{ '@' + typed }}</strong><small>{{ 'Convidar por nome de utilizador' | t }}</small></span>
+                      <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="!!inviteSent[typed]" (click)="invitePerson(typed)">
+                        {{ (inviteSent[typed] === 'ok' ? 'Convidado ✓' : inviteSent[typed] === 'busy' ? 'A enviar…' : 'Convidar') | t }}</button>
+                    </div>
+                  }
+                  @for (p of inviteShown; track p.username) {
+                    <div class="game-summary__invite-row">
+                      <span class="game-summary__chip-avatar" aria-hidden="true">
+                        @if (p.photo) { <img [src]="p.photo" alt="" loading="lazy"> } @else { {{ initial(p.name) }} }
+                      </span>
+                      <span class="game-summary__invite-name"><strong>{{ p.name }}</strong>
+                        <small>{{ '@' + p.username }} · {{ (p.from === 'community' ? 'Da comunidade' : 'Das tuas conversas') | t }}</small></span>
+                      <button type="button" class="jynlo-action" [class.jynlo-action--primary]="!inviteSent[p.username]" [class.jynlo-action--neutral]="!!inviteSent[p.username]"
+                        [disabled]="!!inviteSent[p.username]" (click)="invitePerson(p.username)">
+                        {{ (inviteSent[p.username] === 'ok' ? 'Convidado ✓' : inviteSent[p.username] === 'busy' ? 'A enviar…' : 'Convidar') | t }}</button>
+                    </div>
+                  } @empty {
+                    @if (!invitePeopleLoading && !inviteTyped) { <p class="game-summary__hint">{{ 'Escreve o @utilizador de quem queres convidar.' | t }}</p> }
+                  }
+                </div>
+                @if (invitePeopleError) { <small class="game-summary__remove-error" role="alert">{{ invitePeopleError }}</small> }
+              }
               @if (publicLink; as link) {
                 <h3>{{ 'Partilhar o jogo' | t }}</h3>
                 <div class="game-summary__invite-actions">

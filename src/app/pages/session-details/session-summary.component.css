@@ -128,3 +128,13 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 .game-summary__chip-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .game-summary__roster-manage { margin-left: auto; font-weight: 800; }
 .game-summary__outcome { text-align: center; font-weight: 800; }
+
+/* Invite people already on Jynlo, like the app. */
+.game-summary__invite-search { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 14px; border-radius: 12px;
+  border: 1px solid rgba(96, 176, 182, .4); background: rgba(4, 31, 43, .55); color: #f6fffb; font: inherit; margin: 6px 0 10px; }
+.game-summary__invite-list { display: grid; gap: 6px; max-height: 340px; overflow: auto; margin-bottom: 14px; }
+.game-summary__invite-row { display: flex; align-items: center; gap: 10px; min-height: 52px; }
+.game-summary__invite-name { flex: 1; min-width: 0; display: grid; }
+.game-summary__invite-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-summary__invite-name small { color: #9fc4c9; font-size: .75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-summary__invite-row .jynlo-action { min-height: 36px; padding: 6px 14px; flex: none; }

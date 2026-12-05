@@ -9516,4 +9516,10 @@ export const EN: Record<string, string> = {
   "Ganhou a Equipa A · marcador não indicado": "Team A won · no score given",
   "Ganhou a Equipa B · marcador não indicado": "Team B won · no score given",
   "Empate · marcador não indicado": "Draw · no score given",
+  "Procurar ou escrever @utilizador": "Search or type @username",
+  "Procurar pessoas para convidar": "Search people to invite",
+  "Convidar por nome de utilizador": "Invite by username",
+  "Da comunidade": "From the community",
+  "Das tuas conversas": "From your chats",
+  "Escreve o @utilizador de quem queres convidar.": "Type the @username of who you want to invite.",
 };

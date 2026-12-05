@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { gameResultFormat } from './session-result-entry.component';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Observable, Subscription, catchError, finalize, forkJoin, of, timeout } from 'rxjs';
 import { CommunityGroupsService } from '../../services/community-groups.service';
@@ -18,6 +19,7 @@ import { phoneLabel } from '../../shared/tournament-payments-panel/tournament-pa
 import { PublicSessionChatComponent } from '../public-session-preview/public-session-chat.component';
 import { SessionPaymentsPanelComponent } from './session-payments-panel.component';
 import { environment } from 'src/environment/environment';
+import { HttpClient } from '@angular/common/http';
 import { playerAvatarUrl } from '../../shared/player-avatar';
 import { shareCardUrl } from '../../shared/share-card-url';
 import { compactSessionShareMessage } from '../../shared/session-share-message';
@@ -67,7 +69,7 @@ export function gameWhen(iso: string, en: boolean, now = new Date()): { date: st
 @Component({
   selector: 'app-session-summary',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslatePipe, SportNamePipe, PublicSessionChatComponent, SessionTeamBuilderComponent, SessionResultEntryComponent, SessionPaymentsPanelComponent, MessagesCenterComponent, JyIconComponent],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe, SportNamePipe, PublicSessionChatComponent, SessionTeamBuilderComponent, SessionResultEntryComponent, SessionPaymentsPanelComponent, MessagesCenterComponent, JyIconComponent],
   templateUrl: './session-summary.component.html',
   styleUrls: ['./session-summary.component.css', './session-summary-hybrid.css'],
   // The embedded Messages chat updates outside this component's inputs, so it needs the eager strategy.
@@ -79,6 +81,60 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   private readonly sessions = inject(SessionService);
   private readonly i18n = inject(I18nService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly http = inject(HttpClient);
+
+  /** Invite people already on Jynlo, like the app: community members, people you chat with, or any @username. */
+  invitePeople: { username: string; name: string; photo: string | null; from: 'community' | 'chat' }[] = [];
+  invitePeopleLoading = false;
+  inviteQuery = '';
+  inviteSent: Record<string, 'busy' | 'ok'> = {};
+  invitePeopleError = '';
+  get inviteShown() {
+    const q = this.inviteQuery.trim().toLowerCase().replace(/^@/, '');
+    return q ? this.invitePeople.filter(p => p.username.toLowerCase().includes(q) || p.name.toLowerCase().includes(q)) : this.invitePeople;
+  }
+  get inviteTyped(): string {
+    const typed = this.inviteQuery.trim().replace(/^@/, '');
+    return /^[A-Za-z0-9._-]{2,40}$/.test(typed) && !this.invitePeople.some(p => p.username.toLowerCase() === typed.toLowerCase()) ? typed : '';
+  }
+  private loadInvitePeople(): void {
+    const s = this.session;
+    if (!s || !this.isOrganizer()) return;
+    const members = (kind: string, id: string) => this.http.get<{ members: { username?: string; fullName?: string; profilePicUrl?: string; guest?: boolean }[] }>(
+      environment.apiUrl + '/api/conversations/' + kind + '/' + encodeURIComponent(id) + '/members').pipe(timeout(10000), catchError(() => of({ members: [] })));
+    const communityId = (s as any).communityId ?? this.context?.communities?.[0]?.id ?? null;
+    this.invitePeopleLoading = true; this.invitePeopleError = '';
+    forkJoin({
+      going: members('session', String(s.id)),
+      community: communityId ? members('community', String(communityId)) : of({ members: [] }),
+      peers: this.http.get<string[]>(environment.apiUrl + '/api/chat/me/peers').pipe(timeout(10000), catchError(() => of([] as string[]))),
+    }).pipe(finalize(() => { this.invitePeopleLoading = false; this.cdr.markForCheck(); })).subscribe(({ going, community, peers }) => {
+      const skip = new Set([...(going.members || []).map(m => (m.username || '').toLowerCase()), (this.me || '').toLowerCase()]);
+      const out = new Map<string, { username: string; name: string; photo: string | null; from: 'community' | 'chat' }>();
+      for (const m of community.members || []) {
+        const u = m.username; if (!u || m.guest || skip.has(u.toLowerCase())) continue;
+        out.set(u.toLowerCase(), { username: u, name: m.fullName || u, photo: playerAvatarUrl(m.profilePicUrl ?? null, environment.apiUrl), from: 'community' });
+      }
+      for (const u of peers || []) {
+        if (!u || skip.has(u.toLowerCase()) || out.has(u.toLowerCase())) continue;
+        out.set(u.toLowerCase(), { username: u, name: u, photo: null, from: 'chat' });
+      }
+      this.invitePeople = [...out.values()];
+    });
+  }
+  invitePerson(username: string): void {
+    const s = this.session;
+    if (!s || this.inviteSent[username]) return;
+    this.inviteSent = { ...this.inviteSent, [username]: 'busy' }; this.invitePeopleError = '';
+    this.sessions.invitePlayer(s.id, username).pipe(timeout(10000)).subscribe({
+      next: () => { this.inviteSent = { ...this.inviteSent, [username]: 'ok' }; this.cdr.markForCheck(); },
+      error: (e) => {
+        const next = { ...this.inviteSent }; delete next[username]; this.inviteSent = next;
+        this.invitePeopleError = e?.error?.message || this.i18n.translate('Não foi possível enviar o convite.');
+        this.cdr.markForCheck();
+      }
+    });
+  }
   private readonly groups = inject(CommunityGroupsService);
   /** A community game can be opened to outside players to fill spots (owner/admin; the server checks). */
   audienceAsk: 'public' | 'members' | null = null;
@@ -516,6 +572,7 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     if (this.inviteOpen) this.panel = null;
     this.inviteFeedback = ''; this.inviteError = '';
     if (!this.inviteOpen || !this.session) return;
+    if (!this.invitePeople.length) this.loadInvitePeople();
     try { this.guestLink = localStorage.getItem('jynlo:guest-link:' + this.session.id) || ''; } catch { this.guestLink = ''; }
     const id = this.session.id;
     // Show the link straight away: the one already shared, or a first one.
