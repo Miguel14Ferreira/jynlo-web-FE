@@ -304,12 +304,12 @@
 
           <label>
             <span>{{ 'profile.availability' | t }}</span>
-            <input
-              name="availability"
-              [(ngModel)]="profile.availability"
-              maxlength="120"
-              [disabled]="saving"
-              [placeholder]="'profile.availabilityPlaceholder' | t">
+            <div class="availability-chips" role="group" [attr.aria-label]="'Quando costumas jogar?' | t">
+              @for (slot of availabilitySlots; track slot) {
+                <button type="button" class="availability-chip" [class.availability-chip--on]="hasAvailability(slot)"
+                  [attr.aria-pressed]="hasAvailability(slot)" [disabled]="saving" (click)="toggleAvailability(slot)">{{ slot | t }}</button>
+              }
+            </div>
           </label>
 
           <label class="full-width">

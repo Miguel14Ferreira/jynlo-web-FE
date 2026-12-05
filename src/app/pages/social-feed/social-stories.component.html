@@ -151,6 +151,9 @@
             <label for="storyCaption">{{ 'stories.caption' | t }}</label>
             <textarea id="storyCaption" [(ngModel)]="caption" maxlength="180" rows="3"
               [disabled]="uploading" [placeholder]="'stories.captionHint' | t"></textarea>
+            @if (caption) {
+              <button type="button" class="story-caption-clear" [disabled]="uploading" (click)="caption = ''">{{ 'Apagar texto' | t }}</button>
+            }
             @if (filePreview && !file?.type?.startsWith('video/')) {
               <div class="story-filters" role="group" [attr.aria-label]="'Filtros' | t">
                 @for (f of storyFilters; track f.id) {

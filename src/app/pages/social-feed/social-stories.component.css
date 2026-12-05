@@ -397,3 +397,5 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .story-ring--live { position: relative; border-color: #e24b4a; }
 .story-live-tag { position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); background: #e24b4a; color: #fff;
   font-size: 9px; font-weight: 900; letter-spacing: .04em; padding: 2px 5px; border-radius: 4px; border: 2px solid var(--jynlo-bg, #04161e); white-space: nowrap; }
+
+.story-caption-clear{align-self:flex-start;border:0;background:transparent;color:#FF8A80;font-weight:800;cursor:pointer;padding:.25rem 0}

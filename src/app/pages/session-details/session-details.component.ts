@@ -2913,7 +2913,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       && this.isCreator()
       && sport && eligibleTeamSports.has(sport)
       && validFormat
-      && (this.session.participantCount ?? 0) >= 4
+      && ((this.session.participantCount ?? 0) >= capacity || !!this.confirmedTeams)
       && this.session.status !== 'CANCELLED'
       && this.session.status !== 'COMPLETED'
       && !this.hasStarted()

@@ -306,7 +306,7 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     if (this.session) this.loadPaid(this.session.id);
   }
 
-  /** Same rules as the full page: an even team game with at least 4 confirmed that has not started. */
+  /** Same rules as the app: an even team game, once it is full (e.g. 10 of 10), that has not started. */
   get canMakeTeams(): boolean {
     const s = this.session;
     if (!s || !this.isOrganizer() || this.started || s.status === 'CANCELLED' || s.status === 'COMPLETED') return false;
@@ -316,7 +316,15 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     const cap = s.maxParticipants ?? 0;
     const format = cap >= 4 && cap % 2 === 0 && (s.sport !== 'Basquetebol 3x3' || cap === 6)
       && (s.sport !== 'Rugby Sevens' || cap === 14) && (s.sport !== 'Voleibol de Praia' || cap === 4);
-    return teamSports.includes(s.sport) && format && (s.participantCount ?? 0) >= 4;
+    return teamSports.includes(s.sport) && format && ((s.participantCount ?? 0) >= cap || this.hasTeams);
+  }
+
+  /** Teams are made once the game is full; until then, how many are missing (0 = nothing to show). */
+  get teamsCountdown(): number {
+    const s = this.session;
+    if (!s || this.canMakeTeams || !this.isOrganizer() || this.started || s.status === 'CANCELLED' || s.status === 'COMPLETED') return 0;
+    const cap = s.maxParticipants ?? 0;
+    return cap >= 4 && cap % 2 === 0 ? Math.max(0, cap - (s.participantCount ?? 0)) : 0;
   }
 
   isOrganizer(): boolean {
@@ -475,6 +483,12 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
           this.teamsShareError = error?.error?.message || t('Não foi possível criar o link das equipas.');
         }
       });
+  }
+
+  /** «+N · Convidar» on the roster (same as the app's +N): open the invitations and bring them into view. */
+  inviteFromRoster(): void {
+    if (!this.inviteOpen) this.toggleInvite();
+    setTimeout(() => { try { document.getElementById('summary-invite')?.scrollIntoView({behavior: 'smooth', block: 'start'}); } catch { /* ignore */ } }, 60);
   }
 
   toggleInvite(): void {

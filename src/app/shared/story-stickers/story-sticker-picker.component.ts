@@ -19,7 +19,13 @@ const MAX = 8;
   imports: [CommonModule, FormsModule, TranslatePipe],
   template: `
     <div class="ssp">
-      <strong>{{ 'Autocolantes' | t }}</strong>
+      <strong>{{ 'Emojis e autocolantes' | t }}</strong>
+      <div class="ssp-emojis">
+        @for (e of emojis; track e) {
+          <button type="button" class="ssp-emoji" [disabled]="disabled || full" [attr.aria-label]="'Adicionar emoji {{e}}' | t:{ e: e }"
+                  (click)="add({ type: 'TEXT', text: e, style: 'plain', color: 'white', x: 50, y: nextY(), scale: 2.2 })">{{ e }}</button>
+        }
+      </div>
       <div class="ssp-row">
         @for (k of kinds; track k.id) {
           <button type="button" class="ssp-chip" [class.ssp-chip--on]="open === k.id" [disabled]="disabled || full"
@@ -91,6 +97,9 @@ const MAX = 8;
       }
     </div>`,
   styles: [`
+    .ssp-emojis{display:flex;flex-wrap:wrap;gap:.15rem}
+    .ssp-emoji{width:2.6rem;height:2.6rem;border:0;border-radius:.7rem;background:transparent;font-size:1.6rem;cursor:pointer;line-height:1}
+    .ssp-emoji:hover{background:rgba(255,255,255,.08)}
     .ssp{display:grid;gap:8px;margin:12px 0}
     .ssp-row{display:flex;flex-wrap:wrap;gap:8px}
     .ssp-chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(63,216,180,.35);background:transparent;color:inherit;font-weight:800;cursor:pointer}
@@ -161,6 +170,8 @@ export class StoryStickerPickerComponent {
   endsAt(): string { return new Date(Date.now() + this.hours * 3600000).toISOString(); }
   nextY(): number { return 30 + (this.stickers.length % 4) * 12; }
   validMention(): boolean { return /^@?[A-Za-z0-9_.-]{2,40}$/.test(this.text.trim()); }
+
+  readonly emojis = ['⚽','🏀','🎾','🏐','🏓','🏃','🚴','🏊','🏆','🥇','💪','🔥','👏','🙌','😂','😍','😎','🥳','😅','💯','❤️','✅','📍','⏰'];
 
   add(sticker: StorySticker): void {
     if (this.full) return;

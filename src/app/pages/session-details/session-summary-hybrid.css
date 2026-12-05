@@ -22,3 +22,9 @@
 .game-summary__band-mark { position: absolute; right: -30px; top: -20px; color: rgba(255,255,255,.07); pointer-events: none; }
 .game-summary__band .game-summary__eyebrow { position: relative; color: #d4f6f2; margin: 0 0 4px; }
 .game-summary__band h1 { position: relative; display: flex; align-items: center; gap: 10px; margin: 0; font-size: 2.1rem; letter-spacing: -.03em; color: #fff; }
+
+/* «+N · Convidar» on the roster, like the app's dashed +N. */
+.game-summary__free{margin-left:auto;border:1.5px dashed #FFB547;background:transparent;color:#FFB547;font-weight:800;font-size:.9rem;
+  border-radius:999px;padding:.35rem .8rem;cursor:pointer}
+.game-summary__free:hover{background:rgba(255,181,71,.1)}
+.game-summary__hint{margin:0;color:var(--jy-muted,#9fb8bc);font-size:.92rem}

@@ -1,3 +1,4 @@
+import { appTranslate } from '../../i18n/i18n.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { appTranslate as t } from '../../i18n/i18n.service';
 import { ChangeDetectionStrategy, Component, ElementRef, OnInit } from '@angular/core';
@@ -72,6 +73,23 @@ export class AlterardadosComponent implements OnInit {
     const box = this.host.nativeElement.querySelector('app-account-email-change');
     box?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(() => (box?.querySelector('.account-box__head button') as HTMLButtonElement | null)?.click(), 400);
+  }
+
+  /** Same choices as the app: when you usually play (stored as a short comma list). */
+  readonly availabilitySlots = ['Manhãs', 'Tardes', 'Noites', 'Dias úteis', 'Fins de semana'];
+  private availabilityList(): string[] {
+    return String(this.profile?.availability || '').split(',').map(x => x.trim()).filter(Boolean);
+  }
+  hasAvailability(source: string): boolean {
+    const slot = appTranslate(source);
+    return this.availabilityList().some(a => a.toLowerCase() === slot.toLowerCase());
+  }
+  toggleAvailability(source: string): void {
+    if (!this.profile) return;
+    const slot = appTranslate(source);
+    const list = this.availabilityList();
+    const next = this.hasAvailability(source) ? list.filter(a => a.toLowerCase() !== slot.toLowerCase()) : [...list, slot];
+    this.profile.availability = next.join(', ').slice(0, 120);
   }
 
   ngOnInit(): void {

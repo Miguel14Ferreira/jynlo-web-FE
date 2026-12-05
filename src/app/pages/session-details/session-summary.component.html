@@ -112,6 +112,10 @@
           <section class="game-summary__box" aria-labelledby="summary-roster">
             <div class="game-summary__roster-head">
               <h2 id="summary-roster">{{ 'Quem vai' | t }} <span>{{ rosterCount }}/{{ session.maxParticipants }}</span></h2>
+              @if (isOrganizer() && open && (session.maxParticipants ?? 0) > rosterCount) {
+                <button type="button" class="game-summary__free" (click)="inviteFromRoster()"
+                  [attr.aria-label]="'Convidar jogadores' | t">+{{ (session.maxParticipants ?? 0) - rosterCount }} · {{ 'Convidar' | t }} ›</button>
+              }
               @if (isOrganizer() && hasTeams && session.status !== 'CANCELLED') {
                 <button type="button" class="game-summary__share-teams" [disabled]="teamsShareBusy" (click)="shareTeams()">
                   {{ (teamsShareBusy ? 'A preparar…' : 'Partilhar equipas') | t }} ↗</button>
@@ -234,14 +238,17 @@
                 [attr.aria-expanded]="panel === 'result'" (click)="toggle('result')">
                 {{ (panel === 'result' ? 'Fechar resultado' : resultSaved ? 'Ver / corrigir resultado' : 'Apontar resultado') | t }}</button>
             }
+            @if (teamsCountdown > 0) {
+              <p class="game-summary__hint">{{ 'Faltam {{n}} para fazer equipas' | t:{n: teamsCountdown} }}</p>
+            }
             @if (canMakeTeams) {
               <button type="button" class="jynlo-action game-summary__cta" [class.jynlo-action--primary]="!hasTeams" [class.jynlo-action--neutral]="hasTeams"
                 [attr.aria-expanded]="panel === 'teams'" (click)="toggle('teams')">
                 {{ (panel === 'teams' ? 'Fechar equipas' : hasTeams ? 'Alterar equipas' : 'Fazer equipas') | t }}</button>
             }
-            @if (open) {
-              <button type="button" class="jynlo-action game-summary__cta" [class.jynlo-action--primary]="!full" [class.jynlo-action--neutral]="full"
-                [attr.aria-expanded]="inviteOpen" (click)="toggleInvite()">{{ (inviteOpen ? 'Fechar convites' : 'Convidar jogadores') | t }}</button>
+            @if (open && (full || inviteOpen)) {
+              <button type="button" class="jynlo-action jynlo-action--neutral game-summary__cta"
+                [attr.aria-expanded]="inviteOpen" (click)="toggleInvite()">{{ (inviteOpen ? 'Fechar convites' : 'Partilhar jogo') | t }}</button>
             }
             @if (open && session.communityId && session.audience === 'COMMUNITY_ONLY' && !full) {
               @if (audienceAsk !== 'public') {
@@ -285,7 +292,7 @@
             }
           </div>
           @if (inviteOpen) {
-            <div class="game-summary__card game-summary__invite">
+            <div class="game-summary__card game-summary__invite" id="summary-invite">
               @if (publicLink; as link) {
                 <h3>{{ 'Partilhar o jogo' | t }}</h3>
                 <div class="game-summary__invite-actions">
