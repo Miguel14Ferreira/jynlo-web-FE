@@ -359,7 +359,8 @@
             </div>
           } @else {
             <div class="result-list">
-              @for (session of topSessions; track session.id) {
+              @for (session of topSessions; track session.id; let i = $index) {
+                @if (dayHeading(topSessions, i); as heading) { <h3 class="day-heading">{{ heading }}</h3> }
                 <a class="result-card session-card" [routerLink]="visitor ? ['/sessions', session.id] : ['/menu/events', session.id]"
                    [queryParams]="{ from: 'discover', sport: sport.trim(), city: location.trim(),
                       player: playerName.trim() || null,

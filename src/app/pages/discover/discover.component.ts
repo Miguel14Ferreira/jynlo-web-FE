@@ -1,3 +1,4 @@
+import { appTranslate } from '../../i18n/i18n.service';
 import { isWideScreen } from '../../shared/wide-screen';
 import { venueCatalogueDisplayLabel } from '../../shared/venue-catalogue-display';
 import { ChangeDetectionStrategy, Component, HostListener, OnInit, Optional } from '@angular/core';
@@ -521,8 +522,26 @@ export class DiscoverComponent implements OnInit {
     this.showAllVenues = !this.showAllVenues;
   }
 
+  /** Soonest first, so the list reads as a schedule grouped by day (same as the app). */
   get topSessions(): SessionSummary[] {
-    return this.showAllSessions ? this.sessions : this.topSessionResults;
+    const list = this.showAllSessions ? this.sessions : this.topSessionResults;
+    return [...list].sort((a, b) => (Date.parse(a.gameDate) || 0) - (Date.parse(b.gameDate) || 0));
+  }
+
+  /** «Hoje», «Amanhã» or «Segunda, 07/12» when the day changes from the previous card; otherwise null. */
+  dayHeading(list: SessionSummary[], index: number): string | null {
+    const key = (iso: string | undefined) => { const d = new Date(iso || ''); return Number.isNaN(d.getTime()) ? '' : d.toDateString(); };
+    const current = list[index]?.gameDate;
+    const k = key(current);
+    if (!k || (index > 0 && key(list[index - 1]?.gameDate) === k)) return null;
+    const start = new Date(current!), today = new Date(); today.setHours(0, 0, 0, 0);
+    const day = new Date(start); day.setHours(0, 0, 0, 0);
+    const diff = Math.round((day.getTime() - today.getTime()) / 86400000);
+    if (diff === 0) return appTranslate('Hoje');
+    if (diff === 1) return appTranslate('Amanhã');
+    const days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'].map(d => appTranslate(d));
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return days[start.getDay()] + ', ' + pad(start.getDate()) + '/' + pad(start.getMonth() + 1);
   }
 
   toggleAllSessions(): void {

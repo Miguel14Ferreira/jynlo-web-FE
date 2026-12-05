@@ -352,6 +352,7 @@
   white-space:normal;
 }
 :host .jynlo-explore-v3 .result-list {gap:12px;}
+:host .jynlo-explore-v3 .day-heading {grid-column:1/-1;margin:6px 0 -4px;font-size:13px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:var(--jy-muted, #9fb8bb);}
 :host .jynlo-explore-v3 .result-card {
   min-width:0;
   gap:12px;
