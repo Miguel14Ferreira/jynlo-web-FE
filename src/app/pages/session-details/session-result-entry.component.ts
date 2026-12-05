@@ -22,7 +22,7 @@ export function gameResultFormat(sport: string | null | undefined): GameResultFo
   return 'teams';
 }
 
-export interface ResultPlayer { username: string; label: string; team: 'A' | 'B' | ''; played: boolean; time?: string; }
+export interface ResultPlayer { username: string; label: string; team: 'A' | 'B' | ''; played: boolean; time?: string; goals?: string; assists?: string; }
 
 /** "1:02:30", "25:40" or "95" (seconds) → seconds; '' → null; anything else → NaN. */
 export function parseDuration(value: string | null | undefined): number | null {
@@ -54,9 +54,20 @@ export function raceRequest(players: ResultPlayer[]) {
 }
 
 /** The request the season ranking understands: who played for which team and who won. */
-export function resultRequest(players: ResultPlayer[], outcome: 'A' | 'B' | 'DRAW') {
-  return { outcome, players: players.filter(p => p.played && (p.team === 'A' || p.team === 'B'))
-    .map(p => ({ username: p.username, team: p.team as 'A' | 'B' })) };
+const statValue = (v: string | undefined): number | undefined => {
+  const n = (v || '').trim(); return /^\d{1,2}$/.test(n) ? Number(n) : undefined;
+};
+/** Only «who won» is required; score, goals and assists go only when typed (blank = unknown, 0 = confirmed zero). */
+export function resultRequest(players: ResultPlayer[], outcome: 'A' | 'B' | 'DRAW', score?: { a: string; b: string }) {
+  const a = statValue(score?.a), b = statValue(score?.b);
+  return { outcome,
+    ...(a !== undefined && b !== undefined ? { scoreA: a, scoreB: b } : {}),
+    players: players.filter(p => p.played && (p.team === 'A' || p.team === 'B'))
+      .map(p => {
+        const goals = statValue(p.goals), assists = statValue(p.assists);
+        return { username: p.username, team: p.team as 'A' | 'B',
+          ...(goals !== undefined ? { goals } : {}), ...(assists !== undefined ? { assists } : {}) };
+      }) };
 }
 
 /**
@@ -80,7 +91,10 @@ export function resultRequest(players: ResultPlayer[], outcome: 'A' | 'B' | 'DRA
             ? 'Resultado registado: ganhou a Equipa A.' : 'Resultado registado: ganhou a Equipa B.') | t }}</p>
           }
           <p class="result-entry__hint">{{ 'A classificação da época já conta com este jogo.' | t }}</p>
-          <button type="button" class="jynlo-action jynlo-action--neutral" (click)="editing = true">{{ 'Corrigir resultado' | t }}</button>
+          <div class="result-entry__actions">
+            @if (football) { <button type="button" class="jynlo-action jynlo-action--primary" (click)="editing = true; more = true">{{ 'Acrescentar marcador e golos' | t }}</button> }
+            <button type="button" class="jynlo-action jynlo-action--neutral" (click)="editing = true">{{ 'Corrigir resultado' | t }}</button>
+          </div>
         } @else if (race) {
           <p class="result-entry__label">{{ (timed ? 'Ordem de chegada' : 'Classificação final') | t }}</p>
           <p class="result-entry__hint">{{ (timed ? 'Usa as setas para pôr cada um no seu lugar. O tempo é opcional (ex.: 25:40 ou 1:02:30).'
@@ -154,6 +168,30 @@ export function resultRequest(players: ResultPlayer[], outcome: 'A' | 'B' | 'DRA
           @if (absent.length) {
             <p class="result-entry__hint">{{ 'Faltaram: {{names}}' | t:{ names: absentNames } }}</p>
           }
+          @if (football) {
+            <button type="button" class="result-entry__more" [attr.aria-expanded]="more" (click)="more = !more">
+              <strong>{{ (more ? 'Esconder extras' : 'Acrescentar mais (opcional)') | t }}</strong>
+              <small>{{ 'Marcador, golos e assistências' | t }}</small>
+            </button>
+            @if (more) {
+              <div class="result-entry__score">
+                <label>{{ 'Equipa A' | t }}<input type="text" inputmode="numeric" maxlength="2" [value]="scoreA" (input)="scoreA = $any($event.target).value" placeholder="—"></label>
+                <span aria-hidden="true">–</span>
+                <label>{{ 'Equipa B' | t }}<input type="text" inputmode="numeric" maxlength="2" [value]="scoreB" (input)="scoreB = $any($event.target).value" placeholder="—"></label>
+              </div>
+              @if (scoreMismatch) { <p class="result-entry__error" role="alert">{{ 'O marcador tem de concordar com quem ganhou.' | t }}</p> }
+              <p class="result-entry__hint">{{ 'Deixa em branco o que não souberes; 0 quer dizer que confirmaste zero.' | t }}</p>
+              <div class="result-entry__stats">
+                @for (p of finishers; track p.username) {
+                  <div class="result-entry__stat-row">
+                    <span>{{ p.label }} · {{ p.team }}</span>
+                    <label>{{ 'Golos' | t }}<input type="text" inputmode="numeric" maxlength="2" [value]="p.goals || ''" (input)="p.goals = $any($event.target).value" placeholder="—"></label>
+                    <label>{{ 'Assist.' | t }}<input type="text" inputmode="numeric" maxlength="2" [value]="p.assists || ''" (input)="p.assists = $any($event.target).value" placeholder="—"></label>
+                  </div>
+                }
+              </div>
+            }
+          }
           @if (error) { <p class="result-entry__error" role="alert">{{ error }}</p> }
           <div class="result-entry__actions">
             @if (recorded) { <button type="button" class="jynlo-action jynlo-action--neutral" (click)="editing = false">{{ 'common.cancel' | t }}</button> }
@@ -169,6 +207,17 @@ export function resultRequest(players: ResultPlayer[], outcome: 'A' | 'B' | 'DRA
   `,
   styles: [`
     .result-entry { display: grid; gap: 10px; }
+    .result-entry__more { display: grid; gap: 2px; text-align: left; padding: 10px 14px; border-radius: 12px; border: 1px dashed rgba(96, 176, 182, .5); background: transparent; color: #7ae5c5; cursor: pointer; }
+    .result-entry__more small { color: #b6d6dd; }
+    .result-entry__score { display: flex; align-items: end; justify-content: center; gap: 12px; }
+    .result-entry__score label { display: grid; gap: 4px; text-align: center; font-weight: 800; font-size: .85rem; }
+    .result-entry__score input { width: 64px; height: 52px; text-align: center; font-size: 1.5rem; font-weight: 900; border-radius: 12px; border: 1px solid rgba(96, 176, 182, .5); background: rgba(4, 31, 43, .55); color: inherit; }
+    .result-entry__score span { font-size: 1.5rem; padding-bottom: 10px; }
+    .result-entry__stats { display: grid; gap: 6px; }
+    .result-entry__stat-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 10px; background: rgba(18, 59, 74, .7); }
+    .result-entry__stat-row span { flex: 1; min-width: 0; font-weight: 700; font-size: .9rem; }
+    .result-entry__stat-row label { display: flex; align-items: center; gap: 4px; font-size: .75rem; color: #b6d6dd; }
+    .result-entry__stat-row input { width: 40px; height: 32px; text-align: center; border-radius: 8px; border: 1px solid rgba(96, 176, 182, .5); background: rgba(4, 31, 43, .55); color: inherit; }
     .result-entry__label { margin: 0; font-weight: 800; }
     .result-entry__hint { margin: 0; color: #b6d6dd; font-size: .85rem; }
     .result-entry__done { margin: 0; color: #7ae5c5; font-weight: 800; }
@@ -214,6 +263,16 @@ export class SessionResultEntryComponent implements OnInit {
   recorded = false;
   recordedOutcome: 'A' | 'B' | 'DRAW' | null = null;
   editing = false;
+  more = false;
+  scoreA = '';
+  scoreB = '';
+  /** Score and per-player goals exist for football (the server checks the same). */
+  get football(): boolean { return (this.sport || '').trim() === 'Futebol' && !this.race; }
+  get scoreMismatch(): boolean {
+    const a = statValue(this.scoreA), b = statValue(this.scoreB);
+    if (a === undefined || b === undefined || !this.outcome) return false;
+    return this.outcome === 'A' ? !(a > b) : this.outcome === 'B' ? !(b > a) : a !== b;
+  }
 
   ngOnInit(): void {
     forkJoin({
@@ -246,12 +305,17 @@ export class SessionResultEntryComponent implements OnInit {
           this.recordedOutcome = recorded.outcome as 'A' | 'B' | 'DRAW';
           this.outcome = recorded.outcome as 'A' | 'B' | 'DRAW';
           // Editing starts from what was saved: who played, and in which team.
-          const saved = new Map((recorded.players || []).filter(p => p.username).map(p => [p.username!, p.team]));
+          const saved = new Map((recorded.players || []).filter(p => p.username).map(p => [p.username!, p]));
           if (saved.size) this.players.forEach(p => {
-            const team = saved.get(p.username);
+            const entry = saved.get(p.username), team = entry?.team;
             p.played = team === 'A' || team === 'B';
             if (team === 'A' || team === 'B') p.team = team;
+            // Keep recorded goals so a correction never erases them.
+            if (entry && entry.goals > 0) p.goals = String(entry.goals);
+            if (entry && entry.assists > 0) p.assists = String(entry.assists);
           });
+          this.scoreA = recorded.scoreA == null ? '' : String(recorded.scoreA);
+          this.scoreB = recorded.scoreB == null ? '' : String(recorded.scoreB);
         }
       },
       error: (e: HttpErrorResponse) => {
@@ -286,7 +350,7 @@ export class SessionResultEntryComponent implements OnInit {
   get canSave(): boolean {
     if (this.race) return this.finishers.length > 0 && !this.finishers.some(p => this.timeInvalid(p));
     const playing = this.players.filter(p => p.played);
-    return !!this.outcome && playing.some(p => p.team === 'A') && playing.some(p => p.team === 'B')
+    return !!this.outcome && !this.scoreMismatch && playing.some(p => p.team === 'A') && playing.some(p => p.team === 'B')
       && playing.every(p => p.team === 'A' || p.team === 'B');
   }
 
@@ -294,7 +358,7 @@ export class SessionResultEntryComponent implements OnInit {
     if (!this.canSave || this.saving || (!this.race && !this.outcome)) return;
     this.saving = true;
     this.error = '';
-    const request = this.race ? raceRequest(this.timed ? this.players : this.players.map(p => ({ ...p, time: '' }))) : resultRequest(this.players, this.outcome as 'A' | 'B' | 'DRAW');
+    const request = this.race ? raceRequest(this.timed ? this.players : this.players.map(p => ({ ...p, time: '' }))) : resultRequest(this.players, this.outcome as 'A' | 'B' | 'DRAW', this.football ? { a: this.scoreA, b: this.scoreB } : undefined);
     const call = this.recorded
       ? this.api.replaceSessionResult(this.communityId, this.sessionId, request)
       : this.api.recordSessionResult(this.communityId, this.sessionId, request);

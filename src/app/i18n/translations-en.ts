@@ -9522,4 +9522,11 @@ export const EN: Record<string, string> = {
   "Da comunidade": "From the community",
   "Das tuas conversas": "From your chats",
   "Escreve o @utilizador de quem queres convidar.": "Type the @username of who you want to invite.",
+  "Esconder extras": "Hide extras",
+  "Acrescentar mais (opcional)": "Add more (optional)",
+  "Marcador, golos e assistências": "Score, goals and assists",
+  "O marcador tem de concordar com quem ganhou.": "The score must match who won.",
+  "Deixa em branco o que não souberes; 0 quer dizer que confirmaste zero.": "Leave blank what you don't know; 0 means you confirmed zero.",
+  "Assist.": "Ast.",
+  "Acrescentar marcador e golos": "Add score and goals",
 };

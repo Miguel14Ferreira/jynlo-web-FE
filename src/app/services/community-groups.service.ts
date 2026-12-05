@@ -257,7 +257,7 @@ export interface RankingImageTable {
 
 /** Team/duel sports: outcome + team per player. Race sports: no outcome, a finishing position (and optional time) per player. */
 export type SessionResultRequest =
-  | { outcome: 'A' | 'B' | 'DRAW'; players: Array<{ username: string; team: 'A' | 'B' }> }
+  | { outcome: 'A' | 'B' | 'DRAW'; scoreA?: number; scoreB?: number; players: Array<{ username: string; team: 'A' | 'B'; goals?: number; assists?: number }> }
   | { outcome: null; players: Array<{ username: string; position: number; elapsedSeconds: number | null }> };
 
 @Injectable({ providedIn: 'root' })
