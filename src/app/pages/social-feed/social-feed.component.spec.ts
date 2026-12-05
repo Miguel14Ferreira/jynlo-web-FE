@@ -852,7 +852,7 @@ describe('SocialFeedComponent discovery sidebar', () => {
     };
     void component.shareFeedPost(item);
     expect(component.postShareTargetId).toBe(991);
-    expect(component.postShareLink).toContain('/menu/feed?post=991');
+    expect(component.postShareLink).toContain('/api/share/posts/991');
     fixture.destroy();
   }));
 

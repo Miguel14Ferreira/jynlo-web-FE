@@ -2470,7 +2470,8 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
   openPostFriendShare(item: FeedItem): void {
     if (item.type !== 'POST' || item.postId == null) return;
     this.postShareTargetId = item.postId;
-    this.postShareLink = new URL('/menu/feed?post=' + item.postId, window.location.origin).href;
+    // The share page gives WhatsApp the post's own picture and text, then opens the site.
+    this.postShareLink = environment.apiUrl.replace(/\/+$/, '') + '/api/share/posts/' + item.postId;
     this.postShareFriendsOpen = true;
     this.postShareFriendsError = '';
     this.postShareSearch = '';
@@ -2615,7 +2616,7 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
   async shareFeedPost(item: FeedItem): Promise<void> {
     if (item.type !== 'POST' || item.postId == null) return;
     // This is an absolute post permalink, not a link to the generic feed.
-    const url = new URL('/menu/feed?post=' + item.postId, window.location.origin).href;
+    const url = environment.apiUrl.replace(/\/+$/, '') + '/api/share/posts/' + item.postId;
     this.postShareTargetId = item.postId;
     this.postShareLink = url;
     this.postShareMessage = '';
