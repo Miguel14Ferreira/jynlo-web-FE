@@ -2565,7 +2565,8 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
 
   isVoiceNote(message: InboxMessage): boolean {
     return message.attachmentMimeType === 'audio/webm'
-      || message.attachmentMimeType === 'audio/ogg';
+      || message.attachmentMimeType === 'audio/ogg'
+      || message.attachmentMimeType === 'audio/mp4';
   }
 
   isAudioAttachment(message: InboxMessage): boolean {

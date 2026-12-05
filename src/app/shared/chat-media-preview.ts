@@ -18,7 +18,8 @@ export function chatMediaPreviewForAttachment(mime: string | null | undefined): 
   const type = mime.toLowerCase();
   if (type === 'image/gif') return 'gif';
   if (type.startsWith('image/')) return 'photo';
-  if (type === 'audio/webm' || type === 'audio/ogg') return 'voice';
+  // The app records voice notes as AAC in MPEG-4 (audio/mp4); the site records WebM/Ogg Opus.
+  if (type === 'audio/webm' || type === 'audio/ogg' || type === 'audio/mp4') return 'voice';
   if (type === 'application/pdf') return 'document';
   return 'attachment';
 }
