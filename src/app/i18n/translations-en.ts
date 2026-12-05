@@ -9506,4 +9506,9 @@ export const EN: Record<string, string> = {
   "Ainda não se seguem.": "You don't follow each other yet.",
   "Seguir +": "Follow +",
   "«Automático» usa o Claro ou o Normal conforme o modo do dispositivo. «Escuro» é quase preto.": "«Automatic» uses Light or Normal following your device. «Dark» is almost black.",
+  "Escreve uma legenda…": "Write a caption…",
+  "Adicionar localização": "Add location",
+  "Trocar fotografias": "Replace photos",
+  "Fora do mapa · {{n}}": "Off the map · {{n}}",
+  "Jogos só para membros, privados ou sem local exato não aparecem no mapa.": "Members-only, private games or games without an exact place are not shown on the map.",
 };

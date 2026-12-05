@@ -73,12 +73,33 @@ selector: 'app-session-discovery-map',
         }
       </div>
       <p class="jynlo-session-map-caption">{{ '© OpenStreetMap contributors · Os marcadores indicam zonas aproximadas, não pontos de encontro exatos.' | t }}</p>
+      @if (offMap.length) {
+        <!-- Like the app: every game found is shown, the ones that cannot be pinned are listed here. -->
+        <section class="jynlo-session-map-offmap">
+          <h3>{{ 'Fora do mapa · {{n}}' | t:{n: offMap.length} }}</h3>
+          <p>{{ 'Jogos só para membros, privados ou sem local exato não aparecem no mapa.' | t }}</p>
+          @for (session of offMap; track session.id) {
+            <a class="jynlo-session-map-offmap-item" [routerLink]="['/menu/events', session.id]">
+              <b>{{ session.sport }}</b>
+              <small>{{ session.city }} · {{ session.gameDate | date:('dd/MM HH:mm' | t) }}</small>
+              <span aria-hidden="true">→</span>
+            </a>
+          }
+        </section>
+      }
       @if (pins.length === 0) {
         <p class="jynlo-session-map-empty">{{ 'Não há jogos com localização pública nesta área. Experimenta outra região ou consulta a lista.' | t }}</p>
       }
     </div>
   `,
   styles: [`
+    .jynlo-session-map-offmap{display:grid;gap:8px;margin-top:14px}
+    .jynlo-session-map-offmap h3{margin:0;font-size:13px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:#9fb8bb}
+    .jynlo-session-map-offmap p{margin:0 0 4px;font-size:13px;color:#9fb8bb}
+    .jynlo-session-map-offmap-item{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border-radius:14px;
+      border:1px solid rgba(90,206,189,.18);background:rgba(2,29,39,.46);color:#f6fffb;text-decoration:none}
+    .jynlo-session-map-offmap-item small{flex:1;color:#b8dce0}
+    .jynlo-session-map-offmap-item span{color:#5eead4;font-weight:900}
     .jynlo-session-map{display:grid;gap:.7rem;min-width:0}
     .jynlo-session-map-toolbar{display:flex;flex-wrap:wrap;gap:.4rem}
     .jynlo-session-map-toolbar button{background:#0d3443;border:1px solid #257485;border-radius:.6rem;color:#f4fbfd;padding:.45rem .7rem;cursor:pointer;font-weight:700}
@@ -125,6 +146,11 @@ export class SessionDiscoveryMapComponent implements OnChanges, AfterViewInit {
   pins: MapPin[] = [];
   selected: SessionSummary | null = null;
   selectedGroup: SessionSummary[] = [];
+  get offMap(): SessionSummary[] {
+    return (this.sessions || []).filter(session => !(session.privateGame !== true && session.audience !== 'COMMUNITY_ONLY' &&
+      typeof session.latitude === 'number' && typeof session.longitude === 'number' &&
+      Number.isFinite(session.latitude) && Number.isFinite(session.longitude)));
+  }
   private center = { latitude: 39.5, longitude: -8.0 };
   private zoom = 7;
   private width = 850;

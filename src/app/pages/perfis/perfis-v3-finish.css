@@ -709,3 +709,46 @@
 :host .community-page.profile-page-open .profile-primary-actions > .profile-more:only-child{grid-column:1 / -1;justify-self:end;}
 :host .community-page.profile-page-open .profile-more > summary{box-sizing:border-box;width:46px;height:100%;min-height:44px;padding:0;border-radius:12px;}
 :host .community-page.profile-page-open .profile-more__menu{min-width:220px;}
+
+/* Phone layout, same as the app: cover band, big centred photo, name, then Jogos · Seguidores · A seguir
+   in one row, and the details as a tidy list. */
+@media (max-width: 720px) {
+  :host .community-page.jynlo-social.profile-page-open .profile-hero {padding:22px 16px 18px !important;}
+  :host .community-page.jynlo-social.profile-page-open .detail-heading {
+    display:flex !important;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-top:0;
+  }
+  :host .community-page.jynlo-social.profile-page-open .large-avatar {
+    width:108px !important;height:108px !important;min-width:108px;max-width:108px;min-height:108px;max-height:108px;aspect-ratio:1;border-radius:50% !important;padding:0 !important;border-width:3px !important;font-size:2.1rem;
+  }
+  :host .community-page.jynlo-social.profile-page-open .profile-identity {width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;}
+  :host .community-page.jynlo-social.profile-page-open .profile-identity .eyebrow {display:none;}
+  :host .community-page.jynlo-social.profile-page-open .profile-identity h1 {font-size:1.6rem;margin:4px 0 0;letter-spacing:-.02em;}
+  :host .community-page.jynlo-social.profile-page-open .profile-headline-details {justify-content:center;}
+  :host .community-page.jynlo-social.profile-page-open .social-summary {
+    display:grid !important;grid-auto-flow:column;grid-auto-columns:1fr;width:100%;gap:0 !important;margin-top:14px !important;
+    border-radius:16px;background:rgba(2,29,39,.46);border:1px solid rgba(90,206,189,.16);overflow:hidden;
+  }
+  :host .community-page.jynlo-social.profile-page-open .social-summary button,
+  :host .community-page.jynlo-social.profile-page-open .social-summary .social-summary-games {
+    min-width:0 !important;border:0 !important;border-radius:0 !important;background:transparent !important;
+  }
+  :host .community-page.jynlo-social.profile-page-open .social-summary > * + * {border-left:1px solid rgba(90,206,189,.16) !important;}
+  :host .community-page.jynlo-social.profile-page-open .social-summary .follows-you-badge {grid-column:1/-1;border-left:0 !important;margin:0 auto 8px;}
+  :host .community-page.jynlo-social.profile-page-open .profile-actions-panel {width:100%;}
+  :host .community-page.jynlo-social.profile-page-open .public-bio {text-align:center;}
+  :host .community-page.jynlo-social.profile-page-open .profile-meta {
+    display:grid !important;grid-template-columns:1fr !important;gap:0 !important;
+    border-radius:16px;overflow:hidden;border:1px solid rgba(90,206,189,.16);
+  }
+  :host .community-page.jynlo-social.profile-page-open .profile-meta-card {
+    display:flex !important;flex-direction:row !important;align-items:center;gap:12px;min-height:56px;
+    padding:10px 14px !important;border:0 !important;border-radius:0 !important;
+  }
+  :host .community-page.jynlo-social.profile-page-open .profile-meta-card + .profile-meta-card {border-top:1px solid rgba(90,206,189,.12) !important;}
+  :host .community-page.jynlo-social.profile-page-open .profile-meta-copy {
+    display:flex !important;flex-direction:row !important;align-items:center;justify-content:space-between;gap:12px;flex:1;min-width:0;
+    background:transparent !important;border:0 !important;padding:0 !important;box-shadow:none !important;
+  }
+  :host .community-page.jynlo-social.profile-page-open .profile-stat-icon {background:transparent !important;border:0 !important;width:28px !important;height:28px !important;}
+  :host .community-page.jynlo-social.profile-page-open .profile-meta-copy strong {text-align:right;overflow-wrap:normal;word-break:normal;}
+}

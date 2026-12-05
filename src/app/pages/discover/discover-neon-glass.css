@@ -583,3 +583,15 @@
   :host .jynlo-explore-v3 .explore-spotlight h2 { margin: 0; font-size: 1.5rem; }
   :host .jynlo-explore-v3 .explore-spotlight-actions { margin: 0 0 0 auto; }
 }
+
+/* Light theme: the photo card keeps a light veil so the text stays readable. */
+:host-context(html[data-theme="light"]) .jynlo-explore-v3 .explore-spotlight {
+  background:
+    linear-gradient(95deg,rgba(255,255,255,.97) 0%,rgba(241,248,248,.93) 58%,rgba(232,245,243,.55) 100%),
+    url('/assets/jynlo-feed-hero-sport.webp') right center / auto 100% no-repeat,
+    #f1f8f8 !important;
+  border-color: rgba(15,118,110,.28) !important;
+}
+:host-context(html[data-theme="light"]) .jynlo-explore-v3 .explore-spotlight h2 {color:#0b2a33 !important;}
+:host-context(html[data-theme="light"]) .jynlo-explore-v3 .explore-spotlight p:not(.explore-spotlight-kicker) {color:#3b5a60 !important;}
+:host-context(html[data-theme="light"]) .jynlo-explore-v3 .explore-spotlight-kicker {color:#0f766e !important;}
