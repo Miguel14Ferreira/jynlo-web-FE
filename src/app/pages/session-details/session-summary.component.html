@@ -129,9 +129,9 @@
             @if (hasTeams) {
               <div class="game-summary__teams">
                 @for (code of ['A', 'B']; track code) {
-                  @if (code === 'B') { <span class="game-summary__vs" aria-hidden="true">{{ 'vs' | t }}</span> }
+                  @if (code === 'B') { <span class="game-summary__vs" aria-hidden="true">@if (score) { {{ score.a }} – {{ score.b }} } @else { {{ 'vs' | t }} }</span> }
                   <div class="game-summary__team" [class.game-summary__team--b]="code === 'B'">
-                    <h3><i [class.b]="code === 'B'"></i>{{ (code === 'A' ? 'Equipa A' : 'Equipa B') | t }}<span class="game-summary__team-count">{{ team($any(code)).length }}</span></h3>
+                    <h3><i [class.b]="code === 'B'"></i>{{ (code === 'A' ? 'Equipa A' : 'Equipa B') | t }}</h3>
                     @for (p of team($any(code)); track p.key) {
                       <div class="game-summary__player">
                         <span class="game-summary__avatar">

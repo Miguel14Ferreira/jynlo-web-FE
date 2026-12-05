@@ -101,6 +101,7 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   /** Organiser actions opened in place: teams and payments. */
   panel: 'teams' | 'payments' | 'result' | null = null;
   resultSaved = false;
+  score: { a: number; b: number } | null = null;
   paid: { confirmed: number; total: number } | null = null;
   /** Payment details for players and organiser: MB WAY number to pay and "already paid" state. */
   pay: SessionPayments | null = null;
@@ -201,6 +202,13 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
         this.inviteToken = link.token;
         void this.router.navigate([], { relativeTo: this.route, queryParams: { guest: link.token },
           queryParamsHandling: 'merge', replaceUrl: true });
+      });
+    }
+    // After the game, the teams board shows the official score instead of "5 vs 5".
+    if (Date.parse(session.gameDate) <= Date.now() && session.status !== 'CANCELLED') {
+      this.sessions.officialResult(id).pipe(timeout(10000), catchError(() => of(null))).subscribe(r => {
+        const a = (r as any)?.scoreA, b = (r as any)?.scoreB;
+        this.score = Number.isFinite(a) && Number.isFinite(b) ? { a, b } : null;
       });
     }
     const context$: Observable<SessionContext | null> = this.sessions.context(id).pipe(timeout(10000), catchError(() => of(null)));
