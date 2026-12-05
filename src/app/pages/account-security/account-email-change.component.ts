@@ -45,7 +45,7 @@ import { appTranslate as t } from 'src/app/i18n/i18n.service';
                 [attr.aria-pressed]="showPassword" [attr.aria-label]="(showPassword ? 'common.hide' : 'common.show') | t"
                 (click)="showPassword = !showPassword">{{ (showPassword ? 'common.hide' : 'common.show') | t }}</button>
             </div>
-            <small>{{ 'Se entras só com Google ou Apple, deixa em branco.' | t }}</small>
+            <small>{{ 'Se entras só com Google, Apple ou Facebook, deixa em branco.' | t }}</small>
           </label>
           <div class="account-box__actions">
             <button type="submit" class="jynlo-action jynlo-action--primary" [disabled]="busy || !newEmail.trim()">

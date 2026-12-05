@@ -8553,7 +8553,7 @@ export const EN: Record<string, string> = {
   'Mudar email': 'Change email',
   'Novo email': 'New email',
   'Palavra-passe atual': 'Current password',
-  'Se entras só com Google ou Apple, deixa em branco.': 'If you only sign in with Google or Apple, leave it blank.',
+  'Se entras só com Google, Apple ou Facebook, deixa em branco.': 'If you only sign in with Google, Apple or Facebook, leave it blank.',
   'Enviar link de confirmação': 'Send confirmation link',
   'Enviámos um link para {{email}}. O email só muda quando o abrires.': 'We sent a link to {{email}}. Your email only changes once you open it.',
   'Não foi possível pedir a alteração. Tenta novamente.': 'Could not request the change. Please try again.',
