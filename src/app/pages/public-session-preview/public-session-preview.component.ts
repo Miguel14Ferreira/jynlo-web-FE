@@ -1319,10 +1319,6 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
       if (typeof navigator.share === 'function') {
         try {
           await navigator.share({
-            title: this.i18n.translate('publicSession.shareTitle', {
-              sport: this.session?.sport || this.i18n.translate('publicSession.statusUnknown')
-            }),
-            text: this.shareMessage(),
             url
           });
           this.shareFeedbackKey = 'publicSession.shared';

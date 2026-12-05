@@ -3371,8 +3371,6 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       if (typeof navigator.share === 'function') {
         try {
           await navigator.share({
-            title: 'Jogo de ' + this.session!.sport + ' na Jynlo',
-            text: this.compactShareText(),
             url
           });
           this.shareFeedback = 'Partilhado';

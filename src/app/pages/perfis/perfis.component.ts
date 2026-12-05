@@ -79,7 +79,7 @@ export class PerfisComponent implements OnInit, OnDestroy {
     try {
       if (typeof navigator.share === 'function') {
         try {
-          await navigator.share({ title: 'Perfil Jynlo · @' + profile.username, text, url });
+          await navigator.share({ url });
           this.profileShareMessage = 'Perfil partilhado.';
           return;
         } catch (error) {

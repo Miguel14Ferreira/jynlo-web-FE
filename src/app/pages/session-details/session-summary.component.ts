@@ -542,7 +542,7 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
 
   async nativeShare(url: string): Promise<void> {
     try {
-      if (typeof navigator.share === 'function') await navigator.share({ text: this.shareText(), url });
+      if (typeof navigator.share === 'function') await navigator.share({ url }); // only the link: the chat app builds the preview
       else await this.copy(url);
     } catch { /* cancelled */ }
   }
