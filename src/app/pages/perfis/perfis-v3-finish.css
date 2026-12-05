@@ -531,16 +531,19 @@
 :host .community-page.jynlo-social.profile-page-open .social-summary {
   gap:7px;margin-top:17px;
 }
-:host .community-page.jynlo-social.profile-page-open .social-summary button {
+:host .community-page.jynlo-social.profile-page-open .social-summary button,
+:host .community-page.jynlo-social.profile-page-open .social-summary .social-summary-games {
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   min-width:94px;min-height:63px;padding:8px 13px;
   border:1px solid rgba(90,206,189,.20);border-radius:12px;
   background:rgba(2,29,39,.46);color:#f7fffc;
 }
-:host .community-page.jynlo-social.profile-page-open .social-summary button strong {
+:host .community-page.jynlo-social.profile-page-open .social-summary button strong,
+:host .community-page.jynlo-social.profile-page-open .social-summary .social-summary-games strong {
   font-size:1.25rem;line-height:1.25;color:white;
 }
-:host .community-page.jynlo-social.profile-page-open .social-summary button span {
+:host .community-page.jynlo-social.profile-page-open .social-summary button span,
+:host .community-page.jynlo-social.profile-page-open .social-summary .social-summary-games span {
   font-size:.875rem;line-height:1.3;color:#bddfd9;
 }
 :host .community-page.jynlo-social.profile-page-open .profile-publications-grid {
@@ -565,7 +568,8 @@
   :host .community-page.jynlo-social.profile-page-open .large-avatar.profile-story-avatar {
     width:96px;height:96px;flex-basis:96px;
   }
-  :host .community-page.jynlo-social.profile-page-open .social-summary button {
+  :host .community-page.jynlo-social.profile-page-open .social-summary button,
+:host .community-page.jynlo-social.profile-page-open .social-summary .social-summary-games {
     min-width:78px;min-height:56px;padding:7px;
   }
 }

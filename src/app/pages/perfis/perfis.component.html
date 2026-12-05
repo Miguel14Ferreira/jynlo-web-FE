@@ -247,6 +247,12 @@
 
               @if (selectedFollowStatus) {
                 <section class="social-summary">
+                  @if (selectedActivity) {
+                    <div class="social-summary-games">
+                      <strong>{{ selectedActivity.activitiesCompleted }}</strong>
+                      <span>{{ 'Jogos' | t }}</span>
+                    </div>
+                  }
                   <button type="button" (click)="openFollowList('followers')">
                     <strong>{{ selectedFollowStatus.followers }}</strong>
                     <span>{{ 'social.followers' | t }}</span>
