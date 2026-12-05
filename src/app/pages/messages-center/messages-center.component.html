@@ -229,9 +229,9 @@
           }
           @if (conversation.kind === 'direct' && acceptedNotFriends.has(('' + conversation.id).toLowerCase())) {
             <div class="inbox-groupcall" role="status">
-              <span>{{ (friendAsked.has(('' + conversation.id).toLowerCase()) ? 'Pedido de amizade enviado.' : 'Ainda não são amigos.') | t }}</span>
+              <span>{{ (friendAsked.has(('' + conversation.id).toLowerCase()) ? 'Já segues. Quando te seguir de volta, ficam amigos.' : 'Ainda não se seguem.') | t }}</span>
               @if (!friendAsked.has(('' + conversation.id).toLowerCase())) {
-                <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="friendAsking" (click)="addFriendFromChat('' + conversation.id)">{{ 'Adicionar amigo' | t }}</button>
+                <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="friendAsking" (click)="addFriendFromChat('' + conversation.id)">{{ 'Seguir +' | t }}</button>
               }
             </div>
           }

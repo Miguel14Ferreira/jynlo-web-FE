@@ -285,7 +285,7 @@
                 </span>
               }
             </div>
-            <!-- Like Instagram: Seguir and Adicionar amigo on top, then Convidar, Mensagem and the "⋯" menu. -->
+            <!-- Like Instagram: Seguir on top (following each other = friends), then Convidar, Mensagem and the "⋯" menu. -->
             <div class="profile-relation-actions">
               @if (!isOwnProfile(selectedProfile) && !selectedBlocked) {
                 <button
@@ -309,25 +309,7 @@
                   }
                 </button>
               }
-                  @if (!isOwnProfile(selectedProfile) && !selectedBlocked && !friendshipLoading && !friendshipError && !isFriend(selectedProfile)) {
-                  <button
-                    type="button"
-                    class="profile-request-action jynlo-action jynlo-action--neutral"
-                    [class.profile-request-pending]="friendRequestPending(selectedProfile)"
-                    [class.profile-request-confirm]="confirmCancelFor === selectedProfile.username"
-                    [disabled]="actionLoading"
-                    [attr.title]="friendRequestPending(selectedProfile) ? ('Cancelar o pedido de amizade' | t) : null"
-                    (click)="friendRequestPending(selectedProfile) ? cancelFriendRequest(selectedProfile) : sendFriendRequest(selectedProfile)">
-                    @if (friendRequestPending(selectedProfile)) {
-                      {{ (actionLoading ? 'A cancelar…' : confirmCancelFor === selectedProfile.username ? 'Sim, cancelar pedido' : 'Pedido enviado · Cancelar') | t }}
-                    } @else {
-                      {{ actionLoading ? ('contact.sending' | t) : ('Adicionar amigo' | t) }}
-                    }
-                  </button>
-                  @if (confirmCancelFor === selectedProfile.username && friendRequestPending(selectedProfile)) {
-                    <button type="button" class="jynlo-action jynlo-action--neutral" (click)="confirmCancelFor = null">{{ 'Manter pedido' | t }}</button>
-                  }
-                  }
+                  <!-- No friend requests: following each other makes you friends. -->
             </div>
             <div class="profile-primary-actions">
               @if (!isOwnProfile(selectedProfile) && !selectedBlocked) {

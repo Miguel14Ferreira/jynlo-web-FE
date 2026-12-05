@@ -967,13 +967,14 @@ describe('PerfisComponent', () => {
     expect(fixture.nativeElement.querySelector('.profile-chat-action')).toBeTruthy();
   });
 
-  it('shows Seguir and Adicionar amigo on their own row, then invite, message and the menu', () => {
+  it('shows Seguir on its own row, then invite, message and the menu', () => {
     routeParams.next(convertToParamMap({ username: 'ana' }));
     fixture.detectChanges();
     const actions = fixture.nativeElement.querySelector('.profile-primary-actions') as HTMLElement | null;
     const relation = fixture.nativeElement.querySelector('.profile-relation-actions') as HTMLElement | null;
     expect(relation?.querySelector('button.profile-follow-toggle')).toBeTruthy();
-    expect(relation?.querySelector('button.profile-request-action')?.textContent).toContain('Adicionar amigo');
+    // No friend requests any more: following each other makes you friends.
+    expect(relation?.querySelector('button.profile-request-action')).toBeNull();
     expect(fixture.nativeElement.querySelector('.profile-more .profile-request-action')).toBeNull();
     expect(fixture.nativeElement.querySelector('.profile-more .profile-follow-toggle')).toBeNull();
     expect(actions?.querySelector('button.profile-invite-trigger')).toBeTruthy();
@@ -1248,11 +1249,8 @@ describe('PerfisComponent', () => {
     fixture.detectChanges();
 
     expect(component.friendRequestPending(profile)).toBeTrue();
-    const request: HTMLButtonElement = fixture.nativeElement.querySelector('.detail-actions button.profile-request-action');
-    // A pending request is no longer a dead button: clicking it withdraws the request.
-    expect(request.disabled).toBeFalse();
-    expect(request.classList.contains('profile-request-pending')).toBeTrue();
-    expect(request.textContent).toContain(t('Pedido enviado · Cancelar'));
+    // Older pending requests are no longer shown as a button: only Seguir remains.
+    expect(fixture.nativeElement.querySelector('.detail-actions button.profile-request-action')).toBeNull();
   });
 
   it('separates the relationship loading message from action buttons without clipping', () => {

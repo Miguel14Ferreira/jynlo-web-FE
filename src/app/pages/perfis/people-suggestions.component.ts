@@ -81,7 +81,7 @@ export function suggestionReasonText(s: PeopleSuggestion): string {
               </a>
               <button type="button" class="ps__add" [class.ps__add--sent]="s.requestSent"
                       [disabled]="s.requestSent || busy.has(s.username)" (click)="add(s)">
-                {{ (s.requestSent ? 'Pedido enviado' : busy.has(s.username) ? 'A enviar…' : 'Adicionar') | t }}
+                {{ (s.requestSent ? 'A seguir ✓' : busy.has(s.username) ? 'A enviar…' : 'Seguir +') | t }}
               </button>
               <button type="button" class="ps__dismiss" [disabled]="busy.has(s.username)"
                       [attr.aria-label]="('Não me interessa: @{{u}}' | t:{ u: s.username })"
