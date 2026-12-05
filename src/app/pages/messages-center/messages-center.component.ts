@@ -2198,12 +2198,15 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif',
       'application/pdf', 'video/mp4', 'video/webm', 'audio/mpeg', 'audio/mp4',
       'audio/ogg', 'audio/webm'];
+    // Documents are recognised by extension (browsers label CSV/Office files inconsistently); the server checks them.
+    const office = (file: File) => /\.(docx|xlsx|pptx)$/i.test(file.name);
+    const text = (file: File) => /\.(txt|csv)$/i.test(file.name);
     if (files.length > this.maxChatFiles
         || files.reduce((total, file) => total + file.size, 0) > this.maxChatBytes
-        || files.some(file => !allowed.includes(file.type)
+        || files.some(file => !(allowed.includes(file.type) || office(file) || text(file))
           || file.size === 0 || file.size > (file.type.startsWith('video/') ? 20
-            : file.type.startsWith('audio/') ? 12 : 5) * 1024 * 1024)) {
-      this.composerError = appTranslate('Até 4 ficheiros (40 MB no total): imagens/PDF 5 MB, áudio 12 MB, vídeo 20 MB.');
+            : file.type.startsWith('audio/') ? 12 : office(file) ? 10 : 5) * 1024 * 1024)) {
+      this.composerError = appTranslate('Até 4 ficheiros (40 MB no total): imagens, PDF e texto 5 MB, Word/Excel/PowerPoint 10 MB, áudio 12 MB, vídeo 20 MB.');
       return;
     }
     this.clearVoicePreview();
