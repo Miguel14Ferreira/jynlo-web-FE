@@ -9499,4 +9499,5 @@ export const EN: Record<string, string> = {
   "Emojis e autocolantes": "Emojis and stickers",
   "Adicionar emoji {{e}}": "Add emoji {{e}}",
   "Apagar texto": "Delete text",
+  "Ver pedidos para seguir": "See follow requests",
 };

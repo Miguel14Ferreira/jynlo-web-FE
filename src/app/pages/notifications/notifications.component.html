@@ -374,6 +374,11 @@
                   </button>
                 }
 
+                @if (selected.type === 'SOCIAL_FOLLOW_REQUEST') {
+                  <button type="button" class="primary-action jynlo-action jynlo-action--primary" (click)="openFollowRequests()">
+                    {{ 'Ver pedidos para seguir' | t }}
+                  </button>
+                }
                 @if ((selected.type === 'SOCIAL_POST_LIKED'
                       || selected.type === 'SOCIAL_POST_COMMENTED'
                       || selected.type === 'SOCIAL_NEW_FOLLOWER') && selected.relatedUsername) {

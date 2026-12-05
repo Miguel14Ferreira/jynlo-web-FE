@@ -429,6 +429,11 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     void this.router.navigate(['/menu/profiles', username], { queryParams: { from: 'feed' } });
   }
 
+  /** Someone asked to follow a private profile: the requests are on your own profile. */
+  openFollowRequests(): void {
+    void this.router.navigate(['/menu/profiles']);
+  }
+
   openSocialFeed(): void {
     void this.router.navigate(['/menu/feed']);
   }
