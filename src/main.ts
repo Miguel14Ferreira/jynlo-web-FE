@@ -3,6 +3,10 @@ import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 import { AppModule } from './app/app.module';
 import { prepareInitialTranslations } from './app/i18n/i18n.service';
 import { environment } from './environment/environment';
+import { applyTheme } from './app/shared/light-theme';
+
+// Theme before the first screen (the light styles follow lazily loaded pages too).
+try { applyTheme(); } catch { /* the dark design still works */ }
 
 if (environment.production) {
   enableProdMode();

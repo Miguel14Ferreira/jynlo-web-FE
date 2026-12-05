@@ -1,0 +1,128 @@
+/**
+ * «Claro» for the website, built from the dark design at runtime (same rules as the app):
+ * every CSS rule that sets a colour gets a twin under html[data-theme="light"] with the
+ * light version of that colour. Lazily loaded component styles are converted as they arrive.
+ */
+type Rgba = { r: number; g: number; b: number; a: number; kind: 'hex' | 'rgba' };
+
+function parse(input: string): Rgba | null {
+  const s = input.trim();
+  let m = /^#([0-9a-f]{3,4})$/i.exec(s);
+  if (m) { const h = m[1]; return { r: parseInt(h[0] + h[0], 16), g: parseInt(h[1] + h[1], 16), b: parseInt(h[2] + h[2], 16), a: h.length === 4 ? parseInt(h[3] + h[3], 16) / 255 : 1, kind: 'hex' }; }
+  m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(s);
+  if (m) return { r: parseInt(m[1].slice(0, 2), 16), g: parseInt(m[1].slice(2, 4), 16), b: parseInt(m[1].slice(4, 6), 16), a: m[2] ? parseInt(m[2], 16) / 255 : 1, kind: 'hex' };
+  m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+%?)\s*)?\)$/i.exec(s);
+  if (m) { const a = m[4] == null ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : +m[4]; return { r: +m[1], g: +m[2], b: +m[3], a, kind: 'rgba' }; }
+  return null;
+}
+function toHsl(r: number, g: number, b: number) {
+  r /= 255; g /= 255; b /= 255; const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2; let h = 0, s = 0;
+  if (max !== min) { const d = max - min; s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; }
+  return { h, s, l };
+}
+function toRgb(h: number, s: number, l: number) {
+  if (s === 0) { const v = Math.round(l * 255); return [v, v, v]; }
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  const f = (t: number) => { if (t < 0) t += 1; if (t > 1) t -= 1; if (t < 1 / 6) return p + (q - p) * 6 * t; if (t < 1 / 2) return q; if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6; return p; };
+  return [f(h + 1 / 3), f(h), f(h - 1 / 3)].map(v => Math.round(v * 255));
+}
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+export function lightColor(input: string): string {
+  const c = parse(input); if (!c) return input;
+  const max = Math.max(c.r, c.g, c.b);
+  if (max <= 24 && (c.a < 1 || (c.r === c.g && c.g === c.b))) return input; // scrims and media black
+  const { h, s, l } = toHsl(c.r, c.g, c.b);
+  let hh = h, ss = s, ll = l;
+  if (l < 0.32) { const base = l < 0.10 ? 0.945 : l < 0.15 ? 0.995 : 0.93 - (l - 0.15) * 0.3; ss = Math.min(s * 0.4, 0.25); ll = clamp(base - (l >= 0.15 && s > 0.5 ? 0.05 : 0), 0.84, 1); }
+  else if (l > 0.78) { ss = Math.min(s * 0.7, 0.4); ll = clamp((1 - l) * 1.25 + 0.08, 0.08, 0.4); }
+  else { ll = clamp(l * 0.5, 0.22, 0.36); }
+  const [r, g, b] = toRgb(hh, ss, ll);
+  if (c.kind === 'rgba' || c.a < 1) return `rgba(${r},${g},${b},${+c.a.toFixed(3)})`;
+  return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
+const COLOR = /#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3,4}\b|rgba?\([^)]*\)|\bwhite\b|\bblack\b/g;
+export function lightValue(value: string): string {
+  return value.replace(COLOR, m => m === 'white' ? lightColor('#ffffff') : m === 'black' ? lightColor('#000000') : lightColor(m));
+}
+
+const PREFIX = 'html[data-theme="light"] ';
+function prefixSelector(sel: string): string {
+  return sel.split(/,(?![^(]*\))/).map(part => {
+    const p = part.trim();
+    if (!p) return p;
+    if (/^(html|:root)\b/.test(p)) return p.replace(/^(html|:root)/, 'html[data-theme="light"]');
+    return PREFIX + p;
+  }).join(', ');
+}
+function convertRules(rules: CSSRuleList): string {
+  let out = '';
+  for (const rule of Array.from(rules)) {
+    if (rule instanceof CSSStyleRule) {
+      let body = '';
+      for (let i = 0; i < rule.style.length; i++) {
+        const prop = rule.style[i];
+        const value = rule.style.getPropertyValue(prop);
+        if (!value || !COLOR.test(value)) { COLOR.lastIndex = 0; continue; }
+        COLOR.lastIndex = 0;
+        const next = lightValue(value);
+        if (next !== value) body += `${prop}:${next}${rule.style.getPropertyPriority(prop) ? ' !important' : ''};`;
+      }
+      if (body) out += `${prefixSelector(rule.selectorText)}{${body}}\n`;
+    } else if (rule instanceof CSSMediaRule) {
+      const inner = convertRules(rule.cssRules);
+      if (inner) out += `@media ${rule.conditionText}{${inner}}\n`;
+    } else if (typeof CSSSupportsRule !== 'undefined' && rule instanceof CSSSupportsRule) {
+      const inner = convertRules(rule.cssRules);
+      if (inner) out += `@supports ${rule.conditionText}{${inner}}\n`;
+    }
+  }
+  return out;
+}
+
+const done = new WeakSet<CSSStyleSheet>();
+let target: HTMLStyleElement | null = null;
+function convertAll(): void {
+  if (!target) return;
+  let css = '';
+  for (const sheet of Array.from(document.styleSheets)) {
+    if (sheet.ownerNode === target || done.has(sheet)) continue;
+    try { css += convertRules(sheet.cssRules); done.add(sheet); } catch { /* cross-origin sheet */ }
+  }
+  if (css) target.appendChild(document.createTextNode(css));
+}
+
+let observer: MutationObserver | null = null;
+/** Starts the light twin of every stylesheet (idempotent). */
+export function enableLightStyles(): void {
+  if (!target) {
+    target = document.createElement('style');
+    target.id = 'jynlo-light-theme';
+    document.head.appendChild(target);
+  }
+  convertAll();
+  if (!observer) {
+    observer = new MutationObserver(() => {
+      // Keep our sheet last so it wins over newly added component styles.
+      if (target && target !== document.head.lastElementChild) document.head.appendChild(target);
+      convertAll();
+    });
+    observer.observe(document.head, { childList: true });
+  }
+}
+
+export type ThemeChoice = 'light' | 'dark' | 'system';
+const KEY = 'jynlo-theme';
+export function themeChoice(): ThemeChoice {
+  try { const v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : 'system'; } catch { return 'system'; }
+}
+/** Applies «Automático», «Claro» or «Escuro» right away (no reload needed on the website). */
+export function applyTheme(choice: ThemeChoice = themeChoice()): void {
+  try { localStorage.setItem(KEY, choice); } catch { /* storage disabled */ }
+  const light = choice === 'light' || (choice === 'system' && window.matchMedia?.('(prefers-color-scheme: light)').matches);
+  if (light) { enableLightStyles(); document.documentElement.setAttribute('data-theme', 'light'); document.documentElement.style.colorScheme = 'light'; }
+  else { document.documentElement.removeAttribute('data-theme'); document.documentElement.style.colorScheme = 'dark'; }
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#eef3f4' : '#07111f');
+}

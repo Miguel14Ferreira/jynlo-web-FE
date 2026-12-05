@@ -312,6 +312,17 @@
             </div>
           </label>
 
+          <div class="full-width theme-choice">
+            <span>{{ 'Aparência' | t }}</span>
+            <div class="availability-chips" role="group" [attr.aria-label]="'Aparência' | t">
+              @for (option of themeOptions; track option.value) {
+                <button type="button" class="availability-chip" [class.availability-chip--on]="theme === option.value"
+                  [attr.aria-pressed]="theme === option.value" (click)="setTheme(option.value)">{{ option.label | t }}</button>
+              }
+            </div>
+            <small>{{ '«Automático» segue o modo claro ou escuro do dispositivo.' | t }}</small>
+          </div>
+
           <label class="full-width">
             <span>{{ 'profile.bio' | t }}</span>
             <textarea

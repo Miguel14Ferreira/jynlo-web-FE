@@ -1,3 +1,4 @@
+import { ThemeChoice, applyTheme, themeChoice } from '../../shared/light-theme';
 import { appTranslate } from '../../i18n/i18n.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { appTranslate as t } from '../../i18n/i18n.service';
@@ -76,6 +77,11 @@ export class AlterardadosComponent implements OnInit {
   }
 
   /** Same choices as the app: when you usually play (stored as a short comma list). */
+  readonly themeOptions: { value: ThemeChoice; label: string }[] = [
+    { value: 'system', label: 'Automático' }, { value: 'light', label: 'Claro' }, { value: 'dark', label: 'Escuro' }];
+  theme: ThemeChoice = themeChoice();
+  setTheme(choice: ThemeChoice): void { this.theme = choice; applyTheme(choice); }
+
   readonly availabilitySlots = ['Manhãs', 'Tardes', 'Noites', 'Dias úteis', 'Fins de semana'];
   private availabilityList(): string[] {
     return String(this.profile?.availability || '').split(',').map(x => x.trim()).filter(Boolean);
