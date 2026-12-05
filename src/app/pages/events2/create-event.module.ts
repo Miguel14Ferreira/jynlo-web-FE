@@ -9,6 +9,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { Events2Component } from './events2.component';
 import { LocationMethodSelectorComponent } from '../../shared/location-method-selector/location-method-selector.component';
 import { JynloSelectComponent } from '../../shared/jynlo-select/jynlo-select.component';
+import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { VenueSlotPickerComponent } from '../../shared/venue-slot-picker/venue-slot-picker.component';
 
 const routes: Routes = [
@@ -17,6 +18,6 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [Events2Component],
-  imports: [JynloDateInputDirective, SportNamePipe, CommonModule, FormsModule, RouterModule.forChild(routes), TranslatePipe, LocationMethodSelectorComponent, JynloSelectComponent, VenueSlotPickerComponent]
+  imports: [JyIconComponent, JynloDateInputDirective, SportNamePipe, CommonModule, FormsModule, RouterModule.forChild(routes), TranslatePipe, LocationMethodSelectorComponent, JynloSelectComponent, VenueSlotPickerComponent]
 })
 export class CreateEventModule {}

@@ -25,8 +25,11 @@
             <button type="button" class="jynlo-action jynlo-action--primary" (click)="inviteOpen ? null : toggleInvite()">{{ 'Convidar jogadores' | t }}</button>
           </div>
         }
-        <p class="game-summary__eyebrow">{{ eyebrow | t }}@if (communityNames) { · {{ communityNames }} }</p>
-        <h1>{{ session.sport | sportName }}</h1>
+        <div class="game-summary__band">
+          <span class="game-summary__band-mark" aria-hidden="true"><jy-icon [sport]="session.sport" [size]="200"></jy-icon></span>
+          <p class="game-summary__eyebrow">{{ eyebrow | t }}@if (communityNames) { · {{ communityNames }} }</p>
+          <h1><jy-icon [sport]="session.sport" [size]="30"></jy-icon> {{ session.sport | sportName }}</h1>
+        </div>
         @if (session.creatorUsername) {
           <p class="game-summary__organizer">{{ 'Publicado por' | t }} <a [routerLink]="['/menu/profiles', session.creatorUsername]">&#64;{{ session.creatorUsername }}</a></p>
         }

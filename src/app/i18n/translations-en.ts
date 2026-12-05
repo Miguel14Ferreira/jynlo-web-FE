@@ -9488,4 +9488,5 @@ export const EN: Record<string, string> = {
   "Seguidores": "Followers",
   "Ampliar fotografia": "Enlarge photo",
   "Fotografia ampliada": "Enlarged photo",
+  "Modalidades mais usadas": "Most played sports",
 };

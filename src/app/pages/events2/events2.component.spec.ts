@@ -1,3 +1,4 @@
+import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { VenueSlotPickerComponent } from '../../shared/venue-slot-picker/venue-slot-picker.component';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -65,7 +66,7 @@ describe('Events2Component', () => {
 
     await TestBed.configureTestingModule({
       declarations: [Events2Component],
-      imports: [...TEST_IMPORTS, LocationMethodSelectorComponent, VenueSlotPickerComponent],
+      imports: [JyIconComponent, ...TEST_IMPORTS, LocationMethodSelectorComponent, VenueSlotPickerComponent],
       providers: [
         ...TEST_PROVIDERS,
         { provide: SessionService, useValue: sessionService },

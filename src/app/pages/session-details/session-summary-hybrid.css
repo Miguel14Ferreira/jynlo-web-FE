@@ -16,3 +16,9 @@
   .game-summary__teams { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
 }
 @media (max-width: 900px) { .game-summary__side { order: 0; } }
+/* A «Sóbria» with B's coloured band on top: the sport, its icon and the kind of game. */
+.game-summary__band { position: relative; overflow: hidden; border-radius: 22px; padding: 18px 20px; margin-bottom: 10px;
+  background: linear-gradient(150deg, #0f5c57 0%, #0a3644 60%, #082a36 100%); }
+.game-summary__band-mark { position: absolute; right: -30px; top: -20px; color: rgba(255,255,255,.07); pointer-events: none; }
+.game-summary__band .game-summary__eyebrow { position: relative; color: #d4f6f2; margin: 0 0 4px; }
+.game-summary__band h1 { position: relative; display: flex; align-items: center; gap: 10px; margin: 0; font-size: 2.1rem; letter-spacing: -.03em; color: #fff; }

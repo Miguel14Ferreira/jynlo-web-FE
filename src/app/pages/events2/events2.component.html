@@ -261,6 +261,17 @@
             <small>{{ 'Também podes escolher outra modalidade no campo abaixo.' | t }}</small>
           </div>
         }
+        @if (!(communityId && communitySportLoaded && communitySports.length) && !customSportMode) {
+          <!-- A «Sóbria» (same as the app): the usual sports as big tiles; the list below has the whole catalogue. -->
+          <div class="sport-tiles" role="group" [attr.aria-label]="'Modalidades mais usadas' | t">
+            @for (item of popularSports; track item) {
+              <button type="button" class="sport-tile" [class.active]="sport === item" [attr.aria-pressed]="sport === item"
+                [disabled]="loading" (click)="onSportChoice(item)">
+                <jy-icon [sport]="item" [size]="28"></jy-icon><span>{{ item | sportName }}</span>
+              </button>
+            }
+          </div>
+        }
         <label>
           <span>{{ 'events.sport' | t }} *</span>
           <app-jynlo-select name="sport" class="create-premium-select"

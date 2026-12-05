@@ -1,0 +1,7 @@
+/* Same as the app: the usual sports as big tiles before the full list. */
+.sport-tiles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-bottom: 4px; }
+.sport-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px; border-radius: 16px; border: 2px solid transparent;
+  background: #0f3746; color: #5ce1d3; cursor: pointer; font: inherit; }
+.sport-tile span { color: #f6fcfe; font-size: .85rem; font-weight: 700; }
+.sport-tile:hover { background: #134352; }
+.sport-tile.active { border-color: #5ce1d3; background: rgba(92, 225, 211, .16); }

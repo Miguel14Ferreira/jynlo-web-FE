@@ -29,7 +29,7 @@ import { groupIban, normaliseIban, validIban } from '../../shared/iban';
 @Component({
   selector: 'app-events2',
   templateUrl: './events2.component.html',
-  styleUrls: ['./events2.component.css', './events2-create-flow.css', '../../../styles/jynlo-activities-neon-glass.css', './events2-neon-polish.css', './events2-v3-finish.css'],
+  styleUrls: ['./events2.component.css', './events2-create-flow.css', '../../../styles/jynlo-activities-neon-glass.css', './events2-neon-polish.css', './events2-v3-finish.css', './events2-hybrid.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
@@ -842,6 +842,7 @@ export class Events2Component implements OnInit, OnDestroy {
   }
 
   readonly sportsCatalog = SPORTS_CATALOG;
+  readonly popularSports = ['Futebol', 'Futsal', 'Padel', 'Basquetebol', 'Voleibol', 'Ténis', 'Corrida', 'Ciclismo', 'Karting'];
   readonly sportChoices: JynloSelectOption[] = [
     ...SPORTS_CATALOG.map(sport => ({ value: sport, label: sport })),
     { value: '__CUSTOM_SPORT__', label: 'Outro — sugerir modalidade' }
