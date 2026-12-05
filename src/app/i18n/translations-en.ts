@@ -9511,4 +9511,6 @@ export const EN: Record<string, string> = {
   "Trocar fotografias": "Replace photos",
   "Fora do mapa · {{n}}": "Off the map · {{n}}",
   "Jogos só para membros, privados ou sem local exato não aparecem no mapa.": "Members-only, private games or games without an exact place are not shown on the map.",
+  "A abrir a conversa…": "Opening the chat…",
+  "Gerir": "Manage",
 };

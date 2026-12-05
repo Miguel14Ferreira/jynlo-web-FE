@@ -120,3 +120,10 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 .game-summary__remove-yes { border: 1px solid #fca5a5; background: rgba(239, 68, 68, .15); color: #fecaca; border-radius: 999px; padding: 4px 10px; font-weight: 700; cursor: pointer; }
 .game-summary__remove-no { border: 1px solid rgba(148, 163, 184, .3); background: none; color: #cbd5e1; border-radius: 999px; width: 28px; height: 28px; cursor: pointer; }
 .game-summary__remove-error { display: block; color: #fca5a5; margin-top: 6px; }
+
+/* Roster chips with a small avatar, like the app; ✕ only in «Gerir» mode. */
+.game-summary__chip-player { align-items: center !important; padding: 4px 12px 4px 4px !important; }
+.game-summary__chip-avatar { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; overflow: hidden;
+  background: rgba(94, 234, 212, .14); color: #5eead4; font-weight: 900; font-size: .8rem; flex: none; }
+.game-summary__chip-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.game-summary__roster-manage { margin-left: auto; font-weight: 800; }

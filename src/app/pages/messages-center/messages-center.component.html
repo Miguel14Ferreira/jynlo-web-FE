@@ -932,12 +932,20 @@
             </div>
           </form>
         } @else {
+          @if (embedded) {
+            <!-- Inside a game, community or team page there is no list "à esquerda": just open this chat. -->
+            <div class="inbox-welcome inbox-welcome--embedded">
+              <span class="inbox-welcome-icon" aria-hidden="true"><jy-icon name="ion:chatbubbles-outline" [size]="20"></jy-icon></span>
+              <p>{{ 'A abrir a conversa…' | t }}</p>
+            </div>
+          } @else {
           <div class="inbox-welcome">
             <span class="inbox-welcome-icon" aria-hidden="true"><jy-icon name="ion:mail-outline" [size]="20"></jy-icon></span>
             <h2>{{ 'inbox.welcomeTitle' | t }}</h2>
             <p>{{ 'inbox.welcomeText' | t }}</p>
             <span class="inbox-privacy">{{ 'inbox.secure' | t }}</span>
           </div>
+          }
         }
       </main>
     </div>

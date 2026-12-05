@@ -342,6 +342,9 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
 
   /** Organiser: take someone out of the game (they left the WhatsApp poll, for example). Never themselves. */
   removeAsk: string | null = null;
+  /** The ✕ buttons only show after «Gerir», so the list stays clean (same as the app). */
+  managingRoster = false;
+  get canManageRoster(): boolean { return this.roster.some(p => this.canRemove(p)); }
   removeBusy = false;
   removeError = '';
 

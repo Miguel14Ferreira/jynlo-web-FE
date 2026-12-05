@@ -370,3 +370,4 @@
 .inbox-compose-alert-close:hover { background:#ffffff1a; opacity:1; }
 .inbox-text-link{color:#8ff5ff;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;word-break:break-word}
 .inbox-text-link:hover{color:#c6fbff}
+.inbox-welcome--embedded { padding: 18px; }

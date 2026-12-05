@@ -120,6 +120,10 @@
                 <button type="button" class="game-summary__free" (click)="inviteFromRoster()"
                   [attr.aria-label]="'Convidar jogadores' | t">+{{ (session.maxParticipants ?? 0) - rosterCount }} · {{ 'Convidar' | t }} ›</button>
               }
+              @if (canManageRoster) {
+                <button type="button" class="game-summary__textlink game-summary__roster-manage" [attr.aria-pressed]="managingRoster"
+                  (click)="managingRoster = !managingRoster; removeAsk = null">{{ (managingRoster ? 'Concluído' : 'Gerir') | t }}</button>
+              }
               @if (isOrganizer() && hasTeams && session.status !== 'CANCELLED') {
                 <button type="button" class="game-summary__share-teams" [disabled]="teamsShareBusy" (click)="shareTeams()">
                   {{ (teamsShareBusy ? 'A preparar…' : 'Partilhar equipas') | t }} ↗</button>
@@ -141,7 +145,7 @@
                           <strong>{{ p.name }}</strong>
                           @if (p.username) { <a [routerLink]="['/menu/profiles', p.username]">{{ '@' + p.username }}</a> }
                         </span>
-                        @if (canRemove(p)) {
+                        @if (managingRoster && canRemove(p)) {
                           @if (removeAsk === p.key) {
                             <span class="game-summary__remove-ask">
                               <button type="button" class="game-summary__remove-yes" [disabled]="removeBusy" (click)="removeFromGame(p)">{{ 'Remover' | t }}</button>
@@ -161,10 +165,13 @@
               <div class="game-summary__chips">
                 @for (p of roster; track p.key) {
                   <span class="game-summary__chip-player">
+                    <span class="game-summary__chip-avatar" aria-hidden="true">
+                      @if (p.photo) { <img [src]="p.photo" alt="" loading="lazy" (error)="photoFailed(p)"> } @else { {{ initial(p.name) }} }
+                    </span>
                     <strong>{{ p.name }}</strong>
                     @if (p.username && p.username !== p.name) { <small>{{ '@' + p.username }}</small> }
                     @if (p.guest) { <small>{{ 'Sem conta' | t }}</small> }
-                    @if (canRemove(p)) {
+                    @if (managingRoster && canRemove(p)) {
                       @if (removeAsk === p.key) {
                         <button type="button" class="game-summary__remove-yes" [disabled]="removeBusy" (click)="removeFromGame(p)">{{ 'Remover' | t }}</button>
                         <button type="button" class="game-summary__remove-no" [disabled]="removeBusy" (click)="removeAsk = null" [attr.aria-label]="'Cancelar' | t">↩</button>
