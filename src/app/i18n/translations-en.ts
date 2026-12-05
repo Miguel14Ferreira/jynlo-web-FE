@@ -9502,8 +9502,8 @@ export const EN: Record<string, string> = {
   "Ver pedidos para seguir": "See follow requests",
   "Até 4 ficheiros (40 MB no total): imagens, PDF e texto 5 MB, Word/Excel/PowerPoint 10 MB, áudio 12 MB, vídeo 20 MB.": "Up to 4 files (40 MB in total): images, PDF and text 5 MB, Word/Excel/PowerPoint 10 MB, audio 12 MB, video 20 MB.",
   "Aparência": "Appearance",
-  "«Automático» segue o modo claro ou escuro do dispositivo.": "«Automatic» follows your device's light or dark mode.",
   "Já segues. Quando te seguir de volta, ficam amigos.": "You're following. When they follow back, you're friends.",
   "Ainda não se seguem.": "You don't follow each other yet.",
   "Seguir +": "Follow +",
+  "«Automático» usa o Claro ou o Normal conforme o modo do dispositivo. «Escuro» é quase preto.": "«Automatic» uses Light or Normal following your device. «Dark» is almost black.",
 };

@@ -78,7 +78,8 @@ export class AlterardadosComponent implements OnInit {
 
   /** Same choices as the app: when you usually play (stored as a short comma list). */
   readonly themeOptions: { value: ThemeChoice; label: string }[] = [
-    { value: 'system', label: 'Automático' }, { value: 'light', label: 'Claro' }, { value: 'dark', label: 'Escuro' }];
+    { value: 'system', label: 'Automático' }, { value: 'light', label: 'Claro' }, { value: 'dark', label: 'Normal' },
+    { value: 'black', label: 'Escuro' }];
   theme: ThemeChoice = themeChoice();
   setTheme(choice: ThemeChoice): void { this.theme = choice; applyTheme(choice); }
 

@@ -43,21 +43,34 @@ export function lightColor(input: string): string {
   return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
 }
 
-const COLOR = /#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3,4}\b|rgba?\([^)]*\)|\bwhite\b|\bblack\b/g;
-export function lightValue(value: string): string {
-  return value.replace(COLOR, m => m === 'white' ? lightColor('#ffffff') : m === 'black' ? lightColor('#000000') : lightColor(m));
+/** «Escuro»: the same design on (near) black — darks get darker and less coloured; text and accents stay. */
+export function blackColor(input: string): string {
+  const c = parse(input); if (!c) return input;
+  const { h, s, l } = toHsl(c.r, c.g, c.b);
+  if (l >= 0.32) return input;
+  const [r, g, b] = toRgb(h, Math.min(s * 0.45, 0.3), clamp(l * 0.42, 0, 0.14));
+  if (c.kind === 'rgba' || c.a < 1) return `rgba(${r},${g},${b},${+c.a.toFixed(3)})`;
+  return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
 }
 
-const PREFIX = 'html[data-theme="light"] ';
-function prefixSelector(sel: string): string {
+const COLOR = /#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3,4}\b|rgba?\([^)]*\)|\bwhite\b|\bblack\b/g;
+function mapValue(value: string, map: (c: string) => string): string {
+  return value.replace(COLOR, m => m === 'white' ? map('#ffffff') : m === 'black' ? map('#000000') : map(m));
+}
+export function lightValue(value: string): string { return mapValue(value, lightColor); }
+
+type Mode = 'light' | 'black';
+const MAPS: Record<Mode, (c: string) => string> = { light: lightColor, black: blackColor };
+function prefixSelector(sel: string, mode: Mode): string {
+  const root = `html[data-theme="${mode}"]`;
   return sel.split(/,(?![^(]*\))/).map(part => {
     const p = part.trim();
     if (!p) return p;
-    if (/^(html|:root)\b/.test(p)) return p.replace(/^(html|:root)/, 'html[data-theme="light"]');
-    return PREFIX + p;
+    if (/^(html|:root)\b/.test(p)) return p.replace(/^(html|:root)/, root);
+    return root + ' ' + p;
   }).join(', ');
 }
-function convertRules(rules: CSSRuleList): string {
+function convertRules(rules: CSSRuleList, mode: Mode): string {
   let out = '';
   for (const rule of Array.from(rules)) {
     if (rule instanceof CSSStyleRule) {
@@ -67,62 +80,68 @@ function convertRules(rules: CSSRuleList): string {
         const value = rule.style.getPropertyValue(prop);
         if (!value || !COLOR.test(value)) { COLOR.lastIndex = 0; continue; }
         COLOR.lastIndex = 0;
-        const next = lightValue(value);
+        const next = mapValue(value, MAPS[mode]);
         if (next !== value) body += `${prop}:${next}${rule.style.getPropertyPriority(prop) ? ' !important' : ''};`;
       }
-      if (body) out += `${prefixSelector(rule.selectorText)}{${body}}\n`;
+      if (body) out += `${prefixSelector(rule.selectorText, mode)}{${body}}\n`;
     } else if (rule instanceof CSSMediaRule) {
-      const inner = convertRules(rule.cssRules);
+      const inner = convertRules(rule.cssRules, mode);
       if (inner) out += `@media ${rule.conditionText}{${inner}}\n`;
     } else if (typeof CSSSupportsRule !== 'undefined' && rule instanceof CSSSupportsRule) {
-      const inner = convertRules(rule.cssRules);
+      const inner = convertRules(rule.cssRules, mode);
       if (inner) out += `@supports ${rule.conditionText}{${inner}}\n`;
     }
   }
   return out;
 }
 
-const done = new WeakSet<CSSStyleSheet>();
-let target: HTMLStyleElement | null = null;
+const done: Record<Mode, WeakSet<CSSStyleSheet>> = { light: new WeakSet(), black: new WeakSet() };
+const targets: Partial<Record<Mode, HTMLStyleElement>> = {};
 function convertAll(): void {
-  if (!target) return;
-  let css = '';
-  for (const sheet of Array.from(document.styleSheets)) {
-    if (sheet.ownerNode === target || done.has(sheet)) continue;
-    try { css += convertRules(sheet.cssRules); done.add(sheet); } catch { /* cross-origin sheet */ }
+  for (const mode of Object.keys(targets) as Mode[]) {
+    const target = targets[mode]!;
+    let css = '';
+    for (const sheet of Array.from(document.styleSheets)) {
+      if (Object.values(targets).includes(sheet.ownerNode as HTMLStyleElement) || done[mode].has(sheet)) continue;
+      try { css += convertRules(sheet.cssRules, mode); done[mode].add(sheet); } catch { /* cross-origin sheet */ }
+    }
+    if (css) target.appendChild(document.createTextNode(css));
   }
-  if (css) target.appendChild(document.createTextNode(css));
 }
 
 let observer: MutationObserver | null = null;
-/** Starts the light twin of every stylesheet (idempotent). */
-export function enableLightStyles(): void {
-  if (!target) {
-    target = document.createElement('style');
-    target.id = 'jynlo-light-theme';
-    document.head.appendChild(target);
+/** Starts the converted twin of every stylesheet for one mode (idempotent). */
+export function enableThemeStyles(mode: Mode): void {
+  if (!targets[mode]) {
+    const el = document.createElement('style');
+    el.id = 'jynlo-' + mode + '-theme';
+    document.head.appendChild(el);
+    targets[mode] = el;
   }
   convertAll();
   if (!observer) {
     observer = new MutationObserver(() => {
-      // Keep our sheet last so it wins over newly added component styles.
-      if (target && target !== document.head.lastElementChild) document.head.appendChild(target);
+      // Keep our sheets last so they win over newly added component styles.
+      for (const el of Object.values(targets)) if (el && el !== document.head.lastElementChild) document.head.appendChild(el);
       convertAll();
     });
     observer.observe(document.head, { childList: true });
   }
 }
+export function enableLightStyles(): void { enableThemeStyles('light'); }
 
-export type ThemeChoice = 'light' | 'dark' | 'system';
+/** «Claro», «Normal» (the original dark teal), «Escuro» (near black) or «Automático». */
+export type ThemeChoice = 'light' | 'dark' | 'black' | 'system';
 const KEY = 'jynlo-theme';
 export function themeChoice(): ThemeChoice {
-  try { const v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : 'system'; } catch { return 'system'; }
+  try { const v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' || v === 'black' ? v : 'system'; } catch { return 'system'; }
 }
 /** Applies «Automático», «Claro» or «Escuro» right away (no reload needed on the website). */
 export function applyTheme(choice: ThemeChoice = themeChoice()): void {
   try { localStorage.setItem(KEY, choice); } catch { /* storage disabled */ }
   const light = choice === 'light' || (choice === 'system' && window.matchMedia?.('(prefers-color-scheme: light)').matches);
   if (light) { enableLightStyles(); document.documentElement.setAttribute('data-theme', 'light'); document.documentElement.style.colorScheme = 'light'; }
+  else if (choice === 'black') { enableThemeStyles('black'); document.documentElement.setAttribute('data-theme', 'black'); document.documentElement.style.colorScheme = 'dark'; }
   else { document.documentElement.removeAttribute('data-theme'); document.documentElement.style.colorScheme = 'dark'; }
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#eef3f4' : '#07111f');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#eef3f4' : choice === 'black' ? '#000000' : '#07111f');
 }
