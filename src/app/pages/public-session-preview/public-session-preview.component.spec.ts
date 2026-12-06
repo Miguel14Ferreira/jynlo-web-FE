@@ -601,7 +601,7 @@ describe('PublicSessionPreviewComponent', () => {
     const share = page.querySelector('.share-session-action') as HTMLButtonElement;
 
     expect(share).not.toBeNull();
-    expect(share.textContent?.trim()).toBe('Partilhar jogo');
+    expect(share.textContent?.trim()).toBe('Partilhar com um amigo ↗');
     expect(fixture.componentInstance.publicShareUrl())
       .toBe('https://jynlosports.com/sessions/42');
   });
@@ -609,12 +609,10 @@ describe('PublicSessionPreviewComponent', () => {
   it('shares a short game-first WhatsApp message, with no promotional sentence', () => {
     const i18n = TestBed.inject(I18nService);
     const page = render({ participantCount: 2 });
-    const link = page.querySelector('.whatsapp-share-action') as HTMLAnchorElement;
+    // Only one share link on the page now; the WhatsApp text is still what the share sends.
+    expect(page.querySelector('.whatsapp-share-action')).toBeNull();
     const publicUrl = 'https://jynlosports.com/sessions/42';
-    expect(link).not.toBeNull();
-    expect(link.getAttribute('target')).toBe('_blank');
-    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
-    const text = new URL(link.href).searchParams.get('text')!;
+    const text = new URL(fixture.componentInstance.whatsappShareUrl()!).searchParams.get('text')!;
     expect(text).toBe(shareText('pt-PT') + '\n' + publicUrl);
     expect(text).toContain('Padel');
     expect(text).toContain('Local: Lisboa');
@@ -623,9 +621,10 @@ describe('PublicSessionPreviewComponent', () => {
 
     i18n.setLanguage('en');
     fixture.detectChanges();
-    expect(new URL(link.href).searchParams.get('text'))
+    const en = fixture.componentInstance.whatsappShareUrl()!;
+    expect(new URL(en).searchParams.get('text'))
       .toBe(shareText('en-GB') + '\n' + publicUrl);
-    expect(link.href).not.toContain('menu/events');
+    expect(en).not.toContain('menu/events');
   });
 
   it('keeps the invite useful without sport, city or public count', () => {

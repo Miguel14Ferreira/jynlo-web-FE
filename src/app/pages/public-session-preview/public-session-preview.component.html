@@ -608,20 +608,11 @@
             <a class="secondary-action jynlo-action jynlo-action--neutral" routerLink="/login" [queryParams]="{returnUrl: participationReturnUrl}">{{ 'register.haveAccount' | t }}</a>
           }
           @if (canRequestParticipation) {
-            <button type="button" class="share-session-action jynlo-action jynlo-action--neutral"
+            <!-- One quiet share link (the phone's share sheet already has WhatsApp). «Abrir na app» returns with the stores. -->
+            <button type="button" class="share-session-action share-session-link"
                     [disabled]="sharingSession" (click)="shareSession()">
-              {{ (sharingSession ? 'publicSession.sharing' : 'publicSession.share') | t }}
+              {{ (sharingSession ? 'publicSession.sharing' : 'Partilhar com um amigo') | t }} ↗
             </button>
-            <a class="secondary-action whatsapp-share-action jynlo-action jynlo-action--neutral"
-               [href]="whatsappShareUrl()" target="_blank" rel="noopener noreferrer">
-              {{ 'publicSession.shareWhatsApp' | t }}
-            </a>
-            @if (nativeAppUrl()) {
-              <a class="secondary-action jynlo-action jynlo-action--primary"
-                 [href]="nativeAppUrl()" [attr.aria-label]="'Abrir sessão na aplicação Jynlo' | t">
-                {{ 'Abrir na app Jynlo' | t }}
-              </a>
-            }
             @if (shareFeedbackKey) {
               <p class="share-feedback" role="status">{{ shareFeedbackKey | t }}</p>
             }

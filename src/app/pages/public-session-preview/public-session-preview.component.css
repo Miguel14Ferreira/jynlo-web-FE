@@ -586,3 +586,6 @@ h1 {
 @media (max-width: 720px) {
   .public-session-page { padding-top: calc(var(--site-nav-h, 8.5rem) + 1rem + env(safe-area-inset-top)) !important; }
 }
+
+.share-session-link { justify-self: center; align-self: center; background: none; border: 0; padding: .6rem .4rem; font: inherit; font-weight: 700; color: var(--d24-accent, #22dfcb); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.share-session-link:disabled { opacity: .6; cursor: progress; }

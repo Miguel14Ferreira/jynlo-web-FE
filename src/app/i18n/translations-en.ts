@@ -9568,4 +9568,5 @@ export const EN: Record<string, string> = {
   "Agora não": "Not now",
   "A adesão requer aprovação de um administrador.": "Joining needs an admin approval.",
   "Comunidade aberta a novos membros.": "Community open to new members.",
+  "Partilhar com um amigo": "Share with a friend",
 };
