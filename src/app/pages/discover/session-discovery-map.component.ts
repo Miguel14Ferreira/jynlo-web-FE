@@ -77,7 +77,7 @@ selector: 'app-session-discovery-map',
         <!-- Like the app: every game found is shown, the ones that cannot be pinned are listed here. -->
         <section class="jynlo-session-map-offmap">
           <h3>{{ 'Fora do mapa · {{n}}' | t:{n: offMap.length} }}</h3>
-          <p>{{ 'Jogos só para membros, privados ou sem local exato não aparecem no mapa.' | t }}</p>
+          <p>{{ 'Estes jogos não têm um local exato para o mapa.' | t }}</p>
           @for (session of offMap; track session.id) {
             <a class="jynlo-session-map-offmap-item" [routerLink]="['/menu/events', session.id]">
               <b>{{ session.sport }}</b>

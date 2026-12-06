@@ -9510,7 +9510,7 @@ export const EN: Record<string, string> = {
   "Adicionar localização": "Add location",
   "Trocar fotografias": "Replace photos",
   "Fora do mapa · {{n}}": "Off the map · {{n}}",
-  "Jogos só para membros, privados ou sem local exato não aparecem no mapa.": "Members-only, private games or games without an exact place are not shown on the map.",
+  'Estes jogos não têm um local exato para o mapa.': 'These games have no exact place for the map.',
   "A abrir a conversa…": "Opening the chat…",
   "Gerir": "Manage",
   "Ganhou a Equipa A · marcador não indicado": "Team A won · no score given",

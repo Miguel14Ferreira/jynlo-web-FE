@@ -435,8 +435,10 @@ export class DiscoverComponent implements OnInit {
         sort: this.nearbyPosition || this.mapSearchPosition ? 'distance' : 'date'
       }),
       [] as SessionSummary[], 'sessions', requestId
-    ).pipe(finalize(() => settle('sessions'))).subscribe(sessions => {
+    ).pipe(finalize(() => settle('sessions'))).subscribe(found => {
       if (requestId !== this.searchRequestId) return;
+      // Discover only shows games meant to be public: community-only and private games live in their community (same as the app).
+      const sessions = found.filter(s => (s as any).audience !== 'COMMUNITY_ONLY' && s.privateGame !== true);
       this.sessions = sessions;
       this.discoveredCustomSports = [...new Set([
         ...this.discoveredCustomSports,
