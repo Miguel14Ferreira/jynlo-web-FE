@@ -13,6 +13,11 @@ import { SPORTS_CATALOG } from '../../shared/sports-catalog';
     standalone: false
 })
 export class HomeComponent implements OnInit, OnDestroy {
+  /** Palette preview (?accent=laranja|vermelho); grass green by default. */
+  accent: 'relva' | 'laranja' | 'vermelho' = (() => {
+    try { const a = new URLSearchParams(window.location.search).get('accent'); return a === 'laranja' || a === 'vermelho' ? a : 'relva'; }
+    catch { return 'relva'; }
+  })();
   dark = true;
   readonly sportsCatalog = SPORTS_CATALOG;
   featuredSessions: SessionSummary[] = [];

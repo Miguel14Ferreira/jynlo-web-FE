@@ -46,8 +46,10 @@ const activatedRouteMock = {
   }
 };
 
+import { ThemeSwitchComponent } from '../shared/theme-switch/theme-switch.component';
 export const TEST_IMPORTS = [
   PlayTabsComponent,
+  ThemeSwitchComponent,
   JynloDateInputDirective,
   SportNamePipe,
   FormsModule,

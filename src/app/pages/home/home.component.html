@@ -1,92 +1,56 @@
-<section class="home-page jynlo-c1 jynlo-social jynlo-entry-premium jynlo-home-premium">
+<section class="home-v2" [attr.data-accent]="accent">
   <div class="home-shell">
+    <!-- One idea per block, lots of air: designer feedback (Dec 2026). -->
     <main class="hero" aria-labelledby="jynlo-home-title">
       <div class="hero-copy">
-        <p class="eyebrow">{{ 'home.eyebrow' | t }}</p>
         <h1 id="jynlo-home-title">{{ 'home.hero.title' | t }}</h1>
-        <p class="subtitle">{{ 'home.hero.subtitle' | t }}</p>
-
+        <p class="subtitle">{{ 'Encontra jogos perto de ti, junta-te à malta e organiza os teus.' | t }}</p>
         <div class="hero-actions">
-          <a class="primary-action jynlo-action jynlo-action--primary" routerLink="/menu/discover">{{ 'home.hero.explore' | t }}</a>
-          <a class="secondary-action jynlo-action jynlo-action--neutral" routerLink="/login/registerNewUser">{{ 'home.createAccount' | t }}</a>
-          <a class="hero-login-link" routerLink="/login">{{ 'home.haveAccount' | t }}</a>
+          <a class="primary-action" routerLink="/menu/discover">{{ 'home.hero.explore' | t }}</a>
+          <a class="secondary-action" routerLink="/login/registerNewUser">{{ 'home.createAccount' | t }}</a>
         </div>
-
-        <div class="promise-line">
-          <span><svg class="home-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg> {{ 'home.promise.where' | t }}</span>
-          <b>·</b>
-          <span><svg class="home-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg> {{ 'home.promise.when' | t }}</span>
-          <b>·</b>
-          <span><svg class="home-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m14-13a4 4 0 0 1 0 8m6 5v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg> {{ 'home.promise.who' | t }}</span>
-        </div>
+        <a class="hero-login-link" routerLink="/login">{{ 'home.haveAccount' | t }}</a>
       </div>
-
-      <aside class="flow-card jynlo-premium-surface">
-        <p class="eyebrow">{{ 'home.flow.eyebrow' | t }}</p>
-        <h2>{{ 'home.flow.title' | t }}</h2>
-        <div class="flow-steps">
-          <div><span>1</span><strong><svg class="home-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg> {{ 'home.flow.where' | t }}</strong></div>
-          <div><span>2</span><strong><svg class="home-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m14-13a4 4 0 0 1 0 8m6 5v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg> {{ 'home.flow.who' | t }}</strong></div>
-          <div><span>3</span><strong><svg class="home-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg> {{ 'home.flow.when' | t }}</strong></div>
-          <div class="flow-result"><span>✓</span><strong>{{ 'home.flow.go' | t }}</strong></div>
-        </div>
-      </aside>
+      <div class="hero-art" aria-hidden="true">
+        <!-- A pitch seen from above: sport at a glance, no stock photo. -->
+        <svg viewBox="0 0 400 260" class="pitch">
+          <rect x="6" y="6" width="388" height="248" rx="18" class="pitch-grass"/>
+          <g class="pitch-lines" fill="none" stroke-width="3">
+            <rect x="22" y="22" width="356" height="216" rx="6"/>
+            <line x1="200" y1="22" x2="200" y2="238"/>
+            <circle cx="200" cy="130" r="34"/>
+            <rect x="22" y="78" width="54" height="104"/>
+            <rect x="324" y="78" width="54" height="104"/>
+          </g>
+          <circle cx="248" cy="104" r="11" class="pitch-ball"/>
+        </svg>
+        <div class="hero-badge hero-badge--a"><strong>{{ 'Futebol · Lisboa' | t }}</strong><span>{{ 'Hoje 20:00 · faltam 2' | t }}</span></div>
+        <div class="hero-badge hero-badge--b"><strong>{{ 'Padel · Porto' | t }}</strong><span>{{ 'Amanhã 19:30 · 1 vaga' | t }}</span></div>
+      </div>
     </main>
 
-    <section class="pillar-grid jynlo-premium-features" [attr.aria-label]="'home.features' | t">
+    <section class="pillar-grid" [attr.aria-label]="'home.features' | t">
       <article>
-        <span class="pillar-icon"><svg class="home-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
-        <div>
-          <p>{{ 'home.pillar.where.kicker' | t }}</p>
-          <h2>{{ 'home.pillar.where.title' | t }}</h2>
-          <span>{{ 'home.pillar.where.text' | t }}</span>
-        </div>
+        <span class="pillar-num">1</span>
+        <h2>{{ 'Encontra um jogo' | t }}</h2>
+        <span>{{ 'Vê jogos com vagas na tua zona, de qualquer desporto.' | t }}</span>
       </article>
-
       <article>
-        <span class="pillar-icon"><svg class="home-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg></span>
-        <div>
-          <p>{{ 'home.pillar.when.kicker' | t }}</p>
-          <h2>{{ 'home.pillar.when.title' | t }}</h2>
-          <span>{{ 'home.pillar.when.text' | t }}</span>
-        </div>
+        <span class="pillar-num">2</span>
+        <h2>{{ 'Confirma o lugar' | t }}</h2>
+        <span>{{ 'Um toque e estás dentro. Sem grupos de WhatsApp à procura de gente.' | t }}</span>
       </article>
-
       <article>
-        <span class="pillar-icon"><svg class="home-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m14-13a4 4 0 0 1 0 8m6 5v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg></span>
-        <div>
-          <p>{{ 'home.pillar.who.kicker' | t }}</p>
-          <h2>{{ 'home.pillar.who.title' | t }}</h2>
-          <span>{{ 'home.pillar.who.text' | t }}</span>
-        </div>
+        <span class="pillar-num">3</span>
+        <h2>{{ 'Joga e repete' | t }}</h2>
+        <span>{{ 'Resultados, classificação e a malta de sempre, tudo no mesmo sítio.' | t }}</span>
       </article>
     </section>
 
-    <section class="community-teaser jynlo-premium-surface" aria-labelledby="home-community-title">
-      <div class="community-teaser-copy">
-        <p class="eyebrow">{{ 'home.groups.eyebrow' | t }}</p>
-        <h2 id="home-community-title">{{ 'home.groups.title' | t }}</h2>
-        <p>{{ 'home.groups.description' | t }}</p>
-      </div>
-      <a class="secondary-action jynlo-action jynlo-action--neutral community-teaser-cta"
-         routerLink="/login/registerNewUser" [queryParams]="{returnUrl: '/menu/communities/create'}">{{ 'home.groups.cta' | t }}</a>
-    </section>
-
-    <section class="community-teaser venue-teaser jynlo-premium-surface" aria-labelledby="home-venues-title">
-      <div class="community-teaser-copy">
-        <p class="eyebrow">{{ 'Para recintos e clubes' | t }}</p>
-        <h2 id="home-venues-title">{{ 'Tens um recinto?' | t }}</h2>
-        <p>{{ 'Recebe reservas de jogadores da tua zona, sem custos. Tu confirmas e recebes por MB WAY ou no local.' | t }}</p>
-      </div>
-      <a class="secondary-action jynlo-action jynlo-action--neutral community-teaser-cta venue-teaser-cta"
-         routerLink="/for-venues">{{ 'Saber mais' | t }}</a>
-    </section>
-
-    <section class="public-discovery jynlo-premium-surface" id="jynlo-public-discovery" aria-label="{{ 'home.preview.title' | t }}">
+    <section class="public-discovery home-block" id="jynlo-public-discovery" aria-label="{{ 'home.preview.title' | t }}">
       <div class="preview-heading">
-        <p class="eyebrow">{{ 'home.preview.eyebrow' | t }}</p>
-        <h2>{{ 'home.preview.title' | t }}</h2>
-        <p>{{ 'home.preview.subtitle' | t }}</p>
+        <h2>{{ 'Próximos jogos' | t }}</h2>
+        <p>{{ 'Jogos com vagas perto de ti. Entra num ou cria o teu.' | t }}</p>
       </div>
       <form class="preview-search" (submit)="searchPublic($event, sportInput.value, cityInput.value)">
         <label>
@@ -158,5 +122,20 @@
       <a class="preview-cta jynlo-action jynlo-action--primary"
          routerLink="/login/registerNewUser">{{ 'home.preview.join' | t }}</a>
     </section>
+
+    <div class="teaser-row">
+      <section class="community-teaser home-block" aria-labelledby="home-community-title">
+        <h2 id="home-community-title">{{ 'Tens um grupo que joga sempre?' | t }}</h2>
+        <p class="sr-only">{{ 'home.groups.description' | t }}</p>
+        <p>{{ 'Cria a comunidade: jogos, ligas, resultados e classificação.' | t }}</p>
+        <a class="secondary-action community-teaser-cta"
+           routerLink="/login/registerNewUser" [queryParams]="{returnUrl: '/menu/communities/create'}">{{ 'home.groups.cta' | t }}</a>
+      </section>
+      <section class="community-teaser venue-teaser home-block" aria-labelledby="home-venues-title">
+        <h2 id="home-venues-title">{{ 'Tens um recinto?' | t }}</h2>
+        <p>{{ 'Recebe reservas de jogadores da tua zona, sem custos.' | t }}</p>
+        <a class="secondary-action community-teaser-cta venue-teaser-cta" routerLink="/for-venues">{{ 'Saber mais' | t }}</a>
+      </section>
+    </div>
   </div>
 </section>

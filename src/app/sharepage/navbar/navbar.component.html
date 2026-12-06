@@ -43,6 +43,7 @@
           }
         </a>
 
+        <app-theme-switch class="nav-theme-sidebar" [labelled]="true"></app-theme-switch>
         <details class="account-menu">
           <summary class="jynlo-action jynlo-action--neutral account-identity-trigger"
             [attr.aria-label]="accountDisplayName || activeAccountUsername || ('nav.account.profile' | t)">
@@ -93,6 +94,7 @@
               <a routerLink="/menu/admin" routerLinkActive="active-link" (click)="closeAccountMenu()">{{ 'admin.eyebrow' | t }}</a>
             }
             <div class="account-menu__divider" aria-hidden="true"></div>
+            <app-theme-switch class="nav-theme-panel" [labelled]="true"></app-theme-switch>
             <div class="language-switch" [attr.aria-label]="'Language selector' | t">
               <button type="button" [class.active-language]="i18n.currentLanguage === 'pt'" (click)="setLanguage('pt')">{{ 'PT' | t }}</button>
               <span>/</span>
@@ -112,6 +114,7 @@
       }
 
       @if (!authenticated) {
+      <app-theme-switch class="nav-theme-public"></app-theme-switch>
       <div class="language-switch" [attr.aria-label]="'Language selector' | t">
         <button
           type="button"

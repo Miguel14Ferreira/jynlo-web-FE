@@ -14,6 +14,7 @@ import { AuthenticationGuard } from './guard/authentication.guard';
 import { AuthenticationService } from './services/authethication.service';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
 import { TranslatePipe } from './i18n/translate.pipe';
+import { ThemeSwitchComponent } from './shared/theme-switch/theme-switch.component';
 
 import { ProfileQuickViewComponent } from './shared/profile-quick-view.component';
 import { PageNoticePopupComponent } from './shared/page-notice-popup.component';
@@ -38,6 +39,7 @@ import { SportNamePipe } from './i18n/sport-name.pipe';
         FormsModule,
         ReactiveFormsModule,
         TranslatePipe,
+        ThemeSwitchComponent,
     JynloSelectComponent,
     VenueSportsBadgesComponent,
         ProfileQuickViewComponent,

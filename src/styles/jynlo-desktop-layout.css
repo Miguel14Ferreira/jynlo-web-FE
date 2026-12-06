@@ -202,6 +202,7 @@
   body .site-nav--authed .site-nav__links > a .nav-managed-badge,
   body .site-nav--authed .site-nav__links > a .notification-badge { margin-left: auto !important; position: static !important; }
   body .site-nav--authed .account-menu { margin-top: auto; width: 100%; }
+  body .site-nav--authed .nav-theme-sidebar + .account-menu { margin-top: 0; }
   body .site-nav--authed .account-identity-trigger { width: 100% !important; justify-content: flex-start !important; }
   body .site-nav--authed .account-identity-copy { display: inline !important; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   body .site-nav--authed .account-identity-chevron { margin-left: auto; transform: rotate(180deg); }

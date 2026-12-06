@@ -708,3 +708,12 @@
   gap:.7rem;padding:.55rem .45rem .65rem;min-height:0;
   border-radius:.8rem;text-decoration:none;cursor:pointer;
 }
+
+/* Theme picker: sidebar on wide screens (above the account), account panel on smaller ones, next to PT/EN for visitors. */
+.nav-theme-sidebar { display: none; }
+.nav-theme-panel { padding: .35rem .75rem; }
+@media (min-width: 1100px) {
+  .site-nav--authed .nav-theme-sidebar { display: block; width: 100%; margin-top: auto; padding: .4rem .6rem .7rem; box-sizing: border-box; }
+  .site-nav--authed .nav-theme-panel { display: none; }
+}
+@media (max-width: 620px) { .nav-theme-public { display: none; } }
