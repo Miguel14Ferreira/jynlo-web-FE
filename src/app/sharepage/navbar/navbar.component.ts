@@ -642,6 +642,20 @@ export class NavbarComponent implements OnInit, OnDestroy {
         ?.removeAttribute('open');
     }
 
+    /**
+     * On phones the avatar is the whole account button: tapping it opens the menu (profile, theme,
+     * «Terminar sessão») instead of jumping to the profile. On wider screens it still opens the profile.
+     */
+    onAccountAvatarClick(event: MouseEvent): void {
+      event.stopPropagation();
+      let compact = false;
+      try { compact = window.matchMedia('(max-width: 900px)').matches; } catch { /* old browser */ }
+      if (!compact) { this.closeAccountMenu(); return; }
+      event.preventDefault();
+      const menu = this.elementRef.nativeElement.querySelector<HTMLDetailsElement>('.account-menu');
+      if (menu) menu.open = !menu.open;
+    }
+
 
     logout(): void {
       if (this.loggingOut) {

@@ -109,6 +109,20 @@ describe('NavbarComponent', () => {
     expect(menuProfile).toBeTruthy();
   });
 
+  it('on phones the avatar opens the account menu (with «Terminar sessão») instead of the profile', () => {
+    (authService as any).loggedInPerfilname = 'bea';
+    authService.hasSessionCandidate.and.returnValue(true);
+    (component as any).syncAuthenticatedState();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    spyOn(window, 'matchMedia').and.returnValue({ matches: true } as MediaQueryList);
+    const event = new MouseEvent('click', { cancelable: true });
+    component.onAccountAvatarClick(event);
+    expect(event.defaultPrevented).toBeTrue();
+    expect((root.querySelector('.account-menu') as HTMLDetailsElement).open).toBeTrue();
+    expect(root.querySelector('.account-menu__panel .logout-action')).not.toBeNull();
+  });
+
   it('uses the approved Jynlo artwork in the navbar, not the old SVG reconstruction', () => {
     const root = fixture.nativeElement as HTMLElement;
     const logo = root.querySelector('.brand__mark') as HTMLImageElement;

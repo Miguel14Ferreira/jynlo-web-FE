@@ -50,7 +50,7 @@
             <a class="account-identity-avatar account-avatar-profile-link"
                [routerLink]="['/menu/profiles', activeAccountUsername]"
                [attr.aria-label]="('Ver o meu perfil: {{activeAccountUsername}}' | t:{activeAccountUsername: activeAccountUsername})"
-               (click)="$event.stopPropagation(); closeAccountMenu()"
+               (click)="onAccountAvatarClick($event)"
                (keydown.enter)="$event.stopPropagation()"
                (keydown.space)="$event.stopPropagation()">
               @if (!accountImageUnavailable && accountImage(); as picture) {
