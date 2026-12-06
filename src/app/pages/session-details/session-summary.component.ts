@@ -523,6 +523,18 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     return this.session && this.canSharePublicly ? shareCardUrl('sessions', this.session.id, window.location.origin) : null;
   }
 
+  /** One link for everyone (organiser): the share card with the guest token. With the app it opens the game;
+   *  without an account they confirm with just a name. Falls back to the normal link. */
+  get oneLink(): string | null {
+    const s = this.session;
+    if (!s) return null;
+    const token = (() => { try { return new URL(this.guestLink).searchParams.get('guest'); } catch { return null; } })();
+    if (token && /^[A-Za-z0-9_-]{20,64}$/.test(token)) {
+      return shareCardUrl('sessions', s.id, window.location.origin) + '?guest=' + encodeURIComponent(token);
+    }
+    return this.publicLink;
+  }
+
   private shareText(): string {
     const s = this.session;
     return compactSessionShareMessage({ sport: s?.sport, city: s?.city, gameDate: s?.gameDate,

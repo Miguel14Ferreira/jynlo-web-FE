@@ -339,25 +339,19 @@
                 </div>
                 @if (invitePeopleError) { <small class="game-summary__remove-error" role="alert">{{ invitePeopleError }}</small> }
               }
-              @if (publicLink; as link) {
-                <h3>{{ 'Partilhar o jogo' | t }}</h3>
+              <h3>{{ 'Partilhar o jogo' | t }}</h3>
+              @if (guestLinkWorking && !guestLink) {
+                <p>{{ 'A preparar o link…' | t }}</p>
+              } @else if (oneLink; as link) {
+                <p>{{ 'Um só link para todos: quem tem a Jynlo abre o jogo, quem não tem conta entra só com o nome.' | t }}</p>
                 <div class="game-summary__invite-actions">
                   <a class="jynlo-action jynlo-action--primary" [href]="whatsapp(link)" target="_blank" rel="noopener noreferrer">{{ 'WhatsApp' | t }}</a>
                   <button type="button" class="jynlo-action jynlo-action--neutral" (click)="copy(link)">{{ 'Copiar link' | t }}</button>
                   <button type="button" class="jynlo-action jynlo-action--neutral" (click)="nativeShare(link)">{{ 'Partilhar…' | t }}</button>
                 </div>
+                <input class="game-summary__link" readonly [value]="link" (focus)="$any($event.target).select()" [attr.aria-label]="'Link do jogo' | t">
               }
-              <h3>{{ 'Link para quem não tem conta' | t }}</h3>
-              @if (guestLinkWorking && !guestLink) {
-                <p>{{ 'A preparar o link…' | t }}</p>
-              } @else if (guestLink) {
-                <p>{{ 'Quem abrir este link escolhe o nome (da classificação, se houver) e fica logo com vaga.' | t }}</p>
-                <div class="game-summary__invite-actions">
-                  <a class="jynlo-action jynlo-action--primary" [href]="whatsapp(guestLink)" target="_blank" rel="noopener noreferrer">{{ 'WhatsApp' | t }}</a>
-                  <button type="button" class="jynlo-action jynlo-action--neutral" (click)="copy(guestLink)">{{ 'Copiar link' | t }}</button>
-                </div>
-                <input class="game-summary__link" readonly [value]="guestLink" (focus)="$any($event.target).select()" [attr.aria-label]="'Link de convite' | t">
-              } @else if (!guestLinkConfirm) {
+              @if (!guestLink && !guestLinkWorking && !guestLinkConfirm) {
                 <p>{{ 'Este jogo já tem um link de convite, mas foi criado antes de o podermos mostrar aqui. Abre-o uma vez neste browser (pelo WhatsApp) e passa a aparecer, ou cria um novo.' | t }}</p>
                 <button type="button" class="jynlo-action jynlo-action--neutral" (click)="guestLinkConfirm = true">{{ 'Criar link de convite' | t }}</button>
               }
