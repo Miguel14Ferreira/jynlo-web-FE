@@ -95,6 +95,21 @@ export function resultRequest(players: ResultPlayer[], outcome: 'A' | 'B' | 'DRA
             @if (football) { <button type="button" class="jynlo-action jynlo-action--primary" (click)="editing = true; more = true">{{ 'Acrescentar marcador e golos' | t }}</button> }
             <button type="button" class="jynlo-action jynlo-action--neutral" (click)="editing = true">{{ 'Corrigir resultado' | t }}</button>
           </div>
+          @if (outsiders.length) {
+            <div class="result-entry__outsiders">
+              <p class="result-entry__label">{{ 'Jogaram pessoas de fora da comunidade' | t }}</p>
+              <p class="result-entry__hint">{{ 'O resultado já conta para elas. Queres convidá-las para a comunidade?' | t }}</p>
+              @for (o of outsiders; track o.username) {
+                <div class="result-entry__outsider">
+                  <strong>&#64;{{ o.username }}</strong>
+                  @if (o.done) { <span role="status">{{ o.done }}</span> } @else {
+                    <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="!!outsiderBusy" (click)="inviteOutsider(o)">{{ 'Convidar' | t }}</button>
+                    <button type="button" class="jynlo-action jynlo-action--neutral" (click)="skipOutsider(o)">{{ 'Não' | t }}</button>
+                  }
+                </div>
+              }
+            </div>
+          }
         } @else if (race) {
           <p class="result-entry__label">{{ (timed ? 'Ordem de chegada' : 'Classificação final') | t }}</p>
           <p class="result-entry__hint">{{ (timed ? 'Usa as setas para pôr cada um no seu lugar. O tempo é opcional (ex.: 25:40 ou 1:02:30).'
@@ -206,6 +221,9 @@ export function resultRequest(players: ResultPlayer[], outcome: 'A' | 'B' | 'DRA
     </div>
   `,
   styles: [`
+    .result-entry__outsiders { display: grid; gap: .5rem; margin-top: 1rem; }
+    .result-entry__outsider { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    .result-entry__outsider strong { margin-right: auto; }
     .result-entry { display: grid; gap: 10px; }
     .result-entry__more { display: grid; gap: 2px; text-align: left; padding: 10px 14px; border-radius: 12px; border: 1px dashed rgba(96, 176, 182, .5); background: transparent; color: #7ae5c5; cursor: pointer; }
     .result-entry__more small { color: #b6d6dd; }
@@ -251,6 +269,23 @@ export class SessionResultEntryComponent implements OnInit {
   @Input() sport: string | null | undefined = null;
 
   private readonly api = inject(CommunityGroupsService);
+  /** Same as the app: accounts from outside the community already count in the table; the admin may invite them. */
+  outsiders: { username: string; done: string }[] = [];
+  outsiderBusy = '';
+  private loadOutsiders(): void {
+    this.api.sessionResultOutsiders(this.communityId, this.sessionId).pipe(timeout(10000), catchError(() => of([] as string[])))
+      .subscribe(list => { this.outsiders = (list || []).map(username => ({ username, done: '' })); this.cdr.markForCheck(); });
+  }
+  skipOutsider(o: { username: string; done: string }): void { o.done = t('Não convidado.'); }
+  inviteOutsider(o: { username: string; done: string }): void {
+    if (this.outsiderBusy) return;
+    this.outsiderBusy = o.username;
+    this.api.invite(this.communityId, o.username).pipe(timeout(10000), finalize(() => { this.outsiderBusy = ''; this.cdr.markForCheck(); }))
+      .subscribe({
+        next: () => { o.done = t('Convite enviado. Entra quando aceitar.'); },
+        error: (e: HttpErrorResponse) => { o.done = e?.error?.message || t('Não foi possível enviar o convite.'); }
+      });
+  }
   private readonly cdr = inject(ChangeDetectorRef);
 
   readonly outcomes: { value: 'A' | 'DRAW' | 'B'; label: string }[] = [
@@ -301,6 +336,7 @@ export class SessionResultEntryComponent implements OnInit {
             this.players.sort((a, b) => (rank.get(a.username)?.position ?? 1e9) - (rank.get(b.username)?.position ?? 1e9));
           }
         } else if (recorded) {
+          this.loadOutsiders();
           this.recorded = true;
           this.recordedOutcome = recorded.outcome as 'A' | 'B' | 'DRAW';
           this.outcome = recorded.outcome as 'A' | 'B' | 'DRAW';
@@ -368,6 +404,7 @@ export class SessionResultEntryComponent implements OnInit {
         this.recordedOutcome = this.outcome || null;
         this.editing = false;
         this.saved.emit();
+        this.loadOutsiders();
       },
       error: (e: HttpErrorResponse) => {
         this.error = e?.status === 403 ? t('Só os administradores da comunidade podem registar o resultado.')

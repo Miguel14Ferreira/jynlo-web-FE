@@ -290,7 +290,39 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     return typeof p === 'number' && p > 0 ? p.toFixed(2).replace('.', ',') + ' €' : '';
   }
 
+  /** Communities of this game the player (not the organiser) may join after playing; never automatic. */
+  postGame: { id: number; name: string; requiresApproval: boolean }[] = [];
+  postGameBusy: number | null = null;
+  postGameNotice = '';
+  private postGameKey(communityId: number): string { return 'jynlo-postgame-skip:' + (this.me || '') + ':' + communityId; }
+  private loadPostGame(id: number, session: SessionDetail): void {
+    const kickOff = Date.parse(session.gameDate ?? '');
+    if (!session.joined || this.isOrganizer() || session.status === 'CANCELLED' || !Number.isFinite(kickOff) || kickOff > Date.now()) return;
+    this.sessions.postGameCommunities(id).pipe(timeout(10000), catchError(() => of([]))).subscribe(list => {
+      this.postGame = (list || []).filter(g => { try { return !localStorage.getItem(this.postGameKey(g.id)); } catch { return true; } });
+      this.cdr.markForCheck();
+    });
+  }
+  dismissPostGame(communityId: number): void {
+    try { localStorage.setItem(this.postGameKey(communityId), '1'); } catch { /* private mode */ }
+    this.postGame = this.postGame.filter(g => g.id !== communityId);
+  }
+  joinAfterGame(group: { id: number; name: string }): void {
+    if (!this.gameId || this.postGameBusy !== null) return;
+    this.postGameBusy = group.id;
+    this.sessions.joinCommunityAfterGame(this.gameId, group.id).pipe(timeout(10000),
+      finalize(() => { this.postGameBusy = null; this.cdr.markForCheck(); })).subscribe({
+      next: r => {
+        this.postGame = this.postGame.filter(g => g.id !== group.id);
+        this.postGameNotice = r?.state === 'JOINED' ? t('Já fazes parte de {{name}}.', { name: group.name })
+          : t('Pedido enviado. Um administrador vai responder.');
+      },
+      error: (e: { error?: { message?: string } }) => { this.postGameNotice = e?.error?.message || t('Não foi possível enviar o pedido.'); }
+    });
+  }
+
   private loadExtras(id: number, session: SessionDetail): void {
+    this.loadPostGame(id, session);
     const insider = session.joined || this.isOrganizer();
     // The organiser's address bar carries the invitation, so the page link itself can be sent.
     if (this.isOrganizer() && !this.inviteToken && session.status !== 'CANCELLED') {

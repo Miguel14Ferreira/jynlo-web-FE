@@ -9560,4 +9560,12 @@ export const EN: Record<string, string> = {
   "Confirma a presença para entrares no jogo e veres o chat.": "Confirm to join the game and see the chat.",
   "Este jogo é só para quem foi convidado ou é da comunidade. Pede ao organizador o link do convite.": "This game is only for invited people or community members. Ask the organiser for the invitation link.",
   "Não foi possível carregar o jogo. Tenta novamente.": "Could not load the game. Please try again.",
+  "Gostaste? Junta-te a {{name}}": "Enjoyed it? Join {{name}}",
+  "Já fazes parte de {{name}}.": "You are now part of {{name}}.",
+  "Pedido enviado. Um administrador vai responder.": "Request sent. An admin will reply.",
+  "Pedir para aderir": "Ask to join",
+  "Juntar-me à comunidade": "Join the community",
+  "Agora não": "Not now",
+  "A adesão requer aprovação de um administrador.": "Joining needs an admin approval.",
+  "Comunidade aberta a novos membros.": "Community open to new members.",
 };

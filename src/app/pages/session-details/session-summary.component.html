@@ -240,6 +240,19 @@
             <p class="game-summary__note">{{ 'Os outros jogadores e o chat aparecem quando entrares no jogo.' | t }}</p>
           </section>
         }
+        <!-- After the game: someone who came by invitation may ask to join the community (never automatic). -->
+        @for (group of postGame; track group.id) {
+          <section class="game-summary__card game-summary__postgame">
+            <h2>{{ 'Gostaste? Junta-te a {{name}}' | t:{ name: group.name } }}</h2>
+            <p class="game-summary__hint">{{ (group.requiresApproval ? 'A adesão requer aprovação de um administrador.' : 'Comunidade aberta a novos membros.') | t }}</p>
+            <div class="game-summary__invite-actions">
+              <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="postGameBusy !== null" (click)="joinAfterGame(group)">
+                {{ (postGameBusy === group.id ? 'A enviar…' : group.requiresApproval ? 'Pedir para aderir' : 'Juntar-me à comunidade') | t }}</button>
+              <button type="button" class="jynlo-action jynlo-action--neutral" (click)="dismissPostGame(group.id)">{{ 'Agora não' | t }}</button>
+            </div>
+          </section>
+        }
+        @if (postGameNotice) { <p class="game-summary__hint" role="status">{{ postGameNotice }}</p> }
       </main>
 
       <aside class="game-summary__side">
