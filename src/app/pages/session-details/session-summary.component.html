@@ -260,9 +260,10 @@
                 [attr.aria-expanded]="panel === 'teams'" (click)="toggle('teams')">
                 {{ (panel === 'teams' ? 'Fechar equipas' : hasTeams ? 'Alterar equipas' : 'Fazer equipas') | t }}</button>
             }
-            @if (open && (full || inviteOpen)) {
+            <!-- Sharing the link lives in «Convidar» (next to «Quem vai»): one place, one link. -->
+            @if (open && inviteOpen) {
               <button type="button" class="jynlo-action jynlo-action--neutral game-summary__cta"
-                [attr.aria-expanded]="inviteOpen" (click)="toggleInvite()">{{ (inviteOpen ? 'Fechar convites' : 'Partilhar jogo') | t }}</button>
+                [attr.aria-expanded]="true" (click)="toggleInvite()">{{ 'Fechar convites' | t }}</button>
             }
             @if (open && session.communityId && session.audience === 'COMMUNITY_ONLY' && !full) {
               @if (audienceAsk !== 'public') {
