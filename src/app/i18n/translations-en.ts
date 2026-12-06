@@ -9529,4 +9529,9 @@ export const EN: Record<string, string> = {
   "Deixa em branco o que não souberes; 0 quer dizer que confirmaste zero.": "Leave blank what you don't know; 0 means you confirmed zero.",
   "Assist.": "Ast.",
   "Acrescentar marcador e golos": "Add score and goals",
+  "Instalar a app da Jynlo": "Install the Jynlo app",
+  "Joga com a app da Jynlo": "Play with the Jynlo app",
+  "Para iPhone, pelo TestFlight da Apple.": "For iPhone, through Apple TestFlight.",
+  "Para Android, pelo Google Play.": "For Android, through Google Play.",
+  "Instalar": "Install",
 };

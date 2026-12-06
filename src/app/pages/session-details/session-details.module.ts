@@ -1,3 +1,4 @@
+import { GetAppBannerComponent } from '../../shared/get-app-banner/get-app-banner.component';
 import { PublicSessionChatComponent } from '../public-session-preview/public-session-chat.component';
 import { SessionAddressVisibilityComponent } from './session-address-visibility.component';
 import { JynloDateInputDirective } from '../../shared/date-input.directive';
@@ -25,6 +26,6 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [SessionDetailsComponent],
-  imports: [JyIconComponent, PublicSessionChatComponent, SessionAddressVisibilityComponent, JynloDateInputDirective, SportNamePipe, CommonModule, FormsModule, ReactiveFormsModule, RouterModule.forChild(routes), TranslatePipe, ChatReactionsComponent, SessionPaymentsPanelComponent, PreviousUnpaidWarningComponent, SessionCourtBookingComponent, FriendsGoingComponent]
+  imports: [GetAppBannerComponent, JyIconComponent, PublicSessionChatComponent, SessionAddressVisibilityComponent, JynloDateInputDirective, SportNamePipe, CommonModule, FormsModule, ReactiveFormsModule, RouterModule.forChild(routes), TranslatePipe, ChatReactionsComponent, SessionPaymentsPanelComponent, PreviousUnpaidWarningComponent, SessionCourtBookingComponent, FriendsGoingComponent]
 })
 export class SessionDetailsModule {}
