@@ -1279,6 +1279,9 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
 
   /** Manually open the installed app when Android HTTPS link verification is disabled.
    * Only on a phone or tablet: on a computer there is no app to open, so the button is hidden. */
+  /** «Abrir app» stays hidden until the app is in the stores: without it installed the link does nothing. */
+  readonly nativeAppBannerEnabled = false;
+
   nativeAppUrl(): string | null {
     const agent = typeof navigator === 'undefined' ? '' : navigator.userAgent || '';
     if (!/Android|iPhone|iPad|iPod/i.test(agent)) return null;
@@ -1470,7 +1473,10 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
   get remainingPlaces(): number | null {
     const session = this.session;
     const maximum = session?.maxParticipants;
-    const confirmed = session?.participantCount;
+    // The roster refreshes every 15 s; never show fewer players than the names listed under «Quem vai».
+    const counted = session?.participantCount;
+    const confirmed = typeof counted === 'number' && Number.isSafeInteger(counted) && counted >= 0
+      ? Math.max(counted, this.confirmedPlayers.length) : counted;
     if (!session || session.status !== 'OPEN' || !this.canRequestParticipation
         || typeof maximum !== 'number' || !Number.isSafeInteger(maximum) || maximum <= 0
         || typeof confirmed !== 'number' || !Number.isSafeInteger(confirmed) || confirmed < 0) {

@@ -9,7 +9,7 @@
       }
     </header>
 
-    @if (!loading && session && !mobileAppBannerDismissed && nativeAppUrl()) {
+    @if (nativeAppBannerEnabled && !loading && session && !mobileAppBannerDismissed && nativeAppUrl()) {
       <aside class="native-app-banner" [attr.aria-label]="'Abrir a Jynlo no telemóvel' | t">
         <img class="native-app-banner-icon" src="assets/jynlo-icon-approved.webp" alt="" width="40" height="40">
         <div class="native-app-banner-copy">

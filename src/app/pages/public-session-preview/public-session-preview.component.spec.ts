@@ -791,6 +791,19 @@ describe('PublicSessionPreviewComponent', () => {
     expect(facts[2].querySelector('strong')?.textContent?.trim()).toBe('Gratuito');
   });
 
+  it('never counts fewer players than the names listed under «Quem vai» (roster refreshed after the count)', () => {
+    render({ maxParticipants: 10, participantCount: 1 });
+    fixture.componentInstance.confirmedPlayers = [
+      { key: 'account:1', name: 'Miguel', hasAccount: true } as any,
+      { key: 'guest:2', name: 'monicagomes', hasAccount: false } as any];
+    expect(fixture.componentInstance.remainingPlaces).toBe(8);
+  });
+
+  it('hides «Abrir app» until the app is in the stores', () => {
+    const page = render({ maxParticipants: 10, participantCount: 1 });
+    expect(page.querySelector('.native-app-banner')).toBeNull();
+  });
+
   it('displays publicly available places in Portuguese and English', () => {
     const i18n = TestBed.inject(I18nService);
     const page = render({ maxParticipants: 10, participantCount: 8 });
