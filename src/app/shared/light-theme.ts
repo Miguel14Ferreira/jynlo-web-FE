@@ -60,8 +60,8 @@ function mapValue(value: string, map: (c: string) => string): string {
 export function lightValue(value: string): string { return mapValue(value, lightColor); }
 
 /**
- * Sport palette (designer feedback, Dec 2026; same rule as the app): the old teal/cyan becomes grass
- * green and the blue-teal darks a calm green-black. Other hues are untouched. All three themes use it.
+ * Sport palette (designer feedback, Dec 2026; same rule as the app): the accents keep the logo's teal; the navy
+ * darks become a near-black with a touch of green (the «crypto» feel came from the navy). Other hues are untouched. All three themes use it.
  */
 export function sportColor(input: string): string {
   const c = parse(input); if (!c) return input;
@@ -69,18 +69,24 @@ export function sportColor(input: string): string {
   const deg = h * 360;
   if (s < 0.08 || deg < 155 || deg > 215) return input;
   let next: [number, number, number];
-  if (l < 0.30) next = [150 / 360, Math.min(s, 0.45) * 0.55, l];
-  else if (l > 0.78) next = [140 / 360, s * 0.55, l];
-  else if (s < 0.45) next = [140 / 360, s * 0.55, l];
-  else next = [142 / 360, Math.max(s, 0.55), clamp(l * 0.92, 0.3, 0.6)];
+  if (l < 0.30) next = [160 / 360, Math.min(s, 0.45) * 0.5, l];
+  else if (l > 0.78) next = [160 / 360, s * 0.55, l];
+  else if (s < 0.45) next = [165 / 360, s * 0.55, l];
+  else return input; // accents keep the logo's teal
   const [r, g, b] = toRgb(next[0], next[1], next[2]);
   if (c.kind === 'rgba' || c.a < 1) return `rgba(${r},${g},${b},${+c.a.toFixed(3)})`;
   return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
 }
 
 type Mode = 'light' | 'black' | 'dark';
+/** Claro of the sport colour; scrims are judged on the original, so a darkened bar never stays dark. */
+function lightSport(c: string): string {
+  if (lightColor(c) === c) return c;
+  const sport = sportColor(c), out = lightColor(sport);
+  return out === sport ? lightColor(c) : out;
+}
 const MAPS: Record<Mode, (c: string) => string> = {
-  light: c => lightColor(sportColor(c)), black: c => blackColor(sportColor(c)), dark: sportColor };
+  light: lightSport, black: c => blackColor(sportColor(c)), dark: sportColor };
 function prefixSelector(sel: string, mode: Mode): string {
   // «Normal» has no data-theme attribute: its sport twin applies only while no other theme is set.
   const root = mode === 'dark' ? 'html:not([data-theme])' : `html[data-theme="${mode}"]`;

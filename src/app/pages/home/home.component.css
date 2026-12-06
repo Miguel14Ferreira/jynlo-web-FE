@@ -3,14 +3,14 @@
    relva (grass green, default), laranja (orange), vermelho (red). Light/Escuro themes are derived by the site. */
 :host { display: block; }
 .home-v2 {
-  --hv-bg: #0d1612;
-  --hv-surface: #141f1a;
+  --hv-bg: #101916;
+  --hv-surface: #17221e;
   --hv-line: rgba(255,255,255,.08);
   --hv-text: #f3f6f4;
   --hv-muted: #a9b6b0;
-  --hv-accent: #22c55e;
-  --hv-accent-ink: #052e16;
-  --hv-grass: #15803d;
+  --hv-accent: #22dfcb;
+  --hv-accent-ink: #04201d;
+  --hv-grass: #16a08e;
   --hv-grass-2: #166534;
   min-height: 100vh;
   padding: calc(var(--site-nav-h, 72px) + 3rem) 1.5rem 6rem;
