@@ -1,6 +1,7 @@
+import { environment } from 'src/environment/environment';
 import { appTranslate } from '../../i18n/i18n.service';
 import { sportMatchesQuery } from '../../shared/venue-catalogue-display';
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { appTranslate as t } from '../../i18n/i18n.service';
 import { ChangeDetectionStrategy, Component, NgZone, OnDestroy, OnInit, inject } from '@angular/core';
 import { SessionPaymentService } from '../../services/session-payment.service';
@@ -1013,6 +1014,10 @@ export class Events2Component implements OnInit, OnDestroy {
   venueMapCandidateResolvedUrl = '';
 
   readonly stripeFee = stripeFeeExample;
+  /** «O campo já está reservado» when creating (same as in the game details). */
+  courtBooked = false;
+  private readonly http = inject(HttpClient);
+
   constructor(
     private sessionService: SessionService,
     private presetService: SessionPresetService,
@@ -1307,6 +1312,10 @@ export class Events2Component implements OnInit, OnDestroy {
           // "Jogar outra vez": invite last time's players once the new session exists.
           // Link the court booking to the new game; a failure never blocks opening it.
           const slot = this.pickedSlot;
+          if (this.courtBooked && !this.bookingId && !(slot && slot.venueId === this.selectedVenueId)) {
+            this.http.put(environment.apiUrl + '/api/sessions/' + session.id + '/court-booking', { bookingUrl: null, booked: true })
+              .pipe(timeout(10_000)).subscribe({ error: () => {} });
+          }
           if (this.bookingId) {
             this.venueBookings.linkSession(this.bookingId, session.id).pipe(timeout(15_000)).subscribe({
               next: () => void open(), error: () => void open(),

@@ -699,3 +699,4 @@ input[type='datetime-local'],
     margin-bottom: 20px;
   }
 }
+.create-court-booked{display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer}.create-court-booked input{width:22px;height:22px;accent-color:#2ce0c6}.create-court-booked span{display:grid;gap:2px}.create-court-booked small{color:#9fb8bb}

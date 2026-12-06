@@ -9534,4 +9534,6 @@ export const EN: Record<string, string> = {
   "Para iPhone, pelo TestFlight da Apple.": "For iPhone, through Apple TestFlight.",
   "Para Android, pelo Google Play.": "For Android, through Google Play.",
   "Instalar": "Install",
+  "O campo já está reservado": "The court is already booked",
+  "Os jogadores veem «✓ Campo reservado» no jogo.": "Players see «✓ Court booked» on the game.",
 };
