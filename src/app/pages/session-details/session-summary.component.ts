@@ -247,8 +247,13 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
         this.loadExtras(id, session);
       },
-      error: () => {
-        this.loading = false; this.error = 'feedback.session.loadError'; this.cdr.markForCheck();
+      error: (e: { status?: number }) => {
+        this.loading = false;
+        // 403/404: a members-only or private game opened without the invitation in the link.
+        this.error = e?.status === 403 || e?.status === 404
+          ? 'Este jogo é só para quem foi convidado ou é da comunidade. Pede ao organizador o link do convite.'
+          : 'Não foi possível carregar o jogo. Tenta novamente.';
+        this.cdr.markForCheck();
         if (this.inviteToken) this.loadInvitePreview(id, this.inviteToken);
       }
     });

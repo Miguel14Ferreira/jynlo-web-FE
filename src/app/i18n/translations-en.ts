@@ -9558,4 +9558,6 @@ export const EN: Record<string, string> = {
   "Recebe reservas de jogadores da tua zona, sem custos.": "Get bookings from players in your area, for free.",
   "Tema": "Theme",
   "Confirma a presença para entrares no jogo e veres o chat.": "Confirm to join the game and see the chat.",
+  "Este jogo é só para quem foi convidado ou é da comunidade. Pede ao organizador o link do convite.": "This game is only for invited people or community members. Ask the organiser for the invitation link.",
+  "Não foi possível carregar o jogo. Tenta novamente.": "Could not load the game. Please try again.",
 };
