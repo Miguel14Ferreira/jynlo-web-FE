@@ -581,3 +581,8 @@ h1 {
 @media (max-width: 1030px) {
   .mobile-confirm-cta { left:12px !important; right:auto !important; width:calc(100% - 24px) !important; max-width:calc(100vw - 24px); box-sizing:border-box; }
 }
+
+/* The site's top bar has two rows on phones: start below it, so nothing (the app banner) is hidden under it. */
+@media (max-width: 720px) {
+  .public-session-page { padding-top: calc(var(--site-nav-h, 8.5rem) + 1rem + env(safe-area-inset-top)) !important; }
+}

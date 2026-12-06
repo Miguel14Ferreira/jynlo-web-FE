@@ -103,7 +103,24 @@ export class NavbarComponent implements OnInit, OnDestroy {
     public i18n: I18nService
   ) { }
 
+  /** Publishes the fixed bar's real height (it wraps to two rows on phones and grows with large fonts), so pages start below it. */
+  private navResize: ResizeObserver | null = null;
+  private watchNavHeight(): void {
+    if (typeof ResizeObserver === 'undefined') return;
+    const publish = () => {
+      const nav = this.elementRef.nativeElement.querySelector('.site-nav') as HTMLElement | null;
+      const h = nav ? Math.ceil(nav.getBoundingClientRect().height) : 0;
+      if (h > 0) document.documentElement.style.setProperty('--site-nav-h', h + 'px');
+    };
+    this.navResize = new ResizeObserver(publish);
+    setTimeout(() => {
+      const nav = this.elementRef.nativeElement.querySelector('.site-nav');
+      if (nav) { this.navResize?.observe(nav); publish(); }
+    });
+  }
+
   ngOnInit(): void {
+    this.watchNavHeight();
     let signedIn = false;
     try { signedIn = this.authService.isLoggedIn(); } catch { signedIn = false; }
     if (signedIn) {
@@ -191,6 +208,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+    this.navResize?.disconnect();
       this.subscriptions.unsubscribe();
       this.unreadRequest?.unsubscribe();
       this.toastLookup?.unsubscribe();
