@@ -11,13 +11,10 @@
 
     @if (!loading && session && !mobileAppBannerDismissed && nativeAppUrl()) {
       <aside class="native-app-banner" [attr.aria-label]="'Abrir a Jynlo no telemóvel' | t">
-        <span class="native-app-banner-icon" aria-hidden="true">J</span>
+        <img class="native-app-banner-icon" src="assets/jynlo-icon-approved.webp" alt="" width="40" height="40">
         <div class="native-app-banner-copy">
-          <strong>Jynlo</strong>
-          <span>{{ 'Já tens a aplicação? Abre o detalhe do jogo na Jynlo.' | t }}</span>
-          @if (guestToken) {
-            <small>{{ 'Para confirmar presença sem conta, continua nesta página e mantém o convite.' | t }}</small>
-          }
+          <strong>{{ 'Tens a app da Jynlo?' | t }}</strong>
+          <span>{{ (guestToken ? 'Abre o jogo lá. Sem conta? Confirma aqui em baixo.' : 'Abre o jogo lá.') | t }}</span>
         </div>
         <a class="native-app-banner-open" [href]="nativeAppUrl()" [attr.aria-label]="'Abrir detalhe do jogo na aplicação Jynlo' | t">
           {{ 'Abrir app' | t }}
@@ -73,13 +70,14 @@
             </div>
             <div class="fact">
               <span class="fact-label">{{ 'publicSession.price' | t }}</span>
-              <strong>{{ details.priceAmount == null ? ('publicSession.notSpecified' | t) : (details.priceAmount === 0 ? ('publicSession.free' | t) : ((details.priceAmount | number:'1.2-2') + ' €')) }}</strong>
+              <strong>{{ details.priceAmount == null ? ('publicSession.notSpecified' | t) : (details.priceAmount === 0 ? ('publicSession.free' | t) : (details.priceAmount.toFixed(2).replace('.', ',') + ' €')) }}</strong>
             </div>
             @if (details.maxParticipants != null && remainingPlaces !== null) {
               <!-- Same as the game page: how many of the places are taken. -->
               <div class="fact fact-availability" role="status">
                 <span class="fact-label">{{ 'Jogadores' | t }}</span>
                 <strong>{{ details.maxParticipants - remainingPlaces }}/{{ details.maxParticipants }}</strong>
+                <span class="fact-progress" aria-hidden="true"><span [style.width.%]="details.maxParticipants ? ((details.maxParticipants - remainingPlaces) * 100 / details.maxParticipants) : 0"></span></span>
               </div>
             } @else if (details.maxParticipants != null) {
               <div class="fact">

@@ -9538,4 +9538,7 @@ export const EN: Record<string, string> = {
   "Os jogadores veem «✓ Campo reservado» no jogo.": "Players see «✓ Court booked» on the game.",
   "Um só link para todos: quem tem a Jynlo abre o jogo, quem não tem conta entra só com o nome.": "One link for everyone: people with Jynlo open the game, people without an account join with just a name.",
   "Link do jogo": "Game link",
+  "Tens a app da Jynlo?": "Have the Jynlo app?",
+  "Abre o jogo lá. Sem conta? Confirma aqui em baixo.": "Open the game there. No account? Confirm right here below.",
+  "Abre o jogo lá.": "Open the game there.",
 };
