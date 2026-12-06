@@ -97,10 +97,13 @@ function prefixSelector(sel: string, mode: Mode): string {
     return root + ' ' + p;
   }).join(', ');
 }
+const BRAND_BUTTON = /(facebook|apple)-(button|login|mark)\b|google-auth/i;
 function convertRules(rules: CSSRuleList, mode: Mode): string {
   let out = '';
   for (const rule of Array.from(rules)) {
     if (rule instanceof CSSStyleRule) {
+      // Google / Facebook / Apple sign-in buttons keep their official colours in every theme.
+      if (BRAND_BUTTON.test(rule.selectorText)) continue;
       let body = '';
       for (let i = 0; i < rule.style.length; i++) {
         const prop = rule.style[i];
