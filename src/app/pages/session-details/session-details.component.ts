@@ -41,6 +41,7 @@ import { chatContinuesGroup, chatDaySeparator } from '../../shared/chat-thread-p
 import { ChatReadSyncService } from '../../services/chat-read-sync.service';
 
 import { groupIban, normaliseIban, validIban } from '../../shared/iban';
+import { SessionLiveService } from '../../services/session-live.service';
 @Component({
   selector: 'app-session-details',
   templateUrl: './session-details.component.html',
@@ -282,6 +283,9 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   actionLoading = false;
   registrationClock = Date.now();
   private registrationClockTimer?: ReturnType<typeof setInterval>;
+  private readonly sessionLive = inject(SessionLiveService);
+  private liveRoster?: import('rxjs').Subscription;
+  private lastRosterSyncAt = Date.now();
   chatLoading = false;
   messageSending = false;
   chatRealtimeConnected = false;
@@ -1017,10 +1021,14 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       this.registrationClockTimer = setInterval(
         () => this.zone.run(() => {
           this.registrationClock = Date.now();
-          // Reconcile reservations, confirmed guests and players while this tab is visible.
+          // Fallback reconcile (every minute): the live channel below refreshes players the moment they change.
           // Silent refresh keeps the roster cards mounted instead of flashing loaders.
-          this.syncVisibleRoster();
+          if (Date.now() - this.lastRosterSyncAt >= 55000) { this.lastRosterSyncAt = Date.now(); this.syncVisibleRoster(); }
         }), 15000);
+    });
+    this.liveRoster?.unsubscribe();
+    this.liveRoster = this.sessionLive.watch(id).subscribe(() => {
+      if (this.sessionId === id) { this.lastRosterSyncAt = Date.now(); this.refreshVisiblePlayers(true); }
     });
     // Session memories are read-only: quietly reconcile while the page is visible.
     this.zone.runOutsideAngular(() => {
@@ -1072,6 +1080,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   ngOnDestroy(): void {
+    this.liveRoster?.unsubscribe();
     if (this.registrationClockTimer) clearInterval(this.registrationClockTimer);
     if (this.sessionMemoriesRefreshTimer) clearInterval(this.sessionMemoriesRefreshTimer);
     ++this.sessionMemoriesVersion;

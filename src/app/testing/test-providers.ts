@@ -47,6 +47,8 @@ const activatedRouteMock = {
 };
 
 import { ThemeSwitchComponent } from '../shared/theme-switch/theme-switch.component';
+import { NEVER } from 'rxjs';
+import { SessionLiveService } from '../services/session-live.service';
 export const TEST_IMPORTS = [
   PlayTabsComponent,
   ThemeSwitchComponent,
@@ -63,5 +65,7 @@ export const TEST_IMPORTS = [
 
 export const TEST_PROVIDERS: Provider[] = [
   { provide: AuthenticationService, useValue: authenticationServiceMock },
-  { provide: ActivatedRoute, useValue: activatedRouteMock }
+  { provide: ActivatedRoute, useValue: activatedRouteMock },
+  // Unit tests never open the live socket; pages keep their fallback refresh.
+  { provide: SessionLiveService, useValue: { watch: () => NEVER } }
 ];

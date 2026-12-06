@@ -1,9 +1,9 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, NgZone, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, NgZone, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { finalize, timeout } from 'rxjs';
+import { Subscription, finalize, timeout } from 'rxjs';
 
 import { environment } from 'src/environment/environment';
 import { AuthenticationService } from '../../services/authethication.service';
@@ -11,6 +11,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { I18nService, appTranslate } from '../../i18n/i18n.service';
 import { compactSessionShareMessage } from '../../shared/session-share-message';
 import { PublicSessionChatComponent } from './public-session-chat.component';
+import { SessionLiveService } from '../../services/session-live.service';
 
 interface SessionPublicPreview {
   id: number;
@@ -127,6 +128,8 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
   private googleMountTimer?: ReturnType<typeof setTimeout>;
   private destroyed = false;
   private rosterRefreshTimer?: ReturnType<typeof setInterval>;
+  private readonly sessionLive = inject(SessionLiveService);
+  private liveSubscription?: Subscription;
 
   startInvitation(): void {
     if (!this.guestToken || !this.canRequestParticipation || this.guestReceipt) return;
@@ -1160,17 +1163,24 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
       // Periodic roster refresh should not hold Angular's testability zone
       // open indefinitely (or block stable screens awaiting async operations).
       this.zone.runOutsideAngular(() => {
+        // Fallback only: the live channel below updates the list the moment someone confirms.
         this.rosterRefreshTimer = setInterval(() => {
           if (document.visibilityState !== 'hidden' && this.guestToken) {
             this.zone.run(() => this.loadConfirmedPlayers());
           }
-        }, 15000);
+        }, 60000);
+      });
+    }
+    if (Number.isSafeInteger(this.sessionId) && (this.sessionId ?? 0) > 0) {
+      this.liveSubscription = this.sessionLive.watch(this.sessionId as number, this.guestToken).subscribe(() => {
+        this.refreshPreviewQuietly();
       });
     }
   }
 
   ngOnDestroy(): void {
     this.destroyed=true;
+    this.liveSubscription?.unsubscribe();
     if (this.googleMountTimer) clearTimeout(this.googleMountTimer);
     this.clearInlineMfa();
     this.invitationGoogleCredential='';
@@ -1390,6 +1400,24 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
           ? 'publicSession.unavailable'
           : 'publicSession.loadError';
       }
+    });
+  }
+
+  /** Live update: new counts and players without blanking the page (errors keep what is shown). */
+  private refreshPreviewQuietly(): void {
+    if (this.sessionId === null || this.loading) return;
+    const preview$ = this.guestToken
+      ? this.http.post<SessionPublicPreview>(
+          environment.apiUrl + '/api/sessions/' + this.sessionId + '/guest-preview', {token:this.guestToken})
+      : this.http.get<SessionPublicPreview>(
+          environment.apiUrl + '/api/sessions/' + this.sessionId + '/public-preview');
+    preview$.pipe(timeout(10000)).subscribe({
+      next: session => {
+        if (session?.id !== this.sessionId) return;
+        this.session = session;
+        if (this.guestToken) this.loadConfirmedPlayers();
+      },
+      error: () => { /* the next live signal or the fallback refresh tries again */ }
     });
   }
 
