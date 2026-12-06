@@ -96,7 +96,8 @@ selector: 'app-session-payments-panel',
           @if (data.players.length === 0) {
             <p class="session-payments__muted">{{ 'payments.noPlayers' | t }}</p>
           } @else {
-            @if (data.confirmedCount < data.playerCount) {
+            <!-- «Na app»: Stripe marks each payment by itself, nothing to mark by hand. -->
+            @if (data.method !== 'ONLINE' && data.confirmedCount < data.playerCount) {
               <div class="session-payments__row session-payments__all">
                 <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="confirmAll()">
                   ✓ {{ 'Marcar todos como pago ({{n}})' | t:{ n: data.playerCount - data.confirmedCount } }}</button>
@@ -123,7 +124,7 @@ selector: 'app-session-payments-panel',
                       <button type="button" class="jynlo-action" [disabled]="busy" (click)="refundAsk = player.username"
                         [title]="'Pago na app. Devolve o dinheiro pelo Stripe.' | t">{{ 'Devolver' | t }}</button>
                     }
-                  } @else {
+                  } @else if (data.method !== 'ONLINE' || player.confirmedAt) {
                     <button type="button" class="jynlo-action" [class.jynlo-action--primary]="!player.confirmedAt" [disabled]="busy"
                       (click)="confirm(player.username, !player.confirmedAt)">
                       {{ (player.confirmedAt ? 'payments.undoConfirm' : 'payments.confirm') | t }}
