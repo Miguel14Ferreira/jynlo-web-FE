@@ -138,3 +138,7 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 .game-summary__invite-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .game-summary__invite-name small { color: #9fc4c9; font-size: .75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .game-summary__invite-row .jynlo-action { min-height: 36px; padding: 6px 14px; flex: none; }
+
+.game-summary__invite-facts { display: grid; gap: .35rem; margin: .4rem 0 .6rem; }
+.game-summary__invite-facts p { margin: 0; }
+.game-summary__invite-sport { display: flex; align-items: center; gap: .4rem; font-size: 1.1rem; }

@@ -6,7 +6,20 @@
     <!-- Signed in, invited by link, not yet in the game (e.g. not a member of a community-only game). -->
     <div class="game-summary__state game-summary__invite">
       <h2>{{ 'Foste convidado para este jogo' | t }}</h2>
-      <p>{{ 'Confirma a presença para veres quem vai, o chat e os detalhes.' | t }}</p>
+      @if (invitePreview; as p) {
+        <div class="game-summary__invite-facts">
+          <p class="game-summary__invite-sport"><jy-icon [sport]="p.sport || ''" [size]="24"></jy-icon> <strong>{{ (p.sport || '') | sportName }}</strong>
+            @if (p.communityName) { <span> · {{ p.communityName }}</span> }</p>
+          @if (inviteWhen()) { <p>📅 {{ inviteWhen() }}</p> }
+          @if (p.venueName || p.address || p.city) { <p>📍 {{ p.venueName || p.address || p.city }}</p> }
+          @if (p.maxParticipants) { <p>👥 {{ 'Jogadores' | t }}: {{ p.participantCount ?? 0 }}/{{ p.maxParticipants }}</p> }
+          @if (invitePrice()) { <p>💶 {{ invitePrice() }}</p> }
+          @if (invitePlayers.length) {
+            <p class="game-summary__invite-who">{{ 'Quem vai' | t }}: @for (pl of invitePlayers; track $index) {<span>{{ pl.name }}@if (!$last) {, }</span>}</p>
+          }
+        </div>
+      }
+      <p>{{ 'Confirma a presença para entrares no jogo e veres o chat.' | t }}</p>
       <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="inviteJoining" (click)="joinWithInvite()">
         {{ (inviteJoining ? 'A confirmar…' : 'Confirmar presença') | t }}</button>
       @if (inviteJoinError) { <p class="game-summary__err" role="alert">{{ inviteJoinError }}</p> }

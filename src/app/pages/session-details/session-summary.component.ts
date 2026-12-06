@@ -247,8 +247,42 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
         this.loadExtras(id, session);
       },
-      error: () => { this.loading = false; this.error = 'feedback.session.loadError'; this.cdr.markForCheck(); }
+      error: () => {
+        this.loading = false; this.error = 'feedback.session.loadError'; this.cdr.markForCheck();
+        if (this.inviteToken) this.loadInvitePreview(id, this.inviteToken);
+      }
     });
+  }
+
+  /** Invited but not in the game yet: show what the invitation itself may show (same as the browser invite page). */
+  invitePreview: { sport?: string; city?: string | null; gameDate?: string | null; maxParticipants?: number | null;
+    participantCount?: number | null; priceAmount?: number | null; venueName?: string | null; address?: string | null;
+    communityName?: string | null } | null = null;
+  invitePlayers: { name: string; username?: string | null }[] = [];
+  private loadInvitePreview(id: number, token: string): void {
+    this.http.post<NonNullable<typeof this.invitePreview> & { id?: number }>(
+      environment.apiUrl + '/api/sessions/' + id + '/guest-preview', { token }).pipe(timeout(10000), catchError(() => of(null)))
+      .subscribe(preview => {
+        if (!preview || preview.id !== id) return;
+        this.invitePreview = preview; this.cdr.markForCheck();
+      });
+    this.http.post<{ name?: unknown; username?: unknown }[]>(
+      environment.apiUrl + '/api/sessions/' + id + '/guest-confirmed-players', { token }).pipe(timeout(10000), catchError(() => of([])))
+      .subscribe(rows => {
+        this.invitePlayers = (Array.isArray(rows) ? rows : []).filter(r => typeof r?.name === 'string')
+          .map(r => ({ name: r.name as string, username: typeof r.username === 'string' ? r.username : null }));
+        this.cdr.markForCheck();
+      });
+  }
+  inviteWhen(): string {
+    const raw = this.invitePreview?.gameDate; if (!raw) return '';
+    const d = new Date(raw); if (isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('pt-PT', { weekday: 'long', day: '2-digit', month: '2-digit' }) + ' · '
+      + d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+  }
+  invitePrice(): string {
+    const p = this.invitePreview?.priceAmount;
+    return typeof p === 'number' && p > 0 ? p.toFixed(2).replace('.', ',') + ' €' : '';
   }
 
   private loadExtras(id: number, session: SessionDetail): void {

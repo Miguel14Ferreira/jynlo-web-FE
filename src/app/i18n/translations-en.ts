@@ -9557,4 +9557,5 @@ export const EN: Record<string, string> = {
   "Cria a comunidade: jogos, ligas, resultados e classificação.": "Create the community: games, leagues, results and standings.",
   "Recebe reservas de jogadores da tua zona, sem custos.": "Get bookings from players in your area, for free.",
   "Tema": "Theme",
+  "Confirma a presença para entrares no jogo e veres o chat.": "Confirm to join the game and see the chat.",
 };
