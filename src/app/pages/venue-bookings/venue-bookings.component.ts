@@ -96,7 +96,16 @@ import { phoneLabel } from '../../shared/tournament-payments-panel/tournament-pa
               <a class="jynlo-action" [routerLink]="['/menu/events', b.sessionId]">{{ 'Ver o jogo' | t }}</a>
             }
             @if (canCancel(b)) {
-              <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="busy" (click)="cancel(b)">{{ 'Cancelar pedido' | t }}</button>
+              @if (askCancelId === b.id) {
+                <div class="vb__confirm" role="group" [attr.aria-label]="'Cancelar reserva' | t">
+                  <p>{{ (b.status === 'CONFIRMED' ? 'Cancelar a reserva de {{when}}? O recinto é avisado.' : 'Cancelar o pedido de {{when}}? O recinto é avisado.') | t:{ when: when(b.startAt) } }}
+                    @if (b.paidConfirmedAt || b.paidClaimedAt) { {{ 'Se já pagaste, combina a devolução com o recinto.' | t }} }</p>
+                  <button type="button" class="jynlo-action jynlo-action--danger" [disabled]="busy" (click)="cancel(b)">{{ (b.status === 'CONFIRMED' ? 'Cancelar reserva' : 'Cancelar pedido') | t }}</button>
+                  <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="busy" (click)="askCancelId = 0">{{ 'Voltar' | t }}</button>
+                </div>
+              } @else {
+                <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="busy" (click)="askCancelId = b.id">{{ (b.status === 'CONFIRMED' ? 'Cancelar reserva' : 'Cancelar pedido') | t }}</button>
+              }
             }
           </article>
         }
@@ -122,6 +131,8 @@ import { phoneLabel } from '../../shared/tournament-payments-panel/tournament-pa
     .vb__chip { font-size:.75rem; font-weight:800; padding:.2rem .6rem; border-radius:999px; background:rgba(98,230,196,.15); color:#7ae5c5; white-space:nowrap; }
     .vb__chip.is-alert, .vb__booking[data-status=PENDING] .vb__chip { background:rgba(252,211,77,.15); color:#fcd34d; }
     .vb__booking[data-status=DECLINED] .vb__chip, .vb__booking[data-status=CANCELLED] .vb__chip { background:rgba(255,180,180,.12); color:#ffb4b4; }
+    .vb__confirm { grid-column:1 / -1; flex-basis:100%; width:100%; box-sizing:border-box; display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; padding:.7rem .8rem; border-radius:12px; border:1px solid rgba(248,113,113,.35); background:rgba(127,29,29,.18); }
+    .vb__confirm p { flex-basis:100%; margin:0; color:#fde2e2; font-size:.9rem; }
     .vb__error { margin:0; color:#ffb4b4; }
     .vb__pay { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
     .vb__ok { color:#7ae5c5; font-weight:800; }
@@ -226,8 +237,12 @@ export class VenueBookingsComponent implements OnInit {
     return (b.status === 'PENDING' || b.status === 'CONFIRMED') && new Date(b.startAt).getTime() > Date.now();
   }
 
+  /** Booking whose cancellation is being confirmed (no browser dialog). */
+  askCancelId = 0;
+
   cancel(b: VenueBooking): void {
     if (this.busy) return;
+    this.askCancelId = 0;
     this.busy = true;
     this.error = '';
     this.api.cancel(b.id).pipe(finalize(() => { this.busy = false; this.cdr.markForCheck(); })).subscribe({

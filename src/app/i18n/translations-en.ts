@@ -9606,4 +9606,8 @@ export const EN: Record<string, string> = {
   "Remover membro: {{v}}": "Remove member: {{v}}",
   "Detalhes da conversa com {{v}}": "Chat details with {{v}}",
   "Toca para ver detalhes": "Tap for details",
+  "Cancelar a reserva de {{when}}? O recinto é avisado.": "Cancel the booking on {{when}}? The venue will be told.",
+  "Cancelar o pedido de {{when}}? O recinto é avisado.": "Cancel the request for {{when}}? The venue will be told.",
+  "Se já pagaste, combina a devolução com o recinto.": "If you already paid, arrange the refund with the venue.",
+  "Cancelar reserva": "Cancel booking",
 };
