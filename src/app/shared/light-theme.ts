@@ -87,8 +87,11 @@ function lightSport(c: string): string {
   const sport = sportColor(c), out = lightColor(sport);
   return out === sport ? lightColor(c) : out;
 }
+// Dec 2026: Miguel preferred the original navy + teal, so «Normal» is the stylesheet as written again and
+// Claro/Escuro derive from it directly. sportColor/lightSport stay available but unused.
 const MAPS: Record<Mode, (c: string) => string> = {
-  light: lightSport, black: c => blackColor(sportColor(c)), dark: sportColor };
+  light: lightColor, black: blackColor, dark: c => c };
+void lightSport;
 function prefixSelector(sel: string, mode: Mode): string {
   // «Normal» has no data-theme attribute: its sport twin applies only while no other theme is set.
   const root = mode === 'dark' ? 'html:not([data-theme])' : `html[data-theme="${mode}"]`;
@@ -184,6 +187,6 @@ export function applyTheme(choice: ThemeChoice = themeChoice()): void {
   const light = choice === 'light' || (choice === 'system' && window.matchMedia?.('(prefers-color-scheme: light)').matches);
   if (light) { enableLightStyles(); document.documentElement.setAttribute('data-theme', 'light'); document.documentElement.style.colorScheme = 'light'; }
   else if (choice === 'black') { enableThemeStyles('black'); document.documentElement.setAttribute('data-theme', 'black'); document.documentElement.style.colorScheme = 'dark'; }
-  else { enableThemeStyles('dark'); document.documentElement.removeAttribute('data-theme'); document.documentElement.style.colorScheme = 'dark'; }
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f2f5f2' : choice === 'black' ? '#000000' : '#0d1612');
+  else { document.documentElement.removeAttribute('data-theme'); document.documentElement.style.colorScheme = 'dark'; }
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#eef3f4' : choice === 'black' ? '#000000' : '#07111f');
 }
