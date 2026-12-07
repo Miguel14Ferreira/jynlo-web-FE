@@ -99,10 +99,10 @@ export class LoginMFAComponent implements OnInit, OnDestroy {
           this.router.navigateByUrl(returnUrl);
         },
         error: error => {
-          this.errorMessage = this.errorFrom(
-            error,
-            t('feedback.mfa.invalid')
-          );
+          // The server reuses its generic login message for a wrong code; here only the code was typed.
+          this.errorMessage = [400, 401, 403].includes(error?.status)
+            ? t('feedback.mfa.invalid')
+            : this.errorFrom(error, t('feedback.mfa.invalid'));
         }
       });
   }
