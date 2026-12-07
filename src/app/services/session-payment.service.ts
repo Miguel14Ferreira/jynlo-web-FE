@@ -9,6 +9,8 @@ export interface SessionPaymentPlayer {
   displayName?: string | null; guest?: boolean;
   /** Paid inside the app (Stripe): the organiser can refund it. */
   paidOnline?: boolean;
+  /** Guests only (organiser view, unpaid): personal payment link token to send to the guest. */
+  payToken?: string | null;
 }
 export type PayMethod = 'MBWAY' | 'IN_PERSON' | 'ONLINE' | 'TRANSFER';
 export interface SessionPayments {

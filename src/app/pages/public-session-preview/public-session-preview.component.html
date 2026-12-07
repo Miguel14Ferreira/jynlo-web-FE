@@ -168,6 +168,33 @@
         <aside class="join-panel">
           <span class="status" [class.closed]="!canRequestParticipation">{{ statusKey | t }}</span>
           @if (guestToken && (canRequestParticipation || !!guestReceipt) && (!isAuthenticated || !!guestReceipt)) {
+            @if (payLinkToken) {
+              <!-- Personal payment link the organiser sent to a guest without an account: works on any phone. -->
+              <section class="guest-rsvp guest-pay-link" aria-live="polite">
+                @if (guestPayment(); as pay) {
+                  <ng-container *ngTemplateOutlet="guestPayTpl; context: { $implicit: pay }"></ng-container>
+                } @else if (payLinkError) {
+                  <p role="alert" class="guest-rsvp-error">{{ payLinkError | t }}</p>
+                } @else {
+                  <p>{{ 'A carregar o pagamento…' | t }}</p>
+                }
+              </section>
+            }
+            @if (!payLinkToken && loadUnpaidGuests(); as unpaid) {
+              @if (unpaid.length) {
+                <!-- After the game, on a phone that does not know the guest: pick your name and pay. -->
+                <section class="guest-rsvp guest-pay-pick" aria-labelledby="guest-pay-pick-title">
+                  <h3 id="guest-pay-pick-title">💶 {{ 'Pagar o meu lugar' | t }}</h3>
+                  <p>{{ 'Confirmaste sem conta? Escolhe o teu nome para pagar.' | t }}</p>
+                  <div class="guest-pay-pick__names">
+                    @for (g of unpaid; track g.id) {
+                      <button type="button" class="jynlo-action jynlo-action--neutral" (click)="payAs(g.id)">{{ g.displayName }}</button>
+                    }
+                  </div>
+                  @if (payPickError) { <small role="alert">{{ payPickError | t }}</small> }
+                </section>
+              }
+            }
             <section id="guest-participate" class="guest-rsvp" [attr.aria-label]="'guestRsvp.title' | t">
               @if (guestStep === 'approved' || guestStep === 'linked') {
                 <span class="guest-rsvp-kicker">{{ 'guestRsvp.confirmedAs' | t }}</span>
@@ -381,42 +408,8 @@
                     {{ 'guestRsvp.confirmedAs' | t }} <strong>{{ guestConfirmedName }}</strong>
                   </p>
                 }
-                @if ((guestStep === 'approved' || guestStep === 'linked') && guestPayment(); as pay) {
-                  <section class="guest-payment" aria-labelledby="guest-payment-title">
-                    <h3 id="guest-payment-title">💶 {{ 'Pagamento' | t }}</h3>
-                    @if (pay.paid) {
-                      <p>✅ {{ (pay.method === 'ONLINE' ? 'Pagamento recebido. Obrigado!' : 'O organizador já marcou o teu pagamento.') | t }}</p>
-                    } @else if (pay.method === 'MBWAY' && payNotYet(pay.payOpensAt)) {
-                      <p>📱 {{ 'Pagas {{amount}} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
-                    } @else if (pay.method === 'MBWAY' && pay.mbwayPhone) {
-                      <p>{{ 'Paga {{amount}} por MB WAY para:' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
-                      <div class="guest-payment-row">
-                        <strong class="guest-payment-phone">{{ guestPhoneLabel(pay.mbwayPhone) }}</strong>
-                        <button type="button" class="jynlo-action jynlo-action--neutral" (click)="copyGuestPhone(pay.mbwayPhone)">
-                          {{ (guestPhoneCopied ? 'Copiado' : 'Copiar número') | t }}</button>
-                      </div>
-                    } @else if (pay.method === 'ONLINE' && payNotYet(pay.payOpensAt)) {
-                      <p>💳 {{ 'Pagas {{amount}} aqui na app depois do jogo (MB WAY ou cartão). O botão para pagar aparece no fim do jogo.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
-                    } @else if (pay.method === 'ONLINE') {
-                      @if (guestPaymentReturned) {
-                        <p>⏳ {{ 'A confirmar o pagamento…' | t }}</p>
-                      } @else {
-                        <p>{{ 'Paga {{amount}} aqui, por MB WAY ou cartão. Ficas marcado como pago automaticamente.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
-                      }
-                      <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="guestPaying" (click)="payGuestOnline()">
-                        @if (guestPaying) { {{ 'chat.attachmentLoading' | t }} } @else { {{ 'Pagar {{amount}}' | t:{ amount: guestAmount(pay.priceAmount) } }} }</button>
-                      @if (guestPayError) { <small role="alert">{{ guestPayError }}</small> }
-                    } @else if (pay.method === 'TRANSFER' && payNotYet(pay.payOpensAt)) {
-                      <p>🏦 {{ 'Pagas {{amount}} por transferência depois do jogo. O IBAN aparece no fim do jogo.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
-                    } @else if (pay.method === 'TRANSFER' && pay.iban) {
-                      <app-iban-details [iban]="pay.iban" [holder]="pay.ibanHolder ?? null" [amount]="guestAmount(pay.priceAmount)"
-                        [reference]="'Jynlo jogo ' + sessionId + (guestConfirmedName ? ' ' + guestConfirmedName : '')"></app-iban-details>
-                    } @else if (pay.method === 'IN_PERSON') {
-                      <p>{{ 'Paga {{amount}} em mão, no dia do jogo.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
-                    } @else {
-                      <p>{{ 'Custa {{amount}}. O organizador ainda não indicou como se paga.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
-                    }
-                  </section>
+                @if ((guestStep === 'approved' || guestStep === 'linked') && !payLinkToken && guestPayment(); as pay) {
+                  <ng-container *ngTemplateOutlet="guestPayTpl; context: { $implicit: pay }"></ng-container>
                 }
                 @if (guestStep === 'approved' || guestStep === 'linked') {
                   @if (guestMeetingPoint && (details.status === 'OPEN' || details.status === 'FULL')) {
@@ -667,3 +660,41 @@
     }
   </div>
 </section>
+
+<ng-template #guestPayTpl let-pay>
+<section class="guest-payment" aria-labelledby="guest-payment-title">
+                    <h3 id="guest-payment-title">💶 @if (payLinkName) { {{ 'Pagamento de {{name}}' | t:{ name: payLinkName } }} } @else { {{ 'Pagamento' | t }} }</h3>
+                    @if (pay.paid) {
+                      <p>✅ {{ (pay.method === 'ONLINE' ? 'Pagamento recebido. Obrigado!' : 'O organizador já marcou o teu pagamento.') | t }}</p>
+                    } @else if (pay.method === 'MBWAY' && payNotYet(pay.payOpensAt)) {
+                      <p>📱 {{ 'Pagas {{amount}} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
+                    } @else if (pay.method === 'MBWAY' && pay.mbwayPhone) {
+                      <p>{{ 'Paga {{amount}} por MB WAY para:' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
+                      <div class="guest-payment-row">
+                        <strong class="guest-payment-phone">{{ guestPhoneLabel(pay.mbwayPhone) }}</strong>
+                        <button type="button" class="jynlo-action jynlo-action--neutral" (click)="copyGuestPhone(pay.mbwayPhone)">
+                          {{ (guestPhoneCopied ? 'Copiado' : 'Copiar número') | t }}</button>
+                      </div>
+                    } @else if (pay.method === 'ONLINE' && payNotYet(pay.payOpensAt)) {
+                      <p>💳 {{ 'Pagas {{amount}} aqui na app depois do jogo (MB WAY ou cartão). O botão para pagar aparece no fim do jogo.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
+                    } @else if (pay.method === 'ONLINE') {
+                      @if (guestPaymentReturned) {
+                        <p>⏳ {{ 'A confirmar o pagamento…' | t }}</p>
+                      } @else {
+                        <p>{{ 'Paga {{amount}} aqui, por MB WAY ou cartão. Ficas marcado como pago automaticamente.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
+                      }
+                      <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="guestPaying" (click)="payGuestOnline()">
+                        @if (guestPaying) { {{ 'chat.attachmentLoading' | t }} } @else { {{ 'Pagar {{amount}}' | t:{ amount: guestAmount(pay.priceAmount) } }} }</button>
+                      @if (guestPayError) { <small role="alert">{{ guestPayError }}</small> }
+                    } @else if (pay.method === 'TRANSFER' && payNotYet(pay.payOpensAt)) {
+                      <p>🏦 {{ 'Pagas {{amount}} por transferência depois do jogo. O IBAN aparece no fim do jogo.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
+                    } @else if (pay.method === 'TRANSFER' && pay.iban) {
+                      <app-iban-details [iban]="pay.iban" [holder]="pay.ibanHolder ?? null" [amount]="guestAmount(pay.priceAmount)"
+                        [reference]="'Jynlo jogo ' + sessionId + (payLinkName || guestConfirmedName ? ' ' + (payLinkName || guestConfirmedName) : '')"></app-iban-details>
+                    } @else if (pay.method === 'IN_PERSON') {
+                      <p>{{ 'Paga {{amount}} em mão, no dia do jogo.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
+                    } @else {
+                      <p>{{ 'Custa {{amount}}. O organizador ainda não indicou como se paga.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
+                    }
+                  </section>
+</ng-template>

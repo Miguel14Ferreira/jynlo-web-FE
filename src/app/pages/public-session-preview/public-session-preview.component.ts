@@ -1296,7 +1296,72 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
   private guestPaymentData: { priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean; payOpensAt?: string | null } | null = null;
   private guestPaymentFor = '';
   guestPhoneCopied = false;
+  /** «?pagar=…»: personal payment link the organiser sent to a guest (no account), valid on any phone. */
+  payLinkToken: string | null = (() => {
+    try {
+      const v = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('pagar') : null;
+      return v && /^[1-9][0-9]{0,18}\.[A-Za-z0-9_-]{43}$/.test(v) ? v : null;
+    } catch { return null; }
+  })();
+  payLinkName = '';
+  /** Back on the invitation after the game on another phone: the guests who still have to pay. */
+  unpaidGuests: { id: number; displayName: string }[] | null = null;
+  private unpaidGuestsLoaded = false;
+  payPickError = '';
+  loadUnpaidGuests(): { id: number; displayName: string }[] | null {
+    const d = this.session as unknown as { gameDate?: string | Date | null; priceAmount?: number | null } | null;
+    const afterGame = !!d?.gameDate && new Date(d.gameDate).getTime() < Date.now() && Number(d.priceAmount) > 0;
+    if (afterGame && !this.unpaidGuestsLoaded && this.guestToken && this.sessionId && !this.guestReceipt && !this.payLinkToken && !this.isAuthenticated) {
+      this.unpaidGuestsLoaded = true;
+      this.http.post<{ id: number; displayName: string }[]>(environment.apiUrl + '/api/sessions/' + this.sessionId + '/guest-requests/unpaid',
+        { token: this.guestToken }).pipe(timeout(10000)).subscribe({
+          next: list => { this.unpaidGuests = Array.isArray(list) ? list : []; },
+          error: () => { this.unpaidGuests = []; }
+        });
+    }
+    return this.unpaidGuests;
+  }
+  payAs(guestId: number): void {
+    if (!this.guestToken || !this.sessionId) return;
+    this.payPickError = '';
+    this.http.post<{ payToken: string }>(environment.apiUrl + '/api/sessions/' + this.sessionId + '/guest-requests/pay-by-invite',
+      { token: this.guestToken, guestId }).pipe(timeout(10000)).subscribe({
+        next: r => {
+          if (!r?.payToken) return;
+          this.payLinkToken = r.payToken;
+          this.payLinkLoaded = false;
+          this.guestPaymentData = null;
+          // Coming back from Stripe returns here: keep who is paying in the address.
+          try { const url = new URL(window.location.href); url.searchParams.set('pagar', r.payToken); history.replaceState(history.state, '', url.toString()); } catch { /* not kept */ }
+          this.guestPayment();
+         
+        },
+        error: () => { this.payPickError = 'Não foi possível abrir o pagamento. Tenta outra vez.'; }
+      });
+  }
+  payLinkError = '';
+  private payLinkLoaded = false;
+
   guestPayment(): { priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean; payOpensAt?: string | null; iban?: string | null; ibanHolder?: string | null } | null {
+    if (this.payLinkToken) {
+      if (!this.payLinkLoaded && this.sessionId) {
+        this.payLinkLoaded = true;
+        this.http.post<{ displayName: string; payment: { priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean; payOpensAt?: string | null } }>(
+          environment.apiUrl + '/api/sessions/' + this.sessionId + '/guest-requests/pay-link', { payToken: this.payLinkToken })
+          .pipe(timeout(10000)).subscribe({
+            next: data => {
+              this.payLinkName = data?.displayName || '';
+              this.guestPaymentData = data?.payment ?? null;
+              if (data?.payment?.paid) this.guestPaymentReturned = false;
+              else if (this.guestPaymentReturned && this.guestPayPolls === 0) this.refreshGuestPaymentAfterReturn();
+             
+            },
+            error: () => { this.payLinkError = 'Este link de pagamento não é válido. Pede outro ao organizador.'; }
+          });
+      }
+      const linked = this.guestPaymentData;
+      return linked && Number(linked.priceAmount) > 0 ? linked : null;
+    }
     const receipt = this.guestReceipt;
     if (receipt && this.sessionId && receipt !== this.guestPaymentFor) {
       this.guestPaymentFor = receipt;
@@ -1324,14 +1389,16 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
 
   payGuestOnline(): void {
     const receipt = this.guestReceipt;
-    if (!receipt || !this.sessionId || this.guestPaying) return;
+    if ((!receipt && !this.payLinkToken) || !this.sessionId || this.guestPaying) return;
     this.guestPaying = true;
     this.guestPayError = '';
     const back = typeof window !== 'undefined'
       ? window.location.pathname + window.location.search.replace(/[?&]pagamento=[^&]*/g, '').replace(/^&/, '?')
       : '/sessions/' + this.sessionId;
-    this.http.post<{ url: string }>(environment.apiUrl + '/api/sessions/' + this.sessionId + '/guest-requests/checkout',
-      { receipt, returnPath: back }).pipe(timeout(20000)).subscribe({
+    const viaLink = !!this.payLinkToken;
+    this.http.post<{ url: string }>(environment.apiUrl + '/api/sessions/' + this.sessionId
+      + (viaLink ? '/guest-requests/pay-link/checkout' : '/guest-requests/checkout'),
+      viaLink ? { payToken: this.payLinkToken, returnPath: back } : { receipt, returnPath: back }).pipe(timeout(20000)).subscribe({
       next: link => { this.guestPaying = false; if (link?.url?.startsWith('https://')) window.location.href = link.url; },
       error: failure => {
         this.guestPaying = false;
@@ -1345,7 +1412,7 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
   private refreshGuestPaymentAfterReturn(): void {
     if (!this.guestPaymentReturned || this.guestPayPolls > 5) return;
     this.guestPayPolls++;
-    setTimeout(() => { this.guestPaymentFor = ''; this.guestPayment(); this.refreshGuestPaymentAfterReturn(); }, 2500);
+    setTimeout(() => { this.guestPaymentFor = ''; this.payLinkLoaded = false; this.guestPayment(); this.refreshGuestPaymentAfterReturn(); }, 2500);
   }
 
   /** Paying in the app opens after the game. */

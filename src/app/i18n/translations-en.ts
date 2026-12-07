@@ -9610,4 +9610,9 @@ export const EN: Record<string, string> = {
   "Cancelar o pedido de {{when}}? O recinto é avisado.": "Cancel the request for {{when}}? The venue will be told.",
   "Se já pagaste, combina a devolução com o recinto.": "If you already paid, arrange the refund with the venue.",
   "Cancelar reserva": "Cancel booking",
+  "Pagamento de {{name}}": "Payment for {{name}}",
+  "A carregar o pagamento…": "Loading the payment…",
+  "Este link de pagamento não é válido. Pede outro ao organizador.": "This payment link is not valid. Ask the organiser for another one.",
+  "Pagar o meu lugar": "Pay for my place",
+  "Confirmaste sem conta? Escolhe o teu nome para pagar.": "Confirmed without an account? Pick your name to pay.",
 };

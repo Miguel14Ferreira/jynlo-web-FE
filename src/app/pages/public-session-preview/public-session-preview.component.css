@@ -596,3 +596,8 @@ h1 {
 .member-switch-account{margin-top:10px}
 
 .public-session-page--embedded{min-height:0;padding:0 0 2rem;background:transparent}
+
+.guest-pay-pick { display: grid; gap: .6rem; }
+.guest-pay-pick h3 { margin: 0; }
+.guest-pay-pick p { margin: 0; }
+.guest-pay-pick__names { display: flex; flex-wrap: wrap; gap: .5rem; }
