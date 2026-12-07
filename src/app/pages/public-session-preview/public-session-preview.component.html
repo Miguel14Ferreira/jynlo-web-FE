@@ -167,34 +167,34 @@
         }
         <aside class="join-panel">
           <span class="status" [class.closed]="!canRequestParticipation">{{ statusKey | t }}</span>
-          @if (guestToken && (canRequestParticipation || !!guestReceipt) && (!isAuthenticated || !!guestReceipt)) {
-            @if (payLinkToken) {
-              <!-- Personal payment link the organiser sent to a guest without an account: works on any phone. -->
-              <section class="guest-rsvp guest-pay-link" aria-live="polite">
-                @if (guestPayment(); as pay) {
-                  <ng-container *ngTemplateOutlet="guestPayTpl; context: { $implicit: pay }"></ng-container>
-                } @else if (payLinkError) {
-                  <p role="alert" class="guest-rsvp-error">{{ payLinkError | t }}</p>
-                } @else {
-                  <p>{{ 'A carregar o pagamento…' | t }}</p>
-                }
+          @if (payLinkToken) {
+            <!-- Personal payment link the organiser sent to a guest without an account: works on any phone. -->
+            <section class="guest-rsvp guest-pay-link" aria-live="polite">
+              @if (guestPayment(); as pay) {
+                <ng-container *ngTemplateOutlet="guestPayTpl; context: { $implicit: pay }"></ng-container>
+              } @else if (payLinkError) {
+                <p role="alert" class="guest-rsvp-error">{{ payLinkError | t }}</p>
+              } @else {
+                <p>{{ 'A carregar o pagamento…' | t }}</p>
+              }
+            </section>
+          }
+          @if (!payLinkToken && loadUnpaidGuests(); as unpaid) {
+            @if (unpaid.length) {
+              <!-- After the game, on a phone that does not know the guest: pick your name and pay. -->
+              <section class="guest-rsvp guest-pay-pick" aria-labelledby="guest-pay-pick-title">
+                <h3 id="guest-pay-pick-title">💶 {{ 'Pagar o meu lugar' | t }}</h3>
+                <p>{{ 'Confirmaste sem conta? Escolhe o teu nome para pagar.' | t }}</p>
+                <div class="guest-pay-pick__names">
+                  @for (g of unpaid; track g.id) {
+                    <button type="button" class="jynlo-action jynlo-action--neutral" (click)="payAs(g.id)">{{ g.displayName }}</button>
+                  }
+                </div>
+                @if (payPickError) { <small role="alert">{{ payPickError | t }}</small> }
               </section>
             }
-            @if (!payLinkToken && loadUnpaidGuests(); as unpaid) {
-              @if (unpaid.length) {
-                <!-- After the game, on a phone that does not know the guest: pick your name and pay. -->
-                <section class="guest-rsvp guest-pay-pick" aria-labelledby="guest-pay-pick-title">
-                  <h3 id="guest-pay-pick-title">💶 {{ 'Pagar o meu lugar' | t }}</h3>
-                  <p>{{ 'Confirmaste sem conta? Escolhe o teu nome para pagar.' | t }}</p>
-                  <div class="guest-pay-pick__names">
-                    @for (g of unpaid; track g.id) {
-                      <button type="button" class="jynlo-action jynlo-action--neutral" (click)="payAs(g.id)">{{ g.displayName }}</button>
-                    }
-                  </div>
-                  @if (payPickError) { <small role="alert">{{ payPickError | t }}</small> }
-                </section>
-              }
-            }
+          }
+          @if (guestToken && (canRequestParticipation || !!guestReceipt) && (!isAuthenticated || !!guestReceipt)) {
             <section id="guest-participate" class="guest-rsvp" [attr.aria-label]="'guestRsvp.title' | t">
               @if (guestStep === 'approved' || guestStep === 'linked') {
                 <span class="guest-rsvp-kicker">{{ 'guestRsvp.confirmedAs' | t }}</span>
