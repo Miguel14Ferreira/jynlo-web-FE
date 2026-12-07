@@ -1,3 +1,4 @@
+import { appLocale } from '../i18n/i18n.service';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, EMPTY, of, timeout, shareReplay, catchError } from 'rxjs';
@@ -112,13 +113,13 @@ export function formatPrice(cents: number | null | undefined, language: 'pt' | '
 
 /** Time of day in Lisbon, "18:00". */
 export function lisbonTime(iso: string): string {
-  return new Intl.DateTimeFormat('pt-PT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Lisbon' }).format(new Date(iso));
+  return new Intl.DateTimeFormat(appLocale(), { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Lisbon' }).format(new Date(iso));
 }
 
 /** "26/11, 18:00" in Lisbon. */
 export function lisbonDateTime(iso: string): string {
   const d = new Date(iso);
-  const day = new Intl.DateTimeFormat('pt-PT', { day: '2-digit', month: '2-digit', timeZone: 'Europe/Lisbon' }).format(d);
+  const day = new Intl.DateTimeFormat(appLocale(), { day: '2-digit', month: '2-digit', timeZone: 'Europe/Lisbon' }).format(d);
   return day + ', ' + lisbonTime(iso);
 }
 

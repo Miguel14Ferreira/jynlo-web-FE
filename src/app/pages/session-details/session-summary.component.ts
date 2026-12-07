@@ -10,7 +10,7 @@ import { SessionDetail } from '../model/session-detail';
 import { SessionParticipant } from '../model/session-participant';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
-import { I18nService } from '../../i18n/i18n.service';
+import { I18nService, appLocale } from '../../i18n/i18n.service';
 import { SessionTeamBuilderComponent } from './session-team-builder.component';
 import { SessionResultEntryComponent } from './session-result-entry.component';
 import { SessionPaymentService, SessionPayments } from '../../services/session-payment.service';
@@ -289,8 +289,8 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   inviteWhen(): string {
     const raw = this.invitePreview?.gameDate; if (!raw) return '';
     const d = new Date(raw); if (isNaN(d.getTime())) return '';
-    return d.toLocaleDateString('pt-PT', { weekday: 'long', day: '2-digit', month: '2-digit' }) + ' · '
-      + d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleDateString(appLocale(), { weekday: 'long', day: '2-digit', month: '2-digit' }) + ' · '
+      + d.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' });
   }
   invitePrice(): string {
     const p = this.invitePreview?.priceAmount;
@@ -659,7 +659,7 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
       .pipe(timeout(10_000), finalize(() => { this.teamsShareBusy = false; this.cdr.markForCheck(); }))
       .subscribe({
         next: link => {
-          const when = s.gameDate ? new Date(s.gameDate).toLocaleString('pt-PT',
+          const when = s.gameDate ? new Date(s.gameDate).toLocaleString(appLocale(),
             { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
           const text = t('Equipas para o jogo de {{sport}} · {{when}}', { sport: s.sport || '', when })
             + '\n' + location.origin + link.path;

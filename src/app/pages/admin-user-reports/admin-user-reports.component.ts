@@ -6,7 +6,7 @@ import {
   ClosedUserReportStatus
 } from '../model/admin-user-report';
 import { AdminUserReportsService } from '../../services/admin-user-reports.service';
-import { appTranslate as t } from '../../i18n/i18n.service';
+import { appTranslate as t, appLocale } from '../../i18n/i18n.service';
 
 @Component({
   selector: 'app-admin-user-reports',
@@ -20,7 +20,7 @@ export class AdminUserReportsComponent implements OnInit {
   loading = false;
   updatingId: number | null = null;
   errorMessage = '';
-  private readonly dateTimeFormatter = new Intl.DateTimeFormat('pt-PT', {
+  private readonly dateTimeFormatter = new Intl.DateTimeFormat(appLocale(), {
     dateStyle: 'short',
     timeStyle: 'short'
   });

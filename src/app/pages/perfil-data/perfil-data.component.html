@@ -167,7 +167,7 @@
             <div><span>{{ 'common.phone' | t }}</span><strong>{{ profile.indicativePhone ? '+' + profile.indicativePhone + ' ' : '' }}{{ profile.phone || ('common.notProvided' | t) }}</strong></div>
             <div><span>{{ 'profileData.birthDate' | t }}</span><strong>{{ profile.dateOfBirth || ('common.notProvidedF' | t) }}</strong></div>
             <div><span>{{ 'common.gender' | t }}</span><strong>{{ profile.gender || ('common.notProvided' | t) }}</strong></div>
-            <div><span>{{ 'profileData.memberSince' | t }}</span><strong>{{ profile.joinDateDisplay || ('common.noInfo' | t) }}</strong></div>
+            <div><span>{{ 'profileData.memberSince' | t }}</span><strong>{{ localizeMonthYear(profile.joinDateDisplay) || ('common.noInfo' | t) }}</strong></div>
             <div><span>{{ 'MFA' | t }}</span><strong>{{ profile.mfa ? ('common.active' | t) : ('common.inactive' | t) }}</strong></div>
           </div>
         </section>

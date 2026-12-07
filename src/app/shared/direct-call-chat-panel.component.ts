@@ -1,6 +1,6 @@
 import { EmojiQuickComponent } from './emoji-quick/emoji-quick.component';
 import { TranslatePipe } from '../i18n/translate.pipe';
-import { appTranslate } from '../i18n/i18n.service';
+import { appTranslate, appLocale } from '../i18n/i18n.service';
 import {CommonModule} from '@angular/common';
 import {HttpErrorResponse} from '@angular/common/http';
 import { ChangeDetectionStrategy,Component,ElementRef,Input,OnChanges,OnDestroy,OnInit,ViewChild} from '@angular/core';
@@ -338,7 +338,7 @@ export class DirectCallChatPanelComponent implements OnInit,OnChanges,OnDestroy 
  messageTime(message:DirectChatMessage):string{
   const value=message.date||'';
   const date=Date.parse(value);
-  return Number.isFinite(date)?new Date(date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}):'';
+  return Number.isFinite(date)?new Date(date).toLocaleTimeString(appLocale(),{hour:'2-digit',minute:'2-digit'}):'';
  }
  /** Enter sends (as in the full chat); Shift+Enter keeps a new line. Never while composing (IME). */
  onComposerKey(event:KeyboardEvent):void{

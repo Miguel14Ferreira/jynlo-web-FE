@@ -9,7 +9,7 @@ import { MessageComposeService } from '../../services/message-compose.service';
 import { AutoGrowDirective } from '../../shared/auto-grow.directive';
 import { linkParts } from '../../shared/link-parts';
 import { ActiveChatService } from '../../services/active-chat.service';
-import { appTranslate } from '../../i18n/i18n.service';
+import { appTranslate, appLocale } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, OnDestroy, OnInit, AfterViewChecked, ViewChild, ChangeDetectionStrategy, Optional, HostListener, Input, OnChanges, SimpleChanges, inject } from '@angular/core';
@@ -2858,7 +2858,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
             return true;
           }).map(session => ({kind:'session' as const,id:String(session.id),
             title:session.sport+' · '+session.city,
-            subtitle:new Date(session.gameDate).toLocaleDateString('pt-PT')}));
+            subtitle:new Date(session.gameDate).toLocaleDateString(appLocale())}));
         const groups: ShareChoice[] = communities
           .filter(group => group.visibility === 'PUBLIC')
           .map(group => ({kind:'community' as const,id:String(group.id),
@@ -2951,7 +2951,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
             && Number.isFinite(Date.parse(session.gameDate)) && Date.parse(session.gameDate) > Date.now())
           .sort((a, b) => Date.parse(a.gameDate) - Date.parse(b.gameDate))
           .map(session => ({ id: session.id, title: session.sport + ' · ' + session.city,
-            subtitle: new Date(session.gameDate).toLocaleString('pt-PT',
+            subtitle: new Date(session.gameDate).toLocaleString(appLocale(),
               { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
               + ' · ' + session.participantCount + '/' + session.maxParticipants }));
         this.callUpLoading = false;
@@ -3804,7 +3804,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   formatDate(value: string): string {
     const millis = Date.parse(value || '');
     return Number.isFinite(millis)
-      ? new Intl.DateTimeFormat('pt-PT', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(millis))
+      ? new Intl.DateTimeFormat(appLocale(), { dateStyle: 'short', timeStyle: 'short' }).format(new Date(millis))
       : '';
   }
 }

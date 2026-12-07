@@ -1,3 +1,4 @@
+import { localizeMonthYear } from '../../i18n/i18n.service';
 import { playerAvatarInitials } from '../../shared/player-avatar';
 import { appTranslate } from '../../i18n/i18n.service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -35,6 +36,7 @@ import { SPORTS_CATALOG } from '../../shared/sports-catalog';
   standalone: false
 })
 export class PerfisComponent implements OnInit, OnDestroy {
+  readonly localizeMonthYear = localizeMonthYear;
   searchTerm = '';
   sportFilter = '';
   locationFilter = '';

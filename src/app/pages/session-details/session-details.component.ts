@@ -1,6 +1,6 @@
 import { venueCatalogueDisplayLabel } from '../../shared/venue-catalogue-display';
 import { shareCardUrl } from '../../shared/share-card-url';
-import { appTranslate } from '../../i18n/i18n.service';
+import { appTranslate, appLocale } from '../../i18n/i18n.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AfterViewChecked, ChangeDetectionStrategy, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, NgZone, inject } from '@angular/core';
@@ -52,7 +52,7 @@ import { SessionLiveService } from '../../services/session-live.service';
 export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild('chatMessageList') chatMessageList?: ElementRef<HTMLElement>;
   @ViewChild('sessionComposer') sessionComposer?: ElementRef<HTMLTextAreaElement>;
-  private readonly messageDateFormatter = new Intl.DateTimeFormat('pt-PT', {
+  private readonly messageDateFormatter = new Intl.DateTimeFormat(appLocale(), {
     dateStyle: 'short',
     timeStyle: 'short'
   });
@@ -2712,7 +2712,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       .pipe(timeout(10_000), finalize(() => { this.teamsShareBusy = false; }))
       .subscribe({
         next: link => {
-          const when = session.gameDate ? new Date(session.gameDate).toLocaleString('pt-PT',
+          const when = session.gameDate ? new Date(session.gameDate).toLocaleString(appLocale(),
             { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
           const text = t('Equipas para o jogo de {{sport}} · {{when}}', { sport: session.sport || '', when })
             + '\n' + location.origin + link.path;

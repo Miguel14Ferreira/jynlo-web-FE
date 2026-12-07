@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
-import { appTranslate as t } from '../../i18n/i18n.service';
+import { appTranslate as t, appLocale } from '../../i18n/i18n.service';
 import { AdminPlayersService, RecentAccount } from '../../services/admin-players.service';
 
 const FLAG_LABELS: Record<string, string> = {
@@ -176,7 +176,7 @@ export class AdminRecentAccountsComponent implements OnInit {
   when(value: string | null): string {
     if (!value) return '—';
     const d = new Date(value);
-    return isNaN(d.getTime()) ? '—' : d.toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return isNaN(d.getTime()) ? '—' : d.toLocaleString(appLocale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   }
   moderate(a: RecentAccount, action: 'SUSPEND' | 'REINSTATE'): void {
     const reason = action === 'SUSPEND' ? this.reason.trim() : t('Revista pela administração');

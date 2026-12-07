@@ -1,3 +1,4 @@
+import { appLocale } from '../../i18n/i18n.service';
 import { CommunityRound, CommunityRoundEntry, CommunityRoundEntryDraft } from '../model/community-group';
 
 /** Provisional community marks: never official federation scores or season points. */
@@ -89,5 +90,5 @@ export function eventPerformancePlace(
 
 export function performanceDisplay(value: number | null | undefined, decimals = 3): string {
   return value == null ? '—'
-    : Number(value).toLocaleString('pt-PT', { maximumFractionDigits: decimals });
+    : Number(value).toLocaleString(appLocale(), { maximumFractionDigits: decimals });
 }

@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { MessageAlertService } from '../../services/message-alert.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { appTranslate as t } from '../../i18n/i18n.service';
+import { appTranslate as t, appLocale } from '../../i18n/i18n.service';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { auditTime, Subscription } from 'rxjs';
 import { DirectChatRealtimeService } from '../../services/direct-chat-realtime.service';
@@ -23,7 +23,7 @@ import { AuthenticationService } from '../../services/authethication.service';
   standalone: false
 })
 export class NotificationsComponent implements OnInit, OnDestroy {
-  private readonly dateTimeFormatter = new Intl.DateTimeFormat('pt-PT', {
+  private readonly dateTimeFormatter = new Intl.DateTimeFormat(appLocale(), {
     dateStyle: 'short',
     timeStyle: 'short'
   });

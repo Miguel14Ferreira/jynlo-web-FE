@@ -4,7 +4,7 @@
 .game-summary__back:hover { border-color: #5fe3c0; }
 .game-summary__state { padding: 24px; border-radius: 16px; background: rgba(10, 41, 55, .65); }
 .game-summary__layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
-.game-summary__main, .game-summary__side { padding: clamp(16px, 2.4vw, 26px); border: 1px solid rgba(96, 176, 182, .25); border-radius: 20px; background: rgba(8, 26, 40, .85); }
+.game-summary__main, .game-summary__side { min-width: 0; padding: clamp(16px, 2.4vw, 26px); border: 1px solid rgba(96, 176, 182, .25); border-radius: 20px; background: rgba(8, 26, 40, .85); }
 .game-summary__side { display: grid; gap: 12px; position: sticky; top: 16px; }
 .game-summary__eyebrow { margin: 0; color: #7dd3fc; font-weight: 800; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
 h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; }
@@ -56,7 +56,7 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 .game-summary__card p { margin: 0; color: #c8e8ed; font-size: .9rem; line-height: 1.45; }
 .game-summary__cta { display: block; text-align: center; text-decoration: none; }
 @media (max-width: 900px) {
-  .game-summary__layout { grid-template-columns: 1fr; }
+  .game-summary__layout { grid-template-columns: minmax(0, 1fr); }
   .game-summary__side { position: static; order: -1; }
 }
 @media (max-width: 560px) {

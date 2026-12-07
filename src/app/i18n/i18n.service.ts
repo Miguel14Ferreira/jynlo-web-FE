@@ -6271,6 +6271,23 @@ export function preloadEnglishTranslations(): Promise<void> {
 /** Same rule as the app: a saved choice wins; otherwise follow the browser language
  * (Portuguese browsers get PT, any other language gets EN). Search engine crawlers and
  * the unit-test runner always start in Portuguese. */
+/** Locale for dates and numbers in the current language (dates in English must not show Portuguese month or day names). */
+export function appLocale(): 'pt-PT' | 'en-GB' {
+  try { return typeof localStorage !== 'undefined' && localStorage.getItem('d24-language') === 'en' ? 'en-GB' : 'pt-PT'; } catch { return 'pt-PT'; }
+}
+
+/** «março de 2026» (written by the server) → «March 2026» in English. */
+export function localizeMonthYear(text: string | null | undefined): string {
+  if (!text) return '';
+  if (appLocale() !== 'en-GB') return text;
+  const months = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const m = /^\s*(\d{1,2}\s+de\s+)?([a-zçã]+)\s+de\s+(\d{4})\s*$/i.exec(text);
+  const i = m ? months.indexOf(m[2].toLowerCase()) : -1;
+  if (!m || i < 0) return text;
+  const name = new Date(2000, i, 1).toLocaleString('en-GB', { month: 'long' });
+  return (m[1] ? parseInt(m[1], 10) + ' ' : '') + name + ' ' + m[3];
+}
+
 export function detectInitialLanguage(): AppLanguage {
   let stored: string | null = null;
   try { stored = typeof localStorage !== 'undefined' ? localStorage.getItem('d24-language') : null; } catch { stored = null; }

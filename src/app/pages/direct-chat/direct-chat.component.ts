@@ -1,5 +1,5 @@
 import { linkParts } from '../../shared/link-parts';
-import { appTranslate } from '../../i18n/i18n.service';
+import { appTranslate, appLocale } from '../../i18n/i18n.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { appTranslate as t } from '../../i18n/i18n.service';
 import { AfterViewChecked, ChangeDetectionStrategy, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
@@ -159,7 +159,7 @@ export class DirectChatComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   private readonly jwtHelper = new JwtHelperService();
   private readonly readSync = inject(ChatReadSyncService);
-  private readonly dateTimeFormatter = new Intl.DateTimeFormat('pt-PT', {
+  private readonly dateTimeFormatter = new Intl.DateTimeFormat(appLocale(), {
     dateStyle: 'short',
     timeStyle: 'short'
   });

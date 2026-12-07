@@ -1,7 +1,7 @@
 import { InboxApiService } from '../../services/inbox-api.service';
 import { playersMissingForGame } from '../../shared/session-minimum-players';
 import { isLightboxBackdropClick } from '../../shared/lightbox-click';
-import { appTranslate } from '../../i18n/i18n.service';
+import { appTranslate, appLocale } from '../../i18n/i18n.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, Optional, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -1591,7 +1591,7 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
     if (days > 1 && days < 7) return appTranslate('Há {{n}} dias', {n: days});
     if (days >= 7 && days < 14) return appTranslate('Há 1 semana');
     if (days >= 14 && days < 30) return appTranslate('Há {{n}} semanas', {n: Math.floor(days / 7)});
-    return date.toLocaleDateString('pt-PT');
+    return date.toLocaleDateString(appLocale());
   }
 
   isPostedToday(iso: string): boolean {

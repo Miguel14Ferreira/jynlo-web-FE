@@ -213,9 +213,12 @@
 :host .nc-confirm__actions{display:flex;gap:8px;justify-content:flex-end;}
 
 /* A long unbroken word (a link, a token) in one notification must not widen the whole list over the detail panel. */
-:host .notifications-page.jynlo-secondary .notifications-grid{grid-template-columns:minmax(min(280px,100%),.88fr) minmax(0,1.12fr);}
+@media(min-width:801px){
+  :host .notifications-page.jynlo-secondary .notifications-grid{grid-template-columns:minmax(min(280px,100%),.88fr) minmax(0,1.12fr);}
+}
 :host .notifications-page.jynlo-secondary .notification-list{grid-template-columns:minmax(0,1fr);}
 :host .nc-row{min-width:0;}
+:host .nc-text{grid-template-columns:minmax(0,1fr);}
 :host .nc-preview,:host .nc-top strong{overflow-wrap:anywhere;word-break:break-word;}
 
 /* Selected notification: a soft highlight inside the row (no outline drawn outside the rounded corners). */

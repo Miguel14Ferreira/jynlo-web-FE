@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { timeout } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
-import { appTranslate } from '../../i18n/i18n.service';
+import { appTranslate, appLocale } from '../../i18n/i18n.service';
 import { SessionService } from '../../services/session.service';
 import { SessionSummary } from '../../pages/model/session-summary';
 import { STICKER_COLORS, StorySticker } from './story-stickers';
@@ -163,7 +163,7 @@ export class StoryStickerPickerComponent {
   gameLabel(s: SessionSummary): string {
     const date = new Date(String(s.gameDate));
     const when = Number.isFinite(date.getTime())
-      ? date.toLocaleString('pt-PT', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+      ? date.toLocaleString(appLocale(), { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
     return [s.sport, when, (s as { city?: string }).city].filter(Boolean).join(' · ').slice(0, 60);
   }
 

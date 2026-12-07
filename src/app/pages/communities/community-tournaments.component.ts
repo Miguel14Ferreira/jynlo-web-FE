@@ -1,7 +1,7 @@
 import { RACE_POINTS_PRESETS } from '../../shared/race-points-presets';
 import { JynloDateInputDirective } from '../../shared/date-input.directive';
 import { TournamentPaymentsPanelComponent } from '../../shared/tournament-payments-panel/tournament-payments-panel.component';
-import { appTranslate } from '../../i18n/i18n.service';
+import { appTranslate, appLocale } from '../../i18n/i18n.service';
 import { sportMatchesQuery } from '../../shared/venue-catalogue-display';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -3881,7 +3881,7 @@ export class CommunityTournamentsComponent implements OnChanges {
 
   formatTournamentPoints(points: number | null | undefined): string {
     if (points == null) return '—';
-    return this.isChessTournament ? (points / 2).toLocaleString('pt-PT') : String(points);
+    return this.isChessTournament ? (points / 2).toLocaleString(appLocale()) : String(points);
   }
 
   chessOutcome(match: TournamentMatch): string {

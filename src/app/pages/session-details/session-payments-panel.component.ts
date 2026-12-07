@@ -1,4 +1,4 @@
-import { appTranslate } from '../../i18n/i18n.service';
+import { appTranslate, appLocale } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -314,7 +314,7 @@ export class SessionPaymentsPanelComponent implements OnChanges, OnDestroy {
 
   amountLabel(): string {
     const value = Number(this.data?.priceAmount ?? this.priceAmount ?? 0);
-    return value.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    return value.toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
   }
 
   phoneLabel(phone: string): string {

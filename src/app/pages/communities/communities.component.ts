@@ -2,7 +2,7 @@ import { CommunityFeatureDraft } from './community-feature-settings.component';
 import { gameResultFormat } from '../session-details/session-result-entry.component';
 import { PlayerHighlightsService } from '../../shared/player-highlights/player-highlights.service';
 import { isLightboxBackdropClick } from '../../shared/lightbox-click';
-import { appTranslate } from '../../i18n/i18n.service';
+import { appTranslate, appLocale } from '../../i18n/i18n.service';
 import { sportMatchesQuery } from '../../shared/venue-catalogue-display';
 import { AfterViewChecked, ChangeDetectionStrategy, Component, ElementRef, HostListener, OnDestroy, OnInit, Type, ViewChild, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -143,11 +143,11 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
   };
   private readonly jwtHelper = new JwtHelperService();
 
-  private readonly sessionDateFormatter = new Intl.DateTimeFormat('pt-PT', {
+  private readonly sessionDateFormatter = new Intl.DateTimeFormat(appLocale(), {
     dateStyle: 'medium',
     timeStyle: 'short'
   });
-  private readonly roundDateFormatter = new Intl.DateTimeFormat('pt-PT', {
+  private readonly roundDateFormatter = new Intl.DateTimeFormat(appLocale(), {
     dateStyle: 'medium'
   });
 

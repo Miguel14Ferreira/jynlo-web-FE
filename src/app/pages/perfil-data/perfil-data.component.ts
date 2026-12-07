@@ -1,3 +1,4 @@
+import { localizeMonthYear } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -27,6 +28,7 @@ import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
   imports: [SportNamePipe, CommonModule, FormsModule, RouterLink, TranslatePipe, JyIconComponent]
 })
 export class PerfilDataComponent implements OnInit {
+  readonly localizeMonthYear = localizeMonthYear;
   profile?: MyProfile;
   reliability?: ReliabilitySummary;
   activity?: ProfileActivity;

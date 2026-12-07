@@ -126,8 +126,10 @@ export class ChatDockComponent implements OnInit, OnDestroy {
     const wide = typeof window !== 'undefined' && window.innerWidth >= MIN_WIDTH;
     const onMessages = /^\/menu\/messages(\/|\?|$)/.test(this.url);
     const guestPage = /^\/(login|register|welcome)(\/|\?|$)/.test(this.url);
+    // Forms with a sticky «Cancelar / Seguinte» bar at the bottom right: the floating button would cover it.
+    const stickyForm = /^\/menu\/(createEvent|createEvents|edit-profile|venues\/new)(\/|\?|$)/.test(this.url);
     const signedIn = this.auth.isLoggedIn();
-    this.available = wide && signedIn && !onMessages && !guestPage;
+    this.available = wide && signedIn && !onMessages && !guestPage && !stickyForm;
     // Leaving the page for the full Messages screen ends this copy of the inbox.
     if (!this.available) { this.started = false; this.open = false; }
   }

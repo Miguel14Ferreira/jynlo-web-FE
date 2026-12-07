@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, OnDestroy } from '@angular/
 import { finalize, retry, timeout } from 'rxjs';
 
 import { AdminIdea, IdeaStatus } from '../model/admin-idea';
-import { appTranslate as t } from '../../i18n/i18n.service';
+import { appTranslate as t, appLocale } from '../../i18n/i18n.service';
 import { AdminIdeasService } from '../../services/admin-ideas.service';
 
 @Component({
@@ -32,7 +32,7 @@ export class AdminIdeasComponent implements OnInit, OnDestroy {
   replyError = '';
   errorMessage = '';
   newCount = 0;
-  private readonly dateTimeFormatter = new Intl.DateTimeFormat('pt-PT', {
+  private readonly dateTimeFormatter = new Intl.DateTimeFormat(appLocale(), {
     dateStyle: 'short',
     timeStyle: 'short'
   });
