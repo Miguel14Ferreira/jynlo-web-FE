@@ -217,3 +217,8 @@
 :host .notifications-page.jynlo-secondary .notification-list{grid-template-columns:minmax(0,1fr);}
 :host .nc-row{min-width:0;}
 :host .nc-preview,:host .nc-top strong{overflow-wrap:anywhere;word-break:break-word;}
+
+/* Selected notification: a soft highlight inside the row (no outline drawn outside the rounded corners). */
+:host .nc-row.is-active{outline:none;background:#0f2c3a;box-shadow:inset 0 0 0 1px rgba(98,230,196,.45);}
+:host .nc-row.is-active.is-unread{box-shadow:inset 0 0 0 1px rgba(98,230,196,.45);}
+:host .nc-row__main:focus-visible{outline:2px solid #62e6c4;outline-offset:-2px;border-radius:12px;}
