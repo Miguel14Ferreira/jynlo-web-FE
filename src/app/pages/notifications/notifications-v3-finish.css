@@ -211,3 +211,9 @@
 :host .nc-menu button.is-danger{color:#ff8a8a;}
 :host .nc-confirm{display:grid;gap:8px;margin:8px 0;padding:14px;border-radius:14px;background:#2a1a20;border:1px solid #6b2a33;}
 :host .nc-confirm__actions{display:flex;gap:8px;justify-content:flex-end;}
+
+/* A long unbroken word (a link, a token) in one notification must not widen the whole list over the detail panel. */
+:host .notifications-page.jynlo-secondary .notifications-grid{grid-template-columns:minmax(min(280px,100%),.88fr) minmax(0,1.12fr);}
+:host .notifications-page.jynlo-secondary .notification-list{grid-template-columns:minmax(0,1fr);}
+:host .nc-row{min-width:0;}
+:host .nc-preview,:host .nc-top strong{overflow-wrap:anywhere;word-break:break-word;}
