@@ -9571,4 +9571,11 @@ export const EN: Record<string, string> = {
   "Partilhar com um amigo": "Share with a friend",
   "Ligar a {{name}}": "Call {{name}}",
   "Ligar pela Jynlo": "Call through Jynlo",
+  "Presença cancelada de": "Attendance cancelled for",
+  "Não sou {{name}} — inscrever outra pessoa": "I’m not {{name}} — sign up someone else",
+  "Inscrever outra pessoa": "Sign up someone else",
+  "Cancelaste a presença de {{name}}. Se foi um engano, podes voltar a confirmar.": "You cancelled {{name}}’s attendance. If that was a mistake, you can confirm again.",
+  "A terminar sessão…": "Signing out…",
+  "Não és {{name}}? Terminar sessão e inscrever outra pessoa": "Not {{name}}? Sign out and sign up someone else",
+  "Não és tu? Terminar sessão e inscrever outra pessoa": "Not you? Sign out and sign up someone else",
 };

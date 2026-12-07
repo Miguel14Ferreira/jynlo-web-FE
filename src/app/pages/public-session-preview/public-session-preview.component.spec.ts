@@ -34,7 +34,7 @@ describe('PublicSessionPreviewComponent', () => {
     routeQueryParamMap = convertToParamMap({});
     http = jasmine.createSpyObj<HttpClient>('HttpClient', ['get', 'post']);
     authenticationService = jasmine.createSpyObj<AuthenticationService>(
-      'AuthenticationService', ['isLoggedIn', 'hasSessionCandidate', 'login', 'saveToken', 'googleConfig', 'googleLogin', 'facebookConfig', 'appleConfig', 'confirmMfaChallenge', 'resendMfaChallenge']
+      'AuthenticationService', ['isLoggedIn', 'hasSessionCandidate', 'login', 'saveToken', 'googleConfig', 'googleLogin', 'facebookConfig', 'appleConfig', 'confirmMfaChallenge', 'resendMfaChallenge', 'terminarSessao', 'logOut2']
     );
     authenticationService.isLoggedIn.and.returnValue(false);
     authenticationService.hasSessionCandidate.and.returnValue(false);
@@ -2002,4 +2002,42 @@ describe('PublicSessionPreviewComponent', () => {
     expect(page.querySelector('#guest-player-select')).toBeNull();
   });
 
+
+  it('«Não sou X» forgets a cancelled guest on this device and restarts the invitation', () => {
+    const fixture = TestBed.createComponent(PublicSessionPreviewComponent);
+    const c = fixture.componentInstance;
+    (c as any).sessionId = 77; c.guestToken = 'A'.repeat(43);
+    c.guestStep = 'cancelled'; c.guestReceipt = 'R'.repeat(43); c.guestConfirmedName = 'Pedro';
+    localStorage.setItem('jynlo-guest-receipt:77:' + 'A'.repeat(18), 'R'.repeat(43));
+    spyOn<any>(c, 'loadGuestRoster');
+    c.forgetCancelledGuest();
+    expect(c.guestReceipt).toBe('');
+    expect(c.guestConfirmedName).toBe('');
+    expect(c.guestStep).toBe('choose');
+    expect(c.invitationStage).toBe('identify');
+    expect(localStorage.getItem('jynlo-guest-receipt:77:' + 'A'.repeat(18))).toBeNull();
+  });
+
+  it('«Não és tu?» signs the friend out and reopens the same invitation', () => {
+    const fixture = TestBed.createComponent(PublicSessionPreviewComponent);
+    const c = fixture.componentInstance;
+    c.isAuthenticated = true; c.memberPresence = 'NONE'; (c as any).sessionId = 77; c.guestToken = 'A'.repeat(43);
+    authenticationService.terminarSessao.and.returnValue(of(undefined));
+    localStorage.setItem('t', 'x');
+    const reload = spyOn<any>(c, 'reloadPage');
+    c.signOutAndInviteSomeoneElse();
+    expect(authenticationService.terminarSessao).toHaveBeenCalled();
+    expect(authenticationService.logOut2).toHaveBeenCalled();
+    expect(localStorage.getItem('t')).toBeNull();
+    expect(reload).toHaveBeenCalled();
+  });
+
+  it('the locked chat «Confirmar presença» opens the first invitation step', () => {
+    const fixture = TestBed.createComponent(PublicSessionPreviewComponent);
+    const c = fixture.componentInstance;
+    c.guestToken = 'A'.repeat(43); c.isAuthenticated = false; c.invitationStage = 'start';
+    spyOn(c, 'startInvitation').and.callThrough();
+    c.goToConfirm();
+    expect(c.startInvitation).toHaveBeenCalled();
+  });
 });

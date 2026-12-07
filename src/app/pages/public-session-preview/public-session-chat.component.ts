@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, NgZone, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -29,6 +29,8 @@ selector: 'app-public-session-chat',
 export class PublicSessionChatComponent implements OnInit, OnChanges, OnDestroy {
   @Input({required:true}) sessionId!: number;
   @Input() authenticated = false;
+  /** «Confirmar presença» in the locked chat: the page takes the visitor to the RSVP. */
+  @Output() confirmRequested = new EventEmitter<void>();
   @Input() guestConfirmed = false;
   @Input() guestReceipt: string | null = null;
   @Input() returnUrl: string | null = null;
@@ -137,6 +139,12 @@ export class PublicSessionChatComponent implements OnInit, OnChanges, OnDestroy 
     this.messageRequest = undefined;
     this.checking = false;
     this.loading = false;
+  }
+
+  /** Locked chat: send the visitor to confirm; a member who already did gets re-checked. */
+  askToConfirm(): void {
+    this.confirmRequested.emit();
+    if (this.hasChatCredential) this.retryChatAccess();
   }
 
   retryChatAccess(): void {

@@ -589,3 +589,10 @@ h1 {
 
 .share-session-link { justify-self: center; align-self: center; background: none; border: 0; padding: .6rem .4rem; font: inherit; font-weight: 700; color: var(--d24-accent, #22dfcb); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .share-session-link:disabled { opacity: .6; cursor: progress; }
+
+.guest-cancelled-identity{margin:0;color:var(--text-secondary,#b9c7c1);overflow-wrap:anywhere}
+.guest-cancelled-identity strong{color:inherit;font-weight:800}
+.guest-switch-person{width:100%;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.35}
+.member-switch-account{margin-top:10px}
+
+.public-session-page--embedded{min-height:0;padding:0 0 2rem;background:transparent}

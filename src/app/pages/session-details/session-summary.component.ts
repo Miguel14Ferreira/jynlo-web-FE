@@ -67,10 +67,11 @@ export function gameWhen(iso: string, en: boolean, now = new Date()): { date: st
  * Everything that changes the game lives on the full page, opened with "Gerir jogo".
  */
 import { DirectCallClientService } from '../../services/direct-call-client.service';
+import { PublicSessionPreviewComponent } from '../public-session-preview/public-session-preview.component';
 @Component({
   selector: 'app-session-summary',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe, SportNamePipe, PublicSessionChatComponent, SessionTeamBuilderComponent, SessionResultEntryComponent, SessionPaymentsPanelComponent, MessagesCenterComponent, JyIconComponent],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe, SportNamePipe, PublicSessionChatComponent, SessionTeamBuilderComponent, SessionResultEntryComponent, SessionPaymentsPanelComponent, MessagesCenterComponent, JyIconComponent, PublicSessionPreviewComponent],
   templateUrl: './session-summary.component.html',
   styleUrls: ['./session-summary.component.css', './session-summary-hybrid.css'],
   // The embedded Messages chat updates outside this component's inputs, so it needs the eager strategy.
@@ -195,6 +196,11 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   gameId = 0;
   inviteJoining = false;
   inviteJoinError = '';
+
+  /** The embedded invitation page booked the seat: load the full game. */
+  onInviteJoined(): void {
+    this.error = ''; this.loading = true; this.cdr.markForCheck(); this.load(this.gameId);
+  }
 
   joinWithInvite(): void {
     if (!this.inviteToken || this.inviteJoining || !this.gameId) return;

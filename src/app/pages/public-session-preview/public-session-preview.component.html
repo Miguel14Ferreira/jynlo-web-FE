@@ -1,5 +1,6 @@
-<section class="public-session-page">
+<section class="public-session-page" [class.public-session-page--embedded]="embedded">
   <div class="public-session-shell">
+    @if (!embedded) {
     <header class="public-header">
       <a routerLink="/home" class="brand" [attr.aria-label]="'publicSession.brandHome' | t">Jynlo<span>.</span></a>
       @if (!guestToken) {
@@ -8,6 +9,7 @@
            class="header-login">{{ (isAuthenticated ? 'publicSession.openApp' : 'login.title') | t }}</a>
       }
     </header>
+    }
 
     @if (nativeAppBannerEnabled && !loading && session && !mobileAppBannerDismissed && nativeAppUrl()) {
       <aside class="native-app-banner" [attr.aria-label]="'Abrir a Jynlo no telemóvel' | t">
@@ -146,7 +148,8 @@
               [guestConfirmed]="guestStep === 'approved'"
               [guestReceipt]="guestStep === 'approved' ? guestReceipt : null"
               [returnUrl]="participationReturnUrl"
-              [startsAt]="details.gameDate">
+              [startsAt]="details.gameDate"
+              (confirmRequested)="goToConfirm()">
             </app-public-session-chat>
           } @placeholder {
             <div class="invite-chat-placeholder">
@@ -349,10 +352,17 @@
                 @if (guestStep === 'cancelled') {
                   <div class="guest-rejoin-actions">
                     <p class="guest-rsvp-hint">{{ 'guestRsvp.rejoinHelp' | t }}</p>
+                    @if (guestConfirmedName) {
+                      <p class="guest-cancelled-identity">{{ 'Presença cancelada de' | t }} <strong>{{ guestConfirmedName }}</strong></p>
+                    }
                     <button type="button" class="guest-rsvp-primary guest-rejoin-button"
                       [disabled]="guestRejoining || guestLoading || !guestConfirmedName"
                       (click)="rejoinCancelledGuest()">
                       {{ (guestRejoining ? 'guestRsvp.rejoining' : 'guestRsvp.rejoin') | t }}
+                    </button>
+                    <button type="button" class="guest-rsvp-back guest-switch-person"
+                      [disabled]="guestRejoining" (click)="forgetCancelledGuest()">
+                      {{ (guestConfirmedName ? 'Não sou {{name}} — inscrever outra pessoa' : 'Inscrever outra pessoa') | t:{ name: guestConfirmedName } }}
                     </button>
                   </div>
                 }
@@ -557,7 +567,13 @@
                 <a class="guest-rsvp-primary organizer-manage-action" [routerLink]="['/menu/events', details.id, 'gerir']">{{ 'Gerir jogo' | t }}</a>
               } @else {
                 @if (memberCancelledBySelf) {
-                  <p role="status" class="member-rsvp-notice">{{ 'inviteCenter.memberCancelled' | t }}</p>
+                  <p role="status" class="member-rsvp-notice">
+                    @if (signedInHandle) {
+                      {{ 'Cancelaste a presença de {{name}}. Se foi um engano, podes voltar a confirmar.' | t:{ name: signedInHandle } }}
+                    } @else {
+                      {{ 'inviteCenter.memberCancelled' | t }}
+                    }
+                  </p>
                 }
                 <h2 id="member-rsvp-title">{{ (memberCancelledBySelf ? 'inviteCenter.memberRejoinHeading' : 'inviteCenter.memberHeading') | t }}</h2>
                 <p>{{ (memberCancelledBySelf ? 'inviteCenter.memberRejoinHelp' : 'inviteCenter.memberHelp') | t }}</p>
@@ -565,6 +581,14 @@
                   [disabled]="memberJoining" (click)="joinWithAccount()">
                   {{ (memberJoining ? 'guestRsvp.linking' : memberCancelledBySelf ? 'guestRsvp.rejoin' : 'inviteCenter.confirmPresence') | t }}
                 </button>
+                @if (memberPresence === 'NONE' && !memberPresenceLoading) {
+                  <button type="button" class="guest-rsvp-back guest-switch-person member-switch-account"
+                    [disabled]="memberJoining || switchingAccount" (click)="signOutAndInviteSomeoneElse()">
+                    {{ (switchingAccount ? 'A terminar sessão…'
+                        : signedInHandle ? 'Não és {{name}}? Terminar sessão e inscrever outra pessoa'
+                        : 'Não és tu? Terminar sessão e inscrever outra pessoa') | t:{ name: signedInHandle } }}
+                  </button>
+                }
                 @if (memberJoinError) {
                   <p role="alert" class="guest-rsvp-error">{{ memberJoinError | t }}</p>
                 }

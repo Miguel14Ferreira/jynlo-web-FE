@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, NgZone, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, NgZone, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subscription, finalize, timeout } from 'rxjs';
@@ -56,6 +56,12 @@ import { IbanDetailsComponent } from '../../shared/iban-details/iban-details.com
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
+  /** Shown inside the signed-in game page for an invited player who is not in the game yet. */
+  @Input() embeddedSessionId: number | null = null;
+  @Input() embeddedGuestToken: string | null = null;
+  /** Embedded: the player now has a place, so the host page reloads the full game. */
+  @Output() joined = new EventEmitter<void>();
+  get embedded(): boolean { return this.embeddedSessionId !== null; }
   session: SessionPublicPreview | null = null;
   loading = true;
   errorMessageKey = '';
@@ -413,10 +419,21 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
   }
 
   private openMemberDetails(): void {
+    if (this.embedded) { this.joined.emit(); return; }
     if (!this.returnUrl) return;
     // Keep the invitation in the address bar: it is the link the organiser shares.
     this.router.navigateByUrl(this.returnUrl + (this.guestToken ? '?guest=' + encodeURIComponent(this.guestToken) : ''),
       { replaceUrl: true });
+  }
+
+  /** From the locked chat: open the first RSVP step and bring it into view. */
+  goToConfirm(): void {
+    if (this.guestToken && !this.isAuthenticated && !this.guestReceipt
+        && this.guestStep === 'choose' && this.invitationStage === 'start') {
+      this.startInvitation();
+    }
+    const panel = document.getElementById('guest-participate') || document.querySelector('.join-panel');
+    panel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   scrollToGuestPanel(): void {
@@ -880,6 +897,69 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * «Não sou eu»: someone booked a friend's name on this device by mistake.
+   * Forget that cancelled guest here (the server seat is already cancelled)
+   * and start the invitation again, so a different person can confirm.
+   */
+  forgetCancelledGuest(): void {
+    if (this.guestStep !== 'cancelled' || this.guestRejoining) return;
+    try {
+      localStorage.removeItem(this.receiptKey());
+      localStorage.removeItem('jynlo-guest-receipt:' + this.sessionId);
+    } catch { /* Storage may be disabled. */ }
+    this.guestReceipt = '';
+    this.guestConfirmedName = '';
+    this.guestMeetingPoint = '';
+    this.guestCancelledBySelf = false;
+    this.guestEditingIdentity = false;
+    this.guestConfirmCancellation = false;
+    this.guestPlayerId = null;
+    this.guestNewName = '';
+    this.guestNote = '';
+    this.guestError = '';
+    this.guestStep = 'choose';
+    this.invitationStage = 'identify';
+    this.loadGuestRoster();
+  }
+
+  /** The account that just cancelled, shown so a friend notices it is not theirs. */
+  get signedInHandle(): string {
+    const name = this.authenticationService.loggedInPerfilname?.trim();
+    return name ? '@' + name : '';
+  }
+
+  switchingAccount = false;
+
+  /**
+   * «Não és tu?»: a friend's account is signed in on this device. Sign it out
+   * (server session included) and reopen the same invitation as a visitor.
+   */
+  signOutAndInviteSomeoneElse(): void {
+    if (!this.isAuthenticated || this.switchingAccount || this.memberPresence !== 'NONE') return;
+    this.switchingAccount = true;
+    const url = this.router.url;
+    const done = () => {
+      this.authenticationService.logOut2();
+      try {
+        localStorage.removeItem('t');
+        localStorage.removeItem('refreshToken');
+        localStorage.removeItem('Sessao');
+        sessionStorage.removeItem('auth-token');
+        sessionStorage.removeItem('user-data');
+        sessionStorage.removeItem(this.autoJoinKey());
+      } catch { /* Storage may be disabled. */ }
+      this.reloadPage(url);
+    };
+    this.authenticationService.terminarSessao().pipe(timeout(10000))
+      .subscribe({ next: done, error: done });
+  }
+
+  /** A full reload resets every signed-in piece of the page (navbar included). */
+  protected reloadPage(url: string): void {
+    window.location.assign(url);
+  }
+
+  /**
    * Rebook the same person after they cancelled, using the existing atomic
    * guest-registration endpoint. Never bypass the session capacity/identity
    * checks; keep the original receipt on any failed rebooking.
@@ -1127,7 +1207,7 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
     // An expired access token may still be renewed by the protected route guard.
     this.isAuthenticated = this.authenticationService.isLoggedIn()
       || this.authenticationService.hasSessionCandidate();
-    const rawId = this.route.snapshot.paramMap.get('id');
+    const rawId = this.embedded ? String(this.embeddedSessionId) : this.route.snapshot.paramMap.get('id');
     const id = rawId !== null && /^[1-9]\d*$/.test(rawId) ? Number(rawId) : NaN;
     if (!Number.isSafeInteger(id)) {
       this.loading = false;
@@ -1137,7 +1217,7 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
 
     this.sessionId = id;
     this.returnUrl = '/menu/events/' + id;
-    const token=this.route.snapshot.queryParamMap?.get('guest');
+    const token=this.embedded ? this.embeddedGuestToken : this.route.snapshot.queryParamMap?.get('guest');
     if (token && /^[A-Za-z0-9_-]{43}$/.test(token)) {
       this.guestToken=token;
       this.loadSavedBookings();
