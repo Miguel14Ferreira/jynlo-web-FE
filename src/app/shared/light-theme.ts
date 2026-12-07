@@ -69,6 +69,8 @@ export function sportColor(input: string): string {
   const deg = h * 360;
   if (s < 0.08 || deg < 155 || deg > 215) return input;
   let next: [number, number, number];
+  // Strong mid-dark teals (buttons like #0f766e) are accents, not page backgrounds: keep them.
+  if (l < 0.30 && l >= 0.16 && s >= 0.55) return input;
   if (l < 0.30) next = [160 / 360, Math.min(s, 0.45) * 0.5, l];
   else if (l > 0.78) next = [160 / 360, s * 0.55, l];
   else if (s < 0.45) next = [165 / 360, s * 0.55, l];
@@ -97,6 +99,7 @@ function prefixSelector(sel: string, mode: Mode): string {
     return root + ' ' + p;
   }).join(', ');
 }
+const MEMO: Record<string, Map<string, string>> = { light: new Map(), black: new Map(), dark: new Map() };
 const BRAND_BUTTON = /(facebook|apple)-(button|login|mark)\b|google-auth/i;
 function convertRules(rules: CSSRuleList, mode: Mode): string {
   let out = '';
@@ -110,7 +113,9 @@ function convertRules(rules: CSSRuleList, mode: Mode): string {
         const value = rule.style.getPropertyValue(prop);
         if (!value || !COLOR.test(value)) { COLOR.lastIndex = 0; continue; }
         COLOR.lastIndex = 0;
-        const next = mapValue(value, MAPS[mode]);
+        const memo = MEMO[mode];
+        let next = memo.get(value);
+        if (next === undefined) { next = mapValue(value, MAPS[mode]); memo.set(value, next); }
         if (next !== value) body += `${prop}:${next}${rule.style.getPropertyPriority(prop) ? ' !important' : ''};`;
       }
       if (body) out += `${prefixSelector(rule.selectorText, mode)}{${body}}\n`;
@@ -150,9 +155,16 @@ export function enableThemeStyles(mode: Mode): void {
   }
   convertAll();
   if (!observer) {
-    observer = new MutationObserver(() => {
-      // Keep our sheets last so they win over newly added component styles.
-      for (const el of Object.values(targets)) if (el && el !== document.head.lastElementChild) document.head.appendChild(el);
+    observer = new MutationObserver(mutations => {
+      const ours = Object.values(targets).filter((el): el is HTMLStyleElement => !!el);
+      // Our own moves also trigger this observer: ignore them, or two theme sheets keep swapping places forever
+      // (that endless loop is what froze the page when switching theme).
+      const foreign = mutations.some(m => [...Array.from(m.addedNodes), ...Array.from(m.removedNodes)]
+        .some(n => !ours.includes(n as HTMLStyleElement)));
+      if (!foreign) return;
+      // Keep our sheets last, in a fixed order, so they win over newly added component styles.
+      const tail = Array.from(document.head.children).slice(-ours.length);
+      if (ours.some((el, i) => tail[i] !== el)) for (const el of ours) document.head.appendChild(el);
       convertAll();
     });
     observer.observe(document.head, { childList: true });

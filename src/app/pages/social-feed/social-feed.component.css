@@ -1601,3 +1601,10 @@ h1 {
 .feed-saved-item img{width:64px;height:64px;object-fit:cover;border-radius:10px}
 .feed-saved-item p{margin:2px 0 0;opacity:.9}
 .feed-saved-item app-post-save-share{grid-column:1/-1}
+
+/* Post header: author on the left, actions wrap onto their own line when space runs out — never break a word
+   («Apaga / r»). */
+.feed-author { flex-wrap: wrap; row-gap: .5rem; }
+.feed-author > .feed-author-link { flex: 1 1 14rem; min-width: 0; }
+.feed-author > button, .feed-author > app-post-save-share { white-space: nowrap; flex: 0 0 auto; }
+.feed-author > button { word-break: keep-all; overflow-wrap: normal; }
