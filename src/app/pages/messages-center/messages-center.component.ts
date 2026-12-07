@@ -58,6 +58,7 @@ import { InboxEmojiGifPickerComponent } from './inbox-emoji-gif-picker.component
 import { InboxShareMenuComponent } from './inbox-share-menu.component';
 import { InboxSharePickerComponent } from './inbox-share-picker.component';
 import { InboxHistorySearchComponent } from './inbox-history-search.component';
+import { ConversationDetailsPanelComponent, DetailsFile, DetailsMember } from './conversation-details-panel.component';
 import { InboxPeopleResultsComponent } from './inbox-people-results.component';
 import { InboxConversationListComponent, InboxListFormatters } from './inbox-conversation-list.component';
 import { findCuratedGifs } from './curated-gifs';
@@ -77,7 +78,7 @@ const VOICE_NOTE_AUDIO_BITRATE = 48_000;
 @Component({
   selector: 'app-messages-center',
   standalone: true,
-  imports: [JyIconComponent, CommonModule, FormsModule, RouterLink, TranslatePipe, ChatReactionsComponent, GiphyEmbedComponent, InboxConversationListComponent, InboxEmojiGifPickerComponent, ChatStickerComponent, InboxShareMenuComponent, InboxSharePickerComponent, InboxHistorySearchComponent, ChatImageInViewDirective, InboxStoryCardComponent, InboxCallUpCardComponent, InboxPollCardComponent, AutoGrowDirective, MessageRequestsPanelComponent, RequestComposePaneComponent, TypingBubbleComponent, InboxPeopleResultsComponent],
+  imports: [JyIconComponent, CommonModule, FormsModule, RouterLink, TranslatePipe, ChatReactionsComponent, GiphyEmbedComponent, InboxConversationListComponent, InboxEmojiGifPickerComponent, ChatStickerComponent, InboxShareMenuComponent, InboxSharePickerComponent, InboxHistorySearchComponent, ChatImageInViewDirective, InboxStoryCardComponent, InboxCallUpCardComponent, InboxPollCardComponent, AutoGrowDirective, MessageRequestsPanelComponent, RequestComposePaneComponent, TypingBubbleComponent, InboxPeopleResultsComponent, ConversationDetailsPanelComponent],
   templateUrl: './messages-center.component.html',
   styleUrls: ['./messages-center.component.css', './messages-center-premium.component.css', './messages-center-v3-finish.css', './messages-center-embedded.css'],
   changeDetection: ChangeDetectionStrategy.Eager
@@ -595,12 +596,38 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     void this.calls?.start(String(conversation.id), 'video', media === 'video');
   }
 
+  /** «Detalhes» panel (click the name at the top), like Instagram / WhatsApp and the app. */
+  detailsOpen = false;
+  detailsMembers(c: InboxConversation): DetailsMember[] {
+    const g = this.groupMembers;
+    if (c.kind === 'direct' || !g || g.key !== c.key) return [];
+    return g.members.map(m => ({ username: m.username, fullName: m.fullName, photo: this.memberPhoto(m) }));
+  }
+  /** Files shared in the loaded history, newest first. */
+  get detailsFiles(): DetailsFile[] {
+    const key = this.selected?.key;
+    return this.messages.filter(m => m.key === key && !m.deletedAt && !!m.attachmentName && !!m.attachmentMimeType && m.id > 0)
+      .reverse().map(m => ({ key: String(m.id), name: m.attachmentName!, mime: m.attachmentMimeType!, ref: m }));
+  }
+  openDetailsFile(ref: unknown): void {
+    const message = ref as InboxMessage;
+    if (!message?.id) return;
+    this.openAttachment(message);
+    setTimeout(() => document.getElementById('inbox-message-' + message.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+  }
+  /** Left a private group from the details panel: back to the list, which no longer shows it. */
+  leftGroup(): void {
+    this.backToList();
+    this.loadInbox();
+  }
+
   /** Members of the open group conversation, for the line under its name (as in WhatsApp). */
   groupMembers: { key: string; total: number; members: { username: string | null; fullName: string | null; profilePicUrl: string | null; guest: boolean }[] } | null = null;
   membersOpen = false;
   private loadGroupMembers(): void {
     const c = this.selected;
     this.membersOpen = false;
+    this.detailsOpen = false;
     if (!c || c.kind === 'direct') { this.groupMembers = null; return; }
     const key = c.key;
     if (!this.profileHttp) return;

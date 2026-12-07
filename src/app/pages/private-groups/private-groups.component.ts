@@ -24,10 +24,11 @@ import { InboxPollCardComponent } from '../messages-center/inbox-poll-card.compo
 import { readPoll } from '../messages-center/poll-message';
 import { injectAppDialog } from '../../shared/app-dialog/app-dialog.service';
 
+import { ConversationDetailsPanelComponent, DetailsMember } from '../messages-center/conversation-details-panel.component';
 @Component({
   selector:'app-private-groups',
   standalone:true,
-  imports:[CommonModule,FormsModule,RouterLink,TranslatePipe,AvailabilityPanelComponent,ChatReactionsComponent,PollComposerComponent,InboxPollCardComponent,AutoGrowDirective,TypingBubbleComponent],
+  imports:[CommonModule,FormsModule,RouterLink,TranslatePipe,AvailabilityPanelComponent,ChatReactionsComponent,PollComposerComponent,InboxPollCardComponent,AutoGrowDirective,TypingBubbleComponent,ConversationDetailsPanelComponent],
   templateUrl:'./private-groups.component.html',
   styleUrls:['./private-groups.component.css'],
   changeDetection:ChangeDetectionStrategy.Eager
@@ -432,6 +433,23 @@ export class PrivateGroupsComponent implements OnInit,OnDestroy {
       },
       error:()=>{this.busy=false;this.groupError=t('groups.renameError');}
     });
+  }
+  /** «Detalhes» (click the group name), like Instagram / WhatsApp and the app. */
+  detailsOpen=false;
+  detailsMembers(group:PrivateGroup):DetailsMember[]{
+    return group.members.map(m=>({username:m.username,fullName:(m.displayName||m.username)+(m.admin?' ★':''),photo:m.profilePicUrl||null}));
+  }
+  removableMembers(group:PrivateGroup):string[]{
+    return this.isCreator?group.members.filter(m=>!m.admin).map(m=>m.username.toLowerCase()):[];
+  }
+  openProfile(username:string):void{
+    if(/^[\p{L}\p{N}_.-]{1,80}$/u.test(username))void this.router.navigate(['/menu/profiles',username]);
+  }
+  /** Left from the details panel (the panel already asked to confirm). */
+  leftFromDetails(groupId:number):void{
+    this.selected=null;this.messages=[];this.currentRequest++;
+    this.groups=this.groups.filter(g=>g.id!==groupId);
+    void this.router.navigate(['/menu/groups']);
   }
   askRemove(username:string):void{
     if(!this.selected || (!this.isCreator&&username.toLowerCase()!==this.me)

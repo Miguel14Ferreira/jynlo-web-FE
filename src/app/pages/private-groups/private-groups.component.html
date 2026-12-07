@@ -32,58 +32,46 @@
    <main class="group-chat">
      @if (selected; as group) {
        <header class="group-chat-header">
-         <div class="group-header-info">
+         <button type="button" class="group-header-info group-header-open" (click)="detailsOpen=true"
+           [attr.aria-label]="('Detalhes da conversa com {{v}}' | t:{ v: group.title })">
            <span class="group-header-avatar" aria-hidden="true">
              @if(photoUrl(group); as avatar){<img [src]="avatar" alt="">}
              @else {👥}
            </span>
-           <div>
-             <h2>{{ group.title }}</h2>
-             <p>{{ group.members.length }} {{ 'groups.members' | t }}</p>
-           </div>
-         </div>
-         <div class="group-header-actions">
-           <button type="button" class="group-header-button" (click)="searchOpen=!searchOpen" [attr.aria-expanded]="searchOpen" [attr.aria-label]="'groups.search' | t" [title]="'groups.search' | t"><span aria-hidden="true">🔍</span></button>
-           <button class="group-header-button" type="button" [disabled]="muteLoading"
-             [attr.aria-label]="(selectedMuted ? 'chat.unmuteConversation' : 'chat.muteConversation') | t"
-             [attr.title]="(selectedMuted ? 'chat.unmuteConversation' : 'chat.muteConversation') | t"
-             (click)="toggleMute()">
-             <span aria-hidden="true">{{ selectedMuted ? '🔕' : '🔔' }}</span>
-           </button>
-           @if (isCreator) {
-             <input #groupPhotoInput type="file" accept="image/jpeg,image/png,image/webp,image/gif"
-               class="group-photo-input" [attr.aria-label]="'groups.changePhoto' | t"
-               (change)="uploadPhoto($event)">
-             <button class="group-header-button" type="button" [disabled]="photoUploading"
-               [attr.aria-label]="(photoUploading ? 'groups.uploadingPhoto' : 'groups.changePhoto') | t"
-               [title]="(photoUploading ? 'groups.uploadingPhoto' : 'groups.changePhoto') | t"
-               (click)="groupPhotoInput.click()"><span aria-hidden="true">{{ photoUploading ? '…' : '📷' }}</span></button>
-             <button class="group-header-button" type="button" (click)="openRename()" [attr.aria-label]="'groups.rename' | t" [title]="'groups.rename' | t"><span aria-hidden="true">✏️</span></button>
-             <button class="group-header-button" type="button" (click)="openAdd()" [attr.aria-label]="'groups.addMembers' | t" [title]="'groups.addMembers' | t">
-               <span aria-hidden="true">👤＋</span>
-             </button>
-           } @else {
-             <button class="group-header-button" type="button" (click)="askRemove(me)">{{ 'groups.leave' | t }}</button>
-           }
-         </div>
-       </header>
-       @if(muteError){<p class="group-error" role="alert">{{muteError}}</p>}
-       <div class="group-member-links" [attr.aria-label]="'groups.members' | t">
-         @for (m of group.members; track m.username) {
-           <div class="group-member-chip">
-             <a [routerLink]="['/menu/profiles',m.username]" [title]="m.displayName">
-               @if(m.profilePicUrl){<img class="group-member-avatar" [src]="m.profilePicUrl" alt="" loading="lazy">}
-               {{ m.displayName }} @if(m.admin){ <span aria-hidden="true">★</span> }
-             </a>
-             @if (isCreator && !m.admin) {
-               <button type="button" class="group-member-remove" (click)="askRemove(m.username)"
-                  [attr.aria-label]="('groups.removeMember' | t) + ': ' + m.displayName"
-                  [title]="'groups.removeMember' | t">×</button>
-             }
+           <span class="group-header-text">
+             <strong class="group-header-title">{{ group.title }}</strong>
+             <small>{{ group.members.length }} {{ 'groups.members' | t }} · {{ 'Toca para ver detalhes' | t }}</small>
+           </span>
+         </button>
+         @if (searchOpen) {
+           <div class="group-header-actions">
+             <button type="button" class="group-header-button" (click)="searchOpen=false" [attr.aria-label]="'inbox.closeMessageSearch' | t" [title]="'inbox.closeMessageSearch' | t"><span aria-hidden="true">×</span></button>
            </div>
          }
-       </div>
-       <app-availability-panel kind="private" [targetId]="group.id"></app-availability-panel>
+       </header>
+       @if (detailsOpen) {
+         <app-conversation-details-panel [title]="group.title" [subtitle]="group.members.length + ' ' + ('groups.members' | t)"
+           [avatarUrl]="photoUrl(group) || null" [group]="true"
+           [members]="detailsMembers(group)" [membersTotal]="group.members.length"
+           [muted]="selectedMuted" [muteBusy]="muteLoading" [muteError]="muteError" [canCall]="false"
+           [privateGroupId]="isCreator ? null : group.id" [me]="me" [removable]="removableMembers(group)"
+           (closed)="detailsOpen=false" (profile)="detailsOpen=false; openProfile($event)"
+           (search)="detailsOpen=false; searchOpen=true" (mute)="toggleMute()"
+           (removeMember)="detailsOpen=false; askRemove($event)" (left)="detailsOpen=false; leftFromDetails(group.id)">
+           @if (isCreator) {
+             <div class="group-details-tools">
+               <input #groupPhotoInput type="file" accept="image/jpeg,image/png,image/webp,image/gif"
+                 class="group-photo-input" [attr.aria-label]="'groups.changePhoto' | t"
+                 (change)="uploadPhoto($event)">
+               <button type="button" [disabled]="photoUploading" (click)="groupPhotoInput.click()">{{ (photoUploading ? 'groups.uploadingPhoto' : 'groups.changePhoto') | t }}</button>
+               <button type="button" (click)="detailsOpen=false; openRename()">{{ 'groups.rename' | t }}</button>
+               <button type="button" (click)="detailsOpen=false; openAdd()">{{ 'groups.addMembers' | t }}</button>
+             </div>
+           }
+           <app-availability-panel kind="private" [targetId]="group.id"></app-availability-panel>
+         </app-conversation-details-panel>
+       }
+       @if(muteError){<p class="group-error" role="alert">{{muteError}}</p>}
        <div class="group-search">
          @if (searchOpen) {
            <form (ngSubmit)="runSearch()" class="group-search-form">

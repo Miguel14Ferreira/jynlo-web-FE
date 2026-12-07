@@ -347,3 +347,14 @@ main.group-chat:not(:has(> *)){display:none}
 .group-text-link{color:#8ff5ff;text-decoration:underline;overflow-wrap:anywhere}
 
 .chat-typing-indicator{margin:4px 16px;padding:3px 5px;color:#74dfca;font-size:.875rem;font-weight:700;font-style:italic;min-height:18px}
+
+/* The group name opens «Detalhes» (members, search, mute, leave), like the app. */
+.group-header-open { flex: 1; min-width: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left;
+  display: flex; align-items: center; gap: 12px; padding: 4px; border-radius: 12px; cursor: pointer; }
+.group-header-open:hover { background: rgba(94, 230, 212, .06); }
+.group-header-text { display: grid; min-width: 0; }
+.group-header-title { font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.group-header-text small { opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.group-details-tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.group-details-tools button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, .28);
+  background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }

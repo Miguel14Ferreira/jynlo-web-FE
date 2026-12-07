@@ -103,9 +103,9 @@
             }
             @if (conversation.kind === 'direct') {
               <button type="button" class="inbox-chat-identity inbox-contact-opener"
-                  [attr.aria-label]="('chat.viewProfile' | t) + ': ' + conversation.title"
+                  [attr.aria-label]="('Detalhes da conversa com {{v}}' | t:{ v: conversation.title })"
                   
-                  (click)="openContact('' + conversation.id)">
+                  (click)="detailsOpen = true">
                 <span class="inbox-avatar inbox-detail-avatar" aria-hidden="true">
                   @if (conversation.avatarUrl && !failedAvatarKeys.has(conversation.key)) {
                     <img class="inbox-avatar-image" [src]="conversation.avatarUrl" alt=""
@@ -116,11 +116,13 @@
                 </span>
                 <span class="inbox-detail-info">
                   <strong class="inbox-contact-name">{{ conversation.title }}</strong>
-                  <span class="inbox-contact-caption">{{ 'chat.viewProfile' | t }}</span>
+                  <span class="inbox-contact-caption">{{ 'Toca para ver detalhes' | t }}</span>
                 </span>
               </button>
             } @else {
-            <div class="inbox-chat-identity">
+            <div class="inbox-chat-identity inbox-chat-identity--group">
+              <button type="button" class="inbox-identity-open" (click)="detailsOpen = true"
+                [attr.aria-label]="('Detalhes da conversa com {{v}}' | t:{ v: conversation.title })"></button>
               <span class="inbox-avatar inbox-detail-avatar"
                 [class.inbox-avatar--community]="conversation.kind === 'community'"
                 [class.inbox-avatar--session]="conversation.kind === 'session'" aria-hidden="true">
@@ -136,21 +138,13 @@
                 <p><span class="inbox-detail-type">{{ kindLabel(conversation.kind) | t }}</span>
                   @if (conversation.subtitle) { <span aria-hidden="true"> · </span>{{ conversation.subtitle }} }</p>
                 @if (membersLine; as line) {
-                  <button type="button" class="inbox-members-line" [attr.aria-expanded]="membersOpen"
-                    [attr.title]="'Ver membros' | t" (click)="membersOpen = !membersOpen">{{ line }}</button>
+                  <button type="button" class="inbox-members-line"
+                    [attr.title]="'Ver membros' | t" (click)="detailsOpen = true">{{ line }}</button>
                 }
               </div>
             </div>
             }
             <div class="inbox-heading-actions">
-              <button type="button" class="inbox-search-toggle inbox-mute-toggle"
-                  [disabled]="muteLoading"
-                  [class.is-muted]="isMuted(conversation)"
-                  [attr.aria-label]="(isMuted(conversation) ? 'chat.unmuteConversation' : 'chat.muteConversation') | t"
-                  [attr.title]="(isMuted(conversation) ? 'chat.unmuteConversation' : 'chat.muteConversation') | t"
-                  (click)="toggleConversationMute(conversation)">
-                <jy-icon [name]="isMuted(conversation) ? 'ion:notifications-off-outline' : 'ion:notifications-outline'"></jy-icon>
-              </button>
               @if(conversation.kind==='direct' && composerAllowed){
                 <a routerLink="/menu/groups" [queryParams]="{from:conversation.id}"
                    class="inbox-call-trigger inbox-group-create"
@@ -193,6 +187,7 @@
                   </svg>
                 </button>
               }
+              @if (messageSearchOpen) {
               <button type="button" class="inbox-search-toggle"
                 [attr.aria-expanded]="messageSearchOpen"
                 [attr.aria-label]="(messageSearchOpen ? 'inbox.closeMessageSearch' : 'inbox.searchMessages') | t"
@@ -201,25 +196,25 @@
                 <span aria-hidden="true">{{ messageSearchOpen ? '×' : '⌕' }}</span>
                 <span class="inbox-visually-hidden">{{ (messageSearchOpen ? 'inbox.closeMessageSearch' : 'inbox.searchMessages') | t }}</span>
               </button>
-            </div>
-          </header>
-          @if (membersOpen && groupMembers?.key === conversation.key) {
-            <div class="inbox-members-panel" role="list" [attr.aria-label]="'Membros' | t">
-              @for (m of groupMembers!.members; track $index) {
-                @if (m.username) {
-                  <a class="inbox-member" role="listitem" [routerLink]="['/menu/profiles', m.username]">
-                    <span class="inbox-member-avatar" aria-hidden="true">{{ (m.fullName || m.username).charAt(0).toUpperCase() }}
-                      @if (memberPhoto(m); as src) { <img [src]="src" alt="" loading="lazy" (error)="$any($event.target).remove()"> }</span>
-                    <span><strong>{{ m.fullName || m.username }}</strong><small>&#64;{{ m.username }}</small></span>
-                  </a>
-                } @else {
-                  <div class="inbox-member" role="listitem">
-                    <span class="inbox-member-avatar" aria-hidden="true">{{ (m.fullName || '?').charAt(0).toUpperCase() }}</span>
-                    <span><strong>{{ m.fullName }}</strong><small>{{ 'Sem conta' | t }}</small></span>
-                  </div>
-                }
               }
             </div>
+          </header>
+          @if (detailsOpen) {
+            <app-conversation-details-panel
+              [title]="conversation.title" [subtitle]="conversation.kind === 'direct' ? '@' + conversation.id : (kindLabel(conversation.kind) | t)"
+              [avatarUrl]="conversation.avatarUrl || null" [group]="conversation.kind !== 'direct'"
+              [members]="detailsMembers(conversation)" [membersTotal]="groupMembers?.key === conversation.key ? groupMembers!.total : 0"
+              [files]="detailsFiles" [muted]="isMuted(conversation)" [muteBusy]="muteLoading" [muteError]="muteError"
+              [canCall]="composerAllowed && !!(calls?.available$ | async)" [canSearch]="composerAllowed || conversation.kind !== 'direct'"
+              [directUsername]="conversation.kind === 'direct' ? '' + conversation.id : null"
+              [me]="me"
+              (closed)="detailsOpen = false"
+              (profile)="detailsOpen = false; openContact($event)"
+              (search)="detailsOpen = false; messageSearchOpen || toggleMessageSearch()"
+              (mute)="toggleConversationMute(conversation)"
+              (call)="detailsOpen = false; conversation.kind === 'direct' ? startCall(conversation, 'voice') : startGroupCall(conversation, 'voice')"
+              (openFile)="detailsOpen = false; openDetailsFile($event)"
+              (left)="detailsOpen = false; leftGroup()"></app-conversation-details-panel>
           }
           @if (groupCall?.active && groupCall?.key === conversation.key && !(calls?.state$ | async)) {
             <div class="inbox-groupcall" role="status">

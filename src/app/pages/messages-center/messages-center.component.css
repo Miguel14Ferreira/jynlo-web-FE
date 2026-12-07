@@ -371,3 +371,9 @@
 .inbox-text-link{color:#8ff5ff;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;word-break:break-word}
 .inbox-text-link:hover{color:#c6fbff}
 .inbox-welcome--embedded { padding: 18px; }
+
+/* The group/community/game name opens «Detalhes» (like the private chat), the members line too. */
+.inbox-chat-identity--group { position: relative; cursor: pointer; }
+.inbox-identity-open { position: absolute; inset: 0; z-index: 1; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 12px; }
+.inbox-identity-open:focus-visible { outline: 2px solid #5ee6d4; outline-offset: 2px; }
+.inbox-chat-identity--group .inbox-members-line { position: relative; z-index: 2; }
