@@ -269,7 +269,7 @@
                 {{ (panel === 'result' ? 'Fechar resultado' : resultSaved ? 'Ver / corrigir resultado' : 'Apontar resultado') | t }}</button>
             }
             @if (teamsCountdown > 0) {
-              <p class="game-summary__hint">{{ 'Faltam {{n}} para fazer equipas' | t:{n: teamsCountdown} }}</p>
+              <p class="game-summary__hint">{{ (teamsCountdown === 1 ? 'Falta 1 jogador para fazer equipas' : 'Faltam {{n}} jogadores para fazer equipas') | t:{n: teamsCountdown} }}</p>
             }
             @if (canMakeTeams) {
               <button type="button" class="jynlo-action game-summary__cta" [class.jynlo-action--primary]="!hasTeams" [class.jynlo-action--neutral]="hasTeams"
