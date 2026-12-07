@@ -142,3 +142,6 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 .game-summary__invite-facts { display: grid; gap: .35rem; margin: .4rem 0 .6rem; }
 .game-summary__invite-facts p { margin: 0; }
 .game-summary__invite-sport { display: flex; align-items: center; gap: .4rem; font-size: 1.1rem; }
+
+.game-summary__call { border: 0; background: rgba(34,223,203,.14); border-radius: 999px; width: 34px; height: 34px; display: grid; place-items: center; cursor: pointer; font-size: 1rem; flex: none; }
+.game-summary__call:hover { background: rgba(34,223,203,.26); }

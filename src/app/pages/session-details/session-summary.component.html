@@ -158,7 +158,11 @@
                           <strong>{{ p.name }}</strong>
                           @if (p.username) { <a [routerLink]="['/menu/profiles', p.username]">{{ '@' + p.username }}</a> }
                         </span>
-                        @if (managingRoster && canRemove(p)) {
+@if (canCall(p)) {
+                          <button type="button" class="game-summary__call" (click)="callPlayer(p)"
+                            [attr.aria-label]="'Ligar a {{name}}' | t:{name: p.name}" [title]="'Ligar pela Jynlo' | t">📞</button>
+                        }
+                                                @if (managingRoster && canRemove(p)) {
                           @if (removeAsk === p.key) {
                             <span class="game-summary__remove-ask">
                               <button type="button" class="game-summary__remove-yes" [disabled]="removeBusy" (click)="removeFromGame(p)">{{ 'Remover' | t }}</button>
@@ -184,6 +188,10 @@
                     <strong>{{ p.name }}</strong>
                     @if (p.username && p.username !== p.name) { <small>{{ '@' + p.username }}</small> }
                     @if (p.guest) { <small>{{ 'Sem conta' | t }}</small> }
+                    @if (canCall(p)) {
+                      <button type="button" class="game-summary__call" (click)="callPlayer(p)"
+                        [attr.aria-label]="'Ligar a {{name}}' | t:{name: p.name}" [title]="'Ligar pela Jynlo' | t">📞</button>
+                    }
                     @if (managingRoster && canRemove(p)) {
                       @if (removeAsk === p.key) {
                         <button type="button" class="game-summary__remove-yes" [disabled]="removeBusy" (click)="removeFromGame(p)">{{ 'Remover' | t }}</button>

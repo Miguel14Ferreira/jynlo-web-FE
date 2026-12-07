@@ -9569,4 +9569,6 @@ export const EN: Record<string, string> = {
   "A adesão requer aprovação de um administrador.": "Joining needs an admin approval.",
   "Comunidade aberta a novos membros.": "Community open to new members.",
   "Partilhar com um amigo": "Share with a friend",
+  "Ligar a {{name}}": "Call {{name}}",
+  "Ligar pela Jynlo": "Call through Jynlo",
 };

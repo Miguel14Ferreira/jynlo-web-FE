@@ -66,6 +66,7 @@ export function gameWhen(iso: string, en: boolean, now = new Date()): { date: st
  * The game at a glance (what, where, when, price, who plays, teams, waiting list and chat).
  * Everything that changes the game lives on the full page, opened with "Gerir jogo".
  */
+import { DirectCallClientService } from '../../services/direct-call-client.service';
 @Component({
   selector: 'app-session-summary',
   standalone: true,
@@ -478,6 +479,28 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   get canManageRoster(): boolean { return this.roster.some(p => this.canRemove(p)); }
   removeBusy = false;
   removeError = '';
+
+  /**
+   * Game-day call through Jynlo (no phone numbers): the organiser can call any player with an account,
+   * a player can call the organiser; only from 2 hours before kick-off to 1 hour after.
+   * The server applies its own session-contact and block rules to every call.
+   */
+  canCall(p: RosterPlayer): boolean {
+    const s = this.session;
+    if (!s || !p.username || !this.me || p.username.toLowerCase() === this.me.toLowerCase() || s.status === 'CANCELLED') return false;
+    const kickOff = Date.parse(s.gameDate ?? '');
+    if (!Number.isFinite(kickOff)) return false;
+    const now = Date.now();
+    if (now < kickOff - 2 * 3600_000 || now > kickOff + 3600_000) return false;
+    if (this.isOrganizer()) return true;
+    return !!s.joined && !!s.creatorUsername && p.username.toLowerCase() === s.creatorUsername.toLowerCase();
+  }
+  private readonly callClient = inject(DirectCallClientService, { optional: true });
+  callPlayer(p: RosterPlayer): void {
+    if (!this.canCall(p) || !p.username || !this.callClient) return;
+    // Voice first (camera off), like the app; either side can turn the camera on.
+    void this.callClient.start(p.username, 'video', false);
+  }
 
   canRemove(p: RosterPlayer): boolean {
     const s = this.session;
