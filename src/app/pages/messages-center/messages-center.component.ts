@@ -565,6 +565,9 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   /** "Mais contas": a friend opens the chat; anyone else gets the message-request composer. */
   openPersonChat(username: string): void {
     this.search = '';
+    // Clicking the same person again (after closing the chat) must open it again.
+    this.observedDeepLinkKey = null;
+    this.queueDeepLink('direct', username);
     void this.profileRouter.navigate(['/menu/messages'], { queryParams: { kind: 'direct', id: username } });
   }
   composeToPerson(username: string): void {
@@ -1232,12 +1235,15 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     if (next === this.observedDeepLinkKey) return;
     this.observedDeepLinkKey = next;
     this.pendingDeepLinkKey = next;
+    // Keys are lower-case, but the server looks the account up by its exact username («Vicente», not «vicente»).
+    if (kind === 'direct' && next) this.pendingDirectUsername = value;
     // Initial navigation must wait until membership lists have been built.
     // Otherwise a synchronous authorization response is overwritten by loadInbox.
     if (this.inboxVersion > 0 && !this.loading) this.openPendingDeepLink();
   }
 
   private validatingDirectDeepLink: string | null = null;
+  private pendingDirectUsername: string | null = null;
 
   private openPendingDeepLink(): void {
     const key = this.pendingDeepLinkKey;
@@ -1251,7 +1257,8 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     // A fellow confirmed player is not necessarily a friend. Never infer
     // permission from a URL: only the backend can authorize this conversation.
     if (!key.startsWith('direct:') || this.validatingDirectDeepLink === key) return;
-    const username = key.slice('direct:'.length);
+    const typed = this.pendingDirectUsername;
+    const username = typed && typed.toLowerCase() === key.slice('direct:'.length) ? typed : key.slice('direct:'.length);
     if (!/^[a-zA-Z0-9_.-]{1,80}$/.test(username)) {
       this.pendingDeepLinkKey = null;
       return;

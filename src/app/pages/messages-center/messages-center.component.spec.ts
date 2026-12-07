@@ -2281,6 +2281,18 @@ describe('Unified Jynlo message center', () => {
     expect(component.conversations.some(c => c.key === 'direct:new-player')).toBeTrue();
   });
 
+  it('opens a person found under «Mais contas» with the exact username (the server is case-sensitive)', () => {
+    friends.friends.and.returnValue(of([]));
+    direct.info.and.returnValue(of({chatBlocked:false, whoBlocked:null}));
+    direct.recentHistory.and.returnValue(of({content:[], last:true}));
+    component = createCenter(friends, communities, sessions, direct, timeline,
+      realtime, inboxApi, { snapshot: { queryParamMap: { get: (key: string) =>
+        key === 'kind' ? 'direct' : key === 'id' ? 'Vicente' : null } } } as any);
+    component.loadInbox();
+    expect(direct.info).toHaveBeenCalledWith('Vicente');
+    expect(component.selectedKey).toBe('direct:vicente');
+  });
+
   it('never opens a non-friend deep link when the backend denies contact', () => {
     friends.friends.and.returnValue(of([]));
     direct.info.and.returnValue(throwError(() => new HttpErrorResponse({status:403})));
