@@ -9680,4 +9680,8 @@ export const EN: Record<string, string> = {
   "O teu recinto": "Your venue",
   "O meu recinto": "My venue",
   "És o responsável por este recinto? Entra ou cria conta para pedir a gestão.": "Do you run this venue? Sign in or create an account to ask to manage it.",
+  "Na demonstração nada é apagado. Num recinto real, deixavas de o gerir aqui.": "Nothing is deleted in the demo. For a real venue, this is where you would stop managing it.",
+  "Vejam como funciona (1 minuto)": "See how it works (1 minute)",
+  "Do pedido de gestão às primeiras reservas, com dados de exemplo.": "From asking to manage your venue to your first bookings, with sample data.",
+  "Vídeo: como gerir um recinto na Jynlo": "Video: how to manage a venue on Jynlo",
 };

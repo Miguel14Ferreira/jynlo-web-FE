@@ -274,7 +274,7 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
         @if (hoursMessage) { <p class="vm__ok" role="status">{{ hoursMessage }}</p> }
         @if (hoursError) { <p class="vm__error" role="alert">{{ hoursError }}</p> }
       </section>
-      @if (isManager && !demo) {
+      @if (isManager) {
         <section class="vm__card vm__presence" aria-labelledby="vm-presence">
           <h2 id="vm-presence">{{ 'A tua presença na Jynlo' | t }}</h2>
           <p class="vm__hint">{{ 'Sem custos e sem fidelização. Podes pausar ou sair quando quiseres.' | t }}</p>
@@ -440,6 +440,11 @@ export class VenueManageComponent implements OnInit {
 
   leave(): void {
     if (this.leaving) return;
+    if (this.demo) {
+      this.askLeave = false;
+      this.presenceError = t('Na demonstração nada é apagado. Num recinto real, deixavas de o gerir aqui.');
+      return;
+    }
     this.leaving = true;
     this.presenceError = '';
     this.api.leave(this.venueId).pipe(finalize(() => { this.leaving = false; this.cdr.markForCheck(); })).subscribe({

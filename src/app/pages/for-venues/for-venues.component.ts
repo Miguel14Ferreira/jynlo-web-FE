@@ -32,6 +32,15 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
         </figure>
       </section>
 
+      <section class="fv__video" id="como-funciona" aria-labelledby="fv-video-title">
+        <h2 id="fv-video-title">{{ 'Vejam como funciona (1 minuto)' | t }}</h2>
+        <p>{{ 'Do pedido de gestão às primeiras reservas, com dados de exemplo.' | t }}</p>
+        <video controls playsinline preload="none" poster="assets/marketing/recintos-tutorial-poster.jpg"
+          [attr.aria-label]="'Vídeo: como gerir um recinto na Jynlo' | t">
+          <source src="assets/marketing/recintos-tutorial.mp4" type="video/mp4">
+        </video>
+      </section>
+
       <section class="fv__grid" [attr.aria-label]="'O que ganham' | t">
         <article class="fv__card">
           <span class="fv__icon" aria-hidden="true">🗓️</span>
@@ -156,6 +165,10 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
     .fv__who { color:#62e6c4; font-size:.78rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
     .fv__step-shot { margin:0; }
     .fv__step-shot img { width:100%; height:auto; border-radius:14px; border:1px solid rgba(96,176,182,.35); }
+    .fv__video { display:grid; gap:.5rem; margin:0 0 2rem; }
+    .fv__video h2 { margin:0; }
+    .fv__video p { margin:0 0 .4rem; opacity:.85; }
+    .fv__video video { width:100%; max-width:960px; aspect-ratio:16/9; border-radius:18px; border:1px solid rgba(94,230,200,.35); background:#07111f; }
     .fv__grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:1rem; }
     .fv__card, .fv__steps, .fv__faq, .fv__contact { padding:1.3rem; border-radius:18px; border:1px solid rgba(96,176,182,.3); background:rgba(10,41,55,.6); }
     .fv__icon { font-size:1.6rem; }

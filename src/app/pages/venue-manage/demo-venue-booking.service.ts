@@ -46,7 +46,14 @@ export class DemoVenueBookingService extends VenueBookingService {
   }
   override managerOffer(): Observable<BookingOffer> { return this.reply(this.offerState); }
   override status(): Observable<ManagementStatus> {
-    return this.reply({ manager: true, claimStatus: 'APPROVED', decisionNote: null, acceptsBookings: this.offerState.acceptsBookings });
+    return this.reply({ manager: true, claimStatus: 'APPROVED', decisionNote: null,
+      acceptsBookings: this.offerState.acceptsBookings && !this.pausedState, paused: this.pausedState, upcomingConfirmed: 2 });
+  }
+  private pausedState = false;
+  override pause(_venueId: number, paused: boolean): Observable<ManagementStatus> {
+    this.pausedState = paused;
+    return this.reply({ manager: true, claimStatus: 'APPROVED', decisionNote: null,
+      acceptsBookings: this.offerState.acceptsBookings && !paused, paused, upcomingConfirmed: 2 });
   }
   override venueRequests(): Observable<VenueBooking[]> { return this.reply(this.requestsState); }
   override blocked(): Observable<VenueBlock[]> { return this.reply(this.blockedState); }
