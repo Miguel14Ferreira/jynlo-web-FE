@@ -42,6 +42,15 @@
             <span class="notification-badge">{{ unreadNotifications > 99 ? '99+' : unreadNotifications }}</span>
           }
         </a>
+        @if (managedVenues.length) {
+          <a class="notification-link nav-secondary nav-venue-link" [routerLink]="managedVenuesLink" routerLinkActive="active-link"
+             [attr.aria-label]="(managedVenues.length === 1 ? 'O meu recinto' : 'Os meus recintos') | t" [title]="(managedVenues.length === 1 ? 'O meu recinto' : 'Os meus recintos') | t">
+            <svg class="jynlo-nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6"/></svg> <span class="nav-text">{{ (managedVenues.length === 1 ? 'O meu recinto' : 'Os meus recintos') | t }}</span>
+            @if (managedPending > 0) {
+              <span class="notification-badge" [attr.aria-label]="(managedPending === 1 ? '1 pedido por responder' : '{{n}} pedidos por responder') | t:{ n: managedPending }">{{ managedPending > 99 ? '99+' : managedPending }}</span>
+            }
+          </a>
+        }
 
         <app-theme-switch class="nav-theme-sidebar" [labelled]="true"></app-theme-switch>
         <details class="account-menu">

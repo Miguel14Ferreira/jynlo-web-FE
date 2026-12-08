@@ -9670,4 +9670,5 @@ export const EN: Record<string, string> = {
   "Remover campo": "Remove court",
   "Carrega em «Guardar campos» para confirmar.": "Press “Save courts” to confirm.",
   "O teu recinto": "Your venue",
+  "O meu recinto": "My venue",
 };
