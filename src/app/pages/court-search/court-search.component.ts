@@ -118,6 +118,7 @@ interface PickedSlot { venue: VenueAvailability; court: CourtSlots; slot: Bookin
                       <button type="button" class="jynlo-action jynlo-action--neutral" (click)="picked = null">{{ 'Cancelar' | t }}</button>
                     </div>
                     <span class="cs__muted">{{ v.paymentMethod === 'MBWAY' ? ('Depois de o recinto confirmar, pagas por MB WAY.' | t) : v.paymentMethod === 'ONLINE' ? ('Depois de o recinto confirmar, pagas na app (MB WAY ou cartão).' | t) : ('Pagas no recinto.' | t) }}</span>
+                    <span class="cs__muted">↩️ {{ cancellationLine(v) }}</span>
                   } @else {
                     <a class="jynlo-action jynlo-action--primary" routerLink="/login">{{ 'Entra para pedir a reserva' | t }}</a>
                   }
@@ -155,6 +156,17 @@ interface PickedSlot { venue: VenueAvailability; court: CourtSlots; slot: Bookin
   `]
 })
 export class CourtSearchComponent implements OnInit {
+  /** The venue's own cancellation rules, shown before the player asks. */
+  cancellationLine(v: { cancelHours?: number; refundMode?: string }): string {
+    const h = v.cancelHours ?? 0;
+    const when = h > 0 ? t('Podes cancelar até {{n}} h antes.', { n: h }) : t('Podes cancelar até à hora do jogo.');
+    const mode = v.refundMode ?? 'MANUAL';
+    const money = mode === 'ALWAYS' ? t('Se pagares na app e cancelares a tempo, o dinheiro é devolvido.')
+      : mode === 'NEVER' ? t('Se cancelares, o pagamento não é devolvido.')
+      : t('A devolução de pagamentos fica ao critério do recinto.');
+    return when + ' ' + money;
+  }
+
   readonly sports = COURT_SPORTS;
   readonly hours = Array.from({ length: 17 }, (_, i) => String(i + 7).padStart(2, '0') + ':00');
   readonly days = nextLisbonDays(14);

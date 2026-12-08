@@ -34,6 +34,7 @@ export interface VenueBooking {
 export interface VenueAvailability {
   venueId: number; name: string; city: string | null; district: string | null; latitude: number | null; longitude: number | null;
   paymentMethod: VenuePayMethod | null; courts: CourtSlots[];
+  cancelHours?: number; refundMode?: RefundMode;
 }
 export interface ManagedVenue { venueId: number; name: string; city: string; pendingRequests: number; acceptsBookings: boolean; }
 export interface CourtInput { id?: number | null; name: string; sport?: string | null; priceCents?: number | null; slotMinutes: number; active: boolean; }
