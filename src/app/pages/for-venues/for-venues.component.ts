@@ -33,8 +33,8 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
       </section>
 
       <section class="fv__video" id="como-funciona" aria-labelledby="fv-video-title">
-        <h2 id="fv-video-title">{{ 'Vejam como funciona (1 minuto)' | t }}</h2>
-        <p>{{ 'Do pedido de gestão às primeiras reservas, com dados de exemplo.' | t }}</p>
+        <h2 id="fv-video-title">{{ 'Vejam como funciona (menos de 2 minutos)' | t }}</h2>
+        <p>{{ 'Do pedido de gestão às primeiras reservas, as duas formas de receber e o que os jogadores veem. Com dados de exemplo.' | t }}</p>
         <video controls playsinline preload="none" poster="assets/marketing/recintos-tutorial-poster.jpg"
           [attr.aria-label]="'Vídeo: como gerir um recinto na Jynlo' | t">
           <source src="assets/marketing/recintos-tutorial.mp4" type="video/mp4">

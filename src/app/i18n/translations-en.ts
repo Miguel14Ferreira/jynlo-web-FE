@@ -9700,4 +9700,6 @@ export const EN: Record<string, string> = {
   "Pagamento na app (automático)": "Payment in the app (automatic)",
   "O jogador paga na Jynlo ao reservar, por MB WAY ou cartão, e a reserva fica confirmada sozinha.": "The player pays on Jynlo when booking, by MB WAY or card, and the booking is confirmed automatically.",
   "Precisas de uma conta Stripe: o dinheiro vai direto para ela. A Stripe desconta a comissão dela (cerca de 1,5% + 0,25 € por pagamento); a Jynlo não cobra nada.": "You need a Stripe account: the money goes straight to it. Stripe takes its fee (about 1.5% + €0.25 per payment); Jynlo charges nothing.",
+  "Vejam como funciona (menos de 2 minutos)": "See how it works (under 2 minutes)",
+  "Do pedido de gestão às primeiras reservas, as duas formas de receber e o que os jogadores veem. Com dados de exemplo.": "From asking to manage your venue to your first bookings, the two ways to get paid and what players see. With sample data.",
 };
