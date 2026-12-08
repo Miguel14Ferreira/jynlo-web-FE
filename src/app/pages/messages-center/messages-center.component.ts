@@ -1110,10 +1110,12 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
         return of([]);
       })),
       // Accepted message requests open a private chat without being friends (cached; refreshed below).
-      acceptedPeers: of(this.acceptedPeerCache)
+      acceptedPeers: of(this.acceptedPeerCache),
+      // Everyone with an existing private conversation, as in the app (friends or not).
+      chatPeers: (this.direct?.peers ? this.direct.peers() : of([] as string[])).pipe(timeout(10000), catchError(() => of([] as string[])))
     }).pipe(finalize(() => {
       if (request === this.inboxVersion) this.loading = false;
-    })).subscribe(({ friends, communities, sessions, teamList, acceptedPeers }) => {
+    })).subscribe(({ friends, communities, sessions, teamList, acceptedPeers, chatPeers }) => {
       if (request !== this.inboxVersion || this.accountSessionRevoked
           || (this.receiptSessionToken && !this.isAttachmentIdentityCurrent())
           || (recoverAfterReconnect && !this.isReceiptSessionCurrent())) return;
@@ -1147,6 +1149,24 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
           title: peer.nickname || peer.fullName || peer.username,
           subtitle: '@' + peer.username,
           avatarUrl: peer.profilePicUrl,
+          newThisVisit: 0
+        });
+      }
+
+      // Same list as the app: any private conversation that already exists shows here too,
+      // except a request still waiting for an answer (it shows as «Pedido enviado» at the top).
+      const waiting = new Set(this.sentRequests.map(r => (r.username || '').toLowerCase()));
+      for (const peer of Array.isArray(chatPeers) ? chatPeers : []) {
+        const name = typeof peer === 'string' ? peer.trim() : '';
+        if (!/^[a-zA-Z0-9_.@-]{1,128}$/.test(name) || friendNames.has(name.toLowerCase()) || waiting.has(name.toLowerCase())) continue;
+        friendNames.add(name.toLowerCase());
+        entries.push({
+          key: inboxKey('direct', name),
+          kind: 'direct',
+          id: name,
+          title: name,
+          subtitle: '@' + name,
+          avatarUrl: null,
           newThisVisit: 0
         });
       }
