@@ -184,34 +184,50 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
       <section class="vm__card" aria-labelledby="vm-payment">
         <h2 id="vm-payment">{{ 'Pagamento das reservas' | t }}</h2>
         <p class="vm__muted">{{ 'Como queres receber as reservas? A Jynlo não cobra nada e não recebe nem guarda dinheiro.' | t }}</p>
-        <div class="vm__actions" role="radiogroup" [attr.aria-label]="'Pagamento das reservas' | t">
-          <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="payMethod === 'MBWAY'"
-            [class.jynlo-action--primary]="payMethod === 'MBWAY'" (click)="payMethod = 'MBWAY'">📱 {{ 'MB WAY' | t }}</button>
-          <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="payMethod === 'IN_PERSON'"
-            [class.jynlo-action--primary]="payMethod === 'IN_PERSON'" (click)="payMethod = 'IN_PERSON'">🤝 {{ 'No local' | t }}</button>
+        <div class="vm__paytypes" role="radiogroup" [attr.aria-label]="'Pagamento das reservas' | t">
+          <div class="vm__paytype" [class.is-on]="payMethod === 'MBWAY' || payMethod === 'IN_PERSON'">
+            <button type="button" class="vm__paytype-head" role="radio" [attr.aria-checked]="payMethod === 'MBWAY' || payMethod === 'IN_PERSON'"
+              (click)="payMethod !== 'MBWAY' && payMethod !== 'IN_PERSON' ? payMethod = 'MBWAY' : null">
+              <strong>🤝 {{ 'Pagamento fora da app (manual)' | t }}</strong>
+              <span>{{ 'Confirmas o pedido e o jogador paga-te fora da app, da forma que escolheres.' | t }}</span>
+            </button>
+            @if (payMethod === 'MBWAY' || payMethod === 'IN_PERSON') {
+              <div class="vm__actions" role="radiogroup" [attr.aria-label]="'Como recebes' | t">
+                <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="payMethod === 'MBWAY'"
+                  [class.jynlo-action--primary]="payMethod === 'MBWAY'" (click)="payMethod = 'MBWAY'">📱 {{ 'MB WAY para o número do recinto' | t }}</button>
+                <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="payMethod === 'IN_PERSON'"
+                  [class.jynlo-action--primary]="payMethod === 'IN_PERSON'" (click)="payMethod = 'IN_PERSON'">💶 {{ 'No recinto (dinheiro, cartão…)' | t }}</button>
+              </div>
+              @if (payMethod === 'MBWAY') {
+                <label class="vm__field"><span>{{ 'Número MB WAY do recinto' | t }}</span>
+                  <input type="tel" inputmode="tel" maxlength="20" placeholder="912 345 678" [(ngModel)]="payPhone"></label>
+                <p class="vm__muted">{{ 'Só quem tem uma reserva confirmada vê este número.' | t }}</p>
+              }
+              <p class="vm__muted">{{ 'Marcas «Pagamento recebido» quando o dinheiro chegar.' | t }}</p>
+            }
+          </div>
           @if (online?.available) {
-            <button type="button" class="jynlo-action" role="radio" [attr.aria-checked]="payMethod === 'ONLINE'"
-              [class.jynlo-action--primary]="payMethod === 'ONLINE'" (click)="payMethod = 'ONLINE'">⚡ {{ 'Automático' | t }}</button>
+            <div class="vm__paytype" [class.is-on]="payMethod === 'ONLINE'">
+              <button type="button" class="vm__paytype-head" role="radio" [attr.aria-checked]="payMethod === 'ONLINE'" (click)="payMethod = 'ONLINE'">
+                <strong>⚡ {{ 'Pagamento na app (automático)' | t }}</strong>
+                <span>{{ 'O jogador paga na Jynlo ao reservar, por MB WAY ou cartão, e a reserva fica confirmada sozinha.' | t }}</span>
+              </button>
+              @if (payMethod === 'ONLINE') {
+                <p class="vm__muted">{{ 'Precisas de uma conta Stripe: o dinheiro vai direto para ela. A Stripe desconta a comissão dela (cerca de 1,5% + 0,25 € por pagamento); a Jynlo não cobra nada.' | t }}</p>
+                @if (online?.chargesEnabled) {
+                  <p class="vm__ok">✅ {{ 'A conta Stripe do recinto está ativa.' | t }}</p>
+                  @if (demo) { <p class="vm__muted">{{ 'Na demonstração a ligação à Stripe é simulada. Nos recintos reais os pagamentos automáticos ainda não estão ligados.' | t }}</p> }
+                } @else if (adminSetup) {
+                  <p class="vm__muted">{{ 'Só quem gere o recinto pode ligar a conta Stripe da empresa.' | t }}</p>
+                } @else {
+                  <p class="vm__muted">{{ online?.connected ? ('Falta acabar o registo na Stripe.' | t) : ('Primeiro liga a conta Stripe do recinto. Os dados da empresa e o IBAN ficam na Stripe, não na Jynlo.' | t) }}</p>
+                  <button type="button" class="jynlo-action" [disabled]="onboarding" (click)="startOnboarding()">
+                    {{ (onboarding ? 'A abrir…' : (online?.connected ? 'Continuar na Stripe' : 'Ligar conta Stripe do recinto')) | t }}</button>
+                }
+              }
+            </div>
           }
         </div>
-        @if (payMethod === 'ONLINE') {
-          <p class="vm__muted">{{ 'O jogador paga na app (MB WAY ou cartão) logo ao reservar e a reserva fica confirmada sozinha, sem teres de responder. Precisas de uma conta Stripe: o dinheiro vai direto para ela. A Stripe desconta a comissão dela (cerca de 1,5% + 0,25 € por pagamento); a Jynlo não cobra nada.' | t }}</p>
-          @if (online?.chargesEnabled) {
-            <p class="vm__ok">✅ {{ 'A conta Stripe do recinto está ativa.' | t }}</p>
-            @if (demo) { <p class="vm__muted">{{ 'Na demonstração a ligação à Stripe é simulada. Nos recintos reais os pagamentos automáticos ainda não estão ligados.' | t }}</p> }
-          } @else if (adminSetup) {
-            <p class="vm__muted">{{ 'Só quem gere o recinto pode ligar a conta Stripe da empresa.' | t }}</p>
-          } @else {
-            <p class="vm__muted">{{ online?.connected ? ('Falta acabar o registo na Stripe.' | t) : ('Primeiro liga a conta Stripe do recinto. Os dados da empresa e o IBAN ficam na Stripe, não na Jynlo.' | t) }}</p>
-            <button type="button" class="jynlo-action" [disabled]="onboarding" (click)="startOnboarding()">
-              {{ (onboarding ? 'A abrir…' : (online?.connected ? 'Continuar na Stripe' : 'Ligar conta Stripe do recinto')) | t }}</button>
-          }
-        }
-        @if (payMethod === 'MBWAY') {
-          <label class="vm__field"><span>{{ 'Número MB WAY do recinto' | t }}</span>
-            <input type="tel" inputmode="tel" maxlength="20" placeholder="912 345 678" [(ngModel)]="payPhone"></label>
-          <p class="vm__muted">{{ 'Só quem tem uma reserva confirmada vê este número.' | t }}</p>
-        }
         <div class="vm__actions">
           <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="savingPayment || !payMethod" (click)="savePayment()">
             {{ (savingPayment ? 'A guardar…' : 'Guardar pagamento') | t }}</button>
@@ -321,6 +337,11 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
   styles: [`
     .vm__remove { align-self:end; width:2.5rem; height:2.5rem; border-radius:12px; border:1px solid rgba(255,180,180,.35); background:transparent; color:inherit; cursor:pointer; }
     .vm__remove:hover { background:rgba(255,180,180,.1); }
+    .vm__paytypes { display:grid; gap:.7rem; margin:.4rem 0 .8rem; }
+    .vm__paytype { display:grid; gap:.55rem; padding:.85rem; border-radius:16px; border:1px solid rgba(148,190,200,.25); }
+    .vm__paytype.is-on { border-color:#62e6c4; background:rgba(98,230,196,.06); }
+    .vm__paytype-head { display:grid; gap:.25rem; text-align:left; background:none; border:0; padding:0; color:inherit; cursor:pointer; font:inherit; }
+    .vm__paytype-head span { opacity:.8; font-size:.92rem; }
     .vm__check { display:flex; align-items:center; gap:.45rem; margin:.3rem 0; }
     .vm__radios { border:0; padding:0; margin:.6rem 0; min-width:0; }
     .vm__radios legend { padding:0; margin-bottom:.3rem; font-weight:700; font-size:.85rem; }
