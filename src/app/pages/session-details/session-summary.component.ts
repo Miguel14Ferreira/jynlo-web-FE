@@ -20,6 +20,7 @@ import { PublicSessionChatComponent } from '../public-session-preview/public-ses
 import { SessionPaymentsPanelComponent } from './session-payments-panel.component';
 import { environment } from 'src/environment/environment';
 import { HttpClient } from '@angular/common/http';
+import { AuthenticationService } from '../../services/authethication.service';
 import { playerAvatarUrl } from '../../shared/player-avatar';
 import { shareCardUrl } from '../../shared/share-card-url';
 import { compactSessionShareMessage } from '../../shared/session-share-message';
@@ -396,6 +397,22 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
       error: () => { this.payBusy = false; this.cdr.markForCheck(); }
     });
   }
+  /** Administrators withdraw games that should not be public (test games, abuse). */
+  readonly isAdmin = (() => { try { return inject(AuthenticationService).hasAnyRole('ROLE_ADMIN', 'ROLE_SUPER_ADMIN'); } catch { return false; } })();
+  withdrawAsk = false;
+  withdrawReason = t('Jogo de teste');
+  withdrawing = false;
+  withdrawError = '';
+  withdraw(): void {
+    if (!this.session || this.withdrawing || this.withdrawReason.trim().length < 3) return;
+    this.withdrawing = true; this.withdrawError = '';
+    this.http.post(environment.apiUrl + '/api/admin/sessions/' + this.session.id + '/withdraw', { reason: this.withdrawReason.trim() })
+      .pipe(timeout(15000)).subscribe({
+        next: () => { this.withdrawing = false; this.withdrawAsk = false; this.load(this.session!.id); },
+        error: () => { this.withdrawing = false; this.withdrawError = t('Não foi possível retirar o jogo. Tenta outra vez.'); this.cdr.markForCheck(); }
+      });
+  }
+
   confirmCancel(): void {
     if (!this.session || this.cancelling) return;
     this.cancelling = true; this.cancelError = '';

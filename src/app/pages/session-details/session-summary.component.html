@@ -230,6 +230,24 @@
             <p class="game-summary__note">{{ 'Os outros jogadores e o chat aparecem quando entrares no jogo.' | t }}</p>
           </section>
         }
+        @if (isAdmin && !isOrganizer() && open) {
+          <section class="game-summary__card game-summary__admin" aria-labelledby="admin-withdraw">
+            <h3 id="admin-withdraw">{{ 'Administração' | t }}</h3>
+            @if (!withdrawAsk) {
+              <button type="button" class="jynlo-action jynlo-action--danger" (click)="withdrawAsk = true; withdrawError = ''">{{ 'Retirar jogo' | t }}</button>
+            } @else {
+              <div class="game-summary__cancel" role="group" [attr.aria-label]="'Retirar jogo' | t">
+                <strong>{{ 'Retirar este jogo?' | t }}</strong>
+                <small>{{ 'O jogo é cancelado e o organizador e os jogadores são avisados com o motivo.' | t }}</small>
+                <input type="text" maxlength="300" [(ngModel)]="withdrawReason" [placeholder]="'Motivo (obrigatório)' | t" [attr.aria-label]="'Motivo' | t">
+                <button type="button" class="jynlo-action jynlo-action--danger" [disabled]="withdrawing || withdrawReason.trim().length < 3" (click)="withdraw()">
+                  {{ (withdrawing ? 'A retirar…' : 'Sim, retirar jogo') | t }}</button>
+                <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="withdrawing" (click)="withdrawAsk = false">{{ 'Voltar' | t }}</button>
+                @if (withdrawError) { <small class="game-summary__error" role="status">{{ withdrawError }}</small> }
+              </div>
+            }
+          </section>
+        }
         <!-- After the game: someone who came by invitation may ask to join the community (never automatic). -->
         @for (group of postGame; track group.id) {
           <section class="game-summary__card game-summary__postgame">
