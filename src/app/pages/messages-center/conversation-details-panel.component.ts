@@ -8,7 +8,7 @@ import { PrivateGroupService } from '../../services/private-group.service';
 import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 
 export interface DetailsMember { username: string | null; fullName: string | null; photo: string | null; }
-export interface DetailsFile { key: string; name: string; mime: string; ref: unknown; }
+export interface DetailsFile { key: string; name: string; mime: string; ref: unknown; /** Loaded object URL (images and voice notes). */ preview?: string | null; }
 
 /**
  * «Detalhes» of a conversation, like Instagram / WhatsApp (and the same as the app): click the name at the top.
@@ -80,11 +80,30 @@ export interface DetailsFile { key: string; name: string; mime: string; ref: unk
         @if (files.length) {
           <section class="cdp__section">
             <h3>{{ 'Fotos e ficheiros' | t }}</h3>
-            @for (f of files.slice(0, 12); track f.key) {
-              <button type="button" class="cdp__file" (click)="openFile.emit(f.ref)">
-                <jy-icon [name]="f.mime.startsWith('image/') ? 'ion:image-outline' : f.mime.startsWith('video/') ? 'ion:videocam-outline' : f.mime.startsWith('audio/') ? 'ion:mic-outline' : 'ion:document-outline'"></jy-icon>
-                <!-- Voice notes read as such (like the app), not as a technical file name. -->
-                <span>{{ f.mime.startsWith('audio/') ? ('Mensagem de voz' | t) : f.name }}</span>
+            <!-- Like the app: photos as a grid (tap = full screen), voice notes play here, other files download. -->
+            @if (images.length) {
+              <div class="cdp__grid">
+                @for (f of images; track f.key) {
+                  <button type="button" class="cdp__thumb" (click)="openFile.emit(f.ref)" [attr.aria-label]="'Ver fotografia' | t">
+                    @if (f.preview) { <img [src]="f.preview" alt="" loading="lazy"> }
+                    @else { <jy-icon name="ion:image-outline" [size]="26"></jy-icon> }
+                  </button>
+                }
+              </div>
+            }
+            @for (f of voices; track f.key) {
+              @if (f.preview) {
+                <div class="cdp__voice"><jy-icon name="ion:mic-outline"></jy-icon><audio controls preload="metadata" [src]="f.preview"></audio></div>
+              } @else {
+                <button type="button" class="cdp__file" (click)="openFile.emit(f.ref)">
+                  <jy-icon name="ion:mic-outline"></jy-icon><span>{{ 'Mensagem de voz' | t }}</span><small>▶</small>
+                </button>
+              }
+            }
+            @for (f of documents; track f.key) {
+              <button type="button" class="cdp__file" (click)="openFile.emit(f.ref)" [attr.title]="'Descarregar' | t">
+                <jy-icon [name]="f.mime.startsWith('video/') ? 'ion:videocam-outline' : 'ion:document-outline'"></jy-icon>
+                <span>{{ f.name }}</span><small>↓</small>
               </button>
             }
           </section>
@@ -169,7 +188,14 @@ export interface DetailsFile { key: string; name: string; mime: string; ref: unk
       font-size:.78rem; font-weight:700; padding:.35rem .6rem; cursor:pointer; }
     .cdp__mtext > * { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .cdp__mtext small { color:#9fb3c2; }
-    .cdp__file span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .cdp__file span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .cdp__file small { color:#5ee6d4; font-weight:800; }
+    .cdp__grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-bottom:.3rem; }
+    .cdp__thumb { aspect-ratio:1; border:0; border-radius:10px; overflow:hidden; padding:0; background:#0f2a36; color:#5ee6d4;
+      display:grid; place-items:center; cursor:pointer; }
+    .cdp__thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .cdp__voice { display:flex; align-items:center; gap:.6rem; min-height:48px; padding:.2rem .35rem; color:#5ee6d4; }
+    .cdp__voice audio { flex:1; min-width:0; height:36px; }
     .cdp__danger > button { min-height:46px; border:0; border-radius:10px; background:transparent; color:#fda4a4; font:inherit; font-weight:700;
       text-align:left; padding:0 .4rem; cursor:pointer; }
     .cdp__danger > button:hover { background:rgba(248,113,113,.08); }
@@ -192,6 +218,9 @@ export class ConversationDetailsPanelComponent implements OnChanges {
   @Input() members: DetailsMember[] = [];
   @Input() membersTotal = 0;
   @Input() files: DetailsFile[] = [];
+  get images(): DetailsFile[] { return this.files.filter(f => f.mime.startsWith('image/')).slice(0, 9); }
+  get voices(): DetailsFile[] { return this.files.filter(f => f.mime.startsWith('audio/')).slice(0, 6); }
+  get documents(): DetailsFile[] { return this.files.filter(f => !f.mime.startsWith('image/') && !f.mime.startsWith('audio/')).slice(0, 6); }
   @Input() muted = false;
   @Input() muteBusy = false;
   @Input() muteError = '';

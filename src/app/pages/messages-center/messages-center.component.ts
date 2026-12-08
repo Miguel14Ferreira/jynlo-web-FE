@@ -607,13 +607,34 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   get detailsFiles(): DetailsFile[] {
     const key = this.selected?.key;
     return this.messages.filter(m => m.key === key && !m.deletedAt && !!m.attachmentName && !!m.attachmentMimeType && m.id > 0)
-      .reverse().map(m => ({ key: String(m.id), name: m.attachmentName!, mime: m.attachmentMimeType!, ref: m }));
+      .reverse().map(m => ({ key: String(m.id), name: m.attachmentName!, mime: m.attachmentMimeType!, ref: m,
+        preview: this.attachmentPreviews.get(m.id) ?? null }));
   }
+  /** Opens «Detalhes» and loads the photos and voice notes it shows, so they appear as in the app. */
+  openDetails(): void {
+    this.detailsOpen = true;
+    const media = this.detailsFiles.filter(f => f.mime.startsWith('image/')).slice(0, 9);
+    for (const f of media) {
+      const m = f.ref as InboxMessage;
+      if (!this.attachmentPreviews.has(m.id)) this.openAttachment(m, true);
+    }
+  }
+  /** Image → full screen; voice note → load it to play in the panel; other files → download. Never hides a loaded photo. */
+  private expandWhenLoaded: number | null = null;
   openDetailsFile(ref: unknown): void {
     const message = ref as InboxMessage;
     if (!message?.id) return;
+    const mime = message.attachmentMimeType || '';
+    if (mime.startsWith('image/')) {
+      if (this.attachmentPreviews.has(message.id)) { this.detailsOpen = false; this.expandedImageId = message.id; }
+      else { this.expandWhenLoaded = message.id; this.openAttachment(message, true); }
+      return;
+    }
+    if (mime.startsWith('audio/')) {
+      if (!this.attachmentPreviews.has(message.id)) this.openAttachment(message, true);
+      return;
+    }
     this.openAttachment(message);
-    setTimeout(() => document.getElementById('inbox-message-' + message.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
   }
   /** Left a private group from the details panel: back to the list, which no longer shows it. */
   leftGroup(): void {
@@ -2694,6 +2715,11 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
               || message.attachmentMimeType?.startsWith('video/')) {
             this.inlineImageFailures.delete(message.id);
             this.attachmentPreviews.set(message.id, url);
+            if (this.expandWhenLoaded === message.id) {
+              this.expandWhenLoaded = null;
+              this.detailsOpen = false;
+              this.expandedImageId = message.id;
+            }
           } else {
             const anchor = document.createElement('a');
             anchor.href = url;

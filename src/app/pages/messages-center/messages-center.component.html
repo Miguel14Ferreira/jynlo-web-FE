@@ -105,7 +105,7 @@
               <button type="button" class="inbox-chat-identity inbox-contact-opener"
                   [attr.aria-label]="('Detalhes da conversa com {{v}}' | t:{ v: conversation.title })"
                   
-                  (click)="detailsOpen = true">
+                  (click)="openDetails()">
                 <span class="inbox-avatar inbox-detail-avatar" aria-hidden="true">
                   @if (conversation.avatarUrl && !failedAvatarKeys.has(conversation.key)) {
                     <img class="inbox-avatar-image" [src]="conversation.avatarUrl" alt=""
@@ -121,7 +121,7 @@
               </button>
             } @else {
             <div class="inbox-chat-identity inbox-chat-identity--group">
-              <button type="button" class="inbox-identity-open" (click)="detailsOpen = true"
+              <button type="button" class="inbox-identity-open" (click)="openDetails()"
                 [attr.aria-label]="('Detalhes da conversa com {{v}}' | t:{ v: conversation.title })"></button>
               <span class="inbox-avatar inbox-detail-avatar"
                 [class.inbox-avatar--community]="conversation.kind === 'community'"
@@ -139,7 +139,7 @@
                   @if (conversation.subtitle) { <span aria-hidden="true"> · </span>{{ conversation.subtitle }} }</p>
                 @if (membersLine; as line) {
                   <button type="button" class="inbox-members-line"
-                    [attr.title]="'Ver membros' | t" (click)="detailsOpen = true">{{ line }}</button>
+                    [attr.title]="'Ver membros' | t" (click)="openDetails()">{{ line }}</button>
                 }
               </div>
             </div>
@@ -189,7 +189,7 @@
               }
               <!-- The same «Detalhes» as tapping the name, shown as a button so it is easy to find (page and floating window). -->
               <button type="button" class="inbox-call-trigger inbox-details-trigger"
-                  [attr.aria-label]="'Detalhes' | t" [attr.title]="'Detalhes' | t" (click)="detailsOpen = true">
+                  [attr.aria-label]="'Detalhes' | t" [attr.title]="'Detalhes' | t" (click)="openDetails()">
                 <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
                   <circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5h.01"/>
                 </svg>
