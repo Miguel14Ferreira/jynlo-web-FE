@@ -11,6 +11,8 @@ export interface InboxListFormatters {
   unread(conversation: InboxConversation): string;
 }
 
+export type InboxRowAction = 'pin' | 'unpin' | 'mute' | 'unmute' | 'archive' | 'unarchive' | 'delete' | 'read' | 'unread';
+
 /** Scrollable read-only conversation list with a single selection intention. */
 const SENT_OPEN_KEY = 'jynlo.inbox.sentRequestsOpen';
 function readSentOpen(): boolean {
@@ -35,6 +37,36 @@ export class InboxConversationListComponent {
   /** Message requests this account sent and that are still waiting (Instagram style, at the top). */
   @Input() sentRequests: readonly { id: number; username: string; profilePicUrl: string | null; text: string }[] = [];
   @Output() sentSelected = new EventEmitter<string>();
+  /** WhatsApp-style choices, decided and saved by the inbox page (same as the app). */
+  @Input() pinnedKeys: ReadonlySet<string> = new Set();
+  @Input() mutedKeys: ReadonlySet<string> = new Set();
+  @Input() archivedView = false;
+  @Input() actionsBusy = false;
+  @Input() unreadFor: (conversation: InboxConversation) => number = c => c.unreadCount ?? c.newThisVisit;
+  @Output() rowAction = new EventEmitter<{ conversation: InboxConversation; action: InboxRowAction }>();
+  menuKey: string | null = null;
+  confirmDeleteKey: string | null = null;
+
+  toggleMenu(key: string, event: Event): void {
+    event.stopPropagation();
+    this.confirmDeleteKey = null;
+    this.menuKey = this.menuKey === key ? null : key;
+  }
+
+  act(conversation: InboxConversation, action: InboxRowAction): void {
+    if (action === 'delete' && this.confirmDeleteKey !== conversation.key) {
+      this.confirmDeleteKey = conversation.key;
+      return;
+    }
+    this.menuKey = null;
+    this.confirmDeleteKey = null;
+    this.rowAction.emit({ conversation, action });
+  }
+
+  closeMenu(): void {
+    this.menuKey = null;
+    this.confirmDeleteKey = null;
+  }
   /** Requests you sent to people you do not know yet stay folded away until you open them. */
   sentOpen = readSentOpen();
 

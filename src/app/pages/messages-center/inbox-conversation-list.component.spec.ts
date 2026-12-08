@@ -52,7 +52,33 @@ describe('InboxConversationListComponent', () => {
     expect(root.querySelectorAll('.inbox-avatar--community').length).toBe(1);
     expect(root.querySelectorAll('.inbox-avatar--session').length).toBe(1);
     expect(root.querySelectorAll('.inbox-entry').length).toBe(3);
-    expect(root.querySelector('.inbox-entry:nth-child(2) .inbox-entry-snippet')).not.toBeNull();
+    expect(root.querySelector('.inbox-entry-wrap:nth-child(2) .inbox-entry-snippet')).not.toBeNull();
+  });
+  it('offers WhatsApp-style options per row and asks before deleting for me',()=>{
+    const f=render([direct,community]);
+    const root=f.nativeElement as HTMLElement;
+    const acted=jasmine.createSpy('acted');
+    f.componentInstance.rowAction.subscribe(acted);
+    root.querySelectorAll<HTMLButtonElement>('.inbox-entry-menu')[0].click();
+    f.detectChanges();
+    const labels=[...root.querySelectorAll('.inbox-entry-actions button')].map(b=>b.textContent!.trim());
+    expect(labels).toContain('Fixar');
+    expect(labels).toContain('Arquivar');
+    expect(labels).toContain('Apagar para mim');
+    const del=[...root.querySelectorAll<HTMLButtonElement>('.inbox-entry-actions button')].find(b=>b.textContent!.includes('Apagar'))!;
+    del.click();
+    f.detectChanges();
+    expect(acted).not.toHaveBeenCalled();
+    expect(root.querySelector('.inbox-entry-confirm')).not.toBeNull();
+    [...root.querySelectorAll<HTMLButtonElement>('.inbox-entry-actions button')].find(b=>b.textContent!.includes('Apagar'))!.click();
+    expect(acted).toHaveBeenCalledOnceWith({conversation:direct,action:'delete'});
+  });
+  it('only private chats can be deleted for me',()=>{
+    const f=render([community]);
+    const root=f.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.inbox-entry-menu')!.click();
+    f.detectChanges();
+    expect(root.querySelector('.inbox-entry-actions')!.textContent).not.toContain('Apagar');
   });
   it('never manufactures conversations or selectable rows when empty',()=>{
     const root=render([]).nativeElement as HTMLElement;

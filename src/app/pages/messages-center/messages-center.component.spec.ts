@@ -91,6 +91,26 @@ describe('Unified Jynlo message center', () => {
     (component as any).sessionKickoffs.set(41, Date.now() + 3600_000);
   });
 
+  it('pins on top, hides archived and deleted-for-me chats until a newer message arrives', () => {
+    const at = (kind: 'direct' | 'community', id: string | number, latestAt: string) => ({ ...item(kind, id), latestAt });
+    component.conversations = [at('direct', 'ana', '2026-12-08T12:00:00Z'), at('direct', 'rui', '2026-12-08T11:00:00Z'),
+      at('community', 21, '2026-12-08T10:00:00Z'), at('direct', 'eva', '2026-12-08T09:00:00Z')];
+    const pref = (kind: string, id: string, extra: object) => ({ kind, id, pinnedAt: null, archivedAt: null, clearedAt: null, markedUnread: false, ...extra });
+    component.prefs = new Map([
+      ['community:21', pref('community', '21', { pinnedAt: '2026-12-08T13:00:00Z' })],
+      ['direct:rui', pref('direct', 'rui', { archivedAt: '2026-12-08T11:30:00Z' })],
+      ['direct:eva', pref('direct', 'eva', { clearedAt: '2026-12-08T10:00:00Z', markedUnread: true })]
+    ]);
+    expect(component.filteredConversations.map(c => c.key)).toEqual(['community:21', 'direct:ana']);
+    expect(component.archivedCount).toBe(1);
+    component.openArchived(true);
+    expect(component.filteredConversations.map(c => c.key)).toEqual(['direct:rui']);
+    component.openArchived(false);
+    component.conversations = [...component.conversations.filter(c => c.key !== 'direct:eva'), at('direct', 'eva', '2026-12-08T14:00:00Z')];
+    expect(component.filteredConversations.map(c => c.key)).toContain('direct:eva');
+    expect(component.unreadCountFor(component.conversations.find(c => c.key === 'direct:eva')!)).toBe(1);
+  });
+
   it('uses real profile and community photographs in conversation rows and the selected header', () => {
     const photo = 'https://cdn.example.test/maria.jpg';
     const groupPhoto = 'https://cdn.example.test/club.jpg';

@@ -47,6 +47,9 @@ import {
   InboxConversation, InboxFilter, InboxKind, InboxMessage,
   inboxKey, matchesInboxSearch, mergeInboxMessages, orderInbox
 } from './inbox.model';
+import type { InboxRowAction } from './inbox-conversation-list.component';
+/** Per-user list choices (pinned, archived, deleted for me, marked unread), same as the app. */
+export interface ConversationPref { kind: string; id: string; pinnedAt: string | null; archivedAt: string | null; clearedAt: string | null; markedUnread: boolean }
 import { RecoverableSend, restorePendingSends, savePendingSends } from './pending-send-session';
 import { encodeSticker, readSticker } from '../../shared/chat-stickers/chat-stickers';
 import { ChatStickerComponent } from '../../shared/chat-stickers/chat-sticker.component';
@@ -992,7 +995,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   get filteredConversations(): InboxConversation[] {
-    return this.conversations.filter(conversation =>
+    return this.arrangedConversations(this.archivedView).filter(conversation =>
       (this.filter === 'all' || (this.filter === 'recent'
         ? this.unreadCountFor(conversation) > 0 : conversation.kind === this.filter))
       && matchesInboxSearch(conversation, this.search));
@@ -1000,7 +1003,122 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
 
   /** One source of truth for both persistent unread badges and the filter. */
   unreadCountFor(conversation: InboxConversation): number {
-    return conversation.unreadCount ?? conversation.newThisVisit;
+    const count = conversation.unreadCount ?? conversation.newThisVisit;
+    return count > 0 ? count : this.prefs.get(conversation.key)?.markedUnread ? 1 : count;
+  }
+  readonly unreadForList = (conversation: InboxConversation) => this.unreadCountFor(conversation);
+
+  // ---- WhatsApp-style choices, saved on the server so the app shows the same ----
+  prefs = new Map<string, ConversationPref>();
+  archivedView = false;
+  prefBusy = false;
+  prefError = '';
+  private prefLoading = false;
+
+  private static time(value?: string | null): number {
+    const n = Date.parse(value || '');
+    return Number.isFinite(n) ? n : 0;
+  }
+  /** A newer message brings an archived or deleted conversation back. */
+  private hiddenBy(conversation: InboxConversation, moment?: string | null): boolean {
+    return !!moment && MessagesCenterComponent.time(conversation.latestAt) <= MessagesCenterComponent.time(moment);
+  }
+  private arrangedConversations(archived: boolean): InboxConversation[] {
+    const list = this.conversations.filter(conversation => {
+      const pref = this.prefs.get(conversation.key);
+      if (pref && this.hiddenBy(conversation, pref.clearedAt)) return false;
+      return archived === (!!pref && this.hiddenBy(conversation, pref.archivedAt));
+    });
+    const pinned = (c: InboxConversation) => this.prefs.get(c.key)?.pinnedAt || null;
+    return list.map((c, index) => ({ c, index })).sort((a, b) => {
+      const pa = pinned(a.c), pb = pinned(b.c);
+      if (!!pa !== !!pb) return pa ? -1 : 1;
+      if (pa && pb) return MessagesCenterComponent.time(pb) - MessagesCenterComponent.time(pa);
+      return a.index - b.index;
+    }).map(item => item.c);
+  }
+  get archivedCount(): number {
+    return this.arrangedConversations(true).length;
+  }
+  // Cached by source so template bindings keep the same reference between checks.
+  private pinnedCache: { from: Map<string, ConversationPref> | null; keys: Set<string> } = { from: null, keys: new Set() };
+  private mutedCache: { from: MutedConversation[] | null; keys: Set<string> } = { from: null, keys: new Set() };
+  get pinnedKeys(): Set<string> {
+    if (this.pinnedCache.from !== this.prefs)
+      this.pinnedCache = { from: this.prefs, keys: new Set([...this.prefs.entries()].filter(([, p]) => p.pinnedAt).map(([k]) => k)) };
+    return this.pinnedCache.keys;
+  }
+  get mutedKeys(): Set<string> {
+    if (this.mutedCache.from !== this.mutedConversations)
+      this.mutedCache = { from: this.mutedConversations,
+        keys: new Set(this.mutedConversations.map(m => inboxKey(m.kind as InboxKind, m.id))) };
+    return this.mutedCache.keys;
+  }
+  private refreshPrefs(): void {
+    const http = this.profileHttp;
+    if (!http || this.prefLoading) return;
+    this.prefLoading = true;
+    http.get<ConversationPref[]>(environment.apiUrl + '/api/messages/inbox/preferences')
+      .pipe(timeout(10000), catchError(() => of(null)), finalize(() => { this.prefLoading = false; }))
+      .subscribe(list => {
+        if (!Array.isArray(list)) return;
+        this.prefs = new Map(list.filter(p => p && p.kind && p.id)
+          .map(p => [inboxKey(p.kind as InboxKind, p.id), p] as [string, ConversationPref]));
+      });
+  }
+  openArchived(open: boolean): void {
+    this.archivedView = open;
+  }
+  onRowAction(event: { conversation: InboxConversation; action: InboxRowAction }): void {
+    const { conversation, action } = event;
+    if (action === 'mute' || action === 'unmute') {
+      if (this.isMuted(conversation) !== (action === 'mute')) this.toggleConversationMute(conversation);
+      return;
+    }
+    const http = this.profileHttp;
+    if (!http || this.prefBusy) return;
+    this.prefError = '';
+    if (action === 'read') {
+      const latest = conversation.latestMessageId;
+      const done = () => {
+        conversation.unreadCount = 0;
+        conversation.newThisVisit = 0;
+        const pref = this.prefs.get(conversation.key);
+        if (pref) { const next = new Map(this.prefs); next.set(conversation.key, { ...pref, markedUnread: false }); this.prefs = next; }
+        this.prefBusy = false;
+      };
+      this.prefBusy = true;
+      const call = latest && latest > 0
+        ? http.put(environment.apiUrl + '/api/messages/inbox/read', { kind: conversation.kind, id: String(conversation.id), lastSeenMessageId: latest })
+        : http.put(environment.apiUrl + '/api/messages/inbox/preferences', { kind: conversation.kind, id: String(conversation.id), markedUnread: false });
+      call.pipe(timeout(10000)).subscribe({ next: done, error: () => { this.prefBusy = false; this.prefError = t('Não foi possível concluir. Tenta outra vez.'); } });
+      return;
+    }
+    const body: Record<string, unknown> = { kind: conversation.kind, id: String(conversation.id) };
+    if (action === 'pin' || action === 'unpin') body['pinned'] = action === 'pin';
+    if (action === 'archive' || action === 'unarchive') body['archived'] = action === 'archive';
+    if (action === 'unread') body['markedUnread'] = true;
+    if (action === 'delete') body['cleared'] = true;
+    if (action === 'pin' && this.pinnedKeys.size >= 3) {
+      this.prefError = t('Só podes fixar até 3 conversas.');
+      return;
+    }
+    this.prefBusy = true;
+    http.put<ConversationPref>(environment.apiUrl + '/api/messages/inbox/preferences', body).pipe(timeout(10000)).subscribe({
+      next: pref => {
+        this.prefBusy = false;
+        if (pref && pref.kind) {
+          const next = new Map(this.prefs);
+          next.set(conversation.key, pref);
+          this.prefs = next;
+        }
+        if ((action === 'delete' || action === 'archive') && this.selectedKey === conversation.key) this.selectedKey = null;
+      },
+      error: (e: { error?: { message?: string } }) => {
+        this.prefBusy = false;
+        this.prefError = e?.error?.message || t('Não foi possível concluir. Tenta outra vez.');
+      }
+    });
   }
 
   unreadBadgeText(conversation: InboxConversation): string {
@@ -1307,6 +1425,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
       this.refreshSummaries(request);
       this.refreshAcceptedPeers();
       this.refreshPrivateGroups();
+      this.refreshPrefs();
       // Consume a link only once; a refresh must not override manual selection.
       this.openPendingDeepLink();
       // Leave the initial choice to the user: no N+1 history requests at page load.

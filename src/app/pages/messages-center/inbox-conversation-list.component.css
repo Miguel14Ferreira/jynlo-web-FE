@@ -90,3 +90,20 @@
 .inbox-sent-toggle svg.is-open { transform: rotate(180deg); }
 .inbox-sent-count { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 10px;
   background: rgba(94, 230, 200, .14); color: #9ff2dc; font-size: .75rem; line-height: 20px; text-align: center; }
+/* WhatsApp-style options per conversation: a ⋯ button that shows on hover/focus (always on touch screens). */
+.inbox-entry-wrap { position:relative; }
+.inbox-entry-flag { font-size:.75rem; margin-left:auto; opacity:.85; }
+.inbox-entry-flag + .inbox-entry-flag { margin-left:0; }
+.inbox-entry-menu { position:absolute; right:12px; bottom:10px; display:grid; place-items:center; width:30px; height:30px; border:0; border-radius:50%;
+  color:#d8ecef; background:rgba(16,44,61,.92); cursor:pointer; opacity:0; transition:opacity .15s; }
+.inbox-entry-wrap:hover .inbox-entry-menu, .inbox-entry-menu:focus-visible, .inbox-entry-wrap.is-menu-open .inbox-entry-menu { opacity:1; }
+.inbox-entry-menu:focus-visible { outline:2px solid #5ee6d0; }
+@media (hover:none) { .inbox-entry-menu { opacity:.75; } }
+.inbox-entry-actions { position:absolute; z-index:5; right:12px; top:calc(100% - 8px); min-width:210px; max-width:280px; padding:6px;
+  display:flex; flex-direction:column; border-radius:12px; background:#123447; border:1px solid #2b5566; box-shadow:0 12px 30px rgba(0,0,0,.35); }
+.inbox-entry-actions button { border:0; background:transparent; color:#e4f2f4; text-align:left; padding:10px 12px; border-radius:8px; font:inherit; font-size:.9rem; cursor:pointer; }
+.inbox-entry-actions button:hover:not(:disabled), .inbox-entry-actions button:focus-visible { background:#1d4a5c; outline:none; }
+.inbox-entry-actions button:disabled { opacity:.5; cursor:default; }
+.inbox-entry-actions .is-danger { color:#ff9a9a; }
+.inbox-entry-confirm { margin:4px 8px 8px; font-size:.82rem; line-height:1.35; color:#c6dbe1; }
+.inbox-entry-confirm-row { display:flex; justify-content:flex-end; gap:6px; }

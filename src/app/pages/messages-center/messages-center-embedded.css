@@ -219,3 +219,10 @@ a.inbox-member:hover{background:rgba(98,230,196,.09)}
 /* Floating window: its own bar already says «Mensagens»; chips wrap so «+» is never cut off. */
 :host .inbox-page.inbox-dock .inbox-wa-head{display:none}
 :host .inbox-page.inbox-dock .inbox-filters.inbox-wa-filters{flex-wrap:wrap;overflow:visible}
+/* Archived conversations entry (WhatsApp style), top of the list. */
+.inbox-archived-row { display:flex; align-items:center; gap:12px; width:calc(100% - 10px); margin:4px 5px; padding:10px 14px; border:0; border-radius:10px;
+  background:transparent; color:#dcecef; font:inherit; font-weight:700; cursor:pointer; text-align:left; }
+.inbox-archived-row:hover, .inbox-archived-row:focus-visible { background:rgba(43,94,107,.41); outline:none; }
+.inbox-archived-row svg { color:#62cbbb; }
+.inbox-archived-count { margin-left:auto; color:#62cbbb; font-size:.85rem; }
+.inbox-pref-error { margin:4px 14px; color:#ffb4a8; font-size:.85rem; }

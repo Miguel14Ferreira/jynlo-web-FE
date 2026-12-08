@@ -52,8 +52,21 @@
           </div>
         }
         <app-message-requests-panel (accepted)="onMessageRequestAccepted($event)"></app-message-requests-panel>
+        @if (archivedView) {
+          <button type="button" class="inbox-archived-row inbox-archived-row--back" (click)="openArchived(false)">
+            <span aria-hidden="true">←</span><span>{{ 'Arquivadas' | t }}</span>
+          </button>
+        } @else if (archivedCount > 0 && !loading) {
+          <button type="button" class="inbox-archived-row" (click)="openArchived(true)" [attr.aria-label]="'Ver conversas arquivadas' | t">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/></svg>
+            <span>{{ 'Arquivadas' | t }}</span><span class="inbox-archived-count">{{ archivedCount }}</span>
+          </button>
+        }
+        @if (prefError) { <p class="inbox-pref-error" role="status">{{ prefError }}</p> }
         @if (loading) {
           <p class="inbox-loading" role="status">{{ 'inbox.loading' | t }}</p>
+        } @else if (archivedView && filteredConversations.length === 0) {
+          <div class="inbox-empty-side"><p>{{ 'Não tens conversas arquivadas.' | t }}</p></div>
         } @else if (filteredConversations.length === 0 && !(filter === 'all' && !search && sentRequests.length)) {
           <div class="inbox-empty-side">
             <p>{{ (search || filter !== 'all' ? 'inbox.noMatches' : 'inbox.empty') | t }}</p>
@@ -69,7 +82,10 @@
             [conversations]="filteredConversations"
             [selectedKey]="selectedKey"
             [formatters]="conversationListFormatters"
-            [sentRequests]="filter === 'all' && !search ? sentRequests : []"
+            [sentRequests]="filter === 'all' && !search && !archivedView ? sentRequests : []"
+            [pinnedKeys]="pinnedKeys" [mutedKeys]="mutedKeys" [archivedView]="archivedView"
+            [actionsBusy]="prefBusy || muteLoading" [unreadFor]="unreadForList"
+            (rowAction)="onRowAction($event)"
             (sentSelected)="composeService.open($event)"
             (conversationSelected)="selectConversation($event)"
           ></app-inbox-conversation-list>
