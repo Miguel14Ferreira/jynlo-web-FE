@@ -146,7 +146,7 @@
             <p class="admin-edit-error" role="alert">{{ (actionErrorMessage || 'venue.edit.admin.error') | t }}</p>
           }
           @if (action) {
-            <p class="admin-edit-confirm" role="alert">
+            <p class="admin-edit-confirm" role="status">
               {{ (action === 'approve' ? 'venue.admin.approveQuestion' : 'venue.admin.rejectQuestion') | t }}
             </p>
           }

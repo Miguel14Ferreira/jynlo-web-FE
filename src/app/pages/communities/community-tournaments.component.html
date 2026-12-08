@@ -1121,7 +1121,7 @@
                         [disabled]="championshipEventBusy" (click)="beginEditChampionshipEvent(event)">
                         {{ 'communities.championshipOwned.edit' | t }}</button>
                       @if (deletingChampionshipEventId === event.id) {
-                        <span role="alert">{{ 'communities.championshipOwned.deleteConfirm' | t }}</span>
+                        <span role="status">{{ 'communities.championshipOwned.deleteConfirm' | t }}</span>
                         <button type="button" class="t-btn t-btn-secondary"
                           [disabled]="championshipEventBusy" (click)="deleteChampionshipEvent(championship, event)">
                           {{ 'communities.championshipOwned.confirmDelete' | t }}</button>
