@@ -82,8 +82,9 @@ export interface DetailsFile { key: string; name: string; mime: string; ref: unk
             <h3>{{ 'Fotos e ficheiros' | t }}</h3>
             @for (f of files.slice(0, 12); track f.key) {
               <button type="button" class="cdp__file" (click)="openFile.emit(f.ref)">
-                <jy-icon [name]="f.mime.startsWith('image/') ? 'ion:image-outline' : f.mime.startsWith('video/') ? 'ion:videocam-outline' : 'ion:document-outline'"></jy-icon>
-                <span>{{ f.name }}</span>
+                <jy-icon [name]="f.mime.startsWith('image/') ? 'ion:image-outline' : f.mime.startsWith('video/') ? 'ion:videocam-outline' : f.mime.startsWith('audio/') ? 'ion:mic-outline' : 'ion:document-outline'"></jy-icon>
+                <!-- Voice notes read as such (like the app), not as a technical file name. -->
+                <span>{{ f.mime.startsWith('audio/') ? ('Mensagem de voz' | t) : f.name }}</span>
               </button>
             }
           </section>

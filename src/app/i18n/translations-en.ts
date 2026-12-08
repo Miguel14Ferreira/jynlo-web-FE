@@ -9718,4 +9718,5 @@ export const EN: Record<string, string> = {
   "Seguir de volta": "Follow back",
   "Deixar de seguir": "Unfollow",
   "Deixar de seguir @{{username}}?": "Unfollow @{{username}}?",
+  "Mensagem de voz": "Voice message",
 };
