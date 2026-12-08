@@ -74,7 +74,7 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
               <span class="vm__muted">&#64;{{ r.requesterUsername }}@if (price(r.priceCents); as p) { · {{ p }} }</span>
               @if (r.playerNote) { <span class="vm__note">“{{ r.playerNote }}”</span> }
             </div>
-            <span class="vm__chip">{{ statusLabel(r.status) }}</span>
+            <span class="vm__chip">{{ r.status === 'PENDING' && r.payBy ? ('À espera de pagamento' | t) : statusLabel(r.status) }}</span>
             @if (r.status === 'CONFIRMED') {
               <div class="vm__actions">
                 <span class="vm__muted">{{ (r.paidConfirmedAt ? 'payments.stateConfirmed' : r.paidClaimedAt ? 'payments.stateClaimed' : 'payments.stateUnpaid') | t }}</span>
@@ -103,7 +103,9 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
                 </div>
               }
             }
-            @if (r.status === 'PENDING') {
+            @if (r.status === 'PENDING' && r.payBy) {
+              <p class="vm__muted">⏳ {{ 'O jogador está a pagar. A reserva fica confirmada sozinha quando o pagamento chegar.' | t }}</p>
+            } @else if (r.status === 'PENDING') {
               <div class="vm__actions">
                 <input type="text" maxlength="300" [placeholder]="'Mensagem (opcional)' | t" [(ngModel)]="notes[r.id]"
                   [attr.aria-label]="'Mensagem para o jogador' | t">
@@ -193,7 +195,7 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
           }
         </div>
         @if (payMethod === 'ONLINE') {
-          <p class="vm__muted">{{ 'O jogador paga na app por MB WAY ou cartão e a reserva fica paga sozinha. O dinheiro vai direto para a conta Stripe do recinto. A Stripe desconta a comissão dela (cerca de 1,5% + 0,25 € por pagamento); a Jynlo não cobra nada.' | t }}</p>
+          <p class="vm__muted">{{ 'O jogador paga na app (MB WAY ou cartão) logo ao reservar e a reserva fica confirmada sozinha, sem teres de responder. Precisas de uma conta Stripe: o dinheiro vai direto para ela. A Stripe desconta a comissão dela (cerca de 1,5% + 0,25 € por pagamento); a Jynlo não cobra nada.' | t }}</p>
           @if (online?.chargesEnabled) {
             <p class="vm__ok">✅ {{ 'A conta Stripe do recinto está ativa.' | t }}</p>
             @if (demo) { <p class="vm__muted">{{ 'Na demonstração a ligação à Stripe é simulada. Nos recintos reais os pagamentos automáticos ainda não estão ligados.' | t }}</p> }

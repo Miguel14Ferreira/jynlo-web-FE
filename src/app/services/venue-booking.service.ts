@@ -30,6 +30,8 @@ export interface VenueBooking {
   priceCents: number | null; playerNote: string | null; ownerNote: string | null; sessionId: number | null;
   createdAt: string; decidedAt: string | null;
   paymentMethod?: VenuePayMethod | null; mbwayPhone?: string | null; paidClaimedAt?: string | null; paidConfirmedAt?: string | null;
+  /** Automatic payment: the request holds its slot until this time while the player pays. */
+  payBy?: string | null;
 }
 export interface VenueAvailability {
   venueId: number; name: string; city: string | null; district: string | null; latitude: number | null; longitude: number | null;

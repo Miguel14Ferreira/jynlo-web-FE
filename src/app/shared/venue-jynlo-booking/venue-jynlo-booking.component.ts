@@ -75,7 +75,7 @@ export function currentLang(): 'pt' | 'en' {
               <span class="vjb__muted">📱 {{ 'Depois de o recinto confirmar, pagas por MB WAY ao recinto.' | t }}</span>
             }
             @if (offer?.paymentMethod === 'ONLINE') {
-              <span class="vjb__muted">⚡ {{ 'Depois de o recinto confirmar, pagas na app (MB WAY ou cartão).' | t }}</span>
+              <span class="vjb__muted">⚡ {{ 'Pagas já na app (MB WAY ou cartão) e a reserva fica confirmada.' | t }}</span>
             }
             <span class="vjb__muted">↩️ {{ cancellationLine() }}</span>
             @if (loggedIn) {
@@ -85,7 +85,7 @@ export function currentLang(): 'pt' | 'en' {
               </label>
               <div class="vjb__actions">
                 <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="sending" (click)="send()">
-                  {{ (sending ? 'A enviar…' : 'Pedir reserva') | t }}
+                  {{ (sending ? 'A enviar…' : offer?.paymentMethod === 'ONLINE' && p.court.priceCents ? 'Reservar e pagar' : 'Pedir reserva') | t }}
                 </button>
                 <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="sending" (click)="picked = null">{{ 'Cancelar' | t }}</button>
               </div>
@@ -273,9 +273,21 @@ export class VenueJynloBookingComponent implements OnChanges {
     this.api.request(this.venueId, court.courtId, slot.start, this.note.trim() || null, this.sessionId)
       .pipe(finalize(() => { this.sending = false; this.cdr.markForCheck(); }))
       .subscribe({
-        next: () => { this.sent = true; this.picked = null; this.note = ''; this.loadSlots(); },
+        next: booking => {
+          // Automatic payment: straight to the payment page; paying confirms the booking.
+          if (booking?.payBy) { this.payNow(booking.id); return; }
+          this.sent = true; this.picked = null; this.note = ''; this.loadSlots();
+        },
         error: e => { this.sendError = bookingError(e, 'Não foi possível enviar o pedido. Tenta novamente.'); }
       });
+  }
+
+  private payNow(bookingId: number): void {
+    this.sending = true;
+    this.api.checkout(bookingId).pipe(finalize(() => { this.sending = false; this.cdr.markForCheck(); })).subscribe({
+      next: link => { if (link?.url?.startsWith('https://')) window.location.href = link.url; },
+      error: e => { this.sendError = bookingError(e, 'Não foi possível abrir o pagamento. Paga em «As minhas reservas».'); }
+    });
   }
 
   claim(): void {

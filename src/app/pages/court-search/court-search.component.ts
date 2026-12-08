@@ -114,10 +114,10 @@ interface PickedSlot { venue: VenueAvailability; court: CourtSlots; slot: Bookin
                   @if (loggedIn) {
                     <input type="text" [(ngModel)]="note" maxlength="300" [placeholder]="'Mensagem para o recinto (opcional)' | t">
                     <div class="cs__actions">
-                      <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="request()">{{ busy ? ('A enviar…' | t) : ('Pedir reserva' | t) }}</button>
+                      <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="request()">{{ busy ? ('A enviar…' | t) : (v.paymentMethod === 'ONLINE' && c.priceCents ? 'Reservar e pagar' : 'Pedir reserva') | t }}</button>
                       <button type="button" class="jynlo-action jynlo-action--neutral" (click)="picked = null">{{ 'Cancelar' | t }}</button>
                     </div>
-                    <span class="cs__muted">{{ v.paymentMethod === 'MBWAY' ? ('Depois de o recinto confirmar, pagas por MB WAY.' | t) : v.paymentMethod === 'ONLINE' ? ('Depois de o recinto confirmar, pagas na app (MB WAY ou cartão).' | t) : ('Pagas no recinto.' | t) }}</span>
+                    <span class="cs__muted">{{ v.paymentMethod === 'MBWAY' ? ('Depois de o recinto confirmar, pagas por MB WAY.' | t) : v.paymentMethod === 'ONLINE' ? ('Pagas já na app (MB WAY ou cartão) e a reserva fica confirmada.' | t) : ('Pagas no recinto.' | t) }}</span>
                     <span class="cs__muted">↩️ {{ cancellationLine(v) }}</span>
                   } @else {
                     <a class="jynlo-action jynlo-action--primary" routerLink="/login">{{ 'Entra para pedir a reserva' | t }}</a>
@@ -233,6 +233,15 @@ export class CourtSearchComponent implements OnInit {
       .pipe(finalize(() => { this.busy = false; this.cdr.markForCheck(); }))
       .subscribe({
         next: booking => {
+          // Automatic payment: straight to the payment page; paying confirms the booking.
+          if (booking?.payBy) {
+            this.busy = true;
+            this.api.checkout(booking.id).pipe(finalize(() => { this.busy = false; this.cdr.markForCheck(); })).subscribe({
+              next: link => { if (link?.url?.startsWith('https://')) window.location.href = link.url; },
+              error: e => { this.error = bookingError(e, 'Não foi possível abrir o pagamento. Paga em «As minhas reservas».'); }
+            });
+            return;
+          }
           this.done = booking;
           this.doneSport = p.court.sport || this.sport || null;
           this.picked = null;

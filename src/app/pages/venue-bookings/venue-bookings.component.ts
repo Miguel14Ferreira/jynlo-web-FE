@@ -54,7 +54,18 @@ import { phoneLabel } from '../../shared/tournament-payments-panel/tournament-pa
               <span>{{ when(b.startAt) }}–{{ time(b.endAt) }} · {{ b.courtName }}@if (price(b.priceCents); as p) { · {{ p }} }</span>
               @if (b.ownerNote) { <span class="vb__note">{{ 'Recinto' | t }}: “{{ b.ownerNote }}”</span> }
             </div>
-            <span class="vb__chip">{{ statusLabel(b.status) }}</span>
+            <span class="vb__chip">{{ b.status === 'PENDING' && b.payBy ? ('À espera de pagamento' | t) : statusLabel(b.status) }}</span>
+            @if (b.status === 'PENDING' && b.payBy) {
+              <div class="vb__pay">
+                @if (confirming === b.id) {
+                  <span class="vb__muted" role="status">⏳ {{ 'A confirmar o pagamento…' | t }}</span>
+                } @else {
+                  <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="pay(b)">
+                    {{ 'Pagar agora (MB WAY ou cartão)' | t }}@if (price(b.priceCents); as p) { · {{ p }} }</button>
+                  <span class="vb__muted">{{ 'Ao pagar, a reserva fica confirmada. Tens até às {{t}}; depois o horário fica livre.' | t:{ t: time(b.payBy) } }}</span>
+                }
+              </div>
+            }
             @if (b.status === 'CONFIRMED') {
               <div class="vb__pay">
                 @if (b.paidConfirmedAt) {
@@ -176,7 +187,8 @@ export class VenueBookingsComponent implements OnInit {
 
   /** Back from Stripe: the webhook may take a few seconds, so look again a handful of times. */
   private waitForOnlinePayment(attempt: number): void {
-    const unpaid = this.bookings.find(b => b.status === 'CONFIRMED' && b.paymentMethod === 'ONLINE' && !b.paidConfirmedAt);
+    const unpaid = this.bookings.find(b => (b.status === 'CONFIRMED' && b.paymentMethod === 'ONLINE' && !b.paidConfirmedAt)
+      || (b.status === 'PENDING' && !!b.payBy));
     if (attempt > 0 && this.bookings.length && !unpaid) { this.confirming = 0; this.cdr.markForCheck(); return; }
     if (attempt >= 6) { this.confirming = 0; this.cdr.markForCheck(); return; }
     this.confirming = unpaid?.id ?? -1;

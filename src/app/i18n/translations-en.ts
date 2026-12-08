@@ -9684,4 +9684,11 @@ export const EN: Record<string, string> = {
   "Vejam como funciona (1 minuto)": "See how it works (1 minute)",
   "Do pedido de gestão às primeiras reservas, com dados de exemplo.": "From asking to manage your venue to your first bookings, with sample data.",
   "Vídeo: como gerir um recinto na Jynlo": "Video: how to manage a venue on Jynlo",
+  "Pagas já na app (MB WAY ou cartão) e a reserva fica confirmada.": "You pay in the app now (MB WAY or card) and the booking is confirmed.",
+  "Reservar e pagar": "Book and pay",
+  "Não foi possível abrir o pagamento. Paga em «As minhas reservas».": "Couldn’t open the payment. Pay from “My bookings”.",
+  "À espera de pagamento": "Waiting for payment",
+  "Ao pagar, a reserva fica confirmada. Tens até às {{t}}; depois o horário fica livre.": "Paying confirms the booking. You have until {{t}}; after that the slot is released.",
+  "O jogador está a pagar. A reserva fica confirmada sozinha quando o pagamento chegar.": "The player is paying. The booking is confirmed automatically when the payment arrives.",
+  "O jogador paga na app (MB WAY ou cartão) logo ao reservar e a reserva fica confirmada sozinha, sem teres de responder. Precisas de uma conta Stripe: o dinheiro vai direto para ela. A Stripe desconta a comissão dela (cerca de 1,5% + 0,25 € por pagamento); a Jynlo não cobra nada.": "The player pays in the app (MB WAY or card) when booking and the booking is confirmed automatically, with nothing for you to answer. You need a Stripe account: the money goes straight to it. Stripe takes its fee (about 1.5% + €0.25 per payment); Jynlo charges nothing.",
 };
