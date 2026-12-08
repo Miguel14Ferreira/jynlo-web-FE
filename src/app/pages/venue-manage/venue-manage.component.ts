@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
@@ -35,7 +35,9 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
         <span class="vm__kicker">{{ 'Gestão do recinto' | t }}</span>
         <h1>{{ venueName || ('Recinto' | t) }}</h1>
         @if (offer && loaded) {
-          @if (offer.acceptsBookings) {
+          @if (paused) {
+            <p class="vm__state">⏸ {{ 'Reservas em pausa. Os jogadores não veem horários livres até retomares.' | t }}</p>
+          } @else if (offer.acceptsBookings) {
             <p class="vm__state is-on">✓ {{ 'Aceita reservas na Jynlo. Os jogadores já veem os teus horários livres.' | t }}</p>
           } @else {
             <p class="vm__state">{{ 'Ainda não aceita reservas: adiciona pelo menos um campo e o horário de funcionamento.' | t }}</p>
@@ -225,10 +227,54 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
         @if (hoursMessage) { <p class="vm__ok" role="status">{{ hoursMessage }}</p> }
         @if (hoursError) { <p class="vm__error" role="alert">{{ hoursError }}</p> }
       </section>
+      @if (isManager && !demo) {
+        <section class="vm__card vm__presence" aria-labelledby="vm-presence">
+          <h2 id="vm-presence">{{ 'A tua presença na Jynlo' | t }}</h2>
+          <p class="vm__hint">{{ 'Sem custos e sem fidelização. Podes pausar ou sair quando quiseres.' | t }}</p>
+          <div class="vm__presence-row">
+            <div>
+              <strong>{{ (paused ? 'Reservas em pausa' : 'Pausar reservas') | t }}</strong>
+              <p class="vm__hint">{{ (paused ? 'Os campos, o horário e o pagamento continuam guardados. Retoma quando quiseres.' : 'Deixas de receber pedidos novos. Os campos, o horário e o pagamento ficam guardados e as reservas já feitas mantêm-se.') | t }}</p>
+            </div>
+            <button type="button" class="jynlo-action" [class.jynlo-action--primary]="paused" [class.jynlo-action--neutral]="!paused"
+                    [disabled]="pausing" (click)="togglePause()">
+              {{ (pausing ? 'A guardar…' : paused ? 'Retomar reservas' : 'Pausar reservas') | t }}</button>
+          </div>
+          <div class="vm__presence-row">
+            <div>
+              <strong>{{ 'Deixar de gerir este recinto' | t }}</strong>
+              <p class="vm__hint">{{ 'A página do recinto continua na Jynlo, só deixas de ser responsável por ela. Podes voltar a pedir a gestão mais tarde.' | t }}</p>
+            </div>
+            @if (!askLeave) {
+              <button type="button" class="jynlo-action jynlo-action--danger" (click)="askLeave = true">{{ 'Deixar de gerir' | t }}</button>
+            }
+          </div>
+          @if (askLeave) {
+            <div class="vm__confirm" role="group" aria-labelledby="vm-leave-q">
+              <p id="vm-leave-q"><strong>{{ 'Deixar de gerir este recinto?' | t }}</strong></p>
+              @if (upcomingConfirmed > 0) {
+                <p>{{ (upcomingConfirmed === 1 ? 'Tens 1 reserva confirmada para os próximos dias. Avisamos o jogador de que se mantém combinada contigo.' : 'Tens {n} reservas confirmadas para os próximos dias. Avisamos os jogadores de que se mantêm combinadas contigo.') | t: { n: upcomingConfirmed } }}</p>
+              }
+              <p>{{ 'Se fores o último responsável, os pedidos por responder são recusados e os jogadores são avisados.' | t }}</p>
+              <div class="vm__actions">
+                <button type="button" class="jynlo-action jynlo-action--neutral" (click)="askLeave = false">{{ 'Voltar' | t }}</button>
+                <button type="button" class="jynlo-action jynlo-action--danger" [disabled]="leaving" (click)="leave()">
+                  {{ (leaving ? 'A sair…' : 'Sim, deixar de gerir') | t }}</button>
+              </div>
+            </div>
+          }
+          @if (presenceError) { <p class="vm__error" role="alert">{{ presenceError }}</p> }
+        </section>
+      }
       }
     </main>
   `,
   styles: [`
+    .vm__presence-row { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.6rem 1rem; padding:.7rem 0; border-top:1px solid rgba(255,255,255,.08); }
+    .vm__presence-row > div { flex:1 1 16rem; min-width:0; }
+    .vm__presence-row p { margin:.2rem 0 0; }
+    .vm__confirm { padding:.8rem .9rem; border-radius:14px; border:1px solid rgba(255,180,180,.35); background:rgba(255,180,180,.06); }
+    .vm__confirm p { margin:.2rem 0 .5rem; }
     .vm__requests-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem; }
     .vm__toggle { display:flex; gap:.4rem; }
     .vm__demo { margin:0; padding:.7rem .9rem; border-radius:14px; border:1px dashed rgba(252,211,77,.5); background:rgba(252,211,77,.08); color:#fde68a; font-weight:700; }
@@ -317,6 +363,36 @@ export class VenueManageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly venues = inject(VenueService);
+  private readonly router = inject(Router);
+
+  /** The venue's presence on Jynlo: pause new bookings, or stop managing it. */
+  isManager = false;
+  paused = false;
+  upcomingConfirmed = 0;
+  pausing = false;
+  askLeave = false;
+  leaving = false;
+  presenceError = '';
+
+  togglePause(): void {
+    if (this.pausing) return;
+    this.pausing = true;
+    this.presenceError = '';
+    this.api.pause(this.venueId, !this.paused).pipe(finalize(() => { this.pausing = false; this.cdr.markForCheck(); })).subscribe({
+      next: s => { this.paused = !!s.paused; },
+      error: e => { this.presenceError = bookingError(e, 'Não foi possível guardar. Tenta outra vez.'); }
+    });
+  }
+
+  leave(): void {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.presenceError = '';
+    this.api.leave(this.venueId).pipe(finalize(() => { this.leaving = false; this.cdr.markForCheck(); })).subscribe({
+      next: () => { void this.router.navigate(['/menu/venues', this.venueId]); },
+      error: e => { this.presenceError = bookingError(e, 'Não foi possível sair da gestão. Tenta outra vez.'); }
+    });
+  }
 
   /** Demonstration panel (example venue held in memory). */
   demo = false;
@@ -342,6 +418,9 @@ export class VenueManageComponent implements OnInit {
     this.api.status(this.venueId).subscribe({
       next: s => {
         this.adminSetup = !s.manager && !!s.adminSetup;
+        this.isManager = !!s.manager;
+        this.paused = !!s.paused;
+        this.upcomingConfirmed = s.upcomingConfirmed ?? 0;
         if (this.adminSetup && !this.venueName) {
           this.venues.get(this.venueId).subscribe({ next: v => { this.venueName = v?.name ?? ''; this.cdr.markForCheck(); }, error: () => {} });
         }

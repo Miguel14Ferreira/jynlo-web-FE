@@ -15,7 +15,7 @@ export interface BookingOffer { venueId: number; acceptsBookings: boolean; court
 export interface BookingSlot { start: string; end: string; free: boolean; }
 export interface CourtSlots { courtId: number; name: string; sport: string | null; priceCents: number | null; slotMinutes: number; slots: BookingSlot[]; }
 export interface DaySlots { venueId: number; date: string; courts: CourtSlots[]; }
-export interface ManagementStatus { manager: boolean; claimStatus: 'PENDING' | 'APPROVED' | 'REJECTED' | null; decisionNote: string | null; acceptsBookings: boolean; adminSetup?: boolean; }
+export interface ManagementStatus { manager: boolean; claimStatus: 'PENDING' | 'APPROVED' | 'REJECTED' | null; decisionNote: string | null; acceptsBookings: boolean; adminSetup?: boolean; paused?: boolean; upcomingConfirmed?: number; }
 export interface VenueClaim {
   id: number; venueId: number; venueName: string | null; venueCity: string | null; username: string;
   roleDescription: string; contactPhone: string | null; status: string; createdAt: string;
@@ -50,6 +50,12 @@ export class VenueBookingService {
   offer(venueId: number) { return this.get<BookingOffer>(`/venues/${venueId}/booking-offer`); }
   slots(venueId: number, date: string) { return this.get<DaySlots>(`/venues/${venueId}/booking-slots?date=${encodeURIComponent(date)}`); }
   status(venueId: number) { return this.get<ManagementStatus>(`/venues/${venueId}/management`); }
+  /** Pause or resume new bookings; the setup stays as it is. */
+  pause(venueId: number, paused: boolean) { return this.put<ManagementStatus>(`/venues/${venueId}/management/pause`, { paused }); }
+  /** Stop managing the venue (no costs, no lock-in). */
+  leave(venueId: number) {
+    return this.http ? this.http.delete<void>(this.url(`/venues/${venueId}/management`)).pipe(timeout(15000)) : EMPTY;
+  }
   claim(venueId: number, roleDescription: string, contactPhone: string | null) {
     return this.post<VenueClaim>(`/venues/${venueId}/claims`, { roleDescription, contactPhone });
   }

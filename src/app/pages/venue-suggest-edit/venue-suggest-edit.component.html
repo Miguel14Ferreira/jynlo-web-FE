@@ -5,8 +5,8 @@
     </a>
     <header class="venue-edit-header">
       <span>{{ 'venue.edit.eyebrow' | t }}</span>
-      <h1>{{ 'venue.edit.title' | t }}</h1>
-      <p>{{ 'venue.edit.intro' | t }}</p>
+      <h1>{{ (owner ? 'Editar o teu recinto' : 'venue.edit.title') | t }}</h1>
+      <p>{{ (owner ? 'És o responsável por este recinto: as alterações ficam logo na página, sem esperar por aprovação.' : 'venue.edit.intro') | t }}</p>
     </header>
 
     @if (loading) {
@@ -19,7 +19,7 @@
         <span>{{ venue.city }} · {{ venue.district || '—' }}</span>
       </div>
 
-      @if (last) {
+      @if (last && !(owner && submitted)) {
         <div class="venue-edit-status" role="status">
           <strong>{{ ('venue.edit.status.' + last.status) | t }}</strong>
           <p>{{ ('venue.edit.statusHint.' + last.status) | t }}</p>
@@ -31,9 +31,9 @@
 
       @if (submitted) {
         <div class="venue-edit-success" role="status">
-          {{ 'venue.edit.sent' | t }}
+          {{ (last?.status === 'APPROVED' ? 'Alterações guardadas. Já aparecem na página do recinto.' : 'venue.edit.sent') | t }}
         </div>
-      } @else if (last?.status !== 'PENDING') {
+      } @else if (owner || last?.status !== 'PENDING') {
         <form (ngSubmit)="submit()" class="venue-edit-form">
           <h2>{{ 'venue.edit.whatToCorrect' | t }}</h2>
           <p>{{ 'venue.edit.onlyChanges' | t }}</p>
@@ -109,8 +109,8 @@
           }
 
           <label class="venue-edit-reason">
-            <span>{{ 'venue.edit.reason' | t }} *</span>
-            <textarea name="reason" [(ngModel)]="reason" required minlength="10"
+            <span>{{ (owner ? 'Nota (opcional)' : 'venue.edit.reason') | t }}{{ owner ? '' : ' *' }}</span>
+            <textarea name="reason" [(ngModel)]="reason" [required]="!owner" [attr.minlength]="owner ? null : 10"
               maxlength="1000" rows="4" [placeholder]="'venue.edit.reasonHint' | t"></textarea>
           </label>
 
@@ -126,8 +126,8 @@
           <div class="venue-edit-actions">
             <span>{{ 'venue.edit.changesCount' | t:{ count: changeCount } }}</span>
             <button class="jynlo-action jynlo-action--primary" type="submit"
-              [disabled]="submitting || changeCount === 0 || reason.trim().length < 10">
-              {{ (submitting ? 'venue.edit.sending' : 'venue.edit.send') | t }}
+              [disabled]="submitting || changeCount === 0 || (!owner && reason.trim().length < 10)">
+              {{ (submitting ? 'venue.edit.sending' : owner ? 'Guardar alteração' : 'venue.edit.send') | t }}
             </button>
           </div>
         </form>

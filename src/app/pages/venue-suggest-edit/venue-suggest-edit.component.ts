@@ -1,8 +1,9 @@
+import { VenueBookingService } from '../../services/venue-booking.service';
 import { appTranslate } from '../../i18n/i18n.service';
 import { sportMatchesQuery } from '../../shared/venue-catalogue-display';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Optional } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { timeout } from 'rxjs';
@@ -64,8 +65,13 @@ export class VenueSuggestEditComponent implements OnInit {
     private readonly route: ActivatedRoute,
     private readonly venues: VenueService,
     private readonly suggestions: VenueEditSuggestionsService,
-    private readonly cdr: ChangeDetectorRef
+    private readonly cdr: ChangeDetectorRef,
+    @Optional() private readonly bookings: VenueBookingService | null = null
   ) {}
+
+  /** The venue's own manager: their changes apply at once (no review, no source link needed). */
+  owner = false;
+
 
   get venueId(): number {
     return Number(this.route.snapshot.paramMap.get('id'));
@@ -78,6 +84,10 @@ export class VenueSuggestEditComponent implements OnInit {
       this.loadError = true;
       return;
     }
+    this.bookings?.status(id).pipe(timeout(12000)).subscribe({
+      next: status => { this.owner = !!status?.manager; this.cdr.markForCheck(); },
+      error: () => { /* not signed in or not a manager: suggestions as usual */ }
+    });
     this.venues.get(id).pipe(timeout(12000)).subscribe({
       next: venue => {
         this.venue = venue;
@@ -174,6 +184,7 @@ export class VenueSuggestEditComponent implements OnInit {
   }
 
   get evidenceRequired(): boolean {
+    if (this.owner) return false;
     return this.contactEvidenceRequired || this.gpsEvidenceRequired;
   }
 
@@ -203,14 +214,14 @@ export class VenueSuggestEditComponent implements OnInit {
   }
 
   submit(): void {
-    if (this.submitting || this.last?.status === 'PENDING' || !this.venue) return;
+    if (this.submitting || (!this.owner && this.last?.status === 'PENDING') || !this.venue) return;
     this.submitError = false;
     this.duplicatePending = false;
     this.missingChanges = false;
     this.sourceUrlInvalid = false;
     const changes = this.changes;
     if (!Object.keys(changes).length) { this.missingChanges = true; return; }
-    if (this.reason.trim().length < 10
+    if ((!this.owner && this.reason.trim().length < 10)
         || (changes.sports !== undefined && !this.selectedSports.length)
         || !this.draft.name.trim() || !this.draft.city.trim()
         || (changes.address !== undefined && !changes.address.trim())
@@ -224,9 +235,10 @@ export class VenueSuggestEditComponent implements OnInit {
     }
     this.submitting = true;
     const evidence = this.sourceUrl.trim();
+    const reason = this.owner && this.reason.trim().length < 10 ? 'Atualizado pelo responsável do recinto' : this.reason.trim();
     const request = evidence
-      ? this.suggestions.submit(this.venue.id, changes, this.reason.trim(), evidence)
-      : this.suggestions.submit(this.venue.id, changes, this.reason.trim());
+      ? this.suggestions.submit(this.venue.id, changes, reason, evidence)
+      : this.suggestions.submit(this.venue.id, changes, reason);
     request
       .pipe(timeout(12000))
       .subscribe({

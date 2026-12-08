@@ -104,6 +104,10 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
           <p>{{ 'Não. Para os primeiros recintos parceiros não há mensalidade nem comissão sobre as reservas.' | t }}</p>
         </details>
         <details>
+          <summary>{{ 'E se quisermos parar ou sair?' | t }}</summary>
+          <p>{{ 'Sem custos e sem fidelização. Podem pausar ou sair quando quiserem: no painel do recinto, “Pausar reservas” esconde os horários livres e guarda tudo como está, e “Deixar de gerir este recinto” termina a gestão.' | t }}</p>
+        </details>
+        <details>
           <summary>{{ 'Já usamos outra plataforma de reservas. Podemos usar as duas?' | t }}</summary>
           <p>{{ 'Sim. Podem pôr na Jynlo só alguns campos ou horários, e recusar qualquer pedido que não dê jeito.' | t }}</p>
         </details>
