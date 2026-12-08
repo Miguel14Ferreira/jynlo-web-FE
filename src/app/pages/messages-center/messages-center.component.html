@@ -3,55 +3,44 @@
     <div class="inbox-layout">
       <aside class="inbox-sidebar" [attr.aria-label]="'inbox.listLabel' | t">
         <div class="inbox-side-top">
-          <header class="inbox-side-heading">
-            <div class="inbox-side-heading-top">
-              <span class="inbox-heading-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 2v-6.3A7.5 7.5 0 1 1 20 11.5Z"/>
-                  <path d="M8.5 11.5h7"/>
-                </svg>
-              </span>
-              <span class="inbox-connection" [class.is-online]="realtimeConnected" role="status">
-                <span aria-hidden="true" class="inbox-connection-dot"></span>
-                <span class="inbox-connection-label">{{ (realtimeConnected ? 'chat.connected' : everConnected ? 'chat.reconnecting' : 'chat.connecting') | t }}</span>
-              </span>
+          <!-- Like WhatsApp: a slim top line, so the list of conversations gets the space. -->
+          <header class="inbox-wa-head">
+            <h1>{{ 'Mensagens' | t }}</h1>
+            <span class="inbox-wa-live" [class.is-online]="realtimeConnected" role="status"
+              [attr.title]="(realtimeConnected ? 'chat.connected' : everConnected ? 'chat.reconnecting' : 'chat.connecting') | t">
+              <span class="inbox-visually-hidden">{{ (realtimeConnected ? 'chat.connected' : everConnected ? 'chat.reconnecting' : 'chat.connecting') | t }}</span>
+            </span>
+            <div class="inbox-wa-menu">
+              <button type="button" class="inbox-wa-icon" [attr.aria-expanded]="inboxMenuOpen" [attr.aria-label]="'Mais opções' | t"
+                [attr.title]="'Mais opções' | t" (click)="inboxMenuOpen = !inboxMenuOpen">⋯</button>
+              @if (inboxMenuOpen) {
+                <div class="inbox-wa-dropdown" role="menu" (click)="inboxMenuOpen = false">
+                  <a role="menuitem" routerLink="/menu/groups"><jy-icon name="ion:people-outline"></jy-icon> {{ 'groups.title' | t }}</a>
+                  <a role="menuitem" routerLink="/menu/friendList"><jy-icon name="ion:person-outline"></jy-icon> {{ 'inbox.manageFriends' | t }}</a>
+                  <a role="menuitem" routerLink="/menu/communities"><jy-icon name="ion:people-outline"></jy-icon> {{ 'inbox.myCommunities' | t }}</a>
+                </div>
+              }
             </div>
-            <div class="inbox-side-heading-copy">
-              <h1>{{ 'inbox.title' | t }}</h1>
-              <p>{{ 'inbox.subtitle' | t }}</p>
-            </div>
-            <a routerLink="/menu/groups" class="inbox-groups-shortcut"
-               [attr.title]="'groups.title' | t">
-              <span class="inbox-groups-glyph" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                  <circle cx="9" cy="7" r="4"/>
-                  <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
-                </svg>
-              </span>
-              <span class="inbox-groups-label">{{ 'groups.title' | t }}</span>
-              <svg class="inbox-groups-arrow" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-                aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-            </a>
           </header>
           <label class="inbox-search">
             <span>{{ 'inbox.search' | t }}</span>
             <input type="search" name="search" [(ngModel)]="search"
               [placeholder]="'inbox.searchPlaceholder' | t" autocomplete="off">
           </label>
-          <div class="inbox-filters" role="group" [attr.aria-label]="'inbox.filterLabel' | t">
+          <div class="inbox-filters inbox-wa-filters" role="group" [attr.aria-label]="'inbox.filterLabel' | t">
             <button type="button" [class.active]="filter === 'all'" [attr.aria-pressed]="filter === 'all'" (click)="setFilter('all')">{{ 'inbox.all' | t }}</button>
-            <button type="button" [class.active]="filter === 'direct'" [attr.aria-pressed]="filter === 'direct'" (click)="setFilter('direct')">{{ 'inbox.private' | t }}</button>
-            <button type="button" [class.active]="filter === 'community'" [attr.aria-pressed]="filter === 'community'" (click)="setFilter('community')">{{ 'inbox.community' | t }}</button>
-            <button type="button" [class.active]="filter === 'session'" [attr.aria-pressed]="filter === 'session'" (click)="setFilter('session')">{{ 'inbox.session' | t }}</button>
-            <button type="button" [class.active]="filter === 'team'" [attr.aria-pressed]="filter === 'team'" (click)="setFilter('team')">{{ 'inbox.team' | t }}</button>
             <button type="button" [class.active]="filter === 'recent'" [attr.aria-pressed]="filter === 'recent'" (click)="setFilter('recent')">
               {{ 'inbox.newHere' | t }}
               @if (recentCount > 0) { <span class="inbox-filter-count">{{ recentCount }}</span> }
             </button>
+            <button type="button" [class.active]="filter === 'direct'" [attr.aria-pressed]="filter === 'direct'" (click)="setFilter('direct')">{{ 'inbox.private' | t }}</button>
+            <button type="button" [class.active]="filter === 'community'" [attr.aria-pressed]="filter === 'community'" (click)="setFilter('community')">{{ 'inbox.community' | t }}</button>
+            @if (filtersExpanded || filter === 'session' || filter === 'team') {
+              <button type="button" [class.active]="filter === 'session'" [attr.aria-pressed]="filter === 'session'" (click)="setFilter('session')">{{ 'inbox.session' | t }}</button>
+              <button type="button" [class.active]="filter === 'team'" [attr.aria-pressed]="filter === 'team'" (click)="setFilter('team')">{{ 'inbox.team' | t }}</button>
+            }
+            <button type="button" class="inbox-wa-more" [attr.aria-expanded]="filtersExpanded"
+              [attr.aria-label]="(filtersExpanded ? 'Menos filtros' : 'Mais filtros') | t" (click)="filtersExpanded = !filtersExpanded">{{ filtersExpanded ? '−' : '+' }}</button>
           </div>
         </div>
 
@@ -86,10 +75,6 @@
         }
         <app-inbox-people-results [term]="search" [exclude]="directPeers" [me]="me"
           (openDirect)="openPersonChat($event)" (compose)="composeToPerson($event)"></app-inbox-people-results>
-        <div class="inbox-side-footer">
-          <a routerLink="/menu/friendList"><jy-icon name="ion:person-outline"></jy-icon> {{ 'inbox.manageFriends' | t }}</a>
-          <a routerLink="/menu/communities"><jy-icon name="ion:people-outline"></jy-icon> {{ 'inbox.myCommunities' | t }}</a>
-        </div>
       </aside>
 
       <main class="inbox-detail" [class.inbox-detail--empty]="!selected && !composeTarget">

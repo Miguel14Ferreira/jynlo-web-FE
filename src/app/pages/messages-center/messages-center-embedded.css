@@ -196,3 +196,26 @@ a.inbox-member:hover{background:rgba(98,230,196,.09)}
 .inbox-location-map{display:block;width:100%;height:140px;border:0;pointer-events:none}
 .inbox-location-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px 8px;font-size:.8rem}
 .inbox-location-foot a{color:#7ff0cf;font-weight:700;white-space:nowrap}
+
+/* WhatsApp-style list (page, floating window): slim top line, short chips, more room for conversations. */
+:host .inbox-wa-head{display:flex;align-items:center;gap:8px;padding:2px 2px 10px;position:relative}
+:host .inbox-wa-head h1{margin:0;flex:1;font-size:1.35rem;font-weight:850;letter-spacing:-.02em;color:#f2fdff}
+:host .inbox-wa-live{width:9px;height:9px;border-radius:50%;background:#f59e0b;flex:none}
+:host .inbox-wa-live.is-online{background:#34d399}
+:host .inbox-wa-menu{position:relative}
+:host .inbox-wa-icon{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:#d5f3ef;font-size:1.35rem;
+  line-height:1;cursor:pointer;display:grid;place-items:center}
+:host .inbox-wa-icon:hover{background:#174b56}
+:host .inbox-wa-dropdown{position:absolute;right:0;top:40px;z-index:20;min-width:210px;display:grid;padding:6px;border-radius:14px;
+  border:1px solid #2f7380;background:#0a2734;box-shadow:0 14px 36px #00101899}
+:host .inbox-wa-dropdown a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#e6fbf8;
+  text-decoration:none;font-weight:700;font-size:.92rem}
+:host .inbox-wa-dropdown a:hover{background:#174b56}
+:host .inbox-search > span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:host .inbox-wa-filters{flex-wrap:wrap;overflow:visible;gap:5px;margin-top:10px}
+:host .inbox-wa-filters button{padding:6px 9px;font-size:.8rem}
+:host .inbox-wa-filters .inbox-wa-more{min-width:34px;font-weight:900}
+:host .inbox-side-footer{display:none}
+/* Floating window: its own bar already says «Mensagens»; chips wrap so «+» is never cut off. */
+:host .inbox-page.inbox-dock .inbox-wa-head{display:none}
+:host .inbox-page.inbox-dock .inbox-filters.inbox-wa-filters{flex-wrap:wrap;overflow:visible}

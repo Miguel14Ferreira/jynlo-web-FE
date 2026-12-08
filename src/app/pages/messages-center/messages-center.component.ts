@@ -135,6 +135,9 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   }
   messages: InboxMessage[] = [];
   filter: InboxFilter = 'all';
+  /** WhatsApp-style list: Jogos and Equipas behind «+», the rarer options in «⋯». */
+  filtersExpanded = false;
+  inboxMenuOpen = false;
   search = '';
   loading = false;
   previewLoading = false;
