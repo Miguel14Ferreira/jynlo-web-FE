@@ -1,5 +1,5 @@
 import { PlayTabsComponent } from '../../shared/play-tabs/play-tabs.component';
-import { VenueBookingService } from '../../services/venue-booking.service';
+import { ManagedVenue, VenueBookingService } from '../../services/venue-booking.service';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Optional } from '@angular/core';
@@ -55,8 +55,14 @@ export class VenuesDirectoryComponent implements OnInit, OnDestroy {
 
   /** Venues that take bookings on Jynlo get the "Aceita reservas na Jynlo" badge. */
   acceptingIds = new Set<number>();
+  /** Venues this person manages: a direct way into their panel from the venues list. */
+  managed: ManagedVenue[] = [];
 
   ngOnInit(): void {
+    if (!this.visitor) this.bookingsApi?.managed().pipe(takeUntil(this.destroyed)).subscribe({
+      next: list => { this.managed = list || []; this.changeDetector.markForCheck(); },
+      error: () => { this.managed = []; }
+    });
     this.bookingsApi?.accepting().pipe(takeUntil(this.destroyed)).subscribe(ids => {
       this.acceptingIds = new Set(ids);
       this.changeDetector.markForCheck();

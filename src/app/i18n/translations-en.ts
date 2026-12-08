@@ -9666,4 +9666,8 @@ export const EN: Record<string, string> = {
   "Se pagares na app e cancelares a tempo, o dinheiro é devolvido.": "If you pay in the app and cancel in time, you get your money back.",
   "Se cancelares, o pagamento não é devolvido.": "If you cancel, the payment is not refunded.",
   "A devolução de pagamentos fica ao critério do recinto.": "Refunds are up to the venue.",
+  "campo": "court",
+  "Remover campo": "Remove court",
+  "Carrega em «Guardar campos» para confirmar.": "Press “Save courts” to confirm.",
+  "O teu recinto": "Your venue",
 };

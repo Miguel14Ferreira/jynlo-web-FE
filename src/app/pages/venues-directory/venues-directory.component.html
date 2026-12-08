@@ -38,6 +38,12 @@
       </div>
     </form>
 
+    @for (v of managed; track v.venueId) {
+      <div class="venue-directory-nearby venue-directory-bookings" role="group" [attr.aria-label]="'O teu recinto' | t">
+        <p>🏟️ {{ 'O teu recinto' | t }}: <strong>{{ v.name }}</strong>@if (v.pendingRequests) { · {{ (v.pendingRequests === 1 ? '1 pedido por responder' : '{{n}} pedidos por responder') | t:{ n: v.pendingRequests } }} }</p>
+        <a class="venue-directory-clear" [routerLink]="['/menu/venues', v.venueId, 'manage']">{{ 'Gerir recinto' | t }}</a>
+      </div>
+    }
     @if (acceptingIds.size) {
       <div class="venue-directory-nearby venue-directory-bookings" role="group" [attr.aria-label]="'Reservas de campos' | t">
         <p>📅 {{ 'Há recintos que aceitam reservas na Jynlo. Vê os horários livres por dia, hora e zona.' | t }}</p>

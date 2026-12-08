@@ -63,6 +63,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
   private readonly activeChat = inject(ActiveChatService, { optional: true });
   /** "Os meus recintos" shows only to people who manage a venue. */
   managedVenues: ManagedVenue[] = [];
+  private managedAccount: string | null | undefined = undefined;
+  private managedRequest?: Subscription;
   /** Some venue takes bookings on Jynlo; until then "As minhas reservas" stays hidden. */
   bookingsOpen = false;
   get managedVenuesLink(): (string | number)[] {
@@ -124,10 +126,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
     let signedIn = false;
     try { signedIn = this.authService.isLoggedIn(); } catch { signedIn = false; }
     if (signedIn) {
-      this.subscriptions.add(this.venueBookings.managed().subscribe({
-        next: list => { this.managedVenues = list || []; },
-        error: () => { this.managedVenues = []; }
-      }));
       this.subscriptions.add(this.venueBookings.accepting().subscribe({
         next: ids => { this.bookingsOpen = (ids || []).length > 0; },
         error: () => { this.bookingsOpen = false; }
@@ -211,6 +209,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.navResize?.disconnect();
       this.subscriptions.unsubscribe();
       this.unreadRequest?.unsubscribe();
+      this.managedRequest?.unsubscribe();
       this.toastLookup?.unsubscribe();
       this.groupToastLookup?.unsubscribe();
       this.accountProfileRequest?.unsubscribe();
@@ -237,6 +236,16 @@ export class NavbarComponent implements OnInit, OnDestroy {
         this.accountImageUnavailable = false;
         if (account) this.loadAccountProfile(account);
         this.closeAccountMenu();
+      }
+      // "Recintos que giro" follows the signed-in account, also after switching accounts without a reload.
+      if (account !== this.managedAccount) {
+        this.managedAccount = account;
+        this.managedRequest?.unsubscribe();
+        this.managedVenues = [];
+        if (account) this.managedRequest = this.venueBookings.managed().subscribe({
+          next: list => { this.managedVenues = list || []; },
+          error: () => { this.managedVenues = []; }
+        });
       }
       if (account !== this.toastAccount) {
         this.toastAccount = account;

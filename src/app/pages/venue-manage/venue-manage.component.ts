@@ -166,6 +166,8 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
               </select>
             </label>
             <label class="vm__check"><input type="checkbox" [(ngModel)]="c.active"> {{ 'Disponível' | t }}</label>
+            <button type="button" class="vm__remove" (click)="removeCourt(c)" [attr.aria-label]="'Remover {{name}}' | t:{ name: c.name || ('campo' | t) }"
+              [title]="'Remover campo' | t">✕</button>
           </div>
         }
         <div class="vm__actions">
@@ -315,6 +317,8 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
     </main>
   `,
   styles: [`
+    .vm__remove { align-self:end; width:2.5rem; height:2.5rem; border-radius:12px; border:1px solid rgba(255,180,180,.35); background:transparent; color:inherit; cursor:pointer; }
+    .vm__remove:hover { background:rgba(255,180,180,.1); }
     .vm__check { display:flex; align-items:center; gap:.45rem; margin:.3rem 0; }
     .vm__radios { border:0; padding:0; margin:.6rem 0; min-width:0; }
     .vm__radios legend { padding:0; margin-bottom:.3rem; font-weight:700; font-size:.85rem; }
@@ -354,7 +358,7 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
     .vm__request .vm__actions { grid-column:1 / -1; }
     .vm__actions { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
     .vm__actions input { flex:1 1 200px; min-height:44px; }
-    .vm__court { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) auto; gap:.5rem; align-items:end; }
+    .vm__court { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) auto auto; gap:.5rem; align-items:end; }
     .vm__court > * { min-width:0; }
     .vm__court input, .vm__court select { width:100%; box-sizing:border-box; min-width:0; }
     .vm__court label { display:grid; gap:.25rem; font-size:.78rem; font-weight:700; color:#bfe9df; }
@@ -545,6 +549,12 @@ export class VenueManageComponent implements OnInit {
 
   statusLabel(status: VenueBooking['status']): string {
     return t({ PENDING: 'Por responder', CONFIRMED: 'Confirmada', DECLINED: 'Recusada', CANCELLED: 'Cancelada' }[status]);
+  }
+
+  /** Takes the court out of the list; it is removed when the courts are saved (not if it still has bookings). */
+  removeCourt(court: unknown): void {
+    this.courts = this.courts.filter(x => x !== court);
+    this.courtsMessage = t('Carrega em «Guardar campos» para confirmar.');
   }
 
   addCourt(): void {
