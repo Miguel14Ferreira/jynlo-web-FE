@@ -11,7 +11,10 @@ export interface VenueBlock { id: number; username: string; reason: 'NOT_PAID' |
 export interface BookingCourt { id: number; name: string; sport: string | null; priceCents: number | null; slotMinutes: number; active: boolean; }
 export interface BookingHours { dayOfWeek: number; openTime: string; closeTime: string; }
 export interface BookingOffer { venueId: number; acceptsBookings: boolean; courts: BookingCourt[]; hours: BookingHours[];
-  paymentMethod?: VenuePayMethod | null; mbwayPhone?: string | null; }
+  paymentMethod?: VenuePayMethod | null; mbwayPhone?: string | null;
+  /** The venue's cancellation rules: hours before the start a player can still cancel (0 = until it starts). */
+  cancelHours?: number; refundMode?: RefundMode; }
+export type RefundMode = 'ALWAYS' | 'NEVER' | 'MANUAL';
 export interface BookingSlot { start: string; end: string; free: boolean; }
 export interface CourtSlots { courtId: number; name: string; sport: string | null; priceCents: number | null; slotMinutes: number; slots: BookingSlot[]; }
 export interface DaySlots { venueId: number; date: string; courts: CourtSlots[]; }
@@ -93,6 +96,13 @@ export class VenueBookingService {
   mine() { return this.get<VenueBooking[]>('/venue-bookings/mine'); }
   managed() { return this.get<ManagedVenue[]>('/venue-bookings/managed'); }
   cancel(id: number) { return this.post<VenueBooking>(`/venue-bookings/${id}/cancel`, {}); }
+  /** The venue cancels a booking with a reason and decides whether an in-app payment goes back. */
+  cancelByVenue(id: number, reason: string, refund: boolean) {
+    return this.post<VenueBooking>(`/venue-bookings/${id}/venue-cancel`, { reason, refund });
+  }
+  saveCancellation(venueId: number, cancelHours: number, refundMode: RefundMode) {
+    return this.put<BookingOffer>(`/venues/${venueId}/management/cancellation`, { cancelHours, refundMode });
+  }
   confirm(id: number, note: string | null) { return this.post<VenueBooking>(`/venue-bookings/${id}/confirm`, { note }); }
   decline(id: number, note: string | null) { return this.post<VenueBooking>(`/venue-bookings/${id}/decline`, { note }); }
   pendingClaims() { return this.get<VenueClaim[]>('/admin/venue-claims'); }

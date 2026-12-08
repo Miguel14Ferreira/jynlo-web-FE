@@ -3,7 +3,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import {
   BookingHours, BookingOffer, CourtInput, ManagedVenue, ManagementStatus, VenueBlock, VenueBooking,
-  VenueBookingService, VenueOnlineStatus, VenuePayMethod
+  VenueBookingService, VenueOnlineStatus, VenuePayMethod, RefundMode
 } from '../../services/venue-booking.service';
 
 /** Id used by the demonstration panel; never a real venue. */
@@ -80,6 +80,13 @@ export class DemoVenueBookingService extends VenueBookingService {
   }
   override decline(id: number, note: string | null): Observable<VenueBooking> {
     return this.update(id, b => ({ ...b, status: 'DECLINED', ownerNote: note, decidedAt: new Date().toISOString() }));
+  }
+  override saveCancellation(_venueId: number, cancelHours: number, refundMode: RefundMode): Observable<BookingOffer> {
+    this.offerState = { ...this.offerState, cancelHours, refundMode };
+    return this.reply(this.offerState);
+  }
+  override cancelByVenue(id: number, reason: string): Observable<VenueBooking> {
+    return this.update(id, b => ({ ...b, status: 'CANCELLED', ownerNote: reason, decidedAt: new Date().toISOString() }));
   }
   override confirmPaid(id: number, paid: boolean): Observable<VenueBooking> {
     return this.update(id, b => ({ ...b, paidConfirmedAt: paid ? new Date().toISOString() : null }));

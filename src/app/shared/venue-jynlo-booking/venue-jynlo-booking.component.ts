@@ -77,6 +77,7 @@ export function currentLang(): 'pt' | 'en' {
             @if (offer?.paymentMethod === 'ONLINE') {
               <span class="vjb__muted">⚡ {{ 'Depois de o recinto confirmar, pagas na app (MB WAY ou cartão).' | t }}</span>
             }
+            <span class="vjb__muted">↩️ {{ cancellationLine() }}</span>
             @if (loggedIn) {
               <label class="vjb__field">
                 <span>{{ 'Mensagem para o recinto (opcional)' | t }}</span>
@@ -180,6 +181,17 @@ export class VenueJynloBookingComponent implements OnChanges {
   @Input() sessionId: number | null = null;
 
   offer: BookingOffer | null = null;
+
+  /** The venue's own cancellation rules, shown before the player asks. */
+  cancellationLine(): string {
+    const h = this.offer?.cancelHours ?? 0;
+    const when = h > 0 ? t('Podes cancelar até {{n}} h antes.', { n: h }) : t('Podes cancelar até à hora do jogo.');
+    const mode = this.offer?.refundMode ?? 'MANUAL';
+    const money = mode === 'ALWAYS' ? t('Se pagares na app e cancelares a tempo, o dinheiro é devolvido.')
+      : mode === 'NEVER' ? t('Se cancelares, o pagamento não é devolvido.')
+      : t('A devolução de pagamentos fica ao critério do recinto.');
+    return when + ' ' + money;
+  }
   status: ManagementStatus | null = null;
   days: string[] = [];
   selectedDay = '';

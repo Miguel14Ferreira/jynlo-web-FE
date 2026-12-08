@@ -5,7 +5,7 @@ import { finalize } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate as t } from '../../i18n/i18n.service';
 import {
-  BookingHours, BookingOffer, VenueBooking, VenueBookingService, formatPrice, lisbonDateTime, lisbonTime, VenuePayMethod, VenueOnlineStatus, VenueBlock } from '../../services/venue-booking.service';
+  BookingHours, BookingOffer, VenueBooking, VenueBookingService, RefundMode, formatPrice, lisbonDateTime, lisbonTime, VenuePayMethod, VenueOnlineStatus, VenueBlock } from '../../services/venue-booking.service';
 import { VenueService } from '../../services/venue.service';
 import { DEMO_VENUE_ID } from './demo-venue-booking.service';
 import { VenueCalendarComponent } from './venue-calendar.component';
@@ -80,7 +80,28 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
                 <span class="vm__muted">{{ (r.paidConfirmedAt ? 'payments.stateConfirmed' : r.paidClaimedAt ? 'payments.stateClaimed' : 'payments.stateUnpaid') | t }}</span>
                 <button type="button" class="jynlo-action" [class.jynlo-action--primary]="!r.paidConfirmedAt" [disabled]="busy"
                   (click)="confirmPaid(r, !r.paidConfirmedAt)">{{ (r.paidConfirmedAt ? 'payments.undoConfirm' : 'Pagamento recebido') | t }}</button>
+                @if (cancellingId !== r.id) {
+                  <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="busy" (click)="startCancel(r)">{{ 'Cancelar reserva' | t }}</button>
+                }
               </div>
+              @if (cancellingId === r.id) {
+                <div class="vm__confirm" role="group" [attr.aria-label]="'Cancelar esta reserva' | t">
+                  <p><strong>{{ 'Cancelar esta reserva?' | t }}</strong></p>
+                  <p class="vm__muted">{{ 'O jogador é avisado com o motivo.' | t }}</p>
+                  <input type="text" maxlength="300" [placeholder]="'Motivo (obrigatório)' | t" [(ngModel)]="cancelReason"
+                    [attr.aria-label]="'Motivo do cancelamento' | t">
+                  @if (payMethod === 'ONLINE') {
+                    <label class="vm__check"><input type="checkbox" [(ngModel)]="cancelRefund"> {{ 'Devolver o pagamento feito na app' | t }}</label>
+                  } @else {
+                    <p class="vm__muted">{{ 'Se o jogador já pagou, combinas a devolução diretamente com ele.' | t }}</p>
+                  }
+                  <div class="vm__actions">
+                    <button type="button" class="jynlo-action jynlo-action--neutral" (click)="cancellingId = 0">{{ 'Voltar' | t }}</button>
+                    <button type="button" class="jynlo-action jynlo-action--danger" [disabled]="busy || cancelReason.trim().length < 3"
+                      (click)="cancelByVenue(r)">{{ 'Cancelar reserva' | t }}</button>
+                  </div>
+                </div>
+              }
             }
             @if (r.status === 'PENDING') {
               <div class="vm__actions">
@@ -195,6 +216,30 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
         @if (paymentError) { <p class="vm__error" role="alert">{{ paymentError }}</p> }
       </section>
 
+      <section class="vm__card" aria-labelledby="vm-cancel-rules">
+        <h2 id="vm-cancel-rules">{{ 'Regras de cancelamento' | t }}</h2>
+        <p class="vm__muted">{{ 'As regras são tuas. Os jogadores veem-nas antes de pedir a reserva.' | t }}</p>
+        <label class="vm__field"><span>{{ 'Os jogadores podem cancelar uma reserva confirmada' | t }}</span>
+          <select [(ngModel)]="cancelHours">
+            @for (h of cancelHourOptions; track h) {
+              <option [ngValue]="h">{{ (h === 0 ? 'Até à hora do jogo' : '{{n}} h antes') | t:{ n: h } }}</option>
+            }
+          </select></label>
+        <fieldset class="vm__radios">
+          <legend>{{ 'Se cancelarem dentro do prazo, o pagamento feito na app' | t }}</legend>
+          @for (m of refundModes; track m.id) {
+            <label class="vm__check"><input type="radio" name="refundMode" [value]="m.id" [(ngModel)]="refundMode"> {{ m.label | t }}</label>
+          }
+        </fieldset>
+        <p class="vm__muted">{{ 'Pedidos ainda sem resposta podem sempre ser retirados, e o que tiver sido pago volta ao jogador.' | t }}</p>
+        <div class="vm__actions">
+          <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="savingRules" (click)="saveRules()">
+            {{ (savingRules ? 'A guardar…' : 'Guardar regras') | t }}</button>
+        </div>
+        @if (rulesMessage) { <p class="vm__ok" role="status">{{ rulesMessage }}</p> }
+        @if (rulesError) { <p class="vm__error" role="alert">{{ rulesError }}</p> }
+      </section>
+
       <section class="vm__card" aria-labelledby="vm-hours">
         <h2 id="vm-hours">{{ 'Horário de funcionamento' | t }}</h2>
         <p class="vm__muted">{{ 'Os horários livres são criados a partir deste horário e da duração de cada campo.' | t }}</p>
@@ -270,10 +315,15 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
     </main>
   `,
   styles: [`
+    .vm__check { display:flex; align-items:center; gap:.45rem; margin:.3rem 0; }
+    .vm__radios { border:0; padding:0; margin:.6rem 0; min-width:0; }
+    .vm__radios legend { padding:0; margin-bottom:.3rem; font-weight:700; font-size:.85rem; }
+    .vm__radios .vm__check { min-height:0; padding:.2rem 0; }
+    .vm__confirm input[type=text] { width:100%; box-sizing:border-box; }
     .vm__presence-row { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.6rem 1rem; padding:.7rem 0; border-top:1px solid rgba(255,255,255,.08); }
     .vm__presence-row > div { flex:1 1 16rem; min-width:0; }
     .vm__presence-row p { margin:.2rem 0 0; }
-    .vm__confirm { padding:.8rem .9rem; border-radius:14px; border:1px solid rgba(255,180,180,.35); background:rgba(255,180,180,.06); }
+    .vm__confirm { grid-column:1/-1; width:100%; box-sizing:border-box; padding:.8rem .9rem; border-radius:14px; border:1px solid rgba(255,180,180,.35); background:rgba(255,180,180,.06); }
     .vm__confirm p { margin:.2rem 0 .5rem; }
     .vm__requests-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem; }
     .vm__toggle { display:flex; gap:.4rem; }
@@ -412,7 +462,7 @@ export class VenueManageComponent implements OnInit {
       error: () => { /* name is optional */ }
     });
     this.api.managerOffer(this.venueId).subscribe({
-      next: offer => { this.loaded = true; this.applyOffer(offer, true); this.applyPayment(offer); },
+      next: offer => { this.loaded = true; this.applyOffer(offer, true); this.applyPayment(offer); this.applyRules(offer); },
       error: e => { this.loadError = bookingError(e, 'Não foi possível carregar a gestão do recinto.'); this.cdr.markForCheck(); }
     });
     this.api.status(this.venueId).subscribe({
@@ -578,6 +628,58 @@ export class VenueManageComponent implements OnInit {
         next: updated => { this.requests = this.requests.map(x => x.id === updated.id ? updated : x); },
         error: e => { this.requestError = bookingError(e, 'Não foi possível guardar. Tenta outra vez.'); }
       });
+  }
+
+  /** Cancellation rules the venue sets. */
+  readonly cancelHourOptions = [0, 2, 6, 12, 24, 48];
+  readonly refundModes: { id: RefundMode; label: string }[] = [
+    { id: 'MANUAL', label: 'Decido caso a caso' },
+    { id: 'ALWAYS', label: 'É devolvido automaticamente' },
+    { id: 'NEVER', label: 'Não é devolvido' }
+  ];
+  cancelHours = 0;
+  refundMode: RefundMode = 'MANUAL';
+  savingRules = false;
+  rulesMessage = '';
+  rulesError = '';
+  cancellingId = 0;
+  cancelReason = '';
+  cancelRefund = false;
+
+  saveRules(): void {
+    if (this.savingRules) return;
+    this.savingRules = true;
+    this.rulesMessage = '';
+    this.rulesError = '';
+    this.api.saveCancellation(this.venueId, this.cancelHours, this.refundMode)
+      .pipe(finalize(() => { this.savingRules = false; this.cdr.markForCheck(); }))
+      .subscribe({
+        next: offer => { this.applyRules(offer); this.rulesMessage = t('Regras guardadas.'); },
+        error: e => { this.rulesError = bookingError(e, 'Não foi possível guardar as regras.'); }
+      });
+  }
+
+  startCancel(r: VenueBooking): void {
+    this.cancellingId = r.id;
+    this.cancelReason = '';
+    this.cancelRefund = false;
+  }
+
+  cancelByVenue(r: VenueBooking): void {
+    if (this.busy || this.cancelReason.trim().length < 3) return;
+    this.busy = true;
+    this.requestError = '';
+    this.api.cancelByVenue(r.id, this.cancelReason.trim(), this.payMethod === 'ONLINE' && this.cancelRefund)
+      .pipe(finalize(() => { this.busy = false; this.cdr.markForCheck(); }))
+      .subscribe({
+        next: updated => { this.cancellingId = 0; this.requests = this.requests.map(x => x.id === updated.id ? updated : x); },
+        error: e => { this.requestError = bookingError(e, 'Não foi possível cancelar a reserva.'); }
+      });
+  }
+
+  private applyRules(offer: BookingOffer): void {
+    this.cancelHours = offer.cancelHours ?? 0;
+    this.refundMode = offer.refundMode ?? 'MANUAL';
   }
 
   private applyPayment(offer: BookingOffer): void {
