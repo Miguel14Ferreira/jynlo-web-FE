@@ -29,3 +29,12 @@ void prepareInitialTranslations()
     { applicationProviders: [provideZoneChangeDetection()] }
   ))
   .catch(err => console.error(err));
+
+// Installable site: register the service worker once the page has loaded, on
+// the real site only (never on localhost or in tests).
+if (environment.production && typeof navigator !== 'undefined' && 'serviceWorker' in navigator
+    && location.protocol === 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Service worker not registered.', error));
+  });
+}

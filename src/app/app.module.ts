@@ -19,6 +19,7 @@ import { ThemeSwitchComponent } from './shared/theme-switch/theme-switch.compone
 import { ProfileQuickViewComponent } from './shared/profile-quick-view.component';
 import { PageNoticePopupComponent } from './shared/page-notice-popup.component';
 import { ImageZoomComponent } from './shared/image-zoom.component';
+import { InstallPromptComponent } from './shared/install-prompt/install-prompt.component';
 import { VenueSportsBadgesComponent } from './shared/venue-sports-badges/venue-sports-badges.component';
 import { LegalPageComponent } from './pages/legal-page/legal-page.component';
 import { JynloSelectComponent } from './shared/jynlo-select/jynlo-select.component';
@@ -45,5 +46,6 @@ import { SportNamePipe } from './i18n/sport-name.pipe';
         ProfileQuickViewComponent,
         PageNoticePopupComponent,
         ImageZoomComponent,
+        InstallPromptComponent,
         VenueSportsBadgesComponent], providers: [AuthenticationGuard, AuthenticationService, { provide: ErrorHandler, useClass: ClientErrorHandler }, { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }, provideHttpClient(withXhr(), withInterceptorsFromDi())] })
 export class AppModule { }
