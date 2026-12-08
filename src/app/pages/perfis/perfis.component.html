@@ -284,36 +284,35 @@
                 </a>
               } @else if (selectedBlocked) {
                 <span class="profile-relation-note">{{ 'community.blockedStatus' | t }}</span>
-              } @else if (!friendshipLoading && !friendshipError && isFriend(selectedProfile)) {
-                <span class="friend-status profile-friend-badge" role="status">
-                  <span aria-hidden="true" class="profile-friend-check">✓</span>
-                  {{ 'friends.title' | t }}
-                </span>
               }
             </div>
             <!-- Like Instagram: Seguir on top (following each other = friends), then Convidar, Mensagem and the "⋯" menu. -->
             <div class="profile-relation-actions">
               @if (!isOwnProfile(selectedProfile) && !selectedBlocked) {
-                <button
-                  type="button"
-                  class="follow-action profile-follow-toggle jynlo-action jynlo-action--neutral"
-                  [class.profile-follow-cta]="!selectedFollowStatus?.followedByMe && !selectedFollowStatus?.requestPending"
-                  [class.following]="selectedFollowStatus?.followedByMe"
-                  [attr.aria-pressed]="!!selectedFollowStatus?.followedByMe"
-                  [disabled]="followLoading"
-                  (click)="toggleFollow(selectedProfile)">
-                  @if (followLoading) {
-                    {{ 'common.processing' | t }}
-                  } @else if (selectedFollowStatus?.followedByMe) {
-                    {{ 'social.following' | t }}
-                  } @else if (selectedFollowStatus?.requestPending) {
-                    {{ 'Pedido enviado' | t }}
-                  } @else if (selectedFollowStatus?.privateProfile) {
-                    {{ 'Pedir para seguir' | t }}
-                  } @else {
-                    {{ 'social.follow' | t }}
-                  }
-                </button>
+                @if (unfollowConfirm) {
+                  <div class="profile-unfollow-confirm" role="group" [attr.aria-label]="'Deixar de seguir' | t">
+                    <span>{{ unfollowQuestion() }}</span>
+                    <button type="button" class="jynlo-action jynlo-action--danger" [disabled]="followLoading"
+                      (click)="toggleFollow(selectedProfile)">{{ 'Deixar de seguir' | t }}</button>
+                    <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="followLoading"
+                      (click)="unfollowConfirm = false">{{ 'common.cancel' | t }}</button>
+                  </div>
+                } @else {
+                  <button
+                    type="button"
+                    class="follow-action profile-follow-toggle jynlo-action jynlo-action--neutral"
+                    [class.profile-follow-cta]="relationCta()"
+                    [class.following]="selectedFollowStatus?.followedByMe"
+                    [attr.aria-pressed]="!!selectedFollowStatus?.followedByMe"
+                    [disabled]="followLoading"
+                    (click)="onRelationClick(selectedProfile)">
+                    @if (followLoading) {
+                      {{ 'common.processing' | t }}
+                    } @else {
+                      {{ relationLabel() | t }}
+                    }
+                  </button>
+                }
               }
                   <!-- No friend requests: following each other makes you friends. -->
             </div>

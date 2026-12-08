@@ -9713,4 +9713,9 @@ export const EN: Record<string, string> = {
   "Instala a Jynlo no telemóvel": "Install Jynlo on your phone",
   "Toca em Partilhar e depois em «Adicionar ao ecrã principal». Abre em ecrã inteiro, como uma app.": "Tap Share, then “Add to Home Screen”. It opens full screen, like an app.",
   "Fica no ecrã principal e abre em ecrã inteiro, como uma app.": "It sits on your home screen and opens full screen, like an app.",
+  "Amigos ✓": "Friends ✓",
+  "Pedido enviado ✓": "Request sent ✓",
+  "Seguir de volta": "Follow back",
+  "Deixar de seguir": "Unfollow",
+  "Deixar de seguir @{{username}}?": "Unfollow @{{username}}?",
 };

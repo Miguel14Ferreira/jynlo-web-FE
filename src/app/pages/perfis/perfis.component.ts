@@ -1,3 +1,4 @@
+import { RELATION_LABEL, relationState } from './relation-label';
 import { localizeMonthYear } from '../../i18n/i18n.service';
 import { playerAvatarInitials } from '../../shared/player-avatar';
 import { appTranslate } from '../../i18n/i18n.service';
@@ -269,6 +270,8 @@ export class PerfisComponent implements OnInit, OnDestroy {
   postsLoading = false;
   postsLoadError = false;
   selectedFollowStatus?: FollowStatus;
+  /** Inline «Deixar de seguir?» (no browser dialogs). */
+  unfollowConfirm = false;
 
   loading = false;
   actionLoading = false;
@@ -636,6 +639,7 @@ export class PerfisComponent implements OnInit, OnDestroy {
     this.loadPrivacy(profile.username);
     this.selectedActivity = undefined;
     this.selectedFollowStatus = undefined;
+    this.unfollowConfirm = false;
     this.selectedBlocked = false;
     this.blockStatusPending = false;
     this.blockStatusError = false;
@@ -1018,6 +1022,28 @@ export class PerfisComponent implements OnInit, OnDestroy {
       });
   }
 
+  relationLabel(): string {
+    return RELATION_LABEL[relationState(this.selectedFollowStatus,
+      !this.friendshipLoading && !this.friendshipError && !!this.selectedProfile && this.isFriend(this.selectedProfile))];
+  }
+
+  /** Teal call to action only while there is something to do (Seguir, Seguir de volta, Pedir). */
+  relationCta(): boolean {
+    return !this.selectedFollowStatus?.followedByMe && !this.selectedFollowStatus?.requestPending;
+  }
+
+  unfollowQuestion(): string {
+    return appTranslate('Deixar de seguir @{{username}}?', { username: this.selectedProfile?.username ?? '' });
+  }
+
+  onRelationClick(profile: CommunityProfile): void {
+    if (this.selectedFollowStatus?.followedByMe && !this.unfollowConfirm) {
+      this.unfollowConfirm = true;
+      return;
+    }
+    this.toggleFollow(profile);
+  }
+
   toggleFollow(profile: CommunityProfile): void {
     if (
       this.followLoading
@@ -1028,6 +1054,7 @@ export class PerfisComponent implements OnInit, OnDestroy {
     }
 
     this.followLoading = true;
+    this.unfollowConfirm = false;
     this.actionError = '';
     this.actionSuccess = '';
 

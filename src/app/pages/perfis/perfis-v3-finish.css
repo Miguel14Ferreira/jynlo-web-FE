@@ -785,3 +785,7 @@
   }
   :host .community-page.jynlo-social.profile-page-open .profile-stat-icon {background:transparent !important;border:0 !important;width:28px !important;height:28px !important;}
 }
+/* One relationship button; «Deixar de seguir?» asks inline before unfollowing. */
+:host .community-page.profile-page-open .profile-unfollow-confirm{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;}
+:host .community-page.profile-page-open .profile-unfollow-confirm > span{flex:1 1 100%;font-weight:700;}
+:host .community-page.profile-page-open .profile-unfollow-confirm > button{flex:1 1 140px;}

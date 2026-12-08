@@ -942,8 +942,9 @@ describe('PerfisComponent', () => {
     expect(actions?.children.length).toBe(3);
     expect(actions?.lastElementChild?.classList.contains('profile-more')).toBeTrue();
     expect(relation?.contains(chat!)).toBeFalse();
-    expect(badge?.textContent).toContain(t('friends.title'));
-    expect(badge?.tagName).toBe('SPAN'); // a status, not a disabled button
+    // One relationship button: following each other shows «Amigos ✓», no separate badge.
+    expect(badge).toBeNull();
+    expect(following?.textContent).toContain('Amigos ✓');
     expect(following?.getAttribute('aria-pressed')).toBe('false');
     expect(chat?.getAttribute('href')).toContain('/menu/messages?kind=direct');
     expect(invite?.getAttribute('aria-expanded')).toBe('false');
@@ -963,8 +964,24 @@ describe('PerfisComponent', () => {
     fixture.detectChanges();
     expect(socialGraphService.follow).toHaveBeenCalledOnceWith('ana');
     expect(fixture.nativeElement.querySelector('.profile-follow-toggle')?.getAttribute('aria-pressed')).toBe('true');
-    expect(fixture.nativeElement.querySelector('.profile-friend-badge')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.profile-friend-badge')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.profile-follow-toggle')?.textContent).toContain('Amigos ✓');
     expect(fixture.nativeElement.querySelector('.profile-chat-action')).toBeTruthy();
+  });
+
+  it('asks inline before unfollowing (no browser dialog)', () => {
+    routeParams.next(convertToParamMap({ username: 'ana' }));
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('.profile-follow-toggle') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.profile-follow-toggle')?.getAttribute('aria-pressed')).toBe('true');
+    (fixture.nativeElement.querySelector('.profile-follow-toggle') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(socialGraphService.unfollow).not.toHaveBeenCalled();
+    const confirm = fixture.nativeElement.querySelector('.profile-unfollow-confirm') as HTMLElement;
+    expect(confirm.textContent).toContain('@ana');
+    (confirm.querySelector('.jynlo-action--danger') as HTMLButtonElement).click();
+    expect(socialGraphService.unfollow).toHaveBeenCalledOnceWith('ana');
   });
 
   it('shows Seguir on its own row, then invite, message and the menu', () => {
@@ -1217,7 +1234,7 @@ describe('PerfisComponent', () => {
 
     expect(service.friendshipStatus).toHaveBeenCalledWith('ana');
     expect(component.isFriend(profile)).toBeTrue();
-    expect(fixture.nativeElement.querySelector('.friend-status')?.textContent).toContain(t('friends.title'));
+    expect(fixture.nativeElement.querySelector('.profile-follow-toggle')?.textContent).toContain('Amigos ✓');
     expect(fixture.nativeElement.querySelector('a[href*="/menu/messages?kind=direct"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('.detail-actions button.primary-action')).toBeNull();
     component.sendFriendRequest(profile);
