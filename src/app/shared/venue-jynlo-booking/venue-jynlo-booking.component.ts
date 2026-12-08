@@ -141,6 +141,12 @@ export function currentLang(): 'pt' | 'en' {
         }
       </div>
     }
+    @if (!loggedIn && venueId) {
+      <div class="vjb__owner">
+        <a class="vjb__link" routerLink="/login" [queryParams]="{ returnUrl: '/menu/venues/' + venueId + '?gerir=1' }">
+          {{ 'És o responsável por este recinto? Entra ou cria conta para pedir a gestão.' | t }}</a>
+      </div>
+    }
   `,
   styles: [`
     .vjb { display:grid; gap:.7rem; margin:1rem 0; padding:1.1rem; border-radius:18px;
@@ -232,7 +238,14 @@ export class VenueJynloBookingComponent implements OnChanges {
     });
     if (this.loggedIn) {
       this.api.status(id).subscribe({
-        next: status => { if (id === this.venueId) { this.status = status; this.cdr.markForCheck(); } },
+        next: status => {
+          if (id !== this.venueId) return;
+          this.status = status;
+          // Came from "É o responsável…?" after signing in: open the request straight away.
+          const wantsToManage = typeof location !== 'undefined' && new URLSearchParams(location.search).get('gerir') === '1';
+          if (wantsToManage && !status.manager && !status.adminSetup && status.claimStatus !== 'PENDING') this.claimOpen = true;
+          this.cdr.markForCheck();
+        },
         error: () => { /* optional */ }
       });
     }
