@@ -35,8 +35,9 @@
             </button>
             <button type="button" [class.active]="filter === 'direct'" [attr.aria-pressed]="filter === 'direct'" (click)="setFilter('direct')">{{ 'inbox.private' | t }}</button>
             <button type="button" [class.active]="filter === 'community'" [attr.aria-pressed]="filter === 'community'" (click)="setFilter('community')">{{ 'inbox.community' | t }}</button>
-            @if (filtersExpanded || filter === 'session' || filter === 'team') {
+            @if (filtersExpanded || filter === 'session' || filter === 'team' || filter === 'private') {
               <button type="button" [class.active]="filter === 'session'" [attr.aria-pressed]="filter === 'session'" (click)="setFilter('session')">{{ 'inbox.session' | t }}</button>
+              <button type="button" [class.active]="filter === 'private'" [attr.aria-pressed]="filter === 'private'" (click)="setFilter('private')">{{ 'Grupos' | t }}</button>
               <button type="button" [class.active]="filter === 'team'" [attr.aria-pressed]="filter === 'team'" (click)="setFilter('team')">{{ 'inbox.team' | t }}</button>
             }
             <button type="button" class="inbox-wa-more" [attr.aria-expanded]="filtersExpanded"

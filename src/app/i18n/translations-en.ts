@@ -9722,4 +9722,5 @@ export const EN: Record<string, string> = {
   "Ver fotografia": "View photo",
   "Mais filtros": "More filters",
   "Menos filtros": "Fewer filters",
+  "Grupo": "Group",
 };

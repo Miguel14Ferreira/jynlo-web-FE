@@ -29,6 +29,7 @@ import type { CommunityProfile } from '../model/community-profile';
 import { CommunityGroupsService } from '../../services/community-groups.service';
 import { SessionService } from '../../services/session.service';
 import { DirectChatService } from '../../services/direct-chat.service';
+import type { PrivateGroup } from '../../services/private-group.service';
 import { CommunityTimelineService } from '../../services/community-timeline.service';
 import { DirectChatRealtimeService } from '../../services/direct-chat-realtime.service';
 import { DirectCallClientService } from '../../services/direct-call-client.service';
@@ -1044,6 +1045,23 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
         this.loadInbox();
       });
   }
+  private privateGroupCache: PrivateGroup[] = [];
+  private privateGroupLoading = false;
+  /** Fetches the private group chats; rebuilds the inbox only when that list changed. */
+  private refreshPrivateGroups(): void {
+    const http = this.profileHttp;
+    if (!http || this.privateGroupLoading) return;
+    this.privateGroupLoading = true;
+    http.get<PrivateGroup[]>(environment.apiUrl + '/api/private-groups')
+      .pipe(timeout(10000), catchError(() => of(null)), finalize(() => { this.privateGroupLoading = false; }))
+      .subscribe(list => {
+        if (!Array.isArray(list)) return;
+        const sig = (l: PrivateGroup[]) => l.map(g => g.id + ':' + (g.title || '') + ':' + (g.photoUrl || '')).join('|');
+        if (sig(list) === sig(this.privateGroupCache)) return;
+        this.privateGroupCache = list;
+        this.loadInbox();
+      });
+  }
   friendAsked = new Set<string>();
   friendAsking = false;
   /** Sends a friend request from a chat opened by an accepted message request. */
@@ -1112,10 +1130,12 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
       // Accepted message requests open a private chat without being friends (cached; refreshed below).
       acceptedPeers: of(this.acceptedPeerCache),
       // Everyone with an existing private conversation, as in the app (friends or not).
-      chatPeers: (this.direct?.peers ? this.direct.peers() : of([] as string[])).pipe(timeout(10000), catchError(() => of([] as string[])))
+      chatPeers: (this.direct?.peers ? this.direct.peers() : of([] as string[])).pipe(timeout(10000), catchError(() => of([] as string[]))),
+      // Private group chats in the same list, as in the app (they open on the Conversas de grupo page).
+      privateGroups: of(this.privateGroupCache)
     }).pipe(finalize(() => {
       if (request === this.inboxVersion) this.loading = false;
-    })).subscribe(({ friends, communities, sessions, teamList, acceptedPeers, chatPeers }) => {
+    })).subscribe(({ friends, communities, sessions, teamList, acceptedPeers, chatPeers, privateGroups }) => {
       if (request !== this.inboxVersion || this.accountSessionRevoked
           || (this.receiptSessionToken && !this.isAttachmentIdentityCurrent())
           || (recoverAfterReconnect && !this.isReceiptSessionCurrent())) return;
@@ -1167,6 +1187,19 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
           title: name,
           subtitle: '@' + name,
           avatarUrl: null,
+          newThisVisit: 0
+        });
+      }
+
+      for (const group of Array.isArray(privateGroups) ? privateGroups : []) {
+        if (!group || typeof group.id !== 'number') continue;
+        entries.push({
+          key: inboxKey('private', group.id),
+          kind: 'private',
+          id: group.id,
+          title: group.title || t('Grupo'),
+          subtitle: t('Grupo'),
+          avatarUrl: group.photoUrl || null,
           newThisVisit: 0
         });
       }
@@ -1273,6 +1306,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
       this.scheduleSelectedSessionCutoff();
       this.refreshSummaries(request);
       this.refreshAcceptedPeers();
+      this.refreshPrivateGroups();
       // Consume a link only once; a refresh must not override manual selection.
       this.openPendingDeepLink();
       // Leave the initial choice to the user: no N+1 history requests at page load.
@@ -1459,6 +1493,10 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   selectConversation(conversation: InboxConversation): void {
+    if (conversation.kind === 'private') {
+      void this.profileRouter.navigate(['/menu/groups'], { queryParams: { id: conversation.id } });
+      return;
+    }
     this.groupCall = null;
     this.groupMembers = null;
     setTimeout(() => { this.refreshGroupCall(); this.loadGroupMembers(); }, 0);
@@ -3827,7 +3865,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
 
   kindLabel(kind: InboxKind): string {
     return kind === 'direct' ? 'inbox.private' : kind === 'community' ? 'inbox.community'
-      : kind === 'team' ? 'inbox.team' : 'inbox.session';
+      : kind === 'team' ? 'inbox.team' : kind === 'private' ? 'Grupos' : 'inbox.session';
   }
 
   /** Compact inbox timestamp; keep full date/time in the title attribute. */
