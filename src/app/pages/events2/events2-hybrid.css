@@ -5,3 +5,34 @@
 .sport-tile span { color: #f6fcfe; font-size: .85rem; font-weight: 700; }
 .sport-tile:hover { background: #134352; }
 .sport-tile.active { border-color: #5ce1d3; background: rgba(92, 225, 211, .16); }
+
+/* Phones: the step buttons stack in one column. Each button keeps its own
+   height (a 100% basis in a column made the browser start a second column,
+   pushing «Seguinte» / «Criar jogo» off the right edge), and the main action
+   comes first. */
+@media (max-width: 760px) {
+  :host .create-page.jynlo-games .create-card > .form-actions {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    /* Not sticky on phones: it sat under the bottom tab bar and hid «Cancelar». */
+    position: static;
+  }
+  :host .create-page.jynlo-games .create-card > .form-actions > * {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 48px;
+  }
+  :host .create-page.jynlo-games .create-card > .form-actions > .jynlo-premium-btn--primary { order: -1; }
+}
+
+/* Phones: «Só por convite» and «Tem custo por jogador» one under the other (side by side,
+   the paid card squeezed the price and payment choices into half the width). */
+@media (max-width: 760px) {
+  :host .create-page.jynlo-games .options-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* «O campo já está reservado»: a normal checkbox beside its text (the generic field style made it a big box). */
+:host .create-page.jynlo-games .create-court-booked { flex-direction: row; align-items: flex-start; }
+:host .create-page.jynlo-games .create-court-booked input[type=checkbox] {
+  flex: none; width: 22px; height: 22px; min-height: 0; min-width: 0; padding: 0; margin: 2px 0 0;
+}

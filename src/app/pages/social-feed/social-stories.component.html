@@ -117,7 +117,9 @@
                 <p>{{ 'Escolhe uma fotografia ou vídeo para começares.' | t }}</p>
               </div>
             }
-            <span class="story-create-stage-label">{{ 'Pré-visualização 9:16 · 24 horas' | t }}</span>
+            @if (filePreview) {
+              <span class="story-create-stage-label">{{ 'Pré-visualização 9:16 · 24 horas' | t }}</span>
+            }
           </div>
           <div class="story-create-tools">
             @if (groups.length > 0 || ownedTeams.length > 0) {

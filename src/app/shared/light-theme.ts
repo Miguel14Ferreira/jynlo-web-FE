@@ -103,7 +103,16 @@ function prefixSelector(sel: string, mode: Mode): string {
   }).join(', ');
 }
 const MEMO: Record<string, Map<string, string>> = { light: new Map(), black: new Map(), dark: new Map() };
-const BRAND_BUTTON = /(facebook|apple)-(button|login|mark)\b|google-auth/i;
+const SHORTHANDS = ['background', 'border', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-color', 'outline'];
+/**
+ * Chrome reads a background layer that has only a colour (e.g. `gradient, url(...), #052b3b`) back as
+ * `initial` in background-image, which is not valid there: the browser then dropped the whole converted
+ * declaration and the dark hero stayed dark in «Claro». `none` is the same layer, written validly.
+ */
+export function themeSafeValue(prop: string, value: string): string {
+  return prop === 'background-image' ? value.replace(/(^|,\s*)initial(?=\s*(,|$))/g, '$1none') : value;
+}
+const BRAND_BUTTON =/(facebook|apple)-(button|login|mark)\b|google-auth/i;
 function convertRules(rules: CSSRuleList, mode: Mode): string {
   let out = '';
   for (const rule of Array.from(rules)) {
@@ -111,15 +120,24 @@ function convertRules(rules: CSSRuleList, mode: Mode): string {
       // Google / Facebook / Apple sign-in buttons keep their official colours in every theme.
       if (BRAND_BUTTON.test(rule.selectorText)) continue;
       let body = '';
-      for (let i = 0; i < rule.style.length; i++) {
-        const prop = rule.style[i];
-        const value = rule.style.getPropertyValue(prop);
-        if (!value || !COLOR.test(value)) { COLOR.lastIndex = 0; continue; }
+      const emit = (prop: string, raw: string) => {
+        if (!raw || !COLOR.test(raw)) { COLOR.lastIndex = 0; return; }
         COLOR.lastIndex = 0;
+        const value = themeSafeValue(prop, raw);
         const memo = MEMO[mode];
         let next = memo.get(value);
         if (next === undefined) { next = mapValue(value, MAPS[mode]); memo.set(value, next); }
-        if (next !== value) body += `${prop}:${next}${rule.style.getPropertyPriority(prop) ? ' !important' : ''};`;
+        if (next !== raw) body += `${prop}:${next}${rule.style.getPropertyPriority(prop) ? ' !important' : ''};`;
+      };
+      for (let i = 0; i < rule.style.length; i++) {
+        const prop = rule.style[i];
+        emit(prop, rule.style.getPropertyValue(prop));
+      }
+      // A shorthand that uses var() keeps its value only on the shorthand itself (its longhands read
+      // as empty), so those colours were never converted: dark pickers and cards in «Claro».
+      for (const shorthand of SHORTHANDS) {
+        const value = rule.style.getPropertyValue(shorthand);
+        if (value && value.includes('var(')) emit(shorthand, value);
       }
       if (body) out += `${prefixSelector(rule.selectorText, mode)}{${body}}\n`;
     } else if (rule instanceof CSSMediaRule) {
