@@ -187,6 +187,13 @@
                   </svg>
                 </button>
               }
+              <!-- The same «Detalhes» as tapping the name, shown as a button so it is easy to find (page and floating window). -->
+              <button type="button" class="inbox-call-trigger inbox-details-trigger"
+                  [attr.aria-label]="'Detalhes' | t" [attr.title]="'Detalhes' | t" (click)="detailsOpen = true">
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5h.01"/>
+                </svg>
+              </button>
               @if (messageSearchOpen) {
               <button type="button" class="inbox-search-toggle"
                 [attr.aria-expanded]="messageSearchOpen"
