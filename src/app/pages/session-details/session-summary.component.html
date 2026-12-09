@@ -325,6 +325,9 @@
             }
             @if (!started) {
               <a class="jynlo-action jynlo-action--neutral game-summary__cta game-summary__manage" [routerLink]="['gerir']">{{ 'Gerir jogo' | t }}</a>
+            } @else {
+              <!-- After the start the organiser can still say the game did not happen or report a problem. -->
+              <a class="game-summary__textlink game-summary__manage" [routerLink]="['gerir']">{{ 'O jogo não aconteceu ou houve um problema? Gerir jogo' | t }}</a>
             }
             @if (open) {
               @if (!cancelAsk) {

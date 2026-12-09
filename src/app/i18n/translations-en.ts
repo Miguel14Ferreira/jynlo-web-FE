@@ -9766,4 +9766,5 @@ export const EN: Record<string, string> = {
   "Não foi possível carregar os jogos.": "Could not load the games.",
   "Vitória": "Win",
   "Derrota": "Loss",
+  "O jogo não aconteceu ou houve um problema? Gerir jogo": "Game didn't happen or had a problem? Manage game",
 };
