@@ -3315,11 +3315,32 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     }, document.documentElement.lang === 'en' ? 'en-GB' : 'pt-PT');
   }
 
+  /** The invitation token added to the organiser's link, so anyone who opens it can confirm (with or without an account). */
+  private oneLinkToken: string | null = null;
+  private oneLinkRequestedFor: number | null = null;
+
+  private ensureOneLinkToken(): void {
+    const id = this.session?.id;
+    if (!id || this.oneLinkRequestedFor === id || !this.canShareGuestInvites()) return;
+    this.oneLinkRequestedFor = id;
+    // The server returns the link already in use and only creates one the first time.
+    this.sessionService.currentGuestLink(id).pipe(timeout(10000)).subscribe({
+      next: reply => {
+        if (this.session?.id === id && reply && typeof reply.token === 'string' && /^[A-Za-z0-9_-]{20,64}$/.test(reply.token)) {
+          this.oneLinkToken = reply.token;
+        }
+      },
+      error: () => { /* the plain link still opens the game */ }
+    });
+  }
+
   /** Never use the public /sessions route for member-only or password-protected games. */
   organizerShareUrl(): string | null {
     if (!this.session || !this.canOpenOrganizerShare()) return null;
-    if (this.canShareSession()) return shareCardUrl('sessions', this.session.id, window.location.origin);
-    return new URL('/menu/events/' + this.session.id, window.location.origin).href;
+    this.ensureOneLinkToken();
+    const guest = this.oneLinkToken && this.canShareGuestInvites() ? '?guest=' + encodeURIComponent(this.oneLinkToken) : '';
+    if (this.canShareSession()) return shareCardUrl('sessions', this.session.id, window.location.origin) + guest;
+    return new URL('/menu/events/' + this.session.id, window.location.origin).href + guest;
   }
 
   whatsappShareUrl(): string | null {
