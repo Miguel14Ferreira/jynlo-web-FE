@@ -1,4 +1,3 @@
-import { PortugalZone, deviceClockDiffers, isSmallHours, portugalZone, zoneWallTimeToIso, zoneWallTimeToMillis } from '../../shared/portugal-time';
 import { environment } from 'src/environment/environment';
 import { appTranslate } from '../../i18n/i18n.service';
 import { sportMatchesQuery } from '../../shared/venue-catalogue-display';
@@ -41,13 +40,6 @@ export class Events2Component implements OnInit, OnDestroy {
   /** '' = all levels welcome. */
   skillLevel: '' | 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' = '';
   gameDate = '';
-  /** The game's time is Portugal's (the Azores' for games there), never the device's. */
-  get gameZone(): PortugalZone { return portugalZone(this.latitude, this.longitude); }
-  get gameZoneLabel(): string { return this.gameZone === 'Atlantic/Azores' ? 'hora dos Açores' : 'hora de Portugal'; }
-  readonly deviceAbroad = deviceClockDiffers();
-  get smallHours(): boolean { return isSmallHours(this.gameDate); }
-  /** A time between 01:00 and 06:00 needs a second tap, in case it is a mistake. */
-  smallHoursConfirmed = '';
   city = '';
   address = '';
   description = '';
@@ -1215,11 +1207,6 @@ export class Events2Component implements OnInit, OnDestroy {
       this.stepError = t('Escolhe a data e a hora.');
       return false;
     }
-    if (this.step === 2 && this.smallHours && this.smallHoursConfirmed !== this.gameDate) {
-      this.smallHoursConfirmed = this.gameDate;
-      this.stepError = t('Este jogo é às {{time}} da madrugada. Se está certo, carrega outra vez em Seguinte.', { time: this.gameDate.slice(11, 16) });
-      return false;
-    }
     return true;
   }
 
@@ -1250,7 +1237,7 @@ export class Events2Component implements OnInit, OnDestroy {
       airsoftGameType: this.sport === 'Airsoft' ? (this.airsoftGameType || null) : null,
       ...(this.selectedPlayFormat ? { playFormat: this.selectedPlayFormat } : {}),
       skillLevel: this.skillLevel || null,
-      gameDate: zoneWallTimeToIso(this.gameDate, this.gameZone),
+      gameDate: new Date(this.gameDate).toISOString(),
       city: this.city.trim(),
       address: this.address.trim() || (this.hasCoordinates
         ? t('createSession.mapPointAddress', {
@@ -1288,12 +1275,12 @@ export class Events2Component implements OnInit, OnDestroy {
         ? Number(this.recurrenceOccurrences)
         : null,
       additionalWeeklyGameDates: this.effectiveRecurrence === 'WEEKLY'
-        ? this.additionalWeeklyGameDates.map(value => zoneWallTimeToIso(value, this.gameZone)) : [],
+        ? this.additionalWeeklyGameDates.map(value => new Date(value).toISOString()) : [],
       recurrenceTimeZone: this.effectiveRecurrence !== 'NONE'
         ? Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' : null,
       registrationOpeningMode: this.communitySessionSelected ? this.registrationOpeningMode : 'IMMEDIATE',
       registrationOpensAt: this.communitySessionSelected && this.registrationOpeningMode === 'SCHEDULED'
-        ? zoneWallTimeToIso(this.registrationOpensAt, this.gameZone)
+        ? new Date(this.registrationOpensAt).toISOString()
         : null
     };
 
@@ -2214,7 +2201,7 @@ export class Events2Component implements OnInit, OnDestroy {
       return t('feedback.create.invalidCity');
     }
 
-    const gameInstant = new Date(zoneWallTimeToMillis(this.gameDate, this.gameZone));
+    const gameInstant = new Date(this.gameDate);
     if (Number.isNaN(gameInstant.getTime()) || gameInstant.getTime() <= Date.now()) {
       return t('feedback.create.futureDate');
     }
@@ -2262,11 +2249,12 @@ export class Events2Component implements OnInit, OnDestroy {
           || this.additionalWeeklyGameDates.length !== count - 1) {
         return t('feedback.create.weeklySlotsRange');
       }
-      const start = zoneWallTimeToMillis(this.gameDate, this.gameZone);
-      const upper = new Date(start + 7 * 86400000);
+      const start = Date.parse(this.gameDate);
+      const upper = new Date(this.gameDate);
+      upper.setDate(upper.getDate() + 7);
       const seen = new Set<number>([start]);
       for (const input of this.additionalWeeklyGameDates) {
-        const slot = zoneWallTimeToMillis(input, this.gameZone);
+        const slot = Date.parse(input);
         if (!input || !Number.isFinite(slot) || !Number.isFinite(start)
             || slot <= Date.now() || slot <= start || slot >= upper.getTime()
             || seen.has(slot)) {
@@ -2277,8 +2265,8 @@ export class Events2Component implements OnInit, OnDestroy {
     }
 
     if (this.communitySessionSelected && this.registrationOpeningMode === 'SCHEDULED') {
-      const opening = zoneWallTimeToMillis(this.registrationOpensAt, this.gameZone);
-      const kickoff = zoneWallTimeToMillis(this.gameDate, this.gameZone);
+      const opening = Date.parse(this.registrationOpensAt);
+      const kickoff = Date.parse(this.gameDate);
       if (!this.registrationOpensAt || !Number.isFinite(opening)
           || !Number.isFinite(kickoff) || opening <= Date.now() || opening >= kickoff) {
         return t('feedback.create.registrationOpensAtInvalid');

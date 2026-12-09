@@ -9805,8 +9805,4 @@ export const EN: Record<string, string> = {
   "A outra pessoa deixa de ver o pedido. Podes voltar a enviar-lhe uma mensagem mais tarde.": "The other person no longer sees the request. You can message them again later.",
   "Retirar pedido": "Take back request",
   "Não foi possível retirar o pedido. Tenta novamente.": "Could not take back the request. Try again.",
-  "hora de Portugal": "Portugal time",
-  "hora dos Açores": "Azores time",
-  "o teu aparelho está noutro fuso horário: escreve a hora a que o jogo começa cá.": "your device is in another time zone: type the time the game starts here.",
-  "Este jogo é às {{time}} da madrugada. Se está certo, carrega outra vez em Seguinte.": "This game is at {{time}} in the early morning. If that is right, tap Next again.",
 };
