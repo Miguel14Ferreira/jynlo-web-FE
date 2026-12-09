@@ -62,6 +62,11 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       .catch(() => { /* Analytics is best-effort; never break navigation. */ });
     // Presence is best-effort; keep its HTTP and router dependencies out of
     // the initial bundle without losing authenticated heartbeat behaviour.
+    // Emails follow the language chosen here; best-effort, loaded after start-up.
+    void import('./services/profile-language-sync.service')
+      .then(({ProfileLanguageSyncService}) => {
+        if (!this.disposed) this.injector.get(ProfileLanguageSyncService).start();
+      }).catch(() => { /* Emails then keep their previous language. */ });
     void import('./services/online-presence.service')
       .then(({OnlinePresenceService}) => {
         if (this.disposed) return;

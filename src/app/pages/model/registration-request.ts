@@ -11,4 +11,6 @@ export interface RegistrationRequest {
   acceptedLegalTerms: boolean;
   returnSessionId?: number | null;
   returnCommunityId?: number | null;
+  /** Language of the site at sign-up, so the confirmation email is written in it. */
+  language?: 'pt' | 'en' | 'es';
 }

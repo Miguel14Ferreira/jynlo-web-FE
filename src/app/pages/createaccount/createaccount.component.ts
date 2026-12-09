@@ -1,3 +1,4 @@
+import { currentAppLanguage } from '../../i18n/i18n.service';
 import { JynloDateInputDirective } from '../../shared/date-input.directive';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -91,7 +92,8 @@ export class CreateaccountComponent {
       email: this.email.trim(),
       acceptedLegalTerms: this.acceptedLegalTerms,
       returnSessionId: registrationSessionId(this.route.snapshot.queryParamMap.get('returnUrl')),
-      returnCommunityId: registrationCommunityId(this.route.snapshot.queryParamMap.get('returnUrl'))
+      returnCommunityId: registrationCommunityId(this.route.snapshot.queryParamMap.get('returnUrl')),
+      language: currentAppLanguage()
     };
 
     this.loading = true;
