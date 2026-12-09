@@ -6312,7 +6312,7 @@ export function pickText(pt: string, en: string): string {
 }
 
 /** Same rule as the app: a saved choice wins; otherwise follow the browser language
- * (Portuguese browsers get PT, any other language gets EN). Search engine crawlers and
+ * (Portuguese browsers get PT, Spanish browsers ES, any other language gets EN). Search engine crawlers and
  * the unit-test runner always start in Portuguese. */
 /** Locale for dates and numbers in the current language (dates in English must not show Portuguese month or day names). */
 export type AppLocale = 'pt-PT' | 'en-GB' | 'es-ES';
@@ -6338,21 +6338,20 @@ export function localizeMonthYear(text: string | null | undefined): string {
 export function detectInitialLanguage(): AppLanguage {
   let stored: string | null = null;
   try { stored = typeof localStorage !== 'undefined' ? localStorage.getItem('d24-language') : null; } catch { stored = null; }
-  // Spanish is only used when chosen explicitly (not yet offered automatically).
   if (stored === 'en' || stored === 'pt' || stored === 'es') return stored;
   if (typeof navigator === 'undefined' || typeof window === 'undefined') return 'pt';
   if ((window as unknown as { __karma__?: unknown }).__karma__) return 'pt';
   if (/bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent || '')) return 'pt';
   const languages = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]) || [];
   const first = String(languages[0] || 'pt');
-  return /^pt\b/i.test(first) ? 'pt' : 'en';
+  return /^pt\b/i.test(first) ? 'pt' : /^es\b/i.test(first) ? 'es' : 'en';
 }
 
 export function prepareInitialTranslations(): Promise<void> {
   const initial = detectInitialLanguage();
-  if (initial === 'en') {
+  if (initial === 'en' || initial === 'es') {
     // Remember the detected language so every helper that reads the saved choice agrees.
-    try { if (!localStorage.getItem('d24-language')) localStorage.setItem('d24-language', 'en'); } catch { /* storage disabled */ }
+    try { if (!localStorage.getItem('d24-language')) localStorage.setItem('d24-language', initial); } catch { /* storage disabled */ }
   }
   if (initial === 'es') {
     // English is the fallback for anything not yet in Spanish.

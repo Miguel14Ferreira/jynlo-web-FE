@@ -31,7 +31,12 @@ describe('detectInitialLanguage (same rule as the app)', () => {
 
   it('uses English for any other browser language', () => {
     languages = ['en-GB']; expect(detectInitialLanguage()).toBe('en');
-    languages = ['es-ES']; expect(detectInitialLanguage()).toBe('en');
+    languages = ['fr-FR']; expect(detectInitialLanguage()).toBe('en');
+  });
+
+  it('uses Spanish for Spanish browsers', () => {
+    languages = ['es-ES']; expect(detectInitialLanguage()).toBe('es');
+    languages = ['es-419', 'en']; expect(detectInitialLanguage()).toBe('es');
   });
 
   it('keeps search engine crawlers in Portuguese', () => {

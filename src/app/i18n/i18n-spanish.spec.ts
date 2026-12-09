@@ -10,7 +10,7 @@ import { ES_BY_PT } from './translations-es';
 import { nextGameWhen } from '../pages/social-feed/next-game-label';
 import { gameWhen } from '../pages/session-details/session-summary.component';
 
-describe('Spanish translations (hidden until announced)', () => {
+describe('Spanish translations', () => {
   let original: string | null;
 
   beforeAll(async () => {
@@ -52,16 +52,16 @@ describe('Spanish translations (hidden until announced)', () => {
     expect(gameWhen(new Date(2026, 0, 5, 21, 0).toISOString(), 'es', new Date(now))?.relative).toBe('Hoy');
   });
 
-  it('is never chosen automatically yet: a Spanish browser still starts in English', () => {
+  it('starts Spanish browsers in Spanish and keeps a saved choice', () => {
     const karma = (window as any).__karma__;
     (window as any).__karma__ = undefined;
     localStorage.removeItem('d24-language');
     spyOnProperty(navigator, 'languages', 'get').and.returnValue(['es-ES']);
     spyOnProperty(navigator, 'userAgent', 'get').and.returnValue('Mozilla/5.0 (Windows NT 10.0) Chrome/150');
     try {
-      expect(detectInitialLanguage()).toBe('en');
-      localStorage.setItem('d24-language', 'es');
       expect(detectInitialLanguage()).toBe('es');
+      localStorage.setItem('d24-language', 'pt');
+      expect(detectInitialLanguage()).toBe('pt');
     } finally {
       (window as any).__karma__ = karma;
     }

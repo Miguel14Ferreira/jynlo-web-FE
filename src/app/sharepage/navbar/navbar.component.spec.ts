@@ -423,7 +423,7 @@ describe('NavbarComponent', () => {
     expect(createAction?.classList.contains('jynlo-action--accent')).toBeTrue();
     expect(logoutAction?.classList.contains('jynlo-action')).toBeTrue();
     expect(logoutAction?.classList.contains('jynlo-action--danger')).toBeTrue();
-    expect(languageToggles.length).toBe(2);
+    expect(languageToggles.length).toBe(3);
     languageToggles.forEach(button => expect(button.classList.contains('jynlo-action')).toBeFalse());
   });
 
@@ -440,7 +440,7 @@ describe('NavbarComponent', () => {
     expect(login.classList.contains('jynlo-action--neutral')).toBeTrue();
 
     const languageToggles = root.querySelectorAll('.language-switch button');
-    expect(languageToggles.length).toBe(2);
+    expect(languageToggles.length).toBe(3);
     languageToggles.forEach(button => expect(button.classList.contains('jynlo-action')).toBeFalse());
   });
 

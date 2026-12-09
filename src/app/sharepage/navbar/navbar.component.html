@@ -108,6 +108,8 @@
               <button type="button" [class.active-language]="i18n.currentLanguage === 'pt'" (click)="setLanguage('pt')">{{ 'PT' | t }}</button>
               <span>/</span>
               <button type="button" [class.active-language]="i18n.currentLanguage === 'en'" (click)="setLanguage('en')">{{ 'EN' | t }}</button>
+              <span>/</span>
+              <button type="button" lang="es" [class.active-language]="i18n.currentLanguage === 'es'" (click)="setLanguage('es')">ES</button>
             </div>
             <button type="button" class="logout-action jynlo-action jynlo-action--danger" [disabled]="loggingOut" (click)="logout()">
               {{ loggingOut ? ('menu.loggingOut' | t) : ('menu.logout' | t) }}
@@ -137,6 +139,14 @@
           [class.active-language]="i18n.currentLanguage === 'en'"
           (click)="setLanguage('en')">
           {{ 'EN' | t }}
+        </button>
+        <span>/</span>
+        <button
+          type="button"
+          lang="es"
+          [class.active-language]="i18n.currentLanguage === 'es'"
+          (click)="setLanguage('es')">
+          ES
         </button>
       </div>
       }

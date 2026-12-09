@@ -197,6 +197,27 @@
   }
 }
 
+/* Three languages on a phone: drop the slashes and tighten the chips so the bar still fits. */
+@media (max-width: 480px) {
+  .language-switch {
+    gap: 0;
+    padding: .2rem .15rem;
+  }
+  .language-switch span {
+    display: none;
+  }
+  .language-switch button {
+    padding: .25rem .25rem;
+  }
+  /* The shared pill style sets its padding with !important. */
+  .site-nav__links .register-link,
+  .site-nav__links .login-link {
+    margin-left: .1rem;
+    padding-left: .7rem !important;
+    padding-right: .7rem !important;
+  }
+}
+
 
 .notification-link {
   display: inline-flex;
