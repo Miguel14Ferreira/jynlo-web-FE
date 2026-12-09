@@ -93,7 +93,10 @@
              {{ 'groups.olderMessages' | t }}
            </button>
          }
-         @for (message of messages; track message.id) {
+         @for (message of messages; track message.id; let i = $index) {
+           @if (dayLabelAt(i); as dayLabel) {
+             <div class="chat-day-separator" role="separator" [attr.aria-label]="dayLabel"><span>{{ dayLabel }}</span></div>
+           }
            <article class="group-bubble jc-bubble" [class.mine]="message.sender.toLowerCase()===me" [class.is-mine]="message.sender.toLowerCase()===me">
              <a [routerLink]="['/menu/profiles',message.sender]">{{ message.sender }}</a>
              @if (quote(message); as q) {
@@ -120,7 +123,7 @@
                </div>
                <app-chat-reactions kind="private" [conversationId]="message.groupId" [messageId]="message.id"></app-chat-reactions>
              }
-             <time>{{ message.createdAt | date:'dd/MM HH:mm' }}@if (message.editedAt && !message.deleted) { · {{ 'groups.edited' | t }} }</time>
+             <time [attr.datetime]="message.createdAt" [attr.title]="fullTimeLabel(message.createdAt)">{{ timeLabel(message.createdAt) }}@if (message.editedAt && !message.deleted) { · {{ 'groups.edited' | t }} }</time>
            </article>
          } @empty {
            @if(!loadingMessages){<p class="group-empty">{{ 'groups.noMessages' | t }}</p>}

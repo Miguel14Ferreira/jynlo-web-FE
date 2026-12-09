@@ -37,7 +37,7 @@ import { DirectChatRealtimeService } from '../../services/direct-chat-realtime.s
 import { DirectCallClientService } from '../../services/direct-call-client.service';
 import { ProfileQuickViewService } from '../../services/profile-quick-view.service';
 import { ChatTypingTracker } from '../../services/chat-typing-tracker';
-import { chatContinuesGroup, chatDaySeparator } from '../../shared/chat-thread-presentation';
+import { chatContinuesGroup, chatDaySeparator, chatFullTimeLabel, chatTimeLabel } from '../../shared/chat-thread-presentation';
 import { chatMediaPreviewKind } from '../../shared/chat-media-preview';
 import { readPastedChatImage } from '../../shared/chat-clipboard-image';
 import { ChatImageInViewDirective } from '../../shared/chat-image-in-view.directive';
@@ -904,6 +904,9 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     this.setSelectedAttachment(null);
     // The navbar owns the shared socket lifecycle. Never disconnect it here.
   }
+
+  timeLabel(value: string): string { return chatTimeLabel(value); }
+  fullTimeLabel(value: string): string { return chatFullTimeLabel(value); }
 
   dayLabelAt(index: number): string {
     const current = this.messages[index];

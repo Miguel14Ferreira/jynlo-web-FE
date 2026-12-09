@@ -12,7 +12,7 @@ import { DirectChatService } from '../../services/direct-chat.service';
 import { CommunityService } from '../../services/community.service';
 import { DirectChatRealtimeService } from '../../services/direct-chat-realtime.service';
 import { ChatTypingTracker } from '../../services/chat-typing-tracker';
-import { chatContinuesGroup, chatDaySeparator } from '../../shared/chat-thread-presentation';
+import { chatContinuesGroup, chatDaySeparator, chatTimeLabel } from '../../shared/chat-thread-presentation';
 import { ChatReadSyncService } from '../../services/chat-read-sync.service';
 import { readPastedChatImage } from '../../shared/chat-clipboard-image';
 
@@ -809,7 +809,7 @@ export class DirectChatComponent implements OnInit, OnDestroy, AfterViewChecked 
       return raw;
     }
 
-    return this.dateTimeFormatter.format(new Date(parsed));
+    return chatTimeLabel(parsed);
   }
 
   private sorted(messages: DirectChatMessage[]): DirectChatMessage[] {

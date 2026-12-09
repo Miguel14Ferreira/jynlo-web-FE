@@ -332,7 +332,7 @@
                       <strong>{{ message.sender }}</strong>
                     }
                   }
-                  <time>{{ formatDate(message.createdAt) }}</time>
+                  <time [attr.datetime]="message.createdAt" [attr.title]="fullTimeLabel(message.createdAt)">{{ timeLabel(message.createdAt) }}</time>
                   @if (message.editedAt && !message.deletedAt) {
                     <small class="inbox-message-edited">{{ 'chat.messageEdited' | t }}</small>
                   }

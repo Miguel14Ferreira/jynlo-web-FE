@@ -2,6 +2,7 @@ import { TypingBubbleComponent } from '../../shared/typing-bubble.component';
 import { ChatTypingTracker } from '../../services/chat-typing-tracker';
 import { AutoGrowDirective } from '../../shared/auto-grow.directive';
 import { linkParts } from '../../shared/link-parts';
+import { chatDaySeparator, chatFullTimeLabel, chatTimeLabel } from '../../shared/chat-thread-presentation';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -40,6 +41,12 @@ export class PrivateGroupsComponent implements OnInit,OnDestroy {
   friends:FriendSummary[]=[];
   selected:PrivateGroup|null=null;
   messages:PrivateGroupMessage[]=[];
+  dayLabelAt(index: number): string {
+    const current = this.messages[index];
+    return current ? chatDaySeparator(current.createdAt, index > 0 ? this.messages[index - 1].createdAt : null) : '';
+  }
+  timeLabel(value: string): string { return chatTimeLabel(value); }
+  fullTimeLabel(value: string): string { return chatFullTimeLabel(value); }
   draft='';
   title='';
   showCreate=false;

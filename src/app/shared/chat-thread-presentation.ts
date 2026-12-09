@@ -29,9 +29,29 @@ export function chatDaySeparator(current: unknown, previous?: unknown,
   const dayDelta = Math.round((today.getTime() - day.getTime()) / 86400000);
   if (dayDelta === 0) return t('chat.dayToday');
   if (dayDelta === 1) return t('chat.dayYesterday');
-  const locale = typeof localStorage !== 'undefined' && localStorage.getItem('d24-language') === 'en'
+  const sameYear = new Date(time).getFullYear() === now.getFullYear();
+  return new Intl.DateTimeFormat(chatLocale(), sameYear
+    ? { day: 'numeric', month: 'short' }
+    : { day: 'numeric', month: 'short', year: 'numeric' })
+    .format(new Date(time));
+}
+
+function chatLocale(): string {
+  return typeof localStorage !== 'undefined' && localStorage.getItem('d24-language') === 'en'
     ? 'en-GB' : 'pt-PT';
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+/** Inside a bubble only the time shows; the day separator above says which day it is. */
+export function chatTimeLabel(value: unknown): string {
+  const time = timeOf(value);
+  return time === null ? '' : new Intl.DateTimeFormat(chatLocale(), { hour: '2-digit', minute: '2-digit' })
+    .format(new Date(time));
+}
+
+/** The full date and time, for a hover title on the bubble's time. */
+export function chatFullTimeLabel(value: unknown): string {
+  const time = timeOf(value);
+  return time === null ? '' : new Intl.DateTimeFormat(chatLocale(), { dateStyle: 'full', timeStyle: 'short' })
     .format(new Date(time));
 }
 

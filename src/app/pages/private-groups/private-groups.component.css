@@ -358,3 +358,11 @@ main.group-chat:not(:has(> *)){display:none}
 .group-details-tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .group-details-tools button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, .28);
   background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+
+/* One separator per day; the bubbles only show the time. */
+.chat-day-separator { display: flex; align-items: center; gap: 12px; margin: 14px 8px 6px;
+  color: var(--jy-muted, #9fb7bd); font-size: .8rem; font-weight: 700; text-align: center; }
+.chat-day-separator::before, .chat-day-separator::after { content: ''; height: 1px; flex: 1;
+  background: rgba(138, 202, 204, .22); }
+.chat-day-separator span { white-space: nowrap; padding: 4px 12px; border-radius: 99px;
+  border: 1px solid rgba(115, 225, 203, .2); background: rgba(21, 58, 70, .6); }

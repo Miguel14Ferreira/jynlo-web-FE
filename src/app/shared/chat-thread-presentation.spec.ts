@@ -1,4 +1,4 @@
-import { chatContinuesGroup, chatDaySeparator } from './chat-thread-presentation';
+import { chatContinuesGroup, chatDaySeparator, chatTimeLabel } from './chat-thread-presentation';
 
 describe('Chat thread presentation', () => {
   const now = new Date('2026-10-23T12:00:00');
@@ -11,7 +11,8 @@ describe('Chat thread presentation', () => {
     expect(chatDaySeparator(next, prev, now)).toBe('Hoje');
     expect(chatDaySeparator(prev, local(2026, 10, 22, 9, 0), now)).toBe('');
     expect(chatDaySeparator(prev, undefined, now)).toBe('Ontem');
-    expect(chatDaySeparator(local(2026, 9, 21, 9, 0), undefined, now)).toContain('2026');
+    expect(chatDaySeparator(local(2026, 9, 21, 9, 0), undefined, now)).not.toContain('2026');
+    expect(chatDaySeparator(local(2025, 9, 21, 9, 0), undefined, now)).toContain('2025');
   });
 
   it('never invents dates when older messages have missing or malformed timestamps', () => {
@@ -38,5 +39,10 @@ describe('Chat thread presentation', () => {
     expect(labels[0]).toBeTruthy();
     expect(labels[1]).toBe('Ontem');
     expect(labels[2]).toBe('');
+  });
+
+  it('shows only the time inside a bubble, like WhatsApp', () => {
+    expect(chatTimeLabel(local(2026, 10, 22, 9, 5))).toBe('09:05');
+    expect(chatTimeLabel('broken')).toBe('');
   });
 });
