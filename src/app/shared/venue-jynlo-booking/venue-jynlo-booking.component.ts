@@ -1,3 +1,4 @@
+import { AppLanguage, appLocale, currentAppLanguage } from '../../i18n/i18n.service';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -16,8 +17,8 @@ export function bookingError(e: HttpErrorResponse | unknown, fallback: string): 
   return typeof message === 'string' && message.trim() && err.status >= 400 && err.status < 500 ? message : t(fallback);
 }
 
-export function currentLang(): 'pt' | 'en' {
-  try { return localStorage.getItem('d24-language') === 'en' ? 'en' : 'pt'; } catch { return 'pt'; }
+export function currentLang(): AppLanguage {
+  return currentAppLanguage();
 }
 
 /**
@@ -382,7 +383,7 @@ export class VenueJynloBookingComponent implements OnChanges {
     if (day === this.days[0]) return t('Hoje');
     if (day === this.days[1]) return t('Amanhã');
     const date = new Date(day + 'T12:00:00Z');
-    return new Intl.DateTimeFormat(currentLang() === 'en' ? 'en-GB' : 'pt-PT',
+    return new Intl.DateTimeFormat(appLocale(),
       { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' }).format(date);
   }
 

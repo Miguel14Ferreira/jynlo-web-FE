@@ -3312,7 +3312,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       remainingPlaces: this.session?.status === 'OPEN' && this.session.maxParticipants != null
         && this.session.participantCount != null
         ? Math.max(0, this.session.maxParticipants - this.session.participantCount) : null
-    }, document.documentElement.lang === 'en' ? 'en-GB' : 'pt-PT');
+    }, appLocale());
   }
 
   /** The invitation token added to the organiser's link, so anyone who opens it can confirm (with or without an account). */

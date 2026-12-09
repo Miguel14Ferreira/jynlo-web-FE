@@ -250,7 +250,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   iconPath(n: AppNotification): string { return this.iconPaths[notificationKind(n.type)]; }
   rowUnread(row: NotificationRow<AppNotification>): boolean { return row.items.some(n => !n.read); }
   rowTime(n: AppNotification): string {
-    return shortTime(n.createdAt, (k, p) => t(k, p as Record<string, string | number>), (typeof localStorage !== 'undefined' && localStorage.getItem('d24-language') === 'en') ? 'en-GB' : 'pt-PT');
+    return shortTime(n.createdAt, (k, p) => t(k, p as Record<string, string | number>), appLocale());
   }
   rowTitle(row: NotificationRow<AppNotification>): string {
     const subject = this.notificationSubject(row.lead);

@@ -1,3 +1,4 @@
+import { currentAppLanguage } from '../../i18n/i18n.service';
 import { RACE_POINTS_PRESETS } from '../../shared/race-points-presets';
 import { JynloDateInputDirective } from '../../shared/date-input.directive';
 import { TournamentPaymentsPanelComponent } from '../../shared/tournament-payments-panel/tournament-payments-panel.component';
@@ -7004,8 +7005,7 @@ export class CommunityTournamentsComponent implements OnChanges {
       // untranslated arbitrary backend string. The known completion conflict
       // keeps its exact meaning in either language.
       const knownConflict = safeDetail?.trim() === 'Todos os confrontos da liga precisam de estar concluídos';
-      const english = typeof localStorage !== 'undefined'
-        && localStorage.getItem('d24-language') === 'en';
+      const english = currentAppLanguage() !== 'pt';
       this.showError(knownConflict
         ? t('communities.tournaments.organizerUi.completeAllMatches')
         : (!english && safeDetail ? safeDetail

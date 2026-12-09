@@ -1,3 +1,4 @@
+import { appLocale } from '../../i18n/i18n.service';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -264,6 +265,6 @@ export class CourtSearchComponent implements OnInit {
     if (day === this.days[0]) return t('Hoje');
     if (day === this.days[1]) return t('Amanhã');
     const d = new Date(day + 'T12:00:00Z');
-    return new Intl.DateTimeFormat(currentLang() === 'en' ? 'en-GB' : 'pt-PT', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
+    return new Intl.DateTimeFormat(appLocale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
   }
 }

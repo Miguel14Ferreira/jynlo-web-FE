@@ -1,3 +1,4 @@
+import { AppLanguage, currentAppLanguage, spanishFor } from '../i18n/i18n.service';
 /** Localised display labels for *known catalogue categories*, never free text.
  * Original API values, sport filters and persisted data remain unchanged.
  * Unknown / contributed labels are displayed verbatim rather than guessed.
@@ -202,10 +203,10 @@ const EN_LABELS: Readonly<Record<VenueCatalogueLabelKind, Readonly<Record<string
 export function venueCatalogueDisplayLabel(
   value: string | null | undefined,
   kind: VenueCatalogueLabelKind,
-  language: 'pt' | 'en' = typeof localStorage !== 'undefined' && localStorage.getItem('d24-language') === 'en'
-    ? 'en' : 'pt'
+  language: AppLanguage = currentAppLanguage()
 ): string {
   if (!value) return '';
+  if (language === 'es') return spanishFor(value) ?? EN_LABELS[kind][normalized(value)] ?? value;
   if (language !== 'en') return value;
   return EN_LABELS[kind][normalized(value)] ?? value;
 }
@@ -216,5 +217,7 @@ export function sportMatchesQuery(sport: string, query: string | null | undefine
   const q = normalized(query ?? '');
   if (!q) return true;
   const english = EN_LABELS.sport[normalized(sport)];
-  return normalized(sport).includes(q) || (!!english && normalized(english).includes(q));
+  const spanish = spanishFor(sport);
+  return normalized(sport).includes(q) || (!!english && normalized(english).includes(q))
+    || (!!spanish && normalized(spanish).includes(q));
 }

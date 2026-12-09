@@ -1,3 +1,4 @@
+import { currentAppLanguage } from '../../i18n/i18n.service';
 import { InboxPostCardComponent } from './inbox-post-card.component';
 import { readSharedPostId } from '../social-feed/post-save-share.component';
 import { HttpClient } from '@angular/common/http';
@@ -3346,7 +3347,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     this.gifLoading = true;
     this.gifError = '';
     try {
-      const language = localStorage.getItem('d24-language') === 'en' ? 'en' : 'pt';
+      const language = currentAppLanguage();
       const found = await findGiphy(this.gifApiKey, this.gifQuery, offset,
         controller.signal, language);
       if (version !== this.gifRequestVersion || key !== this.selectedKey
@@ -4010,14 +4011,14 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     if (!Number.isFinite(millis)) return '';
     const date = new Date(millis);
     const now = new Date();
-    const locale = localStorage.getItem('d24-language') === 'en' ? 'en-GB' : 'pt-PT';
+    const locale = appLocale();
     const day = (dateValue: Date): number =>
       new Date(dateValue.getFullYear(), dateValue.getMonth(), dateValue.getDate()).getTime();
     const difference = (day(now) - day(date)) / 86400000;
     if (difference === 0) {
       return new Intl.DateTimeFormat(locale, {hour:'2-digit',minute:'2-digit'}).format(date);
     }
-    if (difference === 1) return locale === 'en-GB' ? 'Yesterday' : 'Ontem';
+    if (difference === 1) return locale === 'en-GB' ? 'Yesterday' : locale === 'es-ES' ? 'Ayer' : 'Ontem';
     if (difference > 1 && difference < 7) {
       return new Intl.DateTimeFormat(locale, {weekday:'short'}).format(date);
     }

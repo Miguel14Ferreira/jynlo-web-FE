@@ -1,3 +1,4 @@
+import { appLocale } from '../../i18n/i18n.service';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
@@ -162,7 +163,7 @@ export class VenueSlotPickerComponent implements OnChanges {
   dayLabel(day: string): string {
     if (day === this.days[0]) return t('Hoje');
     if (day === this.days[1]) return t('Amanhã');
-    return new Intl.DateTimeFormat(currentLang() === 'en' ? 'en-GB' : 'pt-PT',
+    return new Intl.DateTimeFormat(appLocale(),
       { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(day + 'T12:00:00Z'));
   }
 

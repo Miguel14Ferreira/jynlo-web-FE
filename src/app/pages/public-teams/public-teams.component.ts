@@ -1,3 +1,4 @@
+import { appLocale } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
@@ -159,8 +160,7 @@ export class PublicTeamsComponent implements OnInit, OnDestroy {
   when(iso: string): string {
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return '';
-    let lang = 'pt-PT';
-    try { if (localStorage.getItem('d24-language') === 'en') lang = 'en-GB'; } catch { /* storage disabled */ }
+    const lang = appLocale();
     return date.toLocaleString(lang, { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   }
 

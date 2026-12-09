@@ -48,17 +48,20 @@ export function decodeJwtSubject(token: string | null): string | null {
 }
 
 /** "Segunda, 30/11", "21:00" and "Amanhã"/"Hoje" when it is close. */
-export function gameWhen(iso: string, en: boolean, now = new Date()): { date: string; time: string; relative: string } | null {
+export function gameWhen(iso: string, language: boolean | 'pt' | 'en' | 'es', now = new Date()): { date: string; time: string; relative: string } | null {
   const start = new Date(iso);
   if (Number.isNaN(start.getTime())) return null;
+  const en = language === true || language === 'en';
+  const es = language === 'es';
   const days = en ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+    : es ? ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
     : ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
   const pad = (n: number) => String(n).padStart(2, '0');
   const today = new Date(now); today.setHours(0, 0, 0, 0);
   const day = new Date(start); day.setHours(0, 0, 0, 0);
   const diff = Math.round((day.getTime() - today.getTime()) / 86400000);
-  const relative = diff === 0 ? (en ? 'Today' : 'Hoje') : diff === 1 ? (en ? 'Tomorrow' : 'Amanhã')
-    : diff > 1 && diff < 7 ? (en ? 'In ' + diff + ' days' : 'Daqui a ' + diff + ' dias') : '';
+  const relative = diff === 0 ? (en ? 'Today' : es ? 'Hoy' : 'Hoje') : diff === 1 ? (en ? 'Tomorrow' : es ? 'Mañana' : 'Amanhã')
+    : diff > 1 && diff < 7 ? (en ? 'In ' + diff + ' days' : es ? 'Dentro de ' + diff + ' días' : 'Daqui a ' + diff + ' dias') : '';
   return { date: days[start.getDay()] + ', ' + pad(start.getDate()) + '/' + pad(start.getMonth() + 1),
     time: pad(start.getHours()) + ':' + pad(start.getMinutes()), relative };
 }
@@ -557,7 +560,7 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   get insider(): boolean { return !!this.session && (this.session.joined || this.isOrganizer()); }
 
   get when() {
-    return this.session ? gameWhen(this.session.gameDate, this.i18n.currentLanguage === 'en') : null;
+    return this.session ? gameWhen(this.session.gameDate, this.i18n.currentLanguage) : null;
   }
 
   get started(): boolean {
@@ -656,7 +659,7 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     const s = this.session;
     return compactSessionShareMessage({ sport: s?.sport, city: s?.city, gameDate: s?.gameDate,
       remainingPlaces: s ? Math.max(0, s.maxParticipants - s.participantCount) : null },
-      document.documentElement.lang === 'en' ? 'en-GB' : 'pt-PT');
+      appLocale());
   }
 
   whatsapp(url: string): string { return 'https://wa.me/?text=' + encodeURIComponent(this.shareText() + '\n' + url); }

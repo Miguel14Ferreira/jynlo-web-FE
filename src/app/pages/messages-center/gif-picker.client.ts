@@ -95,7 +95,7 @@ export async function readGifProviderKey(signal?: AbortSignal): Promise<string> 
 
 export async function findGiphy(
   apiKey: string, phrase: string, offset: number, signal: AbortSignal,
-  language: 'pt' | 'en'
+  language: 'pt' | 'en' | 'es'
 ): Promise<{results: GifChoice[]; hasMore: boolean}> {
   if (!/^[a-zA-Z0-9_-]{12,128}$/.test(apiKey)) throw new Error('GIPHY key unavailable');
   const query = phrase.trim().slice(0, 50);

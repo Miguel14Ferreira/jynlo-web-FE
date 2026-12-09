@@ -1,3 +1,4 @@
+import { pickText } from '../../i18n/i18n.service';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -448,7 +449,7 @@ export class PersonalLiveRoomComponent implements OnInit, OnDestroy {
   private readonly service=inject(PersonalLiveService);
   private readonly i18n=inject(I18nService);
   private readonly cdr=inject(ChangeDetectorRef);
-  tr(pt:string,en:string):string{return this.i18n.currentLanguage==='en'?en:pt;}
+  tr(pt:string,en:string):string{return pickText(pt,en);}
   private readonly realtime=inject(DirectChatRealtimeService);
   private readonly destroy$=new Subject<void>();
   closing=false;

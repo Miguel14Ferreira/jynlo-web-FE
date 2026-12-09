@@ -1,3 +1,4 @@
+import { pickText } from '../../i18n/i18n.service';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -161,7 +162,7 @@ export class CommunityLivePanelComponent implements OnChanges, OnDestroy {
   }
   private readonly api = inject(CommunityLiveService);
   private readonly i18n = inject(I18nService);
-  tr(pt: string, en: string): string { return this.i18n.currentLanguage === 'en' ? en : pt; }
+  tr(pt: string, en: string): string { return pickText(pt, en); }
   private readonly route = inject(ActivatedRoute);
   private attemptedDeepLinkedLiveId: number | null = null;
 

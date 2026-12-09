@@ -1,3 +1,4 @@
+import { currentAppLanguage } from '../../i18n/i18n.service';
 import { appTranslate as t } from '../../i18n/i18n.service';
 import type { CommunityImportDiagnostic } from '../../services/community-groups.service';
 
@@ -70,7 +71,7 @@ export function importDiagnosticLabel(source: unknown, detail?: CommunityImportD
   if (typeof source !== 'string' || source.trim().length === 0) {
     return t('communities.import.diagnostic.unknown');
   }
-  if (typeof localStorage === 'undefined' || localStorage.getItem('d24-language') !== 'en') {
+  if (currentAppLanguage() === 'pt') {
     return source;
   }
   if (detail && typeof detail.code === 'string') {
@@ -113,7 +114,7 @@ export function importHttpErrorLabel(error: unknown, fallbackKey: string): strin
   const response = payload && typeof payload === 'object' && !Array.isArray(payload)
     ? payload as { message?: unknown; code?: unknown; params?: unknown } : null;
   const message = response?.message;
-  const english = typeof localStorage !== 'undefined' && localStorage.getItem('d24-language') === 'en';
+  const english = currentAppLanguage() !== 'pt';
 
   if (!english) {
     return typeof message === 'string' && message.trim().length > 0 && message.length <= 240

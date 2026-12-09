@@ -1,3 +1,4 @@
+import { appLocale } from '../../i18n/i18n.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, NgZone, OnDestroy, OnInit, Output, inject } from '@angular/core';
@@ -1455,7 +1456,7 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
       city: this.session?.city,
       gameDate: this.session?.gameDate,
       remainingPlaces: this.remainingPlaces
-    }, this.i18n.currentLanguage === 'en' ? 'en-GB' : 'pt-PT');
+    }, appLocale());
   }
 
   whatsappShareUrl(): string | null {
@@ -1585,14 +1586,16 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
     if (!raw) return null;
     const start = new Date(raw);
     const en = this.i18n.currentLanguage === 'en';
+    const es = this.i18n.currentLanguage === 'es';
     const days = en ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+      : es ? ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
       : ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
     const pad = (n: number) => String(n).padStart(2, '0');
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const day = new Date(start); day.setHours(0, 0, 0, 0);
     const diff = Math.round((day.getTime() - today.getTime()) / 86400000);
-    const relative = diff === 0 ? (en ? 'Today' : 'Hoje') : diff === 1 ? (en ? 'Tomorrow' : 'Amanhã')
-      : diff > 1 && diff < 7 ? (en ? 'In ' + diff + ' days' : 'Daqui a ' + diff + ' dias') : '';
+    const relative = diff === 0 ? (en ? 'Today' : es ? 'Hoy' : 'Hoje') : diff === 1 ? (en ? 'Tomorrow' : es ? 'Mañana' : 'Amanhã')
+      : diff > 1 && diff < 7 ? (en ? 'In ' + diff + ' days' : es ? 'Dentro de ' + diff + ' días' : 'Daqui a ' + diff + ' dias') : '';
     return {
       date: days[start.getDay()] + ', ' + pad(start.getDate()) + '/' + pad(start.getMonth() + 1),
       time: pad(start.getHours()) + ':' + pad(start.getMinutes()),

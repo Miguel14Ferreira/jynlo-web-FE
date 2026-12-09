@@ -151,9 +151,9 @@ export class VenueBookingService {
 }
 
 /** "24,00 €" from cents; null when the price is set at the venue. */
-export function formatPrice(cents: number | null | undefined, language: 'pt' | 'en' = 'pt'): string | null {
+export function formatPrice(cents: number | null | undefined, language: 'pt' | 'en' | 'es' = 'pt'): string | null {
   if (cents === null || cents === undefined) return null;
-  return new Intl.NumberFormat(language === 'en' ? 'en-GB' : 'pt-PT', { style: 'currency', currency: 'EUR' }).format(cents / 100);
+  return new Intl.NumberFormat(language === 'en' ? 'en-GB' : language === 'es' ? 'es-ES' : 'pt-PT', { style: 'currency', currency: 'EUR' }).format(cents / 100);
 }
 
 /** Time of day in Lisbon, "18:00". */

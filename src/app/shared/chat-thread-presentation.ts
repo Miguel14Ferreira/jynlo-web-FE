@@ -1,3 +1,4 @@
+import { appLocale } from '../i18n/i18n.service';
 import { appTranslate as t } from '../i18n/i18n.service';
 
 const GROUP_WINDOW_MS = 5 * 60 * 1000;
@@ -37,8 +38,7 @@ export function chatDaySeparator(current: unknown, previous?: unknown,
 }
 
 function chatLocale(): string {
-  return typeof localStorage !== 'undefined' && localStorage.getItem('d24-language') === 'en'
-    ? 'en-GB' : 'pt-PT';
+  return appLocale();
 }
 
 /** Inside a bubble only the time shows; the day separator above says which day it is. */

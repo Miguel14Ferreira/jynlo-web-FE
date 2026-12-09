@@ -1,3 +1,4 @@
+import { currentAppLanguage } from '../../i18n/i18n.service';
 import { InboxApiService } from '../../services/inbox-api.service';
 import { playersMissingForGame } from '../../shared/session-minimum-players';
 import { isLightboxBackdropClick } from '../../shared/lightbox-click';
@@ -1000,8 +1001,7 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
   get laterGames(): SessionSummary[] { return this.myWeekGames.slice(1, 3); }
   get weekOffersShown(): SessionSummary[] { return this.myWeekOffers.slice(0, 3); }
   nextGameWhenLabel(game: SessionSummary): { day: string; time: string } {
-    let lang: 'pt' | 'en' = 'pt';
-    try { if (localStorage.getItem('d24-language') === 'en') lang = 'en'; } catch { /* default pt */ }
+    const lang = currentAppLanguage();
     return nextGameWhen(game.gameDate, Date.now(), lang);
   }
   private loadNextGameInfo(): void {
@@ -1377,8 +1377,7 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
   }
   /** "sex., 27/11 18:00" in the app's language (the date pipe would use English weekdays). */
   gameWhen(iso: string): string {
-    let lang = 'pt-PT';
-    try { lang = localStorage.getItem('d24-language') === 'en' ? 'en-GB' : 'pt-PT'; } catch { /* default */ }
+    const lang = appLocale();
     return new Intl.DateTimeFormat(lang, { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
       timeZone: 'Europe/Lisbon' }).format(new Date(iso));
   }

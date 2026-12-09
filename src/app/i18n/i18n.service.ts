@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs';
 
-export type AppLanguage = 'pt' | 'en';
+export type AppLanguage = 'pt' | 'en' | 'es';
 
 type Dictionary = Record<string, string>;
 
@@ -6275,30 +6275,71 @@ export function preloadEnglishTranslations(): Promise<void> {
   return englishLoading;
 }
 
+// Spanish is keyed by the Portuguese text (shared with the mobile app). It is also
+// lazy-loaded, and only reachable through a saved choice until it is announced.
+let spanishDictionary: Record<string, string> | undefined;
+let spanishLoading: Promise<void> | undefined;
+
+export function preloadSpanishTranslations(): Promise<void> {
+  if (spanishDictionary) return Promise.resolve();
+  if (!spanishLoading) {
+    spanishLoading = import('./translations-es')
+      .then(module => { spanishDictionary = module.ES_BY_PT; })
+      .catch(error => { spanishLoading = undefined; throw error; });
+  }
+  return spanishLoading;
+}
+
+/** Saved language, read on every call so helpers never keep a stale choice. */
+export function currentAppLanguage(): AppLanguage {
+  try {
+    const stored = typeof localStorage !== 'undefined' ? localStorage.getItem('d24-language') : null;
+    return stored === 'en' || stored === 'es' ? stored : 'pt';
+  } catch { return 'pt'; }
+}
+
+/** Spanish text for a Portuguese string, when the Spanish dictionary is loaded. */
+export function spanishFor(pt: string): string | undefined {
+  return spanishDictionary?.[pt];
+}
+
+/** For components that keep a Portuguese/English pair inline: Spanish comes from the
+ * shared dictionary (falling back to English). */
+export function pickText(pt: string, en: string): string {
+  const language = currentAppLanguage();
+  if (language === 'es') return spanishDictionary?.[pt] ?? en;
+  return language === 'en' ? en : pt;
+}
+
 /** Same rule as the app: a saved choice wins; otherwise follow the browser language
  * (Portuguese browsers get PT, any other language gets EN). Search engine crawlers and
  * the unit-test runner always start in Portuguese. */
 /** Locale for dates and numbers in the current language (dates in English must not show Portuguese month or day names). */
-export function appLocale(): 'pt-PT' | 'en-GB' {
-  try { return typeof localStorage !== 'undefined' && localStorage.getItem('d24-language') === 'en' ? 'en-GB' : 'pt-PT'; } catch { return 'pt-PT'; }
+export type AppLocale = 'pt-PT' | 'en-GB' | 'es-ES';
+export function appLocale(): AppLocale {
+  const language = currentAppLanguage();
+  return language === 'en' ? 'en-GB' : language === 'es' ? 'es-ES' : 'pt-PT';
 }
 
 /** «março de 2026» (written by the server) → «March 2026» in English. */
 export function localizeMonthYear(text: string | null | undefined): string {
   if (!text) return '';
-  if (appLocale() !== 'en-GB') return text;
+  const locale = appLocale();
+  if (locale === 'pt-PT') return text;
   const months = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
   const m = /^\s*(\d{1,2}\s+de\s+)?([a-zçã]+)\s+de\s+(\d{4})\s*$/i.exec(text);
   const i = m ? months.indexOf(m[2].toLowerCase()) : -1;
   if (!m || i < 0) return text;
-  const name = new Date(2000, i, 1).toLocaleString('en-GB', { month: 'long' });
+  const name = new Date(2000, i, 1).toLocaleString(locale, { month: 'long' });
+  if (locale === 'es-ES') return (m[1] ? parseInt(m[1], 10) + ' de ' : '') + name + ' de ' + m[3];
   return (m[1] ? parseInt(m[1], 10) + ' ' : '') + name + ' ' + m[3];
 }
 
 export function detectInitialLanguage(): AppLanguage {
   let stored: string | null = null;
   try { stored = typeof localStorage !== 'undefined' ? localStorage.getItem('d24-language') : null; } catch { stored = null; }
-  if (stored === 'en' || stored === 'pt') return stored;
+  // Spanish is only used when chosen explicitly (not yet offered automatically).
+  if (stored === 'en' || stored === 'pt' || stored === 'es') return stored;
   if (typeof navigator === 'undefined' || typeof window === 'undefined') return 'pt';
   if ((window as unknown as { __karma__?: unknown }).__karma__) return 'pt';
   if (/bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent || '')) return 'pt';
@@ -6313,6 +6354,10 @@ export function prepareInitialTranslations(): Promise<void> {
     // Remember the detected language so every helper that reads the saved choice agrees.
     try { if (!localStorage.getItem('d24-language')) localStorage.setItem('d24-language', 'en'); } catch { /* storage disabled */ }
   }
+  if (initial === 'es') {
+    // English is the fallback for anything not yet in Spanish.
+    return Promise.all([preloadSpanishTranslations(), preloadEnglishTranslations().catch(() => undefined)]).then(() => undefined);
+  }
   if (initial !== 'en') {
     return Promise.resolve();
   }
@@ -6324,12 +6369,15 @@ export function appTranslate(
   key: string,
   params?: Record<string, string | number | null | undefined>
 ): string {
-  const language: AppLanguage =
-    typeof localStorage !== 'undefined' && localStorage.getItem('d24-language') === 'en'
-      ? 'en'
-      : 'pt';
-  const dictionary = language === 'en' ? (englishDictionary ?? PT) : PT;
-  let value = dictionary[key] ?? PT[key] ?? key;
+  const language = currentAppLanguage();
+  let value: string;
+  if (language === 'es') {
+    const portuguese = PT[key] ?? key;
+    value = spanishDictionary?.[portuguese] ?? englishDictionary?.[key] ?? portuguese;
+  } else {
+    const dictionary = language === 'en' ? (englishDictionary ?? PT) : PT;
+    value = dictionary[key] ?? PT[key] ?? key;
+  }
 
   for (const [name, replacement] of Object.entries(params ?? {})) {
     value = value.replaceAll('{{' + name + '}}', String(replacement ?? ''));
@@ -6356,6 +6404,16 @@ export class I18nService {
 
   setLanguage(language: AppLanguage): void {
     this.requestedLanguage = language;
+    if (language === 'es' && !spanishDictionary) {
+      void Promise.all([preloadSpanishTranslations(), preloadEnglishTranslations().catch(() => undefined)])
+        .then(() => {
+          if (this.requestedLanguage === 'es') {
+            this.activateLanguage('es');
+          }
+        })
+        .catch(error => console.error('Could not load Spanish translations.', error));
+      return;
+    }
     if (language === 'en' && !englishDictionary) {
       // Do not show mixed PT/EN text while the English chunk is loading.
       void preloadEnglishTranslations()
@@ -6391,6 +6449,6 @@ export class I18nService {
   }
 
   private applyDocumentLanguage(): void {
-    document.documentElement.lang = this.language === 'en' ? 'en' : 'pt-PT';
+    document.documentElement.lang = this.language === 'en' ? 'en' : this.language === 'es' ? 'es' : 'pt-PT';
   }
 }
