@@ -144,3 +144,4 @@
 :host .create-step { display: grid; gap: 18px; }
 :host .create-step-actions { position: sticky; bottom: 0; z-index: 5; padding: 12px 0; background: linear-gradient(180deg, transparent, #07111f 30%); }
 :host .create-step-error { margin: 0; color: #ffb4b4; font-weight: 600; }
+:host .create-zone-hint { display:block; margin-top:4px; color:#9fc3c6; font-size:.82rem; }

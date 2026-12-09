@@ -355,6 +355,7 @@
             (ngModelChange)="onGameDateEdited()"
             [min]="minDate"
             [disabled]="loading">
+          <small class="create-zone-hint">{{ gameZoneLabel | t }}@if (deviceAbroad) { · {{ 'o teu aparelho está noutro fuso horário: escreve a hora a que o jogo começa cá.' | t }} }</small>
         </label>
 
         <label>

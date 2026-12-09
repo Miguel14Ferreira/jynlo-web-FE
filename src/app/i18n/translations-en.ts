@@ -8759,7 +8759,7 @@ export const EN: Record<string, string> = {
   "Ver horários livres": "See free times",
   "Para recintos": "For venues",
   "Para recintos e clubes": "For venues and clubs",
-  "Os vossos campos com mais jogadores, sem custos.": "More players on your courts, at no cost.",
+  "Reservas e jogos organizados num só sítio, sem custos.": "Bookings and games organised in one place, at no cost.",
   "A Jynlo junta quem quer jogar. Ponham os vossos horários na Jynlo e recebam pedidos de reserva de jogadores da vossa zona, num painel simples.": "Jynlo brings together people who want to play. Put your times on Jynlo and get booking requests from players nearby, in a simple dashboard.",
   "Encontrar o meu recinto": "Find my venue",
   "Falar connosco": "Talk to us",
@@ -9805,4 +9805,8 @@ export const EN: Record<string, string> = {
   "A outra pessoa deixa de ver o pedido. Podes voltar a enviar-lhe uma mensagem mais tarde.": "The other person no longer sees the request. You can message them again later.",
   "Retirar pedido": "Take back request",
   "Não foi possível retirar o pedido. Tenta novamente.": "Could not take back the request. Try again.",
+  "hora de Portugal": "Portugal time",
+  "hora dos Açores": "Azores time",
+  "o teu aparelho está noutro fuso horário: escreve a hora a que o jogo começa cá.": "your device is in another time zone: type the time the game starts here.",
+  "Este jogo é às {{time}} da madrugada. Se está certo, carrega outra vez em Seguinte.": "This game is at {{time}} in the early morning. If that is right, tap Next again.",
 };

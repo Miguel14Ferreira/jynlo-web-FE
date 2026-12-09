@@ -13,7 +13,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
       <section class="fv__hero">
         <div class="fv__hero-copy">
           <span class="fv__kicker">{{ 'Para recintos e clubes' | t }}</span>
-          <h1>{{ 'Os vossos campos com mais jogadores, sem custos.' | t }}</h1>
+          <h1>{{ 'Reservas e jogos organizados num só sítio, sem custos.' | t }}</h1>
           <p>{{ 'A Jynlo junta quem quer jogar. Ponham os vossos horários na Jynlo e recebam pedidos de reserva de jogadores da vossa zona, num painel simples.' | t }}</p>
           <div class="fv__ctas">
             <a class="jynlo-action jynlo-action--primary" routerLink="/menu/venues">{{ 'Encontrar o meu recinto' | t }}</a>
