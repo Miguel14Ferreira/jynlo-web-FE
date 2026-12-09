@@ -304,7 +304,12 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
     return this.showAllAttendance ? groups : groups.slice(0, 5);
   }
 
+  /** Opened from a shared link (/posts/:id): only that post shows, like on Instagram, until «Ver o feed todo». */
+  focusedPostId: number | null = null;
   get fullFeedItems(): FeedItem[] {
+    if (this.focusedPostId !== null) {
+      return this.items.filter(item => item.type === 'POST' && item.postId === this.focusedPostId);
+    }
     return this.visibleFeedItems.filter(item =>
       item.type !== 'SESSION_ATTENDED' ||
       !Number.isSafeInteger(item.sessionId) || (item.sessionId ?? 0) <= 0);
@@ -1563,6 +1568,7 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
     const raw = this.route.snapshot.queryParamMap.get('post');
     if (!raw || !/^[1-9][0-9]{0,12}$/.test(raw)) return;
     const id = Number(raw);
+    this.focusedPostId = id;
     const focus = () => setTimeout(() =>
       document.getElementById('jynlo-post-' + id)?.scrollIntoView({behavior:'smooth',block:'start'}), 0);
     if (this.items.some(item => item.type === 'POST' && item.postId === id)) {
@@ -1576,8 +1582,17 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
             this.items = [item, ...this.items];
           focus();
         },
-        error: () => this.actionError = appTranslate('Esta publicação não está disponível ou não tens permissão para a ver.')
+        error: () => {
+          this.focusedPostId = null;
+          this.actionError = appTranslate('Esta publicação não está disponível ou não tens permissão para a ver.');
+        }
       });
+  }
+
+  /** Leave the shared post and show the whole feed (drops ?post from the address). */
+  showWholeFeed(): void {
+    this.focusedPostId = null;
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { post: null }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   feedCreatedWhen(iso: string, now: Date = new Date()): string {

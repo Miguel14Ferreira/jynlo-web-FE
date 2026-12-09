@@ -834,6 +834,12 @@
           </div>
         }
       </section>
+      @if (focusedPostId !== null) {
+        <div class="feed-focus-bar" role="status">
+          <span>{{ 'Estás a ver uma publicação partilhada.' | t }}</span>
+          <button type="button" class="jynlo-action jynlo-action--neutral" (click)="showWholeFeed()">{{ 'Ver o feed todo' | t }}</button>
+        </div>
+      }
       <div class="feed-list">
         @for (item of fullFeedItems; track item.type + '-' + (item.postId || item.sessionId) + '-' + item.createdAt) {
           <article class="feed-card" [id]="item.type === 'POST' && item.postId != null ? 'jynlo-post-' + item.postId : null">

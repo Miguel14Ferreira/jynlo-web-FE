@@ -145,3 +145,6 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 
 .game-summary__call { border: 0; background: rgba(34,223,203,.14); border-radius: 999px; width: 34px; height: 34px; display: grid; place-items: center; cursor: pointer; font-size: 1rem; flex: none; }
 .game-summary__call:hover { background: rgba(34,223,203,.26); }
+/* Admin card: same spacing and title size as the other cards (it was glued to «Quem vai» with an oversized title). */
+.game-summary__admin { margin-top: 12px; }
+.game-summary__admin h3 { margin: 0; font-size: 1rem; font-weight: 800; }

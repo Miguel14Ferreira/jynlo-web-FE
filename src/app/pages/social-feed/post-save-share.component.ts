@@ -9,12 +9,21 @@ import { SocialFeedService } from '../../services/social-feed.service';
 import { DirectChatService } from '../../services/direct-chat.service';
 
 /** Message sent when a post is shared: who posted, a short excerpt and a link to their profile (same as the app). */
-export function sharePostMessage(item: Pick<FeedItem, 'authorUsername' | 'authorDisplayName' | 'content'>): string {
+/** Link that opens the post itself (site: feed on that post; app: the post screen). */
+export function sharedPostUrl(postId: number): string { return 'https://jynlosports.com/posts/' + postId; }
+/** The post id inside a message that shares a Jynlo post, if any. */
+export function readSharedPostId(text: string | null | undefined): number | null {
+  const m = /https:\/\/jynlosports\.com\/posts\/(\d{1,12})(?![\d\w])/.exec(text || '');
+  const id = m ? Number(m[1]) : NaN;
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+export function sharePostMessage(item: Pick<FeedItem, 'authorUsername' | 'authorDisplayName' | 'content'> & { postId?: number | null }): string {
   const excerpt = (item.content || '').trim().replace(/\s+/g, ' ');
   const short = excerpt.length > 140 ? excerpt.slice(0, 137) + '…' : excerpt;
   const who = item.authorDisplayName || ('@' + item.authorUsername);
   return (short ? `${who}: «${short}»` : `${who} publicou na Jynlo`)
-    + '\nhttps://jynlosports.com/menu/profiles/' + encodeURIComponent(item.authorUsername);
+    + '\n' + (item.postId ? sharedPostUrl(item.postId) : 'https://jynlosports.com/menu/profiles/' + encodeURIComponent(item.authorUsername));
 }
 
 /** "Guardar" and "Enviar por mensagem" for one post. */

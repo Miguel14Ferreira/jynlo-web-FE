@@ -9751,4 +9751,8 @@ export const EN: Record<string, string> = {
   "@{{u}} foi adicionado à equipa.": "@{{u}} was added to the team.",
   "@{{u}} saiu da equipa.": "@{{u}} left the team.",
   "Remover dos guardados": "Remove from saved",
+  "Abrir a publicação de {{name}}": "Open {{name}}’s post",
+  "Esta publicação já não está disponível.": "This post is no longer available.",
+  "Estás a ver uma publicação partilhada.": "You are viewing a shared post.",
+  "Ver o feed todo": "See the whole feed",
 };

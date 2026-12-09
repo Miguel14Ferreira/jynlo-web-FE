@@ -1,3 +1,5 @@
+import { InboxPostCardComponent } from './inbox-post-card.component';
+import { readSharedPostId } from '../social-feed/post-save-share.component';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
 import { playerAvatarUrl } from '../../shared/player-avatar';
@@ -82,7 +84,7 @@ const VOICE_NOTE_AUDIO_BITRATE = 48_000;
 @Component({
   selector: 'app-messages-center',
   standalone: true,
-  imports: [JyIconComponent, CommonModule, FormsModule, RouterLink, TranslatePipe, ChatReactionsComponent, GiphyEmbedComponent, InboxConversationListComponent, InboxEmojiGifPickerComponent, ChatStickerComponent, InboxShareMenuComponent, InboxSharePickerComponent, InboxHistorySearchComponent, ChatImageInViewDirective, InboxStoryCardComponent, InboxCallUpCardComponent, InboxPollCardComponent, AutoGrowDirective, MessageRequestsPanelComponent, RequestComposePaneComponent, TypingBubbleComponent, InboxPeopleResultsComponent, ConversationDetailsPanelComponent],
+  imports: [JyIconComponent, CommonModule, FormsModule, RouterLink, TranslatePipe, ChatReactionsComponent, GiphyEmbedComponent, InboxConversationListComponent, InboxEmojiGifPickerComponent, ChatStickerComponent, InboxShareMenuComponent, InboxSharePickerComponent, InboxHistorySearchComponent, ChatImageInViewDirective, InboxStoryCardComponent, InboxCallUpCardComponent, InboxPostCardComponent, InboxPollCardComponent, AutoGrowDirective, MessageRequestsPanelComponent, RequestComposePaneComponent, TypingBubbleComponent, InboxPeopleResultsComponent, ConversationDetailsPanelComponent],
   templateUrl: './messages-center.component.html',
   styleUrls: ['./messages-center.component.css', './messages-center-premium.component.css', './messages-center-v3-finish.css', './messages-center-embedded.css'],
   changeDetection: ChangeDetectionStrategy.Eager
@@ -2982,6 +2984,8 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   private readonly sanitizer = inject(DomSanitizer);
   private readonly locationMaps = new Map<string, SafeResourceUrl>();
   readLocationMessage(text: string): ChatLocation | null { return readChatLocation(text); }
+  /** A shared Jynlo post shows as a card under the message, like on Instagram. */
+  sharedPostId(text: string | null | undefined): number | null { return readSharedPostId(text); }
   locationMapUrl(loc: ChatLocation): SafeResourceUrl {
     const key = loc.lat.toFixed(6) + ',' + loc.lng.toFixed(6);
     let url = this.locationMaps.get(key);

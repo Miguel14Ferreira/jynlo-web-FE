@@ -417,6 +417,9 @@
                         [attr.target]="seg.internal ? null : '_blank'" rel="noopener noreferrer">{{seg.text}}</a>} @else {<span>{{seg.text}}</span>}}}
                   }</p>
                 }
+                @if (!message.deletedAt && sharedPostId(message.text); as sharedPost) {
+                  <app-inbox-post-card [postId]="sharedPost"></app-inbox-post-card>
+                }
                 @if (!message.deletedAt && message.attachmentName) {
                   <div class="inbox-attachment">
                     @if (isVoiceNote(message)) {

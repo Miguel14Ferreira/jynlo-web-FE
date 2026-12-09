@@ -420,3 +420,6 @@
   font-size:.875rem;
   line-height:1.5;
 }
+/* Shared post opened from a link: say so and offer the whole feed. */
+.feed-focus-bar { display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap;
+  margin:0 0 12px; padding:10px 14px; border-radius:14px; border:1px solid rgba(94,230,208,.4); background:rgba(94,230,208,.08); color:#dff7f2; font-weight:600; }
