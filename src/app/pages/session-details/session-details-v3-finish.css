@@ -246,5 +246,9 @@
   font-weight: 800;
   color: #eafff9;
   letter-spacing: .01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
+:host .detail-page .title-row .session-when jy-icon { flex-shrink: 0; }
 :host .detail-page .session-level-edit { margin: 0 0 14px; }
