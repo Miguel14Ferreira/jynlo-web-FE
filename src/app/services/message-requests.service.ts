@@ -24,6 +24,8 @@ export class MessageRequestsService {
   sent(): Observable<IncomingMessageRequest[]> { return this.http.get<IncomingMessageRequest[]>(this.url + '/sent'); }
   accepted(): Observable<AcceptedMessagePeer[]> { return this.http.get<AcceptedMessagePeer[]>(this.url + '/accepted'); }
   accept(id: number): Observable<void> { return this.http.post<void>(this.url + '/' + id + '/accept', null); }
+  /** The sender takes back a request (withdrawn if pending; a declined one is only hidden). */
+  withdraw(id: number): Observable<void> { return this.http.post<void>(this.url + '/' + id + '/withdraw', null); }
   decline(id: number): Observable<void> { return this.http.post<void>(this.url + '/' + id + '/decline', null); }
   policy(): Observable<{ policy: MessagePolicy }> { return this.http.get<{ policy: MessagePolicy }>(this.url + '/policy'); }
   setPolicy(policy: MessagePolicy): Observable<{ policy: MessagePolicy }> { return this.http.put<{ policy: MessagePolicy }>(this.url + '/policy', { policy }); }

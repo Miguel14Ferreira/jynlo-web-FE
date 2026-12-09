@@ -37,6 +37,8 @@ export class InboxConversationListComponent {
   /** Message requests this account sent and that are still waiting (Instagram style, at the top). */
   @Input() sentRequests: readonly { id: number; username: string; profilePicUrl: string | null; text: string }[] = [];
   @Output() sentSelected = new EventEmitter<string>();
+  /** The sender takes back a request (the menu asks first). */
+  @Output() sentWithdraw = new EventEmitter<number>();
   /** WhatsApp-style choices, decided and saved by the inbox page (same as the app). */
   @Input() pinnedKeys: ReadonlySet<string> = new Set();
   @Input() mutedKeys: ReadonlySet<string> = new Set();

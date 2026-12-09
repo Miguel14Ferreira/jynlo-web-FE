@@ -1196,6 +1196,16 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
       .subscribe({ next: () => { this.friendAsked.add(name); }, error: () => { this.friendAsked.add(name); } });
   }
   private readonly requestsApi = inject(MessageRequestsService, { optional: true });
+  withdrawSentRequest(id: number): void {
+    const api = this.requestsApi;
+    if (!api || this.prefBusy) return;
+    this.prefBusy = true;
+    api.withdraw(id).subscribe({
+      next: () => { this.sentRequests = this.sentRequests.filter(r => r.id !== id); this.prefBusy = false; },
+      error: () => { this.prefBusy = false; this.composerError = t('Não foi possível retirar o pedido. Tenta novamente.'); }
+    });
+  }
+
   private loadSentRequests(): void {
     this.requestsApi?.sent?.()?.subscribe({ next: list => { this.sentRequests = list || []; }, error: () => {} });
   }

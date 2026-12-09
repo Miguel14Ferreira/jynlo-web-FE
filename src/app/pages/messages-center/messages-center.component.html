@@ -87,6 +87,7 @@
             [actionsBusy]="prefBusy || muteLoading" [unreadFor]="unreadForList"
             (rowAction)="onRowAction($event)"
             (sentSelected)="composeService.open($event)"
+            (sentWithdraw)="withdrawSentRequest($event)"
             (conversationSelected)="selectConversation($event)"
           ></app-inbox-conversation-list>
         }

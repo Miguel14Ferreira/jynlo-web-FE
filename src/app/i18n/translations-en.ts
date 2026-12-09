@@ -9801,4 +9801,8 @@ export const EN: Record<string, string> = {
   "Enviar novo código": "Send a new code",
   "Enviar código": "Send code",
   "Não foi possível enviar o código.": "Could not send the code.",
+  "Opções do pedido": "Request options",
+  "A outra pessoa deixa de ver o pedido. Podes voltar a enviar-lhe uma mensagem mais tarde.": "The other person no longer sees the request. You can message them again later.",
+  "Retirar pedido": "Take back request",
+  "Não foi possível retirar o pedido. Tenta novamente.": "Could not take back the request. Try again.",
 };
