@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { Observable, finalize } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate as t } from '../../i18n/i18n.service';
 import {
-  BookingHours, BookingOffer, VenueBooking, VenueBookingService, RefundMode, formatPrice, lisbonDateTime, lisbonTime, VenuePayMethod, VenueOnlineStatus, VenueBlock } from '../../services/venue-booking.service';
+  BookingHours, BookingOffer, VenueBooking, VenueBookingService, RefundMode, formatPrice, lisbonDateTime, lisbonTime, VenuePayMethod, VenueOnlineStatus, VenueBlock, VenueTeam } from '../../services/venue-booking.service';
 import { VenueService } from '../../services/venue.service';
 import { DEMO_VENUE_ID } from './demo-venue-booking.service';
 import { VenueCalendarComponent } from './venue-calendar.component';
@@ -153,6 +153,48 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
         </section>
       }
       }
+
+      <section class="vm__card" aria-labelledby="vm-team">
+        <h2 id="vm-team">{{ 'Equipa do recinto' | t }}</h2>
+        <p class="vm__muted">{{ 'Todas as pessoas da equipa gerem o recinto: reservas, campos, horários e a própria equipa. Quem pedir para gerir este recinto aparece aqui para aprovares.' | t }}</p>
+        @if (team) {
+          @for (c of team.pendingClaims; track c.id) {
+            <div class="vm__team-claim">
+              <p><strong>&#64;{{ c.username }}</strong> {{ 'pediu para fazer parte da equipa' | t }}</p>
+              <p class="vm__muted">«{{ c.roleDescription }}»</p>
+              <div class="vm__team-actions">
+                <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="teamBusy" (click)="decideTeamClaim(c.id, true)">{{ 'Aprovar' | t }}</button>
+                <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="teamBusy" (click)="decideTeamClaim(c.id, false)">{{ 'Recusar' | t }}</button>
+              </div>
+            </div>
+          }
+          @for (m of team.members; track m.username) {
+            <div class="vm__blocked-row">
+              <span><strong>&#64;{{ m.username }}</strong></span>
+              @if (removingMember === m.username) {
+                <span class="vm__team-actions" role="status">
+                  {{ 'Retirar da equipa?' | t }}
+                  <button type="button" class="jynlo-action jynlo-action--danger" [disabled]="teamBusy" (click)="removeMember(m.username)">{{ 'Sim, retirar' | t }}</button>
+                  <button type="button" class="jynlo-action jynlo-action--neutral" (click)="removingMember = ''">{{ 'Voltar' | t }}</button>
+                </span>
+              } @else if (team.members.length > 1) {
+                <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="teamBusy" (click)="removingMember = m.username">{{ 'Retirar' | t }}</button>
+              }
+            </div>
+          }
+          <form class="vm__team-add" (ngSubmit)="addMember()">
+            <label for="vm-team-add">{{ 'Adicionar pessoa pelo @utilizador da Jynlo' | t }}</label>
+            <div class="vm__team-actions">
+              <input id="vm-team-add" name="teamAdd" [(ngModel)]="newMember" autocomplete="off" [placeholder]="'@utilizador' | t" maxlength="60">
+              <button type="submit" class="jynlo-action jynlo-action--primary" [disabled]="teamBusy || !newMember.trim()">{{ 'Adicionar' | t }}</button>
+            </div>
+          </form>
+        } @else if (!teamError) {
+          <p class="vm__muted" role="status">{{ 'A carregar…' | t }}</p>
+        }
+        @if (teamError) { <p class="vm__error" role="status">{{ teamError }}</p> }
+        @if (teamDone) { <p class="vm__muted" role="status">{{ teamDone }}</p> }
+      </section>
 
       <section class="vm__card" aria-labelledby="vm-courts">
         <h2 id="vm-courts">{{ 'Campos' | t }}</h2>
@@ -373,6 +415,11 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
     .vm__block { grid-column:1 / -1; display:grid; gap:.5rem; padding:.8rem; border-radius:12px; background:rgba(255,180,180,.08); border:1px solid rgba(255,180,180,.25); }
     .vm__link { grid-column:1 / -1; justify-self:start; background:none; border:0; padding:.3rem 0; min-height:44px; color:#ffb4b4; font-weight:700; cursor:pointer; text-decoration:underline; }
     .vm__blocked { grid-column:1 / -1; }
+    .vm__team-claim { padding:.6rem .8rem; margin:.4rem 0; border-radius:12px; border:1px solid rgba(94,230,208,.35); background:rgba(94,230,208,.06); }
+    .vm__team-claim p { margin:.15rem 0; }
+    .vm__team-actions { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+    .vm__team-add { margin-top:.8rem; display:grid; gap:.35rem; }
+    .vm__team-add input { flex:1 1 180px; min-width:0; }
     .vm__blocked-row { display:flex; justify-content:space-between; align-items:center; gap:.6rem; flex-wrap:wrap; padding:.5rem 0; border-top:1px solid rgba(96,176,182,.2); }
     .vm__note { color:#dff7f1; font-style:italic; }
     .vm__chip { align-self:start; font-size:.75rem; font-weight:800; padding:.2rem .6rem; border-radius:999px; background:rgba(98,230,196,.15); color:#7ae5c5; }
@@ -425,6 +472,12 @@ export class VenueManageComponent implements OnInit {
   loadError = '';
   adminSetup = false;
   blocked: VenueBlock[] = [];
+  team: VenueTeam | null = null;
+  teamBusy = false;
+  teamError = '';
+  teamDone = '';
+  newMember = '';
+  removingMember = '';
   blocking = 0;
   blockReason = '';
   readonly blockReasons = [
@@ -512,6 +565,10 @@ export class VenueManageComponent implements OnInit {
     });
     this.loadRequests();
     this.api.blocked(this.venueId).subscribe({ next: list => { this.blocked = list; this.cdr.markForCheck(); }, error: () => {} });
+    this.api.team(this.venueId).subscribe({
+      next: team => { this.team = team; this.cdr.markForCheck(); },
+      error: e => { this.teamError = bookingError(e, 'Não foi possível carregar a equipa.'); this.cdr.markForCheck(); }
+    });
     this.api.onlineStatus(this.venueId).subscribe({
       next: status => { this.online = status; this.cdr.markForCheck(); },
       error: () => { /* automatic payments stay hidden */ }
@@ -538,6 +595,33 @@ export class VenueManageComponent implements OnInit {
       },
       error: e => { this.requestError = bookingError(e, 'Não foi possível guardar. Tenta outra vez.'); }
     });
+  }
+
+  private teamCall(call: Observable<VenueTeam>, done: string): void {
+    if (this.teamBusy) return;
+    this.teamBusy = true;
+    this.teamError = '';
+    this.teamDone = '';
+    call.pipe(finalize(() => { this.teamBusy = false; this.cdr.markForCheck(); })).subscribe({
+      next: team => { this.team = team; this.teamDone = done; this.removingMember = ''; },
+      error: e => { this.teamError = bookingError(e, 'Não foi possível guardar. Tenta outra vez.'); }
+    });
+  }
+
+  decideTeamClaim(claimId: number, approve: boolean): void {
+    this.teamCall(this.api.decideTeamClaim(this.venueId, claimId, approve),
+      approve ? t('Pedido aprovado: já faz parte da equipa.') : t('Pedido recusado.'));
+  }
+
+  addMember(): void {
+    const handle = this.newMember.trim().replace(/^@/, '');
+    if (!handle) return;
+    this.teamCall(this.api.addTeamMember(this.venueId, handle), t('@{{u}} foi adicionado à equipa.', { u: handle }));
+    this.newMember = '';
+  }
+
+  removeMember(username: string): void {
+    this.teamCall(this.api.removeTeamMember(this.venueId, username), t('@{{u}} saiu da equipa.', { u: username }));
   }
 
   unblock(x: VenueBlock): void {

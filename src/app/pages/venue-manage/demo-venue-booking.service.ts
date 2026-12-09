@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import {
-  BookingHours, BookingOffer, CourtInput, ManagedVenue, ManagementStatus, VenueBlock, VenueBooking,
+  BookingHours, BookingOffer, CourtInput, ManagedVenue, ManagementStatus, VenueBlock, VenueTeam, VenueBooking,
   VenueBookingService, VenueOnlineStatus, VenuePayMethod, RefundMode
 } from '../../services/venue-booking.service';
 
@@ -56,6 +56,32 @@ export class DemoVenueBookingService extends VenueBookingService {
       acceptsBookings: this.offerState.acceptsBookings && !paused, paused, upcomingConfirmed: 2 });
   }
   override venueRequests(): Observable<VenueBooking[]> { return this.reply(this.requestsState); }
+  private teamState: VenueTeam = { venueId: DEMO_VENUE_ID, venueName: NAME,
+    members: [{ username: 'demo.gestor', since: new Date().toISOString() }],
+    pendingClaims: [{ id: 901, venueId: DEMO_VENUE_ID, venueName: NAME, venueCity: 'Lisboa', username: 'rita.rececao',
+      roleDescription: 'Trabalho na receção ao fim de semana', contactPhone: null, status: 'PENDING',
+      createdAt: new Date().toISOString(), decidedAt: null, decidedBy: null, decisionNote: null }] };
+  override team(): Observable<VenueTeam> { return this.reply(this.teamState); }
+  override decideTeamClaim(_venueId: number, claimId: number, approve: boolean): Observable<VenueTeam> {
+    const claim = this.teamState.pendingClaims.find(c => c.id === claimId);
+    this.teamState = { ...this.teamState, pendingClaims: this.teamState.pendingClaims.filter(c => c.id !== claimId),
+      members: approve && claim ? [...this.teamState.members, { username: claim.username, since: new Date().toISOString() }] : this.teamState.members };
+    return this.reply(this.teamState);
+  }
+  override addTeamMember(_venueId: number, username: string): Observable<VenueTeam> {
+    const handle = username.trim().replace(/^@/, '');
+    if (!handle) return throwError(() => ({ status: 400, error: { message: 'Indica o @utilizador da pessoa.' } }));
+    if (this.teamState.members.some(m => m.username.toLowerCase() === handle.toLowerCase()))
+      return throwError(() => ({ status: 409, error: { message: `@${handle} já faz parte da equipa.` } }));
+    this.teamState = { ...this.teamState, members: [...this.teamState.members, { username: handle, since: new Date().toISOString() }] };
+    return this.reply(this.teamState);
+  }
+  override removeTeamMember(_venueId: number, username: string): Observable<VenueTeam> {
+    if (this.teamState.members.length <= 1)
+      return throwError(() => ({ status: 409, error: { message: 'O recinto tem de ficar com pelo menos uma pessoa na equipa.' } }));
+    this.teamState = { ...this.teamState, members: this.teamState.members.filter(m => m.username !== username) };
+    return this.reply(this.teamState);
+  }
   override blocked(): Observable<VenueBlock[]> { return this.reply(this.blockedState); }
   /** Automatic payments are shown here even while Stripe is off for real venues; linking the account is simulated. */
   private stripeLinked = false;

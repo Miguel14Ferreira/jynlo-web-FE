@@ -38,6 +38,8 @@ export interface VenueAvailability {
   paymentMethod: VenuePayMethod | null; courts: CourtSlots[];
   cancelHours?: number; refundMode?: RefundMode;
 }
+export interface VenueTeamMember { username: string; since: string | null; }
+export interface VenueTeam { venueId: number; venueName: string; members: VenueTeamMember[]; pendingClaims: VenueClaim[]; }
 export interface ManagedVenue { venueId: number; name: string; city: string; pendingRequests: number; acceptsBookings: boolean; }
 export interface CourtInput { id?: number | null; name: string; sport?: string | null; priceCents?: number | null; slotMinutes: number; active: boolean; }
 
@@ -88,6 +90,15 @@ export class VenueBookingService {
   onlineStatus(venueId: number) { return this.get<VenueOnlineStatus>(`/venues/${venueId}/management/online-payments`); }
   onlineOnboarding(venueId: number) { return this.post<{ url: string }>(`/venues/${venueId}/management/online-payments/onboarding`, {}); }
   checkout(bookingId: number) { return this.post<{ url: string }>(`/venue-bookings/${bookingId}/checkout`, {}); }
+  /** The venue's team: its managers approve requests, add and remove each other (Jynlo only approves the first one). */
+  team(venueId: number) { return this.get<VenueTeam>(`/venues/${venueId}/management/team`); }
+  decideTeamClaim(venueId: number, claimId: number, approve: boolean) {
+    return this.post<VenueTeam>(`/venues/${venueId}/management/team/claims/${claimId}`, { approve });
+  }
+  addTeamMember(venueId: number, username: string) { return this.post<VenueTeam>(`/venues/${venueId}/management/team`, { username }); }
+  removeTeamMember(venueId: number, username: string) {
+    return this.http ? this.http.delete<VenueTeam>(this.url(`/venues/${venueId}/management/team/${encodeURIComponent(username)}`)).pipe(timeout(15000)) : EMPTY;
+  }
   blocked(venueId: number) { return this.get<VenueBlock[]>(`/venues/${venueId}/management/blocked`); }
   blockRequester(bookingId: number, reason: string) { return this.post<VenueBlock>(`/venue-bookings/${bookingId}/block-requester`, { reason }); }
   unblock(venueId: number, blockId: number) {

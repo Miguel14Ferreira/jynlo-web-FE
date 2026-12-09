@@ -16,4 +16,19 @@ describe('DemoVenueBookingService', () => {
     const managed = await firstValueFrom(api.managed());
     expect(managed[0].pendingRequests).toBe(2);
   });
+
+  it('lets the demo venue team approve a request, add someone and never lose its last member', async () => {
+    TestBed.configureTestingModule({ providers: [DemoVenueBookingService] });
+    const api = TestBed.inject(DemoVenueBookingService);
+    const team = await firstValueFrom(api.team());
+    expect(team.pendingClaims.length).toBe(1);
+    const approved = await firstValueFrom(api.decideTeamClaim(0, team.pendingClaims[0].id, true));
+    expect(approved.pendingClaims.length).toBe(0);
+    expect(approved.members.map(m => m.username)).toContain('rita.rececao');
+    const added = await firstValueFrom(api.addTeamMember(0, '@joao'));
+    expect(added.members.length).toBe(3);
+    await firstValueFrom(api.removeTeamMember(0, 'joao'));
+    await firstValueFrom(api.removeTeamMember(0, 'rita.rececao'));
+    await expectAsync(firstValueFrom(api.removeTeamMember(0, 'demo.gestor'))).toBeRejected();
+  });
 });
