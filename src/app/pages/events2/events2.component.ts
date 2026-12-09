@@ -1289,8 +1289,8 @@ export class Events2Component implements OnInit, OnDestroy {
         : null,
       additionalWeeklyGameDates: this.effectiveRecurrence === 'WEEKLY'
         ? this.additionalWeeklyGameDates.map(value => zoneWallTimeToIso(value, this.gameZone)) : [],
-      recurrenceTimeZone: this.effectiveRecurrence !== 'NONE'
-        ? Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' : null,
+      // Repeats keep the game's local hour across clock changes, in the zone where it is played.
+      recurrenceTimeZone: this.effectiveRecurrence !== 'NONE' ? this.gameZone : null,
       registrationOpeningMode: this.communitySessionSelected ? this.registrationOpeningMode : 'IMMEDIATE',
       registrationOpensAt: this.communitySessionSelected && this.registrationOpeningMode === 'SCHEDULED'
         ? zoneWallTimeToIso(this.registrationOpensAt, this.gameZone)
