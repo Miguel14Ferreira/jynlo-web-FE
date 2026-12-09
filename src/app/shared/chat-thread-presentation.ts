@@ -31,8 +31,8 @@ export function chatDaySeparator(current: unknown, previous?: unknown,
   if (dayDelta === 1) return t('chat.dayYesterday');
   const sameYear = new Date(time).getFullYear() === now.getFullYear();
   return new Intl.DateTimeFormat(chatLocale(), sameYear
-    ? { day: 'numeric', month: 'short' }
-    : { day: 'numeric', month: 'short', year: 'numeric' })
+    ? { day: 'numeric', month: 'long' }
+    : { day: 'numeric', month: 'long', year: 'numeric' })
     .format(new Date(time));
 }
 
