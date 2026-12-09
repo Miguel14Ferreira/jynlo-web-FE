@@ -6,7 +6,7 @@ import { finalize } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate as t } from '../../i18n/i18n.service';
 import {
-  BookingOffer, BookingSlot, CourtSlots, DaySlots, ManagementStatus, VenueBookingService,
+  BookingOffer, BookingSlot, ClaimVerification, CourtSlots, DaySlots, ManagementStatus, VenueBookingService,
   formatPrice, lisbonTime, nextLisbonDays
 } from '../../services/venue-booking.service';
 
@@ -112,7 +112,26 @@ export function currentLang(): 'pt' | 'en' {
             {{ 'Configurar campos e horário (administração)' | t }}</a>
           <a class="jynlo-action jynlo-action--neutral" [routerLink]="['/venues', venueId, 'cartaz']">{{ 'Cartaz com código QR' | t }}</a>
         } @else if (status.claimStatus === 'PENDING') {
-          <p class="vjb__muted">{{ 'O teu pedido para gerir este recinto está a ser analisado.' | t }}</p>
+          <div class="vjb__claim">
+            <strong>{{ 'O teu pedido para gerir este recinto está a ser analisado.' | t }}</strong>
+            @if (verification?.status === 'VERIFIED') {
+              <p class="vjb__muted">{{ 'Código confirmado. A equipa da Jynlo vai rever o pedido e avisar-te.' | t }}</p>
+            } @else if (verification?.status === 'CODE_SENT') {
+              <p class="vjb__muted">{{ 'Para confirmar que fazes parte do recinto, enviámos um código para o email público do recinto ({{to}}). Pede-o a quem gere esse email e escreve-o aqui.' | t:{ to: verification!.sentTo || '' } }}</p>
+              <label class="vjb__field">
+                <span>{{ 'Código de 6 dígitos' | t }}</span>
+                <input name="claimCode" inputmode="numeric" maxlength="8" autocomplete="one-time-code" [(ngModel)]="claimCode">
+              </label>
+              <div class="vjb__actions">
+                <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="claiming || claimCode.replace(' ', '').length < 6" (click)="verifyClaim()">
+                  {{ (claiming ? 'A confirmar…' : 'Confirmar código') | t }}</button>
+                <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="claiming" (click)="resendClaimCode()">{{ 'Reenviar código' | t }}</button>
+              </div>
+            } @else if (verification?.status === 'WAITING_FOR_JYNLO') {
+              <p class="vjb__muted">{{ 'Este recinto não tem um email público na Jynlo. A nossa equipa vai contactar o recinto pelo contacto público para confirmar o teu pedido.' | t }}</p>
+            }
+            @if (claimError) { <p class="vjb__error" role="alert">{{ claimError }}</p> }
+          </div>
         } @else if (!claimOpen) {
           <button type="button" class="vjb__link" (click)="claimOpen = true">{{ 'Sou o responsável por este recinto' | t }}</button>
           @if (status.claimStatus === 'REJECTED') {
@@ -123,16 +142,34 @@ export function currentLang(): 'pt' | 'en' {
             <strong>{{ 'Gerir este recinto na Jynlo' | t }}</strong>
             <p class="vjb__muted">{{ 'Depois de aprovado, podes adicionar os campos e o horário e receber pedidos de reserva.' | t }}</p>
             <label class="vjb__field">
+              <span>{{ 'O teu nome completo' | t }}</span>
+              <input name="fullName" maxlength="120" required autocomplete="name" [(ngModel)]="claimName">
+            </label>
+            <label class="vjb__field">
+              <span>{{ 'O teu cargo no recinto' | t }}</span>
+              <select name="roleType" required [(ngModel)]="claimRoleType">
+                <option value="OWNER">{{ 'Dono' | t }}</option>
+                <option value="MANAGER">{{ 'Gerente' | t }}</option>
+                <option value="STAFF">{{ 'Funcionário' | t }}</option>
+              </select>
+            </label>
+            <label class="vjb__field">
               <span>{{ 'Qual é a tua ligação ao recinto?' | t }}</span>
               <textarea name="role" rows="3" maxlength="300" required [(ngModel)]="claimRole"
                 [placeholder]="'Ex.: sou o gerente do clube desde 2020' | t"></textarea>
             </label>
             <label class="vjb__field">
-              <span>{{ 'Telefone para confirmarmos (opcional)' | t }}</span>
-              <input name="phone" type="tel" maxlength="40" [(ngModel)]="claimPhone">
+              <span>{{ 'O teu telemóvel' | t }}</span>
+              <input name="phone" type="tel" maxlength="40" required autocomplete="tel" [(ngModel)]="claimPhone">
             </label>
+            <label class="vjb__field">
+              <span>{{ 'Código da certidão permanente (opcional)' | t }}</span>
+              <input name="certidao" maxlength="40" [(ngModel)]="claimCertidao" [placeholder]="'Ex.: 1234-5678-9012' | t">
+              <small class="vjb__muted">{{ 'Se o recinto é uma empresa, ajuda-nos a confirmar mais depressa. Só guardamos o código.' | t }}</small>
+            </label>
+            <p class="vjb__muted">{{ 'Para confirmar que fazes parte do recinto, enviamos um código para o email público do recinto. Depois de aprovarmos, o recinto também é avisado.' | t }}</p>
             <div class="vjb__actions">
-              <button type="submit" class="jynlo-action jynlo-action--primary" [disabled]="claiming || claimRole.trim().length < 10">
+              <button type="submit" class="jynlo-action jynlo-action--primary" [disabled]="claiming || claimRole.trim().length < 10 || claimName.trim().length < 3 || claimPhone.trim().length < 9">
                 {{ (claiming ? 'A enviar…' : 'Enviar pedido') | t }}</button>
               <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="claiming" (click)="claimOpen = false">{{ 'Cancelar' | t }}</button>
             </div>
@@ -212,6 +249,11 @@ export class VenueJynloBookingComponent implements OnChanges {
   claimOpen = false;
   claimRole = '';
   claimPhone = '';
+  claimName = '';
+  claimRoleType: 'OWNER' | 'MANAGER' | 'STAFF' = 'OWNER';
+  claimCertidao = '';
+  claimCode = '';
+  verification: ClaimVerification | null = null;
   claiming = false;
   claimError = '';
 
@@ -244,6 +286,7 @@ export class VenueJynloBookingComponent implements OnChanges {
           // Came from "É o responsável…?" after signing in: open the request straight away.
           const wantsToManage = typeof location !== 'undefined' && new URLSearchParams(location.search).get('gerir') === '1';
           if (wantsToManage && !status.manager && !status.adminSetup && status.claimStatus !== 'PENDING') this.claimOpen = true;
+          if (status.claimStatus === 'PENDING' && !status.manager) this.loadVerification();
           this.cdr.markForCheck();
         },
         error: () => { /* optional */ }
@@ -294,15 +337,44 @@ export class VenueJynloBookingComponent implements OnChanges {
     if (!this.venueId || this.claiming) return;
     this.claiming = true;
     this.claimError = '';
-    this.api.claim(this.venueId, this.claimRole.trim(), this.claimPhone.trim() || null)
+    this.api.claim(this.venueId, this.claimRole.trim(), this.claimPhone.trim() || null,
+      { fullName: this.claimName.trim(), roleType: this.claimRoleType, certidaoCode: this.claimCertidao.trim() || null })
       .pipe(finalize(() => { this.claiming = false; this.cdr.markForCheck(); }))
       .subscribe({
         next: () => {
           this.claimOpen = false;
           this.status = { ...(this.status ?? { manager: false, decisionNote: null, acceptsBookings: false }), claimStatus: 'PENDING' };
+          this.loadVerification();
         },
         error: e => { this.claimError = bookingError(e, 'Não foi possível enviar o pedido. Tenta novamente.'); }
       });
+  }
+
+  loadVerification(): void {
+    if (!this.venueId) return;
+    this.api.claimVerification(this.venueId).subscribe({
+      next: v => { this.verification = v; this.cdr.markForCheck(); }, error: () => {}
+    });
+  }
+
+  verifyClaim(): void {
+    if (!this.venueId || this.claiming) return;
+    this.claiming = true;
+    this.claimError = '';
+    this.api.verifyClaim(this.venueId, this.claimCode.trim())
+      .pipe(finalize(() => { this.claiming = false; this.cdr.markForCheck(); }))
+      .subscribe({ next: v => { this.verification = v; this.claimCode = ''; },
+        error: e => { this.claimError = bookingError(e, 'Não foi possível confirmar o código.'); } });
+  }
+
+  resendClaimCode(): void {
+    if (!this.venueId || this.claiming) return;
+    this.claiming = true;
+    this.claimError = '';
+    this.api.resendClaimCode(this.venueId)
+      .pipe(finalize(() => { this.claiming = false; this.cdr.markForCheck(); }))
+      .subscribe({ next: v => { this.verification = v; },
+        error: e => { this.claimError = bookingError(e, 'Não foi possível reenviar o código.'); } });
   }
 
   dayLabel(day: string): string {

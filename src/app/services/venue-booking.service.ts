@@ -24,6 +24,15 @@ export interface VenueClaim {
   roleDescription: string; contactPhone: string | null; status: string; createdAt: string;
   decidedAt: string | null; decidedBy: string | null; decisionNote: string | null;
 }
+/** Proof that the person runs the venue: a code sent to the venue's public email. */
+export interface ClaimVerification { claimId: number; status: 'CODE_SENT' | 'VERIFIED' | 'WAITING_FOR_JYNLO'; sentTo: string | null; sentAt: string | null; verifiedAt: string | null; }
+export interface ClaimCheck {
+  claimId: number; venueId: number; venueName: string | null; venueCity: string | null; username: string;
+  fullName: string | null; roleType: 'OWNER' | 'MANAGER' | 'STAFF' | null; roleDescription: string; contactPhone: string | null;
+  certidaoCode: string | null; venueContact: string | null; venueWebsite: string | null; publicEmail: string | null;
+  codeSentTo: string | null; codeSentAt: string | null; verifiedAt: string | null; accountCreatedAt: string | null; createdAt: string;
+}
+export interface ClaimDetails { fullName: string; roleType: 'OWNER' | 'MANAGER' | 'STAFF'; certidaoCode: string | null; }
 export interface VenueBooking {
   id: number; venueId: number; venueName: string | null; courtId: number; courtName: string | null;
   requesterUsername: string; startAt: string; endAt: string; status: 'PENDING' | 'CONFIRMED' | 'DECLINED' | 'CANCELLED';
@@ -64,8 +73,12 @@ export class VenueBookingService {
   leave(venueId: number) {
     return this.http ? this.http.delete<void>(this.url(`/venues/${venueId}/management`)).pipe(timeout(15000)) : EMPTY;
   }
-  claim(venueId: number, roleDescription: string, contactPhone: string | null) {
-    return this.post<VenueClaim>(`/venues/${venueId}/claims`, { roleDescription, contactPhone });
+  claim(venueId: number, roleDescription: string, contactPhone: string | null, details?: ClaimDetails) {
+    return this.post<VenueClaim>(`/venues/${venueId}/claims`, { roleDescription, contactPhone, ...(details ?? {}) });
+  }
+  claimVerification(venueId: number) { return this.get<ClaimVerification | null>(`/venues/${venueId}/claims/verification`); }
+  verifyClaim(venueId: number, code: string) { return this.post<ClaimVerification>(`/venues/${venueId}/claims/verification`, { code }); }
+  resendClaimCode(venueId: number) { return this.post<ClaimVerification>(`/venues/${venueId}/claims/verification/resend`, {});
   }
   request(venueId: number, courtId: number, startAt: string, note: string | null, sessionId: number | null) {
     return this.post<VenueBooking>(`/venues/${venueId}/booking-requests`, { courtId, startAt, note, sessionId });
@@ -120,6 +133,8 @@ export class VenueBookingService {
   confirm(id: number, note: string | null) { return this.post<VenueBooking>(`/venue-bookings/${id}/confirm`, { note }); }
   decline(id: number, note: string | null) { return this.post<VenueBooking>(`/venue-bookings/${id}/decline`, { note }); }
   pendingClaims() { return this.get<VenueClaim[]>('/admin/venue-claims'); }
+  claimChecks() { return this.get<ClaimCheck[]>('/admin/venue-claims/checks'); }
+  sendClaimCode(id: number, email: string) { return this.post<ClaimCheck>(`/admin/venue-claims/${id}/verification`, { email }); }
   claimHistory() { return this.get<VenueClaim[]>('/admin/venue-claims/history'); }
   approveClaim(id: number, note: string | null) { return this.post<VenueClaim>(`/admin/venue-claims/${id}/approve`, { note }); }
   rejectClaim(id: number, note: string | null) { return this.post<VenueClaim>(`/admin/venue-claims/${id}/reject`, { note }); }
