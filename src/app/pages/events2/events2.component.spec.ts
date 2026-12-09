@@ -1,4 +1,3 @@
-import { zoneWallTimeToIso } from '../../shared/portugal-time';
 import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { VenueSlotPickerComponent } from '../../shared/venue-slot-picker/venue-slot-picker.component';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
@@ -919,8 +918,8 @@ describe('Events2Component', () => {
       jasmine.objectContaining({
         recurrence: 'WEEKLY', recurrenceOccurrences: 4,
         additionalWeeklyGameDates: [
-          zoneWallTimeToIso('2099-10-16T19:00'),
-          zoneWallTimeToIso('2099-10-17T20:00')
+          new Date('2099-10-16T19:00').toISOString(),
+          new Date('2099-10-17T20:00').toISOString()
         ],
         registrationOpeningMode: 'MANUAL'
       }), undefined
@@ -1049,7 +1048,7 @@ describe('Events2Component', () => {
     expect(sessionService.create).toHaveBeenCalledWith(
       jasmine.objectContaining({
         registrationOpeningMode: 'SCHEDULED',
-        registrationOpensAt: zoneWallTimeToIso('2099-10-14T12:00')
+        registrationOpensAt: new Date('2099-10-14T12:00').toISOString()
       }), undefined
     );
   });
@@ -1679,7 +1678,7 @@ describe('Events2Component', () => {
         recurrence: 'WEEKLY',
         recurrenceOccurrences: 4,
         registrationOpeningMode: 'SCHEDULED',
-        registrationOpensAt: zoneWallTimeToIso('2099-10-14T18:00')
+        registrationOpensAt: new Date('2099-10-14T18:00').toISOString()
       }), undefined);
   });
 
