@@ -1164,6 +1164,9 @@ export class PerfisComponent implements OnInit, OnDestroy {
       });
   }
 
+  /** «Jogos» on the profile opens the list of games (upcoming and played). */
+  gamesOpen = false;
+
   openFollowList(mode: 'followers' | 'following'): void {
     if (!this.selectedProfile || this.selectedBlocked) return;
     const username = this.selectedProfile.username;

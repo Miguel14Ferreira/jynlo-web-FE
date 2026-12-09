@@ -8,6 +8,7 @@ import { RouterModule } from '@angular/router';
 import { ProtectedMediaDirective } from '../../shared/protected-media.directive';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { PerfisComponent } from './perfis.component';
+import { ProfileGamesDialogComponent } from './profile-games-dialog.component';
 import { ProfilePostViewerComponent } from './profile-post-viewer.component';
 import { ProfileStoryViewerComponent } from './profile-story-viewer.component';
 import { ProfileHighlightsComponent } from './profile-highlights.component';
@@ -17,7 +18,7 @@ import { SportNamePipe } from '../../i18n/sport-name.pipe';
 // Load this screen only when its route is opened, not on the public home page.
 @NgModule({
   declarations: [PerfisComponent],
-  imports: [SportNamePipe, ProfileMessageActionComponent, PlayerStatsComponent, 
+  imports: [ProfileGamesDialogComponent, SportNamePipe, ProfileMessageActionComponent, PlayerStatsComponent, 
     CommonModule,
     ProtectedMediaDirective,
     FormsModule,

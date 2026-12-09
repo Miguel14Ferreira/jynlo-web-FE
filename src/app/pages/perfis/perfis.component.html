@@ -248,10 +248,11 @@
               @if (selectedFollowStatus) {
                 <section class="social-summary">
                   @if (selectedActivity) {
-                    <div class="social-summary-games">
+                    <button type="button" class="social-summary-games" (click)="gamesOpen = true"
+                            [attr.aria-label]="'Ver os jogos de @{{u}}' | t:{ u: selectedProfile?.username }">
                       <strong>{{ selectedActivity.activitiesCompleted }}</strong>
                       <span>{{ 'Jogos' | t }}</span>
-                    </div>
+                    </button>
                   }
                   <button type="button" (click)="openFollowList('followers')">
                     <strong>{{ selectedFollowStatus.followers }}</strong>
@@ -859,6 +860,9 @@
     }
   </div>
 
+    @if (gamesOpen && selectedProfile) {
+      <app-profile-games-dialog [username]="selectedProfile.username" (closed)="gamesOpen = false"></app-profile-games-dialog>
+    }
     @if (followListMode) {
       <div class="social-list-overlay" (click)="closeFollowList()">
         <section class="social-list-dialog" role="dialog" aria-modal="true"
