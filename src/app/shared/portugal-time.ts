@@ -46,3 +46,23 @@ export function isSmallHours(local: string): boolean {
   const m = /T(\d{2}):/.exec(local || '');
   return !!m && +m[1] >= 1 && +m[1] < 6;
 }
+
+/** The clock time in the zone at an instant, as "2026-12-10T19:00" (what a datetime-local input expects). */
+export function zoneWallTime(instant: number, zone: PortugalZone = 'Europe/Lisbon'): string {
+  if (!Number.isFinite(instant)) return '';
+  return new Date(instant + offsetMinutes(instant, zone) * 60000).toISOString().slice(0, 16);
+}
+
+/** Offset of the zone at an instant, as Angular's DatePipe wants it ("+0100", "-0100", "+0000"). */
+export function zoneOffsetString(instant: number, zone: string = 'Europe/Lisbon'): string {
+  const minutes = offsetMinutes(instant, zone);
+  const abs = Math.abs(minutes);
+  return (minutes < 0 ? '-' : '+') + String(Math.floor(abs / 60)).padStart(2, '0') + String(abs % 60).padStart(2, '0');
+}
+
+/** A Date whose local getters (getHours, getDate…) read the zone's clock at that instant. */
+export function shiftToZone(date: Date, zone: string = 'Europe/Lisbon'): Date {
+  const ms = date.getTime();
+  if (!Number.isFinite(ms)) return date;
+  return new Date(ms + (offsetMinutes(ms, zone) + date.getTimezoneOffset()) * 60000);
+}

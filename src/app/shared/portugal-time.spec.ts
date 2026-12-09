@@ -1,4 +1,5 @@
-import { deviceClockDiffers, isSmallHours, portugalZone, zoneWallTimeToIso } from './portugal-time';
+import { deviceClockDiffers, isSmallHours, portugalZone, shiftToZone, zoneOffsetString, zoneWallTime, zoneWallTimeToIso } from './portugal-time';
+import { deviceAbroad } from './portugal-display';
 
 describe('Portugal time for games', () => {
   it('reads the clock time in Lisbon, in winter and in summer, whatever the device', () => {
@@ -19,5 +20,31 @@ describe('Portugal time for games', () => {
     expect(isSmallHours('2026-12-10T21:00')).toBeFalse();
     expect(typeof deviceClockDiffers()).toBe('boolean');
     expect(zoneWallTimeToIso('broken')).toBe('');
+  });
+
+  it('reads an instant back as Portugal clock time, in winter and in summer', () => {
+    expect(zoneWallTime(Date.parse('2026-12-10T19:00:00Z'))).toBe('2026-12-10T19:00');
+    expect(zoneWallTime(Date.parse('2026-07-10T18:00:00Z'))).toBe('2026-07-10T19:00');
+    expect(zoneWallTime(Date.parse('2026-12-10T19:00:00Z'), 'Atlantic/Azores')).toBe('2026-12-10T18:00');
+    expect(zoneWallTime(NaN)).toBe('');
+  });
+
+  it('gives the offset Angular\'s date pipe needs', () => {
+    expect(zoneOffsetString(Date.parse('2026-12-10T19:00:00Z'))).toBe('+0000');
+    expect(zoneOffsetString(Date.parse('2026-07-10T19:00:00Z'))).toBe('+0100');
+    expect(zoneOffsetString(Date.parse('2026-12-10T19:00:00Z'), 'Atlantic/Azores')).toBe('-0100');
+  });
+
+  it('shifts a date so its local getters read Portugal time', () => {
+    const shifted = shiftToZone(new Date(Date.parse('2026-07-10T18:30:00Z')));
+    expect(shifted.getHours()).toBe(19);
+    expect(shifted.getMinutes()).toBe(30);
+  });
+
+  it('only treats clocks outside Portugal as abroad', () => {
+    expect(deviceAbroad('Europe/Lisbon')).toBeFalse();
+    expect(deviceAbroad('Atlantic/Madeira')).toBeFalse();
+    expect(deviceAbroad('Atlantic/Azores')).toBeFalse();
+    expect(deviceAbroad('America/Sao_Paulo')).toBeTrue();
   });
 });
