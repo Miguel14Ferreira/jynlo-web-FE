@@ -49,12 +49,12 @@ export function decodeJwtSubject(token: string | null): string | null {
 
 /** "Segunda, 30/11", "21:00" and "Amanhã"/"Hoje" when it is close. */
 export function gameWhen(iso: string, en: boolean, now = new Date()): { date: string; time: string; relative: string } | null {
-  const start = displayDate(new Date(iso));
+  const start = new Date(iso);
   if (Number.isNaN(start.getTime())) return null;
   const days = en ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
     : ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
   const pad = (n: number) => String(n).padStart(2, '0');
-  const today = displayDate(new Date(now)); today.setHours(0, 0, 0, 0);
+  const today = new Date(now); today.setHours(0, 0, 0, 0);
   const day = new Date(start); day.setHours(0, 0, 0, 0);
   const diff = Math.round((day.getTime() - today.getTime()) / 86400000);
   const relative = diff === 0 ? (en ? 'Today' : 'Hoje') : diff === 1 ? (en ? 'Tomorrow' : 'Amanhã')
@@ -69,7 +69,6 @@ export function gameWhen(iso: string, en: boolean, now = new Date()): { date: st
  */
 import { DirectCallClientService } from '../../services/direct-call-client.service';
 import { PublicSessionPreviewComponent } from '../public-session-preview/public-session-preview.component';
-import { displayDate } from '../../shared/portugal-display';
 @Component({
   selector: 'app-session-summary',
   standalone: true,

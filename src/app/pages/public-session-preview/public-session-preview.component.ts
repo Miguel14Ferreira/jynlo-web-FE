@@ -47,7 +47,6 @@ interface ConfirmedSessionPlayer {
 }
 
 import { IbanDetailsComponent } from '../../shared/iban-details/iban-details.component';
-import { displayDate } from '../../shared/portugal-display';
 @Component({
   selector: 'app-public-session-preview',
   standalone: true,
@@ -1584,12 +1583,12 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
   get whenParts(): { date: string; time: string; relative: string } | null {
     const raw = this.displayGameDate;
     if (!raw) return null;
-    const start = displayDate(new Date(raw));
+    const start = new Date(raw);
     const en = this.i18n.currentLanguage === 'en';
     const days = en ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
       : ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
     const pad = (n: number) => String(n).padStart(2, '0');
-    const today = displayDate(new Date()); today.setHours(0, 0, 0, 0);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
     const day = new Date(start); day.setHours(0, 0, 0, 0);
     const diff = Math.round((day.getTime() - today.getTime()) / 86400000);
     const relative = diff === 0 ? (en ? 'Today' : 'Hoje') : diff === 1 ? (en ? 'Tomorrow' : 'Amanhã')

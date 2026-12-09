@@ -1,4 +1,4 @@
-import { PortugalZone, deviceClockDiffers, isSmallHours, portugalZone, zoneWallTime, zoneWallTimeToIso, zoneWallTimeToMillis } from '../../shared/portugal-time';
+import { PortugalZone, deviceClockDiffers, isSmallHours, portugalZone, zoneWallTimeToIso, zoneWallTimeToMillis } from '../../shared/portugal-time';
 import { environment } from 'src/environment/environment';
 import { appTranslate } from '../../i18n/i18n.service';
 import { sportMatchesQuery } from '../../shared/venue-catalogue-display';
@@ -1056,7 +1056,7 @@ export class Events2Component implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.refreshOnlinePayments();
-    this.minDate = zoneWallTime(Date.now(), this.gameZone);
+    this.minDate = this.toLocalDateTimeValue(new Date());
     this.loadPresets();
 
     const params = this.route.snapshot.queryParamMap;
@@ -2312,5 +2312,20 @@ export class Events2Component implements OnInit, OnDestroy {
     return typeof apiMessage === 'string' && apiMessage.trim()
       ? apiMessage
       : fallback;
+  }
+
+  private toLocalDateTimeValue(date: Date): string {
+    const pad = (value: number) => String(value).padStart(2, '0');
+    return [
+      date.getFullYear(),
+      '-',
+      pad(date.getMonth() + 1),
+      '-',
+      pad(date.getDate()),
+      'T',
+      pad(date.getHours()),
+      ':',
+      pad(date.getMinutes())
+    ].join('');
   }
 }

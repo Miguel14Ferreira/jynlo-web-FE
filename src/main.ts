@@ -4,10 +4,6 @@ import { AppModule } from './app/app.module';
 import { prepareInitialTranslations } from './app/i18n/i18n.service';
 import { environment } from './environment/environment';
 import { applyTheme } from './app/shared/light-theme';
-import { installPortugalDisplay } from './app/shared/portugal-display';
-
-// Game times are Portugal's times, also on a device set to another country's clock.
-try { installPortugalDisplay(); } catch { /* times stay on the device's clock */ }
 
 // Theme before the first screen (the light styles follow lazily loaded pages too).
 try { applyTheme(); } catch { /* the dark design still works */ }

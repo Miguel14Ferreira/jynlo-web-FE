@@ -42,7 +42,6 @@ import { ChatReadSyncService } from '../../services/chat-read-sync.service';
 
 import { groupIban, normaliseIban, validIban } from '../../shared/iban';
 import { SessionLiveService } from '../../services/session-live.service';
-import { PortugalZone, portugalZone, zoneWallTime, zoneWallTimeToMillis } from '../../shared/portugal-time';
 @Component({
   selector: 'app-session-details',
   templateUrl: './session-details.component.html',
@@ -485,16 +484,12 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       && !session.waitlisted;
   }
 
-  /** The zone the game is played in: its clock is the one people edit. */
-  get sessionZone(): PortugalZone {
-    return portugalZone(this.session?.latitude, this.session?.longitude);
-  }
-
   beginDetailsEdit(): void {
     if (!this.canEditCapacity() || this.detailsSaving || !this.session) return;
+    const value = new Date(this.session.gameDate);
+    const local = new Date(value.getTime() - value.getTimezoneOffset() * 60000);
     this.detailsDraft = {
-      sport: this.session.sport,
-      gameDate: zoneWallTime(Date.parse(this.session.gameDate), this.sessionZone),
+      sport: this.session.sport, gameDate: local.toISOString().slice(0, 16),
       maxParticipants: this.session.maxParticipants,
       minParticipants: this.minimumToPlay(),
       priceAmount: this.session.priceAmount ?? 0,
@@ -565,14 +560,14 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     // before sending requests that the API must refuse.
     if ((d.sport !== this.session.sport && !this.canChangeSessionSport())
         || (this.session.recurrenceSeriesId
-            && zoneWallTimeToMillis(d.gameDate, this.sessionZone) !== new Date(this.session.gameDate).getTime())
+            && new Date(d.gameDate).getTime() !== new Date(this.session.gameDate).getTime())
         || (this.session.venue
             && (d.city.trim() !== this.session.city
                 || d.address.trim() !== (this.session.address || '')))) {
       this.detailsError = t('sessionDetail.restrictedEdit');
       return;
     }
-    const kickoff = new Date(zoneWallTimeToMillis(d.gameDate, this.sessionZone));
+    const kickoff = new Date(d.gameDate);
     if (!d.gameDate || !Number.isFinite(kickoff.getTime()) || kickoff.getTime() <= Date.now()
         || !Number.isSafeInteger(d.maxParticipants) || d.maxParticipants < 2
         || d.maxParticipants > 100 || !Number.isSafeInteger(d.minParticipants)
@@ -2739,12 +2734,10 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     if (session.city) params['city'] = session.city;
     const original = session.gameDate ? new Date(session.gameDate) : null;
     if (original && !Number.isNaN(original.getTime())) {
-      // Same clock time a week later in the game's zone, even across a clock change.
-      let when = zoneWallTime(original.getTime(), this.sessionZone);
-      const weekLater = (wall: string) => new Date(Date.parse(wall.slice(0, 10) + 'T00:00:00Z') + 7 * 86400000)
-        .toISOString().slice(0, 10) + wall.slice(10);
-      do when = weekLater(when); while (zoneWallTimeToMillis(when, this.sessionZone) < Date.now() + 60 * 60_000);
-      params['when'] = when;
+      const next = new Date(original.getTime());
+      do next.setDate(next.getDate() + 7); while (next.getTime() < Date.now() + 60 * 60_000);
+      const pad = (n: number) => String(n).padStart(2, '0');
+      params['when'] = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}T${pad(next.getHours())}:${pad(next.getMinutes())}`;
     }
     if (session.communityId) params['community'] = session.communityId;
     return params;
