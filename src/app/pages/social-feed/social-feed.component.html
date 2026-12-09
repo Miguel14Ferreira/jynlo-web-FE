@@ -720,7 +720,7 @@
             @if (saved.imageUrl) { <img [jynloProtectedSrc]="saved.imageUrl" alt=""> }
             <div><strong>{{ saved.authorDisplayName || saved.authorUsername }}</strong>
               <p>{{ saved.content || ('Publicação com fotografia ou vídeo' | t) }}</p></div>
-            <app-post-save-share [item]="saved" [saved]="true" (savedChange)="onSavedChange(saved.postId, $event)"></app-post-save-share>
+            <app-post-save-share [item]="saved" [saved]="true" [inSavedList]="true" (savedChange)="onSavedChange(saved.postId, $event)"></app-post-save-share>
           </article>
         }
       </section>

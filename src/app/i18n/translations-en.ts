@@ -9750,4 +9750,5 @@ export const EN: Record<string, string> = {
   "Pedido recusado.": "Request declined.",
   "@{{u}} foi adicionado à equipa.": "@{{u}} was added to the team.",
   "@{{u}} saiu da equipa.": "@{{u}} left the team.",
+  "Remover dos guardados": "Remove from saved",
 };

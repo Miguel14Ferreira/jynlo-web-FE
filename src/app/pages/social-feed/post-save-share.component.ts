@@ -26,7 +26,7 @@ export function sharePostMessage(item: Pick<FeedItem, 'authorUsername' | 'author
   template: `
     <div class="pss">
       <button type="button" class="pss-btn" [class.pss-btn--on]="saved" [disabled]="busy" [attr.aria-pressed]="saved"
-              (click)="toggleSaved()">{{ (saved ? '★ Guardado' : '☆ Guardar') | t }}</button>
+              (click)="toggleSaved()">{{ (saved ? (inSavedList ? 'Remover dos guardados' : '★ Guardado') : '☆ Guardar') | t }}</button>
       <button type="button" class="pss-btn" [attr.aria-expanded]="shareOpen" (click)="openShare()">{{ 'Enviar' | t }}</button>
     </div>
     @if (shareOpen) {
@@ -61,6 +61,8 @@ export function sharePostMessage(item: Pick<FeedItem, 'authorUsername' | 'author
 })
 export class PostSaveShareComponent {
   @Input({ required: true }) item!: FeedItem;
+  /** In the «Guardados» list the button says what it does: remove it from there. */
+  @Input() inSavedList = false;
   @Input() saved = false;
   @Output() savedChange = new EventEmitter<boolean>();
   busy = false;
