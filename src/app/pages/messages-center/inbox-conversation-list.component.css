@@ -99,7 +99,8 @@
 .inbox-entry-wrap:hover .inbox-entry-menu, .inbox-entry-menu:focus-visible, .inbox-entry-wrap.is-menu-open .inbox-entry-menu { opacity:1; }
 .inbox-entry-menu:focus-visible { outline:2px solid #5ee6d0; }
 @media (hover:none) { .inbox-entry-menu { opacity:.75; } }
-.inbox-entry-actions { position:absolute; z-index:5; right:12px; top:calc(100% - 8px); min-width:210px; max-width:280px; padding:6px;
+/* Opens inside the list (not floating) so the scrolling list never cuts it off. */
+.inbox-entry-actions { position:relative; margin:2px 10px 8px auto; width:min(260px, calc(100% - 20px)); padding:6px;
   display:flex; flex-direction:column; border-radius:12px; background:#123447; border:1px solid #2b5566; box-shadow:0 12px 30px rgba(0,0,0,.35); }
 .inbox-entry-actions button { border:0; background:transparent; color:#e4f2f4; text-align:left; padding:10px 12px; border-radius:8px; font:inherit; font-size:.9rem; cursor:pointer; }
 .inbox-entry-actions button:hover:not(:disabled), .inbox-entry-actions button:focus-visible { background:#1d4a5c; outline:none; }
