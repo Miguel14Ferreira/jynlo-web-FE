@@ -278,7 +278,9 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 }
 .stories-panel .story-header-create:hover {background:#165c52;}
 .stories-panel .story-header-create:focus-visible {outline:2px solid #5eead4;outline-offset:3px;}
-.stories-panel .story-header-create span {font-size:1.25rem;line-height:1;}
+/* An SVG plus (not a "+" glyph) so it sits centred on the text, whatever the font. */
+.stories-panel .story-header-create-icon {flex:none;display:block;}
+.stories-panel .story-header-create span {line-height:1.2;}
 .stories-panel .story-rail .story-bubble {width:82px;flex:0 0 82px;padding:2px;
   background:transparent;border:0;border-radius:0;box-shadow:none;}
 .stories-panel .story-rail .story-ring {width:66px;height:66px;flex:0 0 66px;border-radius:50%;overflow:hidden;}

@@ -12,7 +12,8 @@
         </button>
       }
       <button type="button" class="story-header-create" (click)="composerOpen ? closeComposer() : openComposer()">
-        <span aria-hidden="true">+</span> {{ 'stories.create' | t }}
+        <svg class="story-header-create-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        <span>{{ 'stories.create' | t }}</span>
       </button>
     </div>
   </div>
