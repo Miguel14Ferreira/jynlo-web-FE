@@ -8642,4 +8642,9 @@ export const ES_BY_PT: Record<string, string> = {
   "sábado": "sábado",
   "domingo": "domingo",
   "Este jogo já começou.": "Este partido ya ha empezado.",
+  "Pedidos": "Solicitudes",
+  "Campos e horário": "Pistas y horario",
+  "Pagamentos e regras": "Pagos y normas",
+  "Secções da gestão do recinto": "Secciones de la gestión de la instalación",
+  "Falta configurar": "Falta configurar",
 };

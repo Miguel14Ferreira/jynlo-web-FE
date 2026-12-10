@@ -20,6 +20,16 @@ const HALF_HOURS = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i /
 export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 
 /** Courts, opening hours and booking requests of a venue the person manages. */
+export type VenueManageTab = 'requests' | 'stats' | 'courts' | 'payments' | 'team' | 'settings';
+const VENUE_MANAGE_TABS: { id: VenueManageTab; label: string }[] = [
+  { id: 'requests', label: 'Pedidos' },
+  { id: 'stats', label: 'Estatísticas' },
+  { id: 'courts', label: 'Campos e horário' },
+  { id: 'payments', label: 'Pagamentos e regras' },
+  { id: 'team', label: 'Equipa' },
+  { id: 'settings', label: 'Definições' },
+];
+
 @Component({
   selector: 'app-venue-manage',
   standalone: true,
@@ -51,7 +61,18 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
       @if (loadError) { <p class="vm__error" role="alert">{{ loadError }}</p> }
 
       @if (loaded) {
+      <nav class="vm__tabs" role="tablist" [attr.aria-label]="'Secções da gestão do recinto' | t">
+        @for (x of tabs; track x.id) {
+          <button type="button" role="tab" class="vm__tab" [class.is-active]="tab === x.id" [attr.aria-selected]="tab === x.id"
+            (click)="selectTab(x.id)">
+            {{ x.label | t }}
+            @if (x.id === 'requests' && pendingRequests > 0) { <span class="vm__tab-badge">{{ pendingRequests }}</span> }
+            @if (x.id === 'courts' && needsSetup) { <span class="vm__tab-warn" [attr.title]="'Falta configurar' | t">!</span> }
+          </button>
+        }
+      </nav>
       @if (!adminSetup) {
+      @if (tab === 'requests') {
       <section class="vm__card" aria-labelledby="vm-requests">
         <div class="vm__requests-head">
           <h2 id="vm-requests">{{ 'Pedidos de reserva' | t }}</h2>
@@ -141,8 +162,9 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
         }
         @if (requestError) { <p class="vm__error" role="alert">{{ requestError }}</p> }
       </section>
-      <app-venue-stats [venueId]="venueId" [sport]="offer?.courts?.[0]?.sport ?? null"></app-venue-stats>
-      @if (blocked.length) {
+      }
+      @if (tab === 'stats') { <app-venue-stats [venueId]="venueId" [sport]="offer?.courts?.[0]?.sport ?? null"></app-venue-stats> }
+      @if (tab === 'team' && blocked.length) {
         <section class="vm__card" aria-labelledby="vm-blocked">
           <h2 id="vm-blocked">{{ 'Jogadores que já não podem reservar' | t }}</h2>
           <p class="vm__muted">{{ 'Só o recinto vê esta lista.' | t }}</p>
@@ -156,6 +178,7 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
       }
       }
 
+      @if (tab === 'team') {
       <section class="vm__card" aria-labelledby="vm-team">
         <h2 id="vm-team">{{ 'Equipa do recinto' | t }}</h2>
         <p class="vm__muted">{{ 'Todas as pessoas da equipa gerem o recinto: reservas, campos, horários e a própria equipa. Quem pedir para gerir este recinto aparece aqui para aprovares.' | t }}</p>
@@ -197,7 +220,9 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
         @if (teamError) { <p class="vm__error" role="status">{{ teamError }}</p> }
         @if (teamDone) { <p class="vm__muted" role="status">{{ teamDone }}</p> }
       </section>
+      }
 
+      @if (tab === 'courts') {
       <section class="vm__card" aria-labelledby="vm-courts">
         <h2 id="vm-courts">{{ 'Campos' | t }}</h2>
         <p class="vm__muted">{{ 'O preço é por reserva. Recebes por MB WAY ou no local, como escolheres em baixo. Deixa em branco se preferires combinar no local.' | t }}</p>
@@ -224,7 +249,9 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
         @if (courtsMessage) { <p class="vm__ok" role="status">{{ courtsMessage }}</p> }
         @if (courtsError) { <p class="vm__error" role="alert">{{ courtsError }}</p> }
       </section>
+      }
 
+      @if (tab === 'payments') {
       <section class="vm__card" aria-labelledby="vm-payment">
         <h2 id="vm-payment">{{ 'Pagamento das reservas' | t }}</h2>
         <p class="vm__muted">{{ 'Como queres receber as reservas? A Jynlo não cobra nada e não recebe nem guarda dinheiro.' | t }}</p>
@@ -279,7 +306,9 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
         @if (paymentMessage) { <p class="vm__ok" role="status">{{ paymentMessage }}</p> }
         @if (paymentError) { <p class="vm__error" role="alert">{{ paymentError }}</p> }
       </section>
+      }
 
+      @if (tab === 'payments') {
       <section class="vm__card" aria-labelledby="vm-cancel-rules">
         <h2 id="vm-cancel-rules">{{ 'Regras de cancelamento' | t }}</h2>
         <p class="vm__muted">{{ 'As regras são tuas. Os jogadores veem-nas antes de pedir a reserva.' | t }}</p>
@@ -303,7 +332,9 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
         @if (rulesMessage) { <p class="vm__ok" role="status">{{ rulesMessage }}</p> }
         @if (rulesError) { <p class="vm__error" role="alert">{{ rulesError }}</p> }
       </section>
+      }
 
+      @if (tab === 'courts') {
       <section class="vm__card" aria-labelledby="vm-hours">
         <h2 id="vm-hours">{{ 'Horário de funcionamento' | t }}</h2>
         <p class="vm__muted">{{ 'Os horários livres são criados a partir deste horário e da duração de cada campo.' | t }}</p>
@@ -336,8 +367,10 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
         @if (hoursMessage) { <p class="vm__ok" role="status">{{ hoursMessage }}</p> }
         @if (hoursError) { <p class="vm__error" role="alert">{{ hoursError }}</p> }
       </section>
+      }
       @if (isManager) {
-        <section class="vm__card vm__presence" aria-labelledby="vm-presence">
+        @if (tab === 'settings') {
+      <section class="vm__card vm__presence" aria-labelledby="vm-presence">
           <h2 id="vm-presence">{{ 'A tua presença na Jynlo' | t }}</h2>
           <p class="vm__hint">{{ 'Sem custos e sem fidelização. Podes pausar ou sair quando quiseres.' | t }}</p>
           <div class="vm__presence-row">
@@ -376,9 +409,18 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
         </section>
       }
       }
+      }
     </main>
   `,
   styles: [`
+    .vm__tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding:4px;border:1px solid rgba(90,206,189,.22);border-radius:14px;background:rgba(2,29,39,.46);scrollbar-width:thin}
+    .vm__tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border:0;border-radius:10px;background:transparent;color:#cfe9ea;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+    .vm__tab:hover{background:rgba(120,190,190,.12)}
+    .vm__tab:focus-visible{outline:2px solid #22d9c5;outline-offset:1px}
+    .vm__tab.is-active{background:#22d3b8;color:#04211f}
+    .vm__tab-badge{min-width:20px;padding:0 6px;border-radius:999px;background:#fcd34d;color:#3b2a00;font-size:.75rem;line-height:20px;text-align:center}
+    .vm__tab-warn{width:18px;height:18px;border-radius:50%;background:#fca5a5;color:#3b0000;font-size:.75rem;line-height:18px;text-align:center}
+
     .vm__remove { align-self:end; width:2.5rem; height:2.5rem; border-radius:12px; border:1px solid rgba(255,180,180,.35); background:transparent; color:inherit; cursor:pointer; }
     .vm__remove:hover { background:rgba(255,180,180,.1); }
     .vm__paytypes { display:grid; gap:.7rem; margin:.4rem 0 .8rem; }
@@ -457,6 +499,23 @@ export class VenueManageComponent implements OnInit {
   loaded = false;
   offer: BookingOffer | null = null;
   requests: VenueBooking[] = [];
+  /** Sections as tabs, like communities; the open tab is kept in the address (?tab=). */
+  tab: VenueManageTab = 'requests';
+  get tabs(): { id: VenueManageTab; label: string }[] {
+    return VENUE_MANAGE_TABS.filter(x => !(this.adminSetup && (x.id === 'requests' || x.id === 'stats'))
+      && !(x.id === 'settings' && !this.isManager));
+  }
+  get pendingRequests(): number { return this.requests.filter(r => r.status === 'PENDING' && !r.payBy).length; }
+  get needsSetup(): boolean { return !!this.offer && (!this.offer.courts.length || !this.offer.hours.length); }
+  selectTab(id: VenueManageTab): void {
+    this.tab = id;
+    this.cdr.markForCheck();
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { tab: id === 'requests' ? null : id },
+      queryParamsHandling: 'merge', replaceUrl: true });
+  }
+  private fixTab(): void {
+    if (!this.tabs.some(x => x.id === this.tab)) this.tab = this.tabs[0]?.id ?? 'courts';
+  }
   notes: Record<number, string> = {};
   courts: CourtRow[] = [];
   week: DayRow[] = [];
@@ -541,6 +600,8 @@ export class VenueManageComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    const requested = this.route.snapshot.queryParamMap.get('tab');
+    if (VENUE_MANAGE_TABS.some(x => x.id === requested)) this.tab = requested as VenueManageTab;
     this.demo = !!this.route.snapshot.data['venueDemo'];
     this.venueId = this.demo ? DEMO_VENUE_ID : Number(this.route.snapshot.paramMap.get('id')) || 0;
     this.applyOffer({ venueId: this.venueId, acceptsBookings: false, courts: [], hours: [] }, false);
@@ -556,6 +617,7 @@ export class VenueManageComponent implements OnInit {
       next: s => {
         this.adminSetup = !s.manager && !!s.adminSetup;
         this.isManager = !!s.manager;
+        this.fixTab();
         this.paused = !!s.paused;
         this.upcomingConfirmed = s.upcomingConfirmed ?? 0;
         if (this.adminSetup && !this.venueName) {
