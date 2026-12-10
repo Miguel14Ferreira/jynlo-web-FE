@@ -488,7 +488,7 @@ selector: 'app-direct-call-overlay',
                   <div>
                     <span class="connect-invite-eyebrow">{{ 'Jynlo Connect' | t }}</span>
                     <h3>{{ 'calls.inviteMembers' | t }}</h3>
-                    <p>{{ 'Adiciona amigos à chamada atual. Só entram depois de aceitar o convite.' | t }}</p>
+                    <p>{{ 'Adiciona contactos à chamada atual. Só entram depois de aceitar o convite.' | t }}</p>
                   </div>
                   <button type="button" class="connect-invite-close" (click)="inviteOpen=false"
                     [attr.aria-label]="'Fechar convites' | t" [title]="'Fechar convites' | t">
@@ -504,7 +504,7 @@ selector: 'app-direct-call-overlay',
                     <input id="connect-invite-name" type="search" autocomplete="off"
                       name="inviteUsername" [ngModel]="inviteUsername" (ngModelChange)="inviteUsername=$event"
                       maxlength="128" [disabled]="(calls.invitationBusy$ | async) ?? false"
-                      [placeholder]="'Pesquisar amigos ou escrever @username' | t">
+                      [placeholder]="'Pesquisar contactos ou escrever @username' | t">
                     <button type="submit"
                       [disabled]="(calls.invitationBusy$ | async) || !inviteUsername.trim()">
                       {{ (calls.invitationBusy$ | async) ? ('A enviar…' | t) : ('Convidar' | t) }}
@@ -515,14 +515,14 @@ selector: 'app-direct-call-overlay',
                   <p class="connect-invite-error" role="alert">{{ inviteError | t }}</p>
                 }
                 <div class="connect-invite-list-heading">
-                  <strong>{{ inviteUsername.trim() ? ('Resultados da pesquisa' | t) : ('Amigos disponíveis' | t) }}</strong>
+                  <strong>{{ inviteUsername.trim() ? ('Resultados da pesquisa' | t) : ('Contactos disponíveis' | t) }}</strong>
                   @if (contactsLoading) { <span role="status">{{ 'A procurar…' | t }}</span> }
                 </div>
                 @if (contactsError) {
-                  <p class="connect-invite-empty" role="alert">{{ 'Não foi possível carregar os amigos. Podes continuar a convidar pelo nome de utilizador.' | t }}</p>
+                  <p class="connect-invite-empty" role="alert">{{ 'Não foi possível carregar os contactos. Podes continuar a convidar pelo nome de utilizador.' | t }}</p>
                 } @else if (!contactsLoading && !matchingContacts.length) {
                   <p class="connect-invite-empty">
-                    {{ inviteUsername.trim() ? ('Sem correspondências na lista de amigos. Podes convidar pelo nome de utilizador acima.' | t) : ('Não há amigos disponíveis neste momento.' | t) }}
+                    {{ inviteUsername.trim() ? ('Sem correspondências nos teus contactos. Podes convidar pelo nome de utilizador acima.' | t) : ('Não há contactos disponíveis neste momento.' | t) }}
                   </p>
                 }
                 @if (matchingContacts.length) {

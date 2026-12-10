@@ -406,9 +406,9 @@
                 }
               }
               @if (canSharePublicly) {
-                <h3>{{ 'Amigos na Jynlo' | t }}</h3>
-                @if (friendsLoading) { <p>{{ 'A carregar amigos…' | t }}</p> }
-                @else if (!friends.length) { <p>{{ 'Ainda não tens amigos na Jynlo para convidar.' | t }}</p> }
+                <h3>{{ 'Contactos na Jynlo' | t }}</h3>
+                @if (friendsLoading) { <p>{{ 'A carregar contactos…' | t }}</p> }
+                @else if (!friends.length) { <p>{{ 'Ainda não tens contactos na Jynlo para convidar.' | t }}</p> }
                 <div class="game-summary__friends">
                   @for (f of friends; track f.username) {
                     <div class="game-summary__friend">

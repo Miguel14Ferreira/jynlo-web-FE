@@ -28,7 +28,7 @@ import { playerAvatarInitials } from '../player-avatar';
         <div class="rcp__intro">
           <span class="rcp__avatar rcp__avatar--big">{{ initial }}</span>
           <strong>&#64;{{ username }}</strong>
-          @if (!sentText && !note) { <p>{{ 'Ainda não são amigos: a tua primeira mensagem chega como pedido de mensagem.' | t }}</p> }
+          @if (!sentText && !note) { <p>{{ 'Ainda não se seguem um ao outro: a tua primeira mensagem chega como pedido de mensagem.' | t }}</p> }
         </div>
         @if (sentText) {
           <div class="rcp__bubble">{{ sentText }}</div>

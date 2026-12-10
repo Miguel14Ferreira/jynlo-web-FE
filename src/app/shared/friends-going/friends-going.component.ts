@@ -53,7 +53,7 @@ export class FriendsGoingComponent implements OnChanges, OnDestroy {
 
   label(d: SessionFriends): string {
     if (d.count <= 1) return '{{name}} vai';
-    if (d.count === 2) return '{{name}} e mais 1 amigo vão';
-    return '{{name}} e mais {{n}} amigos vão';
+    if (d.count === 2) return '{{name}} e mais 1 contacto vão';
+    return '{{name}} e mais {{n}} contactos vão';
   }
 }

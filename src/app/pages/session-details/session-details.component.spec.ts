@@ -2328,8 +2328,8 @@ describe('SessionDetailsComponent', () => {
     const organizer = fixture.nativeElement.querySelector('.organizer-preparation') as HTMLElement;
     expect(organizer.textContent).toContain('Falta 1 jogador');
     expect(organizer.textContent).not.toContain('Faltam 1 jogadores');
-    expect(panel.textContent).toContain('Convidar amigos');
-    expect(panel.textContent).toContain('Ver amigos');
+    expect(panel.textContent).toContain('Convidar contactos');
+    expect(panel.textContent).toContain('Ver contactos');
   });
 
   it('does not suggest finding players for private, full, past or other peoples sessions', () => {

@@ -63,7 +63,7 @@ const PRIVATE_TITLES: [RegExp, string][] = [
   [/^\/menu\/book-court/, 'Reservar campo'], [/^\/menu\/venue-bookings/, 'As minhas reservas'],
   [/^\/menu\/createEvent/, 'Criar jogo'], [/^\/menu\/create/, 'Criar'], [/^\/menu\/edit-profile/, 'Editar perfil'],
   [/^\/menu\/change-password/, 'Alterar palavra-passe'], [/^\/menu\/profiles\/[^/]+/, 'Perfil'], [/^\/menu\/profiles/, 'Jogadores'],
-  [/^\/menu\/friendList/, 'Amigos'], [/^\/menu\/first-steps/, 'Primeiros passos'], [/^\/menu\/search/, 'Pesquisar'],
+  [/^\/menu\/friendList/, 'Contactos'], [/^\/menu\/first-steps/, 'Primeiros passos'], [/^\/menu\/search/, 'Pesquisar'],
   [/^\/menu\/messages/, 'Mensagens'], [/^\/menu\/groups/, 'Grupos'], [/^\/menu\/notifications/, 'Notificações'],
   [/^\/menu\/teams\/competitions/, 'Torneios'], [/^\/menu\/teams/, 'Equipas'], [/^\/menu\/communities/, 'Comunidades'],
   [/^\/menu\/admin/, 'Administração'], [/^\/login\/registerNewUser/, 'Criar conta'], [/^\/login/, 'Entrar'],

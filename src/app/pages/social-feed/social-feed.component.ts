@@ -2498,7 +2498,7 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
           this.postShareLoadingFriends = false;
         },
         error: () => {
-          this.postShareFriendsError = appTranslate('Não foi possível carregar os teus amigos.');
+          this.postShareFriendsError = appTranslate('Não foi possível carregar os teus contactos.');
           this.postShareLoadingFriends = false;
         }
       });
@@ -2520,7 +2520,7 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
         this.postShareMessage = appTranslate('Publicação enviada para @{{user}}', {user: friend.username});
         this.postShareFriendsOpen = false;
       },
-      error: () => this.postShareFriendsError = appTranslate('Não foi possível enviar. Verifica se podes trocar mensagens com este amigo.')
+      error: () => this.postShareFriendsError = appTranslate('Não foi possível enviar. Verifica se podes trocar mensagens com esta pessoa.')
     });
   }
   postShareMessage = '';

@@ -30,7 +30,7 @@ export function suggestionReasonText(s: PeopleSuggestion): string {
     case 'COMMUNITY':
       return n > 1 ? t('Está em {{n}} comunidades contigo', { n }) : t('Também está na comunidade {{c}}', { c: d });
     case 'MUTUAL_FRIEND':
-      return n > 1 ? t('Amigo de @{{a}} e mais {{n}}', { a: d, n: n - 1 }) : t('Amigo de @{{a}}', { a: d });
+      return n > 1 ? t('Contacto de @{{a}} e mais {{n}}', { a: d, n: n - 1 }) : t('Contacto de @{{a}}', { a: d });
     case 'FOLLOWED_BY':
       return n > 1 ? t('Seguido por @{{a}} e mais {{n}}', { a: d, n: n - 1 }) : t('Seguido por @{{a}}', { a: d });
     case 'NEARBY_SPORT':
@@ -61,7 +61,7 @@ export function suggestionReasonText(s: PeopleSuggestion): string {
       } @else if (!items.length) {
         <div class="ps__state">
           <strong>{{ 'Ainda não temos sugestões para ti.' | t }}</strong>
-          <span>{{ 'Joga, entra em comunidades ou adiciona amigos e as sugestões aparecem aqui.' | t }}</span>
+          <span>{{ 'Joga, entra em comunidades ou segue pessoas e as sugestões aparecem aqui.' | t }}</span>
           <button type="button" class="ps__ghost" (click)="searchRequested()">{{ 'Procurar pessoas' | t }}</button>
         </div>
       } @else {

@@ -630,7 +630,7 @@ describe('SocialStoriesComponent', () => {
 
       expect(panel.querySelector('.stories-eyebrow')?.textContent?.trim()).toBe('Sporting moments');
       expect(panel.querySelector('.stories-heading p')?.textContent?.trim())
-        .toBe('Your friends’ and communities’ best moments, for 24 hours.');
+        .toBe('The best moments from your contacts and communities, for 24 hours.');
       expect(panel.querySelector('.story-retry')).toBeNull();
       expect(panel.querySelector('.story-header-create')?.textContent?.trim()).toContain('Create Story');
       expect(panel.querySelector('.stories-empty')?.textContent?.trim())

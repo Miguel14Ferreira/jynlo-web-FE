@@ -7,7 +7,7 @@ const p: CommunityPreview = { publicCommunity: true, memberCount: 24, createdAt:
 describe('community preview helpers', () => {
   it('names a friend first', () => {
     expect(previewFriendsLine(p)).toBe('João e mais 23 jogam aqui');
-    expect(previewFriendsLine({ ...p, friendCount: 3 })).toBe('João e mais 2 amigos estão aqui');
+    expect(previewFriendsLine({ ...p, friendCount: 3 })).toBe('João e mais 2 contactos estão aqui');
     expect(previewFriendsLine({ ...p, members: [] })).toBeNull();
   });
 

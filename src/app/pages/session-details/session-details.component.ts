@@ -2793,7 +2793,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
           !friend.chatBlocked && !friend.blockedByMe
           && friend.username.toLowerCase() !== this.currentUsername?.toLowerCase()
         ),
-        error: () => this.inviteError = appTranslate('Não foi possível carregar os amigos.')
+        error: () => this.inviteError = appTranslate('Não foi possível carregar os contactos.')
       });
   }
 

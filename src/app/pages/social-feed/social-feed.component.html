@@ -191,18 +191,18 @@
     @if (postShareFriendsOpen) {
       <div class="feed-confirm-backdrop" (click)="closePostFriendShare()">
         <section class="feed-confirm-dialog feed-friends-share-dialog" role="dialog" aria-modal="true"
-          [attr.aria-label]="'Enviar publicação a amigos' | t" (click)="$event.stopPropagation()">
+          [attr.aria-label]="'Enviar publicação a contactos' | t" (click)="$event.stopPropagation()">
           <div class="feed-friends-share-header">
-            <h3>{{ 'Enviar a amigos da Jynlo' | t }}</h3>
+            <h3>{{ 'Enviar a contactos da Jynlo' | t }}</h3>
             <button type="button" [disabled]="postShareSendingTo !== null"
               (click)="closePostFriendShare()" [attr.aria-label]="'Fechar' | t">×</button>
           </div>
-          <label for="feed-share-friend-query">{{ 'Pesquisar amigo' | t }}</label>
+          <label for="feed-share-friend-query">{{ 'Pesquisar contacto' | t }}</label>
           <input id="feed-share-friend-query" type="search" [(ngModel)]="postShareSearch"
             [placeholder]="'Nome ou utilizador' | t">
-          @if (postShareLoadingFriends) { <p>{{ 'A carregar amigos…' | t }}</p> }
+          @if (postShareLoadingFriends) { <p>{{ 'A carregar contactos…' | t }}</p> }
           @if (!postShareLoadingFriends && !filteredPostShareFriends.length) {
-            <p>{{ 'Nenhum amigo encontrado.' | t }}</p>
+            <p>{{ 'Nenhum contacto encontrado.' | t }}</p>
           }
           <div class="feed-friends-share-results">
             @for (friend of filteredPostShareFriends; track friend.username) {
@@ -433,7 +433,7 @@
       </button>
       @if (postTagSearchOpen) {
         <div class="composer-tag-picker">
-          <label for="post-tag-query">{{ 'Pesquisar amigos' | t }}</label>
+          <label for="post-tag-query">{{ 'Pesquisar contactos' | t }}</label>
           <input id="post-tag-query" type="search" [(ngModel)]="postTagQuery"
                  (ngModelChange)="searchPostTags($event)" autocomplete="off"
                  [placeholder]="'Nome ou utilizador' | t">
@@ -1103,8 +1103,8 @@
                     {{ 'Partilhar' | t }}
                   </button>
                   <button type="button" class="feed-post-reaction"
-                    (click)="openPostFriendShare(item)" [attr.aria-label]="'Enviar publicação aos meus amigos' | t">
-                    <jy-icon name="ion:mail-outline"></jy-icon> {{ 'Amigos' | t }}
+                    (click)="openPostFriendShare(item)" [attr.aria-label]="'Enviar publicação aos meus contactos' | t">
+                    <jy-icon name="ion:mail-outline"></jy-icon> {{ 'Contactos' | t }}
                   </button>
                 }
 
