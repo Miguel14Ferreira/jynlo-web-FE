@@ -8758,4 +8758,12 @@ export const ES_BY_PT: Record<string, string> = {
   "Tens 1 jogo por pagar": "Tienes 1 partido por pagar",
   "Tens {{n}} jogos por pagar": "Tienes {{n}} partidos por pagar",
   "Pagar": "Pagar",
+  "Contas de empresa": "Cuentas de empresa",
+  "Confirma o nome e o NIF (por exemplo na certidão permanente ou no site da empresa) antes de verificar. Só as empresas verificadas têm página pública.": "Comprueba el nombre y el NIF (por ejemplo en el registro mercantil o en la web de la empresa) antes de verificar. Solo las empresas verificadas tienen página pública.",
+  "Ainda não há empresas.": "Todavía no hay empresas.",
+  "recintos": "instalaciones",
+  "Tirar verificação": "Quitar verificación",
+  "Verificar": "Verificar",
+  "Verifica as empresas antes de a página pública aparecer.": "Verifica las empresas antes de que aparezca su página pública.",
+  "Não foi possível carregar as empresas.": "No se han podido cargar las empresas.",
 };

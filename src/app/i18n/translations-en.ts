@@ -9971,4 +9971,12 @@ export const EN: Record<string, string> = {
   "Tens 1 jogo por pagar": "You have 1 game to pay",
   "Tens {{n}} jogos por pagar": "You have {{n}} games to pay",
   "Pagar": "Pay",
+  "Contas de empresa": "Company accounts",
+  "Confirma o nome e o NIF (por exemplo na certidão permanente ou no site da empresa) antes de verificar. Só as empresas verificadas têm página pública.": "Check the name and tax number (for example in the business register or on the company's website) before verifying. Only verified companies have a public page.",
+  "Ainda não há empresas.": "No companies yet.",
+  "recintos": "venues",
+  "Tirar verificação": "Remove verification",
+  "Verificar": "Verify",
+  "Verifica as empresas antes de a página pública aparecer.": "Verify companies before their public page appears.",
+  "Não foi possível carregar as empresas.": "Couldn't load the companies.",
 };
