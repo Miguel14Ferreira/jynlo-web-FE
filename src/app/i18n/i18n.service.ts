@@ -6335,7 +6335,18 @@ export function localizeMonthYear(text: string | null | undefined): string {
   return (m[1] ? parseInt(m[1], 10) + ' ' : '') + name + ' ' + m[3];
 }
 
+/** "?lang=es" (also en/pt) in the address: used by search engines and shared links for each language version. */
+export function languageFromAddress(search: string | null | undefined): AppLanguage | null {
+  const match = /[?&]lang=(pt|en|es)(?:&|$)/i.exec(search || '');
+  return match ? match[1].toLowerCase() as AppLanguage : null;
+}
+
 export function detectInitialLanguage(): AppLanguage {
+  const fromAddress = typeof window !== 'undefined' ? languageFromAddress(window.location?.search) : null;
+  if (fromAddress) {
+    try { localStorage.setItem('d24-language', fromAddress); } catch { /* storage disabled */ }
+    return fromAddress;
+  }
   let stored: string | null = null;
   try { stored = typeof localStorage !== 'undefined' ? localStorage.getItem('d24-language') : null; } catch { stored = null; }
   if (stored === 'en' || stored === 'pt' || stored === 'es') return stored;

@@ -3,12 +3,57 @@ import { Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
-import { appTranslate } from '../i18n/i18n.service';
+import { AppLanguage, appTranslate, currentAppLanguage } from '../i18n/i18n.service';
 
 export const SEO_SITE_URL = 'https://jynlosports.com';
 export const SEO_DEFAULT_TITLE = 'Jynlo — Join the game.';
 export const SEO_DEFAULT_DESCRIPTION = 'Jynlo — encontra onde, quando e com quem jogar.';
 export const SEO_DEFAULT_IMAGE = `${SEO_SITE_URL}/assets/og-default.png`;
+
+/** Search and share text of the public pages, in English and Spanish (Portuguese is the key). */
+const SEO_TEXT: Record<string, { en: string; es: string }> = {
+  [SEO_DEFAULT_DESCRIPTION]: { en: 'Jynlo — find where, when and who to play with.', es: 'Jynlo — encuentra dónde, cuándo y con quién jugar.' },
+  'Encontra onde, quando e com quem jogar. Descobre jogos de padel, futebol, ténis e muito mais perto de ti.': {
+    en: 'Find where, when and who to play with. Discover padel, football, tennis games and much more near you.',
+    es: 'Encuentra dónde, cuándo y con quién jugar. Descubre partidos de pádel, fútbol, tenis y mucho más cerca de ti.' },
+  'Jynlo para recintos': { en: 'Jynlo for venues', es: 'Jynlo para instalaciones' },
+  'Reservas de campos sem custos para clubes e recintos: os jogadores pedem, vocês confirmam e recebem por MB WAY, no local ou na app.': {
+    en: 'Free court bookings for clubs and venues: players request, you confirm and get paid by MB WAY, on site or in the app.',
+    es: 'Reservas de pistas sin coste para clubes e instalaciones: los jugadores las piden, vosotros las confirmáis y cobráis por MB WAY, en el lugar o en la app.' },
+  'Sobre a Jynlo': { en: 'About Jynlo', es: 'Sobre Jynlo' },
+  'Conhece a Jynlo, a forma mais simples de encontrar jogos, locais e pessoas para praticar desporto em Portugal.': {
+    en: 'Meet Jynlo, the simplest way to find games, places and people to play sport with.',
+    es: 'Conoce Jynlo, la forma más sencilla de encontrar partidos, lugares y personas para hacer deporte.' },
+  'Contacto': { en: 'Contact', es: 'Contacto' },
+  'Fala com a equipa da Jynlo: dúvidas, sugestões e apoio.': {
+    en: 'Talk to the Jynlo team: questions, suggestions and support.',
+    es: 'Habla con el equipo de Jynlo: dudas, sugerencias y soporte.' },
+  'Política de privacidade': { en: 'Privacy Policy', es: 'Política de Privacidad' },
+  'Como a Jynlo trata e protege os teus dados pessoais.': {
+    en: 'How Jynlo handles and protects your personal data.',
+    es: 'Cómo trata y protege Jynlo tus datos personales.' },
+  'Termos e condições': { en: 'Terms of Use', es: 'Términos de Uso' },
+  'Os termos e condições de utilização da Jynlo.': {
+    en: 'The terms of use of Jynlo.', es: 'Los términos de uso de Jynlo.' },
+  'Eliminar conta': { en: 'Delete account', es: 'Eliminar cuenta' },
+  'Como eliminar a tua conta Jynlo e os dados associados.': {
+    en: 'How to delete your Jynlo account and the data linked to it.',
+    es: 'Cómo eliminar tu cuenta de Jynlo y los datos asociados.' },
+  'Jogos por desporto e cidade': { en: 'Games by sport and city', es: 'Partidos por deporte y ciudad' },
+};
+
+/** Search text in the page's language; anything not listed is returned as given. */
+export function seoText(text: string, language: AppLanguage = currentAppLanguage()): string {
+  if (language === 'pt') return text;
+  return SEO_TEXT[text]?.[language] ?? text;
+}
+
+const OG_LOCALE: Record<AppLanguage, string> = { pt: 'pt_PT', en: 'en_GB', es: 'es_ES' };
+
+/** Address of one language version: Portuguese has no parameter, the others carry ?lang=. */
+export function languageUrl(path: string, language: AppLanguage): string {
+  return SEO_SITE_URL + path + (language === 'pt' ? '' : '?lang=' + language);
+}
 
 /** Tab titles for signed-in screens (kept out of search results), longest path first. */
 const PRIVATE_TITLES: [RegExp, string][] = [
@@ -100,11 +145,12 @@ export class SeoService {
   }
 
   apply(config: SeoConfig = {}): void {
-    const description = config.description ?? SEO_DEFAULT_DESCRIPTION;
+    const language = currentAppLanguage();
+    const description = seoText(config.description ?? SEO_DEFAULT_DESCRIPTION, language);
     const image = config.image ?? SEO_DEFAULT_IMAGE;
-    const fullTitle = config.title ? `${config.title} · Jynlo` : SEO_DEFAULT_TITLE;
+    const fullTitle = config.title ? `${seoText(config.title, language)} · Jynlo` : SEO_DEFAULT_TITLE;
     const path = config.path ?? this.pathOf(this.document.location?.pathname ?? '/');
-    const url = `${SEO_SITE_URL}${path}`;
+    const url = languageUrl(path, language);
 
     this.currentTitle = fullTitle;
     this.title.setTitle(this.displayTitle());
@@ -117,9 +163,11 @@ export class SeoService {
     this.setName('twitter:title', fullTitle);
     this.setName('twitter:description', description);
     this.setName('twitter:image', image);
+    this.setProperty('og:locale', OG_LOCALE[language]);
     this.setCanonical(url);
     if (config.index !== undefined) {
       this.setName('robots', config.index ? 'index,follow' : 'noindex,nofollow');
+      this.setAlternates(config.index ? path : null);
     }
   }
 
@@ -155,6 +203,24 @@ export class SeoService {
 
   private setProperty(property: string, content: string): void {
     this.meta.updateTag({ property, content }, `property='${property}'`);
+  }
+
+  /** hreflang links to the three language versions of an indexed page; removed on private pages. */
+  private setAlternates(path: string | null): void {
+    const head = this.document.head;
+    head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(link => link.remove());
+    if (path === null) return;
+    const versions: [string, string][] = [
+      ['pt', languageUrl(path, 'pt')], ['en', languageUrl(path, 'en')],
+      ['es', languageUrl(path, 'es')], ['x-default', languageUrl(path, 'pt')]
+    ];
+    for (const [hreflang, href] of versions) {
+      const link = this.document.createElement('link');
+      link.setAttribute('rel', 'alternate');
+      link.setAttribute('hreflang', hreflang);
+      link.setAttribute('href', href);
+      head.appendChild(link);
+    }
   }
 
   private setCanonical(url: string): void {

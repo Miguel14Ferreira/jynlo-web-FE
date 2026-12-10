@@ -3,7 +3,8 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
-import { SEO_DEFAULT_DESCRIPTION, SEO_DEFAULT_IMAGE, SEO_DEFAULT_TITLE, SEO_SITE_URL, SeoService } from './seo.service';
+import { SEO_DEFAULT_DESCRIPTION, SEO_DEFAULT_IMAGE, SEO_DEFAULT_TITLE, SEO_SITE_URL, SeoService, seoText } from './seo.service';
+import { languageFromAddress } from '../i18n/i18n.service';
 
 @Component({ template: '', standalone: true })
 class BlankComponent {}
@@ -29,6 +30,7 @@ describe('SeoService', () => {
 
   afterEach(() => {
     document.head.querySelector('link[rel="canonical"]')?.remove();
+    document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(link => link.remove());
     document.head.querySelectorAll(
       'meta[name="description"], meta[name="robots"], meta[property^="og:"], meta[name^="twitter:"]'
     ).forEach(tag => tag.remove());
@@ -81,5 +83,49 @@ describe('SeoService', () => {
     await router.navigateByUrl('/private/42');
     expect(document.title).toBe(SEO_DEFAULT_TITLE);
     expect(metaContent('meta[name="robots"]')).toBe('noindex,nofollow');
+  });
+
+  describe('language versions', () => {
+    let saved: string | null;
+    beforeEach(() => { saved = localStorage.getItem('d24-language'); });
+    afterEach(() => {
+      if (saved === null) localStorage.removeItem('d24-language');
+      else localStorage.setItem('d24-language', saved);
+    });
+
+    it('links the Portuguese, English and Spanish versions of an indexed page', () => {
+      localStorage.setItem('d24-language', 'pt');
+      service.apply({ title: 'Sobre a Jynlo', path: '/about', index: true });
+      const links = Array.from(document.head.querySelectorAll('link[rel="alternate"][hreflang]'))
+        .map(link => link.getAttribute('hreflang') + ' ' + link.getAttribute('href'));
+      expect(links).toEqual([
+        `pt ${SEO_SITE_URL}/about`, `en ${SEO_SITE_URL}/about?lang=en`,
+        `es ${SEO_SITE_URL}/about?lang=es`, `x-default ${SEO_SITE_URL}/about`
+      ]);
+      expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SEO_SITE_URL}/about`);
+    });
+
+    it('writes the Spanish version with its own canonical, locale and text', () => {
+      localStorage.setItem('d24-language', 'es');
+      service.apply({ title: 'Sobre a Jynlo', path: '/about', index: true });
+      expect(document.title).toBe('Sobre Jynlo · Jynlo');
+      expect(metaContent('meta[property="og:locale"]')).toBe('es_ES');
+      expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SEO_SITE_URL}/about?lang=es`);
+      expect(metaContent('meta[name="description"]')).toBe(seoText(SEO_DEFAULT_DESCRIPTION, 'es'));
+    });
+
+    it('drops the language links on private pages', () => {
+      localStorage.setItem('d24-language', 'pt');
+      service.apply({ path: '/about', index: true });
+      service.apply({ path: '/menu/x', index: false });
+      expect(document.head.querySelectorAll('link[rel="alternate"][hreflang]').length).toBe(0);
+    });
+
+    it('reads ?lang= from the address', () => {
+      expect(languageFromAddress('?lang=es')).toBe('es');
+      expect(languageFromAddress('?x=1&lang=EN')).toBe('en');
+      expect(languageFromAddress('?lang=fr')).toBeNull();
+      expect(languageFromAddress('')).toBeNull();
+    });
   });
 });

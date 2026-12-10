@@ -1,28 +1,166 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<!-- Each page in Portuguese, English (?lang=en) and Spanish (?lang=es), linked to each other. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://jynlosports.com/</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/"/>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://jynlosports.com/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jynlosports.com/?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jynlosports.com/for-venues</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/for-venues"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/for-venues?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/for-venues?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/for-venues"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jynlosports.com/for-venues?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/for-venues"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/for-venues?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/for-venues?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/for-venues"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.64</priority>
+  </url>
+  <url>
+    <loc>https://jynlosports.com/for-venues?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/for-venues"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/for-venues?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/for-venues?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/for-venues"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.64</priority>
+  </url>
+  <url>
     <loc>https://jynlosports.com/about</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/about"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/about?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/about?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/about"/>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://jynlosports.com/about?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/about"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/about?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/about?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/about"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.48</priority>
+  </url>
+  <url>
+    <loc>https://jynlosports.com/about?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/about"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/about?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/about?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/about"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.48</priority>
+  </url>
+  <url>
     <loc>https://jynlosports.com/contact</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/contact"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/contact?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/contact?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/contact"/>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://jynlosports.com/contact?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/contact"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/contact?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/contact?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/contact"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.32</priority>
+  </url>
+  <url>
+    <loc>https://jynlosports.com/contact?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/contact"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/contact?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/contact?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/contact"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.32</priority>
+  </url>
+  <url>
     <loc>https://jynlosports.com/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/privacy?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/privacy?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/privacy"/>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://jynlosports.com/privacy?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/privacy?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/privacy?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/privacy"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.24</priority>
+  </url>
+  <url>
+    <loc>https://jynlosports.com/privacy?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/privacy?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/privacy?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/privacy"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.24</priority>
+  </url>
+  <url>
     <loc>https://jynlosports.com/terms</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/terms?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/terms?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/terms"/>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://jynlosports.com/terms?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/terms?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/terms?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/terms"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.24</priority>
+  </url>
+  <url>
+    <loc>https://jynlosports.com/terms?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://jynlosports.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jynlosports.com/terms?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://jynlosports.com/terms?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jynlosports.com/terms"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.24</priority>
   </url>
 </urlset>
