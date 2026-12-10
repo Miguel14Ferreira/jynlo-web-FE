@@ -83,6 +83,35 @@ export class VenueDetailsComponent implements OnInit, OnDestroy {
       });
   }
 
+  /** Admin: hidden from search, map and suggestions (null until known). */
+  catalogHidden: boolean | null = null;
+  hiddenSaving = false;
+  hiddenError = '';
+  private hiddenFor: number | null = null;
+  /** Loads the hidden state once per venue, for admins only. */
+  loadCatalogHidden(id: number): void {
+    if (!this.canManageAdultsOnly || this.hiddenFor === id) return;
+    this.hiddenFor = id;
+    this.catalogHidden = null;
+    this.venueService.catalogHidden(id).pipe(timeout(10_000)).subscribe({
+      next: r => { if (this.venue?.id === id) { this.catalogHidden = !!r?.hidden; this.changeDetector?.markForCheck(); } },
+      error: () => { this.hiddenFor = null; }
+    });
+  }
+  toggleCatalogHidden(): void {
+    const venue = this.venue;
+    if (!venue?.id || this.hiddenSaving || this.catalogHidden === null) return;
+    const next = !this.catalogHidden;
+    this.hiddenSaving = true;
+    this.hiddenError = '';
+    this.venueService.setCatalogHidden(venue.id, next).pipe(timeout(10_000),
+      finalize(() => { this.hiddenSaving = false; this.changeDetector?.markForCheck(); }))
+      .subscribe({
+        next: r => { if (this.venue?.id === venue.id) this.catalogHidden = !!r?.hidden; },
+        error: () => { this.hiddenError = 'Não foi possível guardar. Tenta novamente.'; }
+      });
+  }
+
   constructor(
     private route: ActivatedRoute,
     private venueService: VenueService,
@@ -215,6 +244,7 @@ export class VenueDetailsComponent implements OnInit, OnDestroy {
         next: venue => {
           if (version !== this.venueLoadVersion) return;
           this.venue = venue;
+          if (venue?.id) this.loadCatalogHidden(venue.id);
           this.applySeo(venue);
           this.loading = false;
           this.loadCompany(venue.id);

@@ -9989,4 +9989,7 @@ export const EN: Record<string, string> = {
   "Criar jogo aqui": "Create a game here",
   "© OpenStreetMap contributors · Os jogos aparecem em zonas aproximadas; os recintos, na morada pública.": "© OpenStreetMap contributors · Games appear in approximate areas; venues at their public address.",
   "Com o mapa afastado só aparecem os recintos com reservas na Jynlo. Aproxima para veres todos.": "Zoomed out, only venues with bookings on Jynlo are shown. Zoom in to see them all.",
+  "Voltar a mostrar no catálogo": "Show in the catalogue again",
+  "Esconder do catálogo": "Hide from the catalogue",
+  "Escondido: não aparece na pesquisa, no mapa nem nas sugestões.": "Hidden: not shown in search, on the map or in suggestions.",
 };

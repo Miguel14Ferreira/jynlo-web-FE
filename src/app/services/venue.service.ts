@@ -95,6 +95,16 @@ export class VenueService {
       environment.apiUrl + '/api/admin/venues/' + id + '/adults-only', { adultsOnly });
   }
 
+  /** Admins only: whether the venue is hidden from search, map and suggestions. */
+  catalogHidden(id: number): Observable<{ id: number; hidden: boolean }> {
+    return this.http.get<{ id: number; hidden: boolean }>(environment.apiUrl + '/api/admin/venues/' + id + '/hidden');
+  }
+
+  /** Admins only: hide or show a venue in search, map and suggestions (reversible). */
+  setCatalogHidden(id: number, hidden: boolean): Observable<{ id: number; hidden: boolean }> {
+    return this.http.put<{ id: number; hidden: boolean }>(environment.apiUrl + '/api/admin/venues/' + id + '/hidden', { hidden });
+  }
+
   search(city?: string, sport?: string, latitude?: number, longitude?: number, radiusKm?: number): Observable<Venue[]> {
     let params = new HttpParams();
 

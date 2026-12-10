@@ -32,6 +32,12 @@
             {{ (venue.adultsOnly ? 'Deixar de ser só para maiores de 18' : 'Marcar como só para maiores de 18') | t }}
           </button>
           @if (adultsOnlyError) { <p role="alert" class="venue-adults-error">{{ adultsOnlyError | t }}</p> }
+          <button type="button" class="jynlo-action jynlo-action--neutral venue-adults-toggle venue-hide-toggle"
+            [disabled]="hiddenSaving || catalogHidden === null" (click)="toggleCatalogHidden()">
+            {{ (catalogHidden ? 'Voltar a mostrar no catálogo' : 'Esconder do catálogo') | t }}
+          </button>
+          @if (catalogHidden) { <p class="venue-adults-error">{{ 'Escondido: não aparece na pesquisa, no mapa nem nas sugestões.' | t }}</p> }
+          @if (hiddenError) { <p role="alert" class="venue-adults-error">{{ hiddenError | t }}</p> }
         }
         <p class="venue-hero-location">📍 {{ venue.city }}@if (venue.district && venue.district !== venue.city) {, {{ venue.district }}}</p>
         @if (bookingAction; as action) {
