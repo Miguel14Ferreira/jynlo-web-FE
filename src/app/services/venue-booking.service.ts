@@ -6,6 +6,20 @@ import { environment } from 'src/environment/environment';
 
 /** ONLINE: paid in the app into the venue's own Stripe account and marked paid automatically. */
 export type VenuePayMethod = 'MBWAY' | 'IN_PERSON' | 'ONLINE';
+export interface VenueCourtStats {
+  courtId: number; name: string; sport: string | null; confirmed: number;
+  bookedMinutes: number; openMinutes: number; occupancyPercent: number | null;
+}
+/** Counts for the venue's managers; never player identities. */
+export interface VenueStats {
+  venueId: number; days: number; from: string; to: string;
+  requested: number; confirmed: number; declined: number; cancelled: number; pending: number;
+  bookedMinutes: number; openMinutes: number; occupancyPercent: number | null;
+  estimatedRevenueCents: number; paidConfirmed: number;
+  players: number; returningPlayers: number; games: number;
+  courts: VenueCourtStats[]; confirmedByWeekday: number[]; confirmedByHour: number[];
+}
+
 export interface VenueOnlineStatus { available: boolean; connected: boolean; chargesEnabled: boolean; }
 export interface VenueBlock { id: number; username: string; reason: 'NOT_PAID' | 'NO_SHOW' | 'BEHAVIOUR' | 'OTHER'; createdAt: string; createdBy: string; }
 export interface BookingCourt { id: number; name: string; sport: string | null; priceCents: number | null; slotMinutes: number; active: boolean; }
@@ -94,6 +108,7 @@ export class VenueBookingService {
   linkSession(bookingId: number, sessionId: number) {
     return this.post<VenueBooking>(`/venue-bookings/${bookingId}/session`, { sessionId });
   }
+  stats(venueId: number, days: number) { return this.get<VenueStats>(`/venues/${venueId}/management/stats?days=${days}`); }
   managerOffer(venueId: number) { return this.get<BookingOffer>(`/venues/${venueId}/management/offer`); }
   saveCourts(venueId: number, courts: CourtInput[]) { return this.put<BookingOffer>(`/venues/${venueId}/management/courts`, courts); }
   saveHours(venueId: number, hours: BookingHours[]) { return this.put<BookingOffer>(`/venues/${venueId}/management/hours`, hours); }

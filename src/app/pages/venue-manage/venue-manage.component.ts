@@ -9,6 +9,7 @@ import {
 import { VenueService } from '../../services/venue.service';
 import { DEMO_VENUE_ID } from './demo-venue-booking.service';
 import { VenueCalendarComponent } from './venue-calendar.component';
+import { VenueStatsComponent } from './venue-stats.component';
 import { bookingError, currentLang } from '../../shared/venue-jynlo-booking/venue-jynlo-booking.component';
 
 interface CourtRow { id: number | null; name: string; sport: string; price: string; slotMinutes: number; active: boolean; }
@@ -22,7 +23,7 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
 @Component({
   selector: 'app-venue-manage',
   standalone: true,
-  imports: [FormsModule, RouterLink, TranslatePipe, VenueCalendarComponent],
+  imports: [FormsModule, RouterLink, TranslatePipe, VenueCalendarComponent, VenueStatsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="vm">
@@ -140,6 +141,7 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
         }
         @if (requestError) { <p class="vm__error" role="alert">{{ requestError }}</p> }
       </section>
+      <app-venue-stats [venueId]="venueId"></app-venue-stats>
       @if (blocked.length) {
         <section class="vm__card" aria-labelledby="vm-blocked">
           <h2 id="vm-blocked">{{ 'Jogadores que já não podem reservar' | t }}</h2>

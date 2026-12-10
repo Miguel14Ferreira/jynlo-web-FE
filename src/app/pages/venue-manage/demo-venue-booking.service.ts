@@ -3,7 +3,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import {
   BookingHours, BookingOffer, CourtInput, ManagedVenue, ManagementStatus, VenueBlock, VenueTeam, VenueBooking,
-  VenueBookingService, VenueOnlineStatus, VenuePayMethod, RefundMode
+  VenueBookingService, VenueOnlineStatus, VenuePayMethod, RefundMode, VenueStats
 } from '../../services/venue-booking.service';
 
 /** Id used by the demonstration panel; never a real venue. */
@@ -30,6 +30,25 @@ export class DemoVenueBookingService extends VenueBookingService {
   };
   private requestsState: VenueBooking[] = demoRequests();
   private blockedState: VenueBlock[] = [];
+
+  override stats(_venueId: number, days: number): Observable<VenueStats> {
+    const scale = Math.max(1, Math.round(days / 30));
+    const open = 24240 * scale;
+    return this.reply({
+      venueId: DEMO_VENUE_ID, days, from: '', to: '',
+      requested: 250 * scale, confirmed: 227 * scale, declined: 9 * scale, cancelled: 11 * scale, pending: 3,
+      bookedMinutes: 19200 * scale, openMinutes: 3 * open, occupancyPercent: 26,
+      estimatedRevenueCents: 498000 * scale, paidConfirmed: 214 * scale,
+      players: 96 * scale, returningPlayers: 41 * scale, games: 58 * scale,
+      courts: [
+        { courtId: 1, name: 'Campo 1', sport: 'Padel', confirmed: 100 * scale, bookedMinutes: 9000 * scale, openMinutes: open, occupancyPercent: 37 },
+        { courtId: 2, name: 'Campo 2 (coberto)', sport: 'Padel', confirmed: 87 * scale, bookedMinutes: 7800 * scale, openMinutes: open, occupancyPercent: 32 },
+        { courtId: 3, name: 'Campo de ténis', sport: 'Ténis', confirmed: 40 * scale, bookedMinutes: 2400 * scale, openMinutes: open, occupancyPercent: 10 },
+      ],
+      confirmedByWeekday: [28, 31, 34, 36, 41, 33, 24].map(n => n * scale),
+      confirmedByHour: [0,0,0,0,0,0,0,0,0,4,5,6,5,4,4,5,7,12,30,38,40,34,20,13].map(n => n * scale),
+    });
+  }
 
   private reply<T>(value: T): Observable<T> { return of(structuredClone(value)).pipe(delay(250)); }
   private update(id: number, change: (b: VenueBooking) => VenueBooking): Observable<VenueBooking> {
