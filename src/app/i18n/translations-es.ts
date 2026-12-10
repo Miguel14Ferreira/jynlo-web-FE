@@ -8014,7 +8014,7 @@ export const ES_BY_PT: Record<string, string> = {
   "Ver todas as conquistas": "Ver todos los logros",
   "Ver todas as modalidades": "Ver todos los deportes",
   "Ver todas as publicações": "Ver todas las publicaciones",
-  "Ver todas os {{count}} jogos": "Ver los {{count}} partidos",
+  "Ver todos os {{count}} jogos": "Ver los {{count}} partidos",
   "Ver todos": "Ver todos",
   "Ver todos os detalhes": "Ver todos los detalles",
   "Ver todos os jogadores": "Ver todos los jugadores",

@@ -1517,7 +1517,7 @@ const PT: Dictionary = {
   'discover.when.waitlisted': 'Em lista de espera',
   'discover.when.action': 'Ver todos os jogos',
   'discover.when.showLess': 'Ver menos jogos',
-  'discover.when.showAllCount': 'Ver todas os {{count}} jogos',
+  'discover.when.showAllCount': 'Ver todos os {{count}} jogos',
   'discover.nearby.action': 'Jogos perto de mim',
   'discover.nearby.locating': 'A obter localização...',
   'discover.nearby.radius': 'Até',

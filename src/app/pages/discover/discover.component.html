@@ -408,7 +408,7 @@
           </div>
 
           @if ((sessionView === 'list' || splitSessions) && sessions.length > topSessionResults.length) {
-            <button type="button" class="jynlo-action jynlo-action--neutral"
+            <button type="button" class="jynlo-action jynlo-action--neutral show-all-sessions"
               [attr.aria-expanded]="showAllSessions"
               (click)="toggleAllSessions()">
               {{ showAllSessions ? ('discover.when.showLess' | t) : ('discover.when.showAllCount' | t:{ count: sessions.length }) }}
