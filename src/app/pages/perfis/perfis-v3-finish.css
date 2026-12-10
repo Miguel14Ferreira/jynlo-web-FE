@@ -789,3 +789,12 @@
 :host .community-page.profile-page-open .profile-unfollow-confirm{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;}
 :host .community-page.profile-page-open .profile-unfollow-confirm > span{flex:1 1 100%;font-weight:700;}
 :host .community-page.profile-page-open .profile-unfollow-confirm > button{flex:1 1 140px;}
+
+/* «Segue-te» sits beside the display name, not inside the stats block. */
+:host .community-page.profile-page-open .profile-display-name .follows-you-badge,
+:host .profile-display-name .follows-you-badge{
+  display:inline-flex;align-items:center;vertical-align:middle;
+  margin:0 0 0 .5rem;padding:.15rem .55rem;border-radius:999px;
+  background:rgba(125,211,252,.12);border:1px solid rgba(125,211,252,.28);
+  color:#d7f3ff!important;font-size:.75rem;font-weight:800;line-height:1.4;
+}

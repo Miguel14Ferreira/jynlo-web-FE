@@ -233,7 +233,7 @@
             <div class="profile-identity">
               <p class="eyebrow">{{ 'community.profile' | t }}</p>
               <h1>{{ selectedProfile.username }}</h1>
-              <p class="profile-display-name">{{ selectedProfile.nickname || selectedProfile.fullName || ('community.player' | t) }}</p>
+              <p class="profile-display-name">{{ selectedProfile.nickname || selectedProfile.fullName || ('community.player' | t) }}@if (!isOwnProfile(selectedProfile) && selectedFollowStatus?.followsMe) {<span class="follows-you-badge">{{ 'social.followsYou' | t }}</span>}</p>
               @if (selectedProfile.location || selectedProfile.favoriteSports) {
                 <div class="profile-headline-details">
                   @if (selectedProfile.location) { <span>⌖ {{ selectedProfile.location }}</span> }
@@ -262,9 +262,6 @@
                     <strong>{{ selectedFollowStatus.following }}</strong>
                     <span>{{ 'social.following' | t }}</span>
                   </button>
-                  @if (!isOwnProfile(selectedProfile) && selectedFollowStatus.followsMe) {
-                    <span class="follows-you-badge">{{ 'social.followsYou' | t }}</span>
-                  }
                 </section>
               }
             </div>
