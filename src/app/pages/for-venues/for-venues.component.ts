@@ -1,4 +1,7 @@
-import { ChangeDetectionStrategy, Component, HostListener, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { environment } from '../../../environment/environment';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 
@@ -6,18 +9,18 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 @Component({
   selector: 'app-for-venues',
   standalone: true,
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="fv">
       <section class="fv__hero">
         <div class="fv__hero-copy">
           <span class="fv__kicker">{{ 'Para recintos e clubes' | t }}</span>
-          <h1>{{ 'Reservas e jogos organizados num só sítio, sem custos.' | t }}</h1>
-          <p>{{ 'A Jynlo junta quem quer jogar. Ponham os vossos horários na Jynlo e recebam pedidos de reserva de jogadores da vossa zona, num painel simples.' | t }}</p>
+          <h1>{{ 'Tragam o vosso recinto para a Jynlo. Nós tratamos da mudança.' | t }}</h1>
+          <p>{{ 'Reservas, jogos e torneios num só sítio, sem mensalidade nem comissão. Enviem-nos os dados do recinto e deixamo-lo pronto a receber reservas.' | t }}</p>
           <div class="fv__ctas">
-            <a class="jynlo-action jynlo-action--primary" routerLink="/menu/venues">{{ 'Encontrar o meu recinto' | t }}</a>
-            <a class="jynlo-action jynlo-action--neutral" href="mailto:geral@jynlosports.com?subject=Recinto%20na%20Jynlo">{{ 'Falar connosco' | t }}</a>
+            <a class="jynlo-action jynlo-action--primary" href="#queremos-comecar" (click)="scrollTo($event, 'queremos-comecar')">{{ 'Queremos começar' | t }}</a>
+            <a class="jynlo-action jynlo-action--neutral" href="#como-funciona" (click)="scrollTo($event, 'como-funciona')">{{ 'Ver como funciona' | t }}</a>
             <a class="jynlo-action jynlo-action--neutral" routerLink="/menu/venues/demo/manage">{{ 'Experimentar o painel' | t }}</a>
           </div>
         </div>
@@ -41,27 +44,58 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
         </video>
       </section>
 
-      <section class="fv__grid" [attr.aria-label]="'O que ganham' | t">
-        <article class="fv__card">
-          <span class="fv__icon" aria-hidden="true">🗓️</span>
-          <h2>{{ 'Reservas sem custos' | t }}</h2>
-          <p>{{ 'Os jogadores veem os vossos horários livres e pedem a reserva na app ou no site. Sem mensalidades nem comissões para os primeiros recintos parceiros.' | t }}</p>
-        </article>
-        <article class="fv__card">
-          <span class="fv__icon" aria-hidden="true">✅</span>
-          <h2>{{ 'Vocês decidem' | t }}</h2>
-          <p>{{ 'Cada pedido chega ao vosso painel e só fica marcado quando o confirmam. Indicam os campos, os preços e o horário de funcionamento.' | t }}</p>
-        </article>
-        <article class="fv__card">
-          <span class="fv__icon" aria-hidden="true">💶</span>
-          <h2>{{ 'O dinheiro vai direto para vós' | t }}</h2>
-          <p>{{ 'Recebem por MB WAY no número do clube, no local, ou na app (MB WAY, cartão, Apple Pay e Google Pay), direto para a conta Stripe do recinto. A Jynlo não fica com nada.' | t }}</p>
-        </article>
-        <article class="fv__card">
-          <span class="fv__icon" aria-hidden="true">👥</span>
-          <h2>{{ 'Mais gente a jogar' | t }}</h2>
-          <p>{{ 'Cada reserva pode virar um jogo com convites a outros jogadores. Também podem criar comunidades, torneios e campeonatos.' | t }}</p>
-        </article>
+      <section class="fv__why" aria-labelledby="fv-why">
+        <h2 id="fv-why">{{ 'Porquê mudar para a Jynlo' | t }}</h2>
+        <div class="fv__grid">
+          @for (w of why; track w.title) {
+            <article class="fv__card">
+              <span class="fv__icon" aria-hidden="true">{{ w.icon }}</span>
+              <h3>{{ w.title | t }}</h3>
+              <p>{{ w.text | t }}</p>
+            </article>
+          }
+        </div>
+      </section>
+
+      <section class="fv__need" aria-labelledby="fv-need">
+        <h2 id="fv-need">{{ 'Para criarmos o vosso recinto, precisamos de' | t }}</h2>
+        <ol>
+          @for (n of needs; track n) { <li>{{ n | t }}</li> }
+        </ol>
+        <p>{{ 'Com isto, o recinto fica pronto a receber reservas. Enviamos-vos o acesso ao painel para confirmarem os dados antes de os horários aparecerem aos jogadores.' | t }}</p>
+      </section>
+
+      <section class="fv__form" id="queremos-comecar" aria-labelledby="fv-form">
+        <h2 id="fv-form">{{ 'Queremos começar' | t }}</h2>
+        @if (sent()) {
+          <p class="fv__ok" role="status">{{ 'Obrigado! Vamos criar o vosso recinto e entramos em contacto por telemóvel ou email para confirmar os dados.' | t }}</p>
+        } @else {
+          <form (ngSubmit)="submit()" #f="ngForm">
+            <div class="fv__fields">
+              <label>{{ 'Nome do recinto' | t }} *<input name="venueName" [(ngModel)]="form.venueName" required maxlength="120"></label>
+              <label>{{ 'Morada ou link do Google Maps' | t }} *<input name="address" [(ngModel)]="form.address" required maxlength="300"></label>
+              <label>{{ 'Modalidades e número de campos' | t }}<input name="courts" [(ngModel)]="form.courts" maxlength="500" [placeholder]="'Ex.: 3 campos de padel, 2 cobertos' | t"></label>
+              <label>{{ 'Preço e duração de cada reserva' | t }}<input name="price" [(ngModel)]="form.price" maxlength="300" [placeholder]="'Ex.: 90 minutos, 24 € o campo' | t"></label>
+              <label class="fv__wide">{{ 'Horário de funcionamento' | t }}<input name="hours" [(ngModel)]="form.hours" maxlength="500" [placeholder]="'Ex.: seg. a sex. 9h–23h, sáb. e dom. 8h–20h' | t"></label>
+              <label>{{ 'Nome do responsável' | t }} *<input name="contactName" [(ngModel)]="form.contactName" required maxlength="120" autocomplete="name"></label>
+              <label>{{ 'Telemóvel' | t }} *<input name="phone" [(ngModel)]="form.phone" required maxlength="20" type="tel" autocomplete="tel"></label>
+              <label>{{ 'Email' | t }} *<input name="email" [(ngModel)]="form.email" required maxlength="254" type="email" autocomplete="email"></label>
+              <label>{{ 'Como querem receber' | t }}
+                <select name="payment" [(ngModel)]="form.payment">
+                  <option value="">{{ 'Ainda não sabemos' | t }}</option>
+                  <option value="MB WAY">MB WAY</option>
+                  <option value="No local">{{ 'No local' | t }}</option>
+                  <option value="Na app">{{ 'Na app' | t }}</option>
+                </select></label>
+              <label class="fv__wide">{{ 'Notas (opcional)' | t }}<textarea name="notes" [(ngModel)]="form.notes" maxlength="1000" rows="3"></textarea></label>
+              <label class="fv__hp" aria-hidden="true">Website<input name="website" [(ngModel)]="form.website" tabindex="-1" autocomplete="off"></label>
+            </div>
+            @if (formError()) { <p class="fv__error" role="alert">{{ formError() | t }}</p> }
+            <button type="submit" class="jynlo-action jynlo-action--primary" [disabled]="sending() || f.invalid">
+              {{ (sending() ? 'A enviar…' : 'Enviar pedido') | t }}</button>
+            <p class="fv__small">{{ 'Usamos estes dados só para criar o recinto e falar convosco.' | t }}</p>
+          </form>
+        }
       </section>
 
       <section class="fv__how" aria-labelledby="fv-how">
@@ -93,7 +127,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
         <h2 id="fv-steps">{{ 'Como aderir, em 3 passos' | t }}</h2>
         <ol>
           <li><strong>{{ 'Encontrem o vosso recinto na Jynlo, ou criem-no.' | t }}</strong>
-            {{ 'Já temos mais de 4000 recintos no diretório. Se o vosso não estiver, criem-no em poucos minutos ou peçam-nos para o criar, nós tratamos disso.' | t }}</li>
+            {{ 'Já temos mais de 4000 recintos no diretório. Se o vosso não estiver, criem-no em poucos minutos ou usem o formulário acima e criamo-lo nós.' | t }}</li>
           <li><strong>{{ 'Digam-nos que são os responsáveis.' | t }}</strong>
             {{ 'Na página do recinto, ou ao criá-lo, marquem “Sou o responsável por este recinto”. Precisam de uma conta Jynlo, que é grátis. Confirmamos e ficam a gerir o recinto.' | t }}</li>
           <li><strong>{{ 'Indiquem os campos, os preços e o horário.' | t }}</strong>
@@ -102,7 +136,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
         <div class="fv__ctas">
           <a class="jynlo-action jynlo-action--primary" routerLink="/menu/venues">{{ 'Encontrar o meu recinto' | t }}</a>
           <a class="jynlo-action jynlo-action--neutral" routerLink="/menu/venues/new" [queryParams]="{ owner: 1 }">{{ 'Criar o meu recinto' | t }}</a>
-          <a class="jynlo-action jynlo-action--neutral" href="mailto:geral@jynlosports.com?subject=Criar%20o%20nosso%20recinto%20na%20Jynlo">{{ 'Pedir para criarem o nosso recinto' | t }}</a>
+          <a class="jynlo-action jynlo-action--neutral" href="#queremos-comecar" (click)="scrollTo($event, 'queremos-comecar')">{{ 'Pedir para criarem o nosso recinto' | t }}</a>
         </div>
       </section>
 
@@ -144,6 +178,19 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
     }
 `,
   styles: [`
+    .fv__why h2, .fv__need h2, .fv__form h2 { margin:0 0 1rem; }
+    .fv__why .fv__grid { margin:0; }
+    .fv__need, .fv__form { padding:1.4rem; border-radius:18px; border:1px solid rgba(96,176,182,.3); background:rgba(10,41,55,.6); }
+    .fv__need ol { margin:0 0 .8rem; padding-left:1.3rem; display:grid; gap:.4rem; }
+    .fv__fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:.8rem; margin-bottom:1rem; }
+    .fv__fields label { display:grid; gap:.35rem; font-weight:700; font-size:.9rem; }
+    .fv__fields .fv__wide { grid-column:1 / -1; }
+    .fv__fields input, .fv__fields select, .fv__fields textarea { font:inherit; font-weight:400; padding:.6rem .7rem; border-radius:10px; border:1px solid rgba(96,176,182,.45); background:rgba(3,22,32,.8); color:#eafffb; }
+    .fv__hp { position:absolute !important; left:-10000px; width:1px; height:1px; overflow:hidden; }
+    .fv__ok { color:#7ae5c5; font-weight:700; }
+    .fv__error { color:#fca5a5; }
+    .fv__small { font-size:.8rem; opacity:.8; margin-top:.6rem; }
+
     .fv { max-width:1100px; margin:0 auto; padding:6.4rem 1.2rem 4rem; display:grid; gap:2.2rem; color:#eafff9; }
     .fv h1 { margin:.3rem 0 .8rem; font-size:clamp(2rem, 4.4vw, 3.1rem); line-height:1.1; }
     .fv h2 { margin:0 0 .4rem; font-size:1.25rem; }
@@ -196,6 +243,47 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
   `]
 })
 export class ForVenuesComponent {
+  private readonly http = inject(HttpClient, { optional: true });
+  readonly sending = signal(false);
+  readonly sent = signal(false);
+  readonly formError = signal('');
+  form = { venueName: '', address: '', courts: '', price: '', hours: '', contactName: '', phone: '', email: '', payment: '', notes: '', website: '' };
+
+  readonly why = [
+    { icon: '🚚', title: 'Nós fazemos a mudança.', text: 'Mandem-nos os campos, os preços e o horário e criamos tudo por vós. Podem continuar com a plataforma que usam hoje ao mesmo tempo e pôr na Jynlo só alguns campos ou horários.' },
+    { icon: '👥', title: 'Jogadores novos, não só os de sempre.', text: 'Quem procura jogo na vossa zona vê os vossos horários livres. Cada reserva pode virar um jogo aberto, e quem entra no jogo fica a conhecer o recinto.' },
+    { icon: '💶', title: 'O dinheiro vai direto para vós.', text: 'MB WAY para o número do clube, no local, ou na app (MB WAY e cartão) direto para a conta Stripe do recinto. A Jynlo não fica com nada.' },
+    { icon: '✅', title: 'Nada fica marcado sem a vossa confirmação.', text: 'Cada pedido chega ao painel com o dia, a hora e o campo; confirmam ou recusam.' },
+    { icon: '🏆', title: 'Torneios e comunidade do clube.', text: 'Campeonatos e torneios com inscrições pagas, e uma comunidade para os vossos jogadores habituais.' },
+    { icon: '🔓', title: 'Sem custos e sem fidelização.', text: 'Podem pausar as reservas ou sair quando quiserem.' },
+  ];
+  readonly needs = [
+    'Nome e morada do recinto (ou o link do Google Maps).',
+    'Os campos: modalidade, quantos são e se são interiores ou exteriores.',
+    'Preço e duração de cada reserva (por exemplo, 90 minutos, 24 € o campo).',
+    'Horário de funcionamento, por dia da semana.',
+    'Um contacto do responsável: nome, telemóvel e email.',
+    'Como querem receber: MB WAY (com o número), no local, ou na app.',
+  ];
+
+  scrollTo(event: Event, id: string): void {
+    event.preventDefault();
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  submit(): void {
+    if (this.sending() || !this.http) return;
+    this.sending.set(true);
+    this.formError.set('');
+    this.http.post(environment.apiUrl + '/api/public/venue-onboarding', this.form).subscribe({
+      next: () => { this.sending.set(false); this.sent.set(true); },
+      error: (e: { error?: { message?: string } }) => {
+        this.sending.set(false);
+        this.formError.set(e?.error?.message || 'Não foi possível enviar. Tenta outra vez ou escreve para geral@jynlosports.com.');
+      },
+    });
+  }
+
   /** The screenshot opened full size; people want to read the screens. */
   readonly zoomed = signal<{ src: string; alt: string } | null>(null);
 
