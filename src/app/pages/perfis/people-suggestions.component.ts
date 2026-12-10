@@ -10,6 +10,8 @@ import { CommunityService } from '../../services/community.service';
 export type SuggestionReason = 'PLAYED_TOGETHER' | 'COMMUNITY' | 'MUTUAL_FRIEND' | 'FOLLOWED_BY' | 'NEARBY_SPORT' | 'NEW_ON_JYNLO' | 'SUGGESTED';
 
 export interface PeopleSuggestion {
+  /** Set here after «Seguir +»: public profiles are followed at once. */
+  followed?: boolean;
   username: string;
   fullName: string | null;
   nickname: string | null;
@@ -79,9 +81,9 @@ export function suggestionReasonText(s: PeopleSuggestion): string {
                   <small>{{ reason(s) }}</small>
                 </span>
               </a>
-              <button type="button" class="ps__add" [class.ps__add--sent]="s.requestSent"
-                      [disabled]="s.requestSent || busy.has(s.username)" (click)="add(s)">
-                {{ (s.requestSent ? 'A seguir ✓' : busy.has(s.username) ? 'A enviar…' : 'Seguir +') | t }}
+              <button type="button" class="ps__add" [class.ps__add--sent]="s.followed || s.requestSent"
+                      [disabled]="s.followed || s.requestSent || busy.has(s.username)" (click)="add(s)">
+                {{ (s.followed ? 'A seguir ✓' : s.requestSent ? 'Pedido enviado ✓' : busy.has(s.username) ? 'A enviar…' : 'Seguir +') | t }}
               </button>
               <button type="button" class="ps__dismiss" [disabled]="busy.has(s.username)"
                       [attr.aria-label]="('Não me interessa: @{{u}}' | t:{ u: s.username })"
@@ -152,13 +154,14 @@ export class PeopleSuggestionsComponent implements OnInit {
   reason(s: PeopleSuggestion): string { return suggestionReasonText(s); }
 
   add(s: PeopleSuggestion): void {
-    if (s.requestSent || this.busy.has(s.username)) return;
+    if (s.followed || s.requestSent || this.busy.has(s.username)) return;
     this.actionError = '';
     this.busy.add(s.username);
-    this.community.sendFriendRequest(s.username)
+    // Public profiles are followed at once; private ones get a follow request.
+    this.http.post<{ followedByMe?: boolean; requestPending?: boolean }>(environment.apiUrl + '/api/follows/' + encodeURIComponent(s.username), null)
       .pipe(finalize(() => { this.busy.delete(s.username); this.cdr.markForCheck(); }))
       .subscribe({
-        next: () => s.requestSent = true,
+        next: r => { if (r?.followedByMe) s.followed = true; else s.requestSent = true; },
         error: () => this.actionError = t('Não foi possível enviar o pedido a @{{u}}. Tenta novamente.', { u: s.username })
       });
   }

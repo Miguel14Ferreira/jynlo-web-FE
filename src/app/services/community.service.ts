@@ -145,11 +145,9 @@ export class CommunityService {
     return this.http.delete(this.friendsUrl + '/requests/' + encodeURIComponent(username));
   }
 
+  /** «Seguir»: friend requests no longer exist (a private profile gets a follow request). */
   sendFriendRequest(username: string): Observable<unknown> {
-    return this.http.post(
-      this.friendsUrl + '/add/' + encodeURIComponent(username),
-      null
-    );
+    return this.http.post(environment.apiUrl + '/api/follows/' + encodeURIComponent(username), null);
   }
 
   reportUser(username: string, reason: string): Observable<void> {
