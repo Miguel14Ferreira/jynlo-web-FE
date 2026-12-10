@@ -35,7 +35,7 @@ export class VenueSuggestEditComponent implements OnInit {
     { key: 'openingHours', label: 'venue.openingHours', limit: 1000 },
     { key: 'website', label: 'Site', limit: 255 },
     { key: 'contact', label: 'Contacto', limit: 255 },
-    { key: 'bookingUrl', label: 'Link de reserva (Playtomic, site do clube…)', limit: 500 },
+    { key: 'bookingUrl', label: 'Link de reserva (site do clube, portal da câmara…)', limit: 500 },
     { key: 'latitude', label: 'venue.edit.field.latitude', limit: 16 },
     { key: 'longitude', label: 'venue.edit.field.longitude', limit: 16 }
   ];
