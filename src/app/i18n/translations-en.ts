@@ -1722,6 +1722,7 @@ export const EN: Record<string, string> = {
   'notifications.preferences.type.COMMUNITY_JOIN_REJECTED': 'Rejected requests',
   'notifications.preferences.type.SESSION_INVITE': 'Game invitations',
   'notifications.preferences.type.WAITLIST_PROMOTED': 'Available places',
+  'notifications.preferences.type.SESSION_PLAYER_LEFT': 'Someone leaves a community game',
   'notifications.preferences.type.SESSION_REMOVED': 'Game removal',
   'notifications.preferences.type.SESSION_CANCELLED': 'Cancelled games',
   'notifications.preferences.type.SESSION_MEETING_POINT_UPDATED': 'Meeting point changes',

@@ -8647,4 +8647,5 @@ export const ES_BY_PT: Record<string, string> = {
   "Pagamentos e regras": "Pagos y normas",
   "Secções da gestão do recinto": "Secciones de la gestión de la instalación",
   "Falta configurar": "Falta configurar",
+  "Alguém sai de um jogo da comunidade": "Alguien sale de un partido de la comunidad",
 };

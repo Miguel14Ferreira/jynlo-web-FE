@@ -1728,6 +1728,7 @@ const PT: Dictionary = {
   'notifications.preferences.type.COMMUNITY_JOIN_REJECTED': 'Adesões recusadas',
   'notifications.preferences.type.SESSION_INVITE': 'Convites para jogos',
   'notifications.preferences.type.WAITLIST_PROMOTED': 'Vagas disponíveis',
+  'notifications.preferences.type.SESSION_PLAYER_LEFT': 'Alguém sai de um jogo da comunidade',
   'notifications.preferences.type.SESSION_REMOVED': 'Remoção de jogos',
   'notifications.preferences.type.SESSION_CANCELLED': 'Jogos cancelados',
   'notifications.preferences.type.SESSION_MEETING_POINT_UPDATED': 'Mudanças no ponto de encontro',
