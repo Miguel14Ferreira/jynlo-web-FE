@@ -21,13 +21,18 @@ export const MESSAGE_BLOCK_REASONS: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button type="button" class="jynlo-action jynlo-action--neutral pma__button" [disabled]="busy" (click)="start()">
+      <svg class="pma__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8 8 0 0 1-3.2-.7L4 20l1.7-5.3A8 8 0 0 1 5 11.5a7.5 7.5 0 0 1 15 0Z"></path>
+        <path d="M9 11.5h6"></path>
+      </svg>
       {{ (busy ? 'A verificar…' : 'Mensagem') | t }}
     </button>
     @if (note) { <p class="pma__note" role="status">{{ note }}</p> }
   `,
   styles: [`
     :host{display:contents}
-    .pma__button{white-space:nowrap}
+    .pma__button{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
     .pma__note{flex-basis:100%;margin:0;font-size:.8rem;color:#9fd9cb;text-align:right}
   `]
 })
