@@ -8,9 +8,10 @@ import { Observable, Subject, Subscription, catchError, debounceTime, distinctUn
 import { environment } from 'src/environment/environment';
 import { SPORTS_CATALOG } from '../../shared/sports-catalog';
 import { TranslatePipe } from '../../i18n/translate.pipe';
+import { appTranslate } from '../../i18n/i18n.service';
 
 export interface SearchHit { title: string; subtitle: string; link: any[]; image?: string | null; }
-export interface GlobalSearchView { people: SearchHit[]; sessions: SearchHit[]; communities: SearchHit[]; teams: SearchHit[]; venues: SearchHit[]; failed: string[]; }
+export interface GlobalSearchView { people: SearchHit[]; sessions: SearchHit[]; communities: SearchHit[]; teams: SearchHit[]; companies: SearchHit[]; venues: SearchHit[]; failed: string[]; }
 
 const LIMIT = 5;
 const fold = (s: unknown) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
@@ -69,7 +70,7 @@ export class GlobalSearchComponent implements OnInit, OnDestroy {
   }
 
   get cleaned(): string { return cleanQuery(this.query); }
-  get total(): number { const v = this.view; return v ? v.people.length + v.sessions.length + v.communities.length + v.teams.length + v.venues.length : 0; }
+  get total(): number { const v = this.view; return v ? v.people.length + v.sessions.length + v.communities.length + v.teams.length + v.companies.length + v.venues.length : 0; }
 
   private media(url: string | null | undefined): string | null {
     if (!url) return null;
@@ -89,6 +90,7 @@ export class GlobalSearchComponent implements OnInit, OnDestroy {
       people: safe<any>('search.people', this.http.get<any[]>(`${this.api}/api/profile/search?name=${enc}`)),
       communities: safe<any>('search.communities', this.http.get<any>(`${this.api}/api/communities/search?name=${enc}&sport=&page=0`).pipe(map(r => r?.communities ?? []))),
       teams: safe<any>('search.teams', this.http.get<any[]>(`${this.api}/api/teams?q=${enc}`)),
+      companies: safe<any>('search.companies', this.http.get<any[]>(`${this.api}/api/public/companies/search?q=${enc}`)),
       venues: safe<any>('search.venues', this.http.get<any>(`${this.api}/api/venues/suggest?page=0&name=${enc}`).pipe(map(r => r?.venues ?? []))),
       sessions: safe<any>('search.sessions', filters ? this.http.get<any[]>(`${this.api}/api/sessions?${sessionParams}`)
         .pipe(map(list => (list ?? []).filter(s => s?.status === 'OPEN' || s?.status === 'FULL'))) : of([])),
@@ -97,6 +99,8 @@ export class GlobalSearchComponent implements OnInit, OnDestroy {
       sessions: r.sessions.map(s => ({ title: `${s.sport} · ${s.city}`, subtitle: this.when(s.gameDate) + ` · ${s.participantCount}/${s.maxParticipants}`, link: ['/menu/events', s.id] })),
       communities: r.communities.map(c => ({ title: c.name, subtitle: c.sport || c.description || '', link: ['/menu/communities', c.id], image: this.media(c.photoUrl) })),
       teams: r.teams.map(t => ({ title: t.name, subtitle: [t.sport, t.location].filter(Boolean).join(' · '), link: ['/menu/teams', t.id] })),
+      companies: r.companies.map(c => ({ title: c.name, subtitle: [c.handle ? '@' + c.handle : '', c.venues ? appTranslate(c.venues === 1 ? '1 recinto' : '{{n}} recintos', { n: c.venues }) : ''].filter(Boolean).join(' · '),
+        link: ['/empresas', c.handle || c.id], image: this.media(c.logoUrl) })),
       venues: r.venues.map(v => ({ title: v.name, subtitle: v.city || '', link: ['/menu/venues', v.id] })),
       failed,
     })));

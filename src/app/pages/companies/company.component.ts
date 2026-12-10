@@ -3,13 +3,13 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appLocale, appTranslate as t } from '../../i18n/i18n.service';
-import { CompanyInput, CompanyOverview, CompanyRole, CompanyService, CompanyView, companyError } from '../../services/company.service';
+import { CompanyFollowRequest, CompanyInput, CompanyProfile, CompanyOverview, CompanyRole, CompanyService, CompanyView, companyError } from '../../services/company.service';
 import { ManagedVenue, VenueBookingService } from '../../services/venue-booking.service';
 import { COMPANY_STYLES } from './company-styles';
 import { AuthenticationService } from '../../services/authethication.service';
 import { emptyCompanyInput } from './companies.component';
 
-type CompanyTab = 'overview' | 'venues' | 'team' | 'details';
+type CompanyTab = 'overview' | 'profile' | 'venues' | 'team' | 'details';
 
 /** One company: summary of all its venues, its venues, its team and its details. */
 @Component({
@@ -125,6 +125,44 @@ type CompanyTab = 'overview' | 'venues' | 'team' | 'details';
           </section>
         }
 
+        @if (tab === 'profile') {
+          <section class="co__card" aria-labelledby="co-p">
+            <h2 id="co-p">{{ 'Perfil da empresa' | t }}</h2>
+            <p class="co__muted">{{ 'O perfil é como o de uma pessoa: as pessoas seguem a empresa e veem as publicações no feed. Os recintos aparecem sempre na pesquisa e no mapa.' | t }}
+              @if (c.verified) { <a [routerLink]="['/empresas', profile?.handle || c.id]">{{ 'Ver perfil' | t }} →</a> }</p>
+            <div class="co__fields">
+              <label>{{ 'Nome no perfil (@)' | t }}<input name="handle" [value]="handle" (input)="handle = $any($event.target).value" maxlength="30" placeholder="padelclube" [disabled]="!isOwner"></label>
+              <label>{{ 'Quem pode ver' | t }}<select name="visibility" [value]="visibility" (change)="visibility = $any($event.target).value" [disabled]="!isOwner">
+                <option value="PUBLIC">{{ 'Público: qualquer pessoa pode seguir' | t }}</option>
+                <option value="PRIVATE">{{ 'Privado: seguir passa a ser um pedido' | t }}</option></select></label>
+            </div>
+            @if (isOwner) { <div class="co__actions" style="margin-top:12px"><button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="saveProfile()">{{ 'Guardar perfil' | t }}</button></div> }
+            <div class="co__fields" style="margin-top:16px">
+              @for (k of imageKinds; track k.id) {
+                <div class="co__image">
+                  <strong>{{ k.label | t }}</strong>
+                  @if (imageUrl(k.id); as url) { <img [src]="url" [alt]="k.label | t" [class.co__image--logo]="k.id === 'logo'"> }
+                  @else { <span class="co__muted">{{ 'Sem imagem.' | t }}</span> }
+                  <span class="co__actions">
+                    <label class="jynlo-action jynlo-action--neutral">{{ 'Escolher imagem' | t }}
+                      <input type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="upload(k.id, $event)"></label>
+                    @if (imageUrl(k.id)) { <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="busy" (click)="removeImage(k.id)">{{ 'Remover' | t }}</button> }
+                  </span>
+                </div>
+              }
+            </div>
+          </section>
+          @if (requests.length || visibility === 'PRIVATE') {
+            <section class="co__card" aria-labelledby="co-r">
+              <h2 id="co-r">{{ 'Pedidos para seguir' | t }}</h2>
+              @for (r of requests; track r.username) {
+                <div class="co__row"><div><strong>{{ r.displayName }}</strong> <span class="co__muted">&#64;{{ r.username }}</span></div>
+                  <span class="co__actions"><button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="decide(r.username, true)">{{ 'Aceitar' | t }}</button>
+                    <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="busy" (click)="decide(r.username, false)">{{ 'Recusar' | t }}</button></span></div>
+              } @empty { <p class="co__muted">{{ 'Sem pedidos pendentes.' | t }}</p> }
+            </section>
+          }
+        }
         @if (tab === 'details') {
           <section class="co__card" aria-labelledby="co-d">
             <h2 id="co-d">{{ 'Dados da empresa' | t }}</h2>
@@ -151,7 +189,11 @@ type CompanyTab = 'overview' | 'venues' | 'team' | 'details';
       }
     </main>
   `,
-  styles: [COMPANY_STYLES],
+  styles: [COMPANY_STYLES, `
+    .co__image{display:grid;gap:8px;align-content:start}
+    .co__image img{width:100%;max-height:140px;object-fit:cover;border-radius:12px;border:1px solid rgba(90,206,189,.25)}
+    .co__image img.co__image--logo{width:96px;height:96px;border-radius:20px}
+  `],
 })
 export class CompanyComponent implements OnInit {
   private readonly api = inject(CompanyService);
@@ -161,7 +203,7 @@ export class CompanyComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly auth = inject(AuthenticationService, { optional: true });
   readonly tabs: { id: CompanyTab; label: string }[] = [
-    { id: 'overview', label: 'Resumo' }, { id: 'venues', label: 'Recintos' }, { id: 'team', label: 'Equipa' }, { id: 'details', label: 'Dados' },
+    { id: 'overview', label: 'Resumo' }, { id: 'profile', label: 'Perfil' }, { id: 'venues', label: 'Recintos' }, { id: 'team', label: 'Equipa' }, { id: 'details', label: 'Dados' },
   ];
   id = 0;
   tab: CompanyTab = 'overview';
@@ -169,6 +211,11 @@ export class CompanyComponent implements OnInit {
   overview: CompanyOverview | null = null;
   managed: ManagedVenue[] = [];
   form: CompanyInput = emptyCompanyInput();
+  profile: CompanyProfile | null = null;
+  handle = '';
+  visibility: 'PUBLIC' | 'PRIVATE' = 'PUBLIC';
+  requests: CompanyFollowRequest[] = [];
+  readonly imageKinds: { id: 'logo' | 'cover'; label: string }[] = [{ id: 'logo', label: 'Logótipo' }, { id: 'cover', label: 'Capa' }];
   days = 30;
   me = '';
   newMember = '';
@@ -195,6 +242,68 @@ export class CompanyComponent implements OnInit {
     });
     this.venueApi.managed().subscribe({ next: l => { this.managed = l ?? []; this.cdr.markForCheck(); }, error: () => {} });
     this.loadOverview(this.days);
+    this.loadProfile();
+  }
+
+  loadProfile(): void {
+    if (!this.id) return;
+    this.api.profile(String(this.id), true).subscribe({
+      next: p => { this.applyProfile(p); this.cdr.markForCheck(); }, error: () => {}
+    });
+    this.api.followRequests(this.id).subscribe({ next: l => { this.requests = l ?? []; this.cdr.markForCheck(); }, error: () => {} });
+  }
+
+  imageUrl(kind: 'logo' | 'cover'): string | null { return kind === 'logo' ? this.profile?.logoUrl ?? null : this.profile?.coverUrl ?? null; }
+
+  saveProfile(): void {
+    if (this.busy) return;
+    const handle = this.handle.trim().replace(/^@/, '').toLowerCase();
+    this.busy = true; this.message = ''; this.actionError = '';
+    this.api.saveProfileSettings(this.id, handle, this.visibility).subscribe({
+      next: r => {
+        this.busy = false;
+        this.handle = r?.handle ?? ''; this.visibility = r?.visibility ?? this.visibility;
+        if (this.profile) this.profile = { ...this.profile, handle: r?.handle ?? null, visibility: this.visibility };
+        if (this.visibility === 'PUBLIC') this.requests = [];
+        this.message = t('Perfil guardado.'); this.cdr.markForCheck();
+      },
+      error: e => { this.busy = false; this.actionError = companyError(e, t('Não foi possível guardar. Tenta outra vez.')); this.cdr.markForCheck(); }
+    });
+  }
+
+  upload(kind: 'logo' | 'cover', event: Event): void {
+    const input = event.target as HTMLInputElement | null;
+    const file = input?.files?.[0];
+    if (input) input.value = '';
+    if (!file || this.busy) return;
+    if (file.size > 8 * 1024 * 1024) { this.actionError = t('A imagem tem de ter até 8 MB.'); this.cdr.markForCheck(); return; }
+    this.busy = true; this.message = ''; this.actionError = '';
+    this.api.uploadImage(this.id, kind, file).subscribe({
+      next: p => { this.busy = false; if (p) this.applyProfile(p); this.message = t('Imagem guardada.'); this.cdr.markForCheck(); },
+      error: e => { this.busy = false; this.actionError = companyError(e, t('Não foi possível enviar a imagem.')); this.cdr.markForCheck(); }
+    });
+  }
+
+  removeImage(kind: 'logo' | 'cover'): void {
+    if (this.busy) return;
+    this.busy = true; this.message = ''; this.actionError = '';
+    this.api.removeImage(this.id, kind).subscribe({
+      next: p => { this.busy = false; if (p) this.applyProfile(p); this.message = t('Imagem removida.'); this.cdr.markForCheck(); },
+      error: e => { this.busy = false; this.actionError = companyError(e, t('Não foi possível guardar. Tenta outra vez.')); this.cdr.markForCheck(); }
+    });
+  }
+
+  decide(username: string, accept: boolean): void {
+    if (this.busy) return;
+    this.busy = true;
+    (accept ? this.api.acceptRequest(this.id, username) : this.api.declineRequest(this.id, username)).subscribe({
+      next: l => { this.busy = false; this.requests = l ?? this.requests.filter(r => r.username !== username); this.cdr.markForCheck(); },
+      error: e => { this.busy = false; this.actionError = companyError(e, t('Não foi possível guardar. Tenta outra vez.')); this.cdr.markForCheck(); }
+    });
+  }
+
+  private applyProfile(p: CompanyProfile): void {
+    this.profile = p; this.handle = p.handle ?? ''; this.visibility = p.visibility ?? 'PUBLIC';
   }
 
   select(tab: CompanyTab): void {

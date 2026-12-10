@@ -30,6 +30,21 @@ export interface PublicCompany {
   venues: { venueId: number; name: string; city: string }[];
 }
 
+export type CompanyRelation = 'NONE' | 'REQUESTED' | 'FOLLOWING' | 'MEMBER';
+export interface CompanyPost {
+  id: number; companyId: number; companyName: string; companyHandle: string | null; companyLogoUrl: string | null;
+  body: string; createdAt: string; canDelete: boolean;
+}
+export interface CompanyProfile {
+  id: number; handle: string | null; name: string; kind: CompanyKind; description: string | null; website: string | null;
+  contactEmail: string | null; contactPhone: string | null; verified: boolean; visibility: 'PUBLIC' | 'PRIVATE';
+  logoUrl: string | null; coverUrl: string | null; venues: { venueId: number; name: string; city: string; sports: string | null }[];
+  followers: number; memberCount: number; members: { username: string; displayName: string; role: CompanyRole }[] | null;
+  posts: CompanyPost[] | null; locked: boolean; relation: CompanyRelation; canManage: boolean; canEdit: boolean;
+}
+export interface CompanyFollowRequest { username: string; displayName: string; requestedAt: string; }
+export interface CompanySearchResult { id: number; handle: string | null; name: string; kind: CompanyKind; logoUrl: string | null; venues: number; }
+
 /** Company accounts: one business or council, several venues, managed with personal Jynlo accounts. */
 @Injectable({ providedIn: 'root' })
 export class CompanyService {
@@ -52,6 +67,33 @@ export class CompanyService {
   addVenue(id: number, venueId: number) { return this.send<CompanyView>('POST', `/companies/${id}/venues`, { venueId }); }
   removeVenue(id: number, venueId: number) { return this.send<CompanyView>('DELETE', `/companies/${id}/venues/${venueId}`); }
   publicCompany(id: number) { return this.read<PublicCompany>(`/public/companies/${id}`); }
+  /** Company profile by id or @handle; signed in adds follow state and management buttons. */
+  profile(key: string, signedIn: boolean) {
+    const k = encodeURIComponent(key.replace(/^@/, ''));
+    return this.read<CompanyProfile>(signedIn ? `/companies/profile/${k}` : `/public/companies/profile/${k}`);
+  }
+  follow(id: number) { return this.send<{ relation: CompanyRelation }>('POST', `/companies/${id}/follow`); }
+  unfollow(id: number) { return this.send<{ relation: CompanyRelation }>('DELETE', `/companies/${id}/follow`); }
+  followRequests(id: number) { return this.read<CompanyFollowRequest[]>(`/companies/${id}/follow-requests`); }
+  acceptRequest(id: number, username: string) {
+    return this.send<CompanyFollowRequest[]>('POST', `/companies/${id}/follow-requests/${encodeURIComponent(username)}/accept`);
+  }
+  declineRequest(id: number, username: string) {
+    return this.send<CompanyFollowRequest[]>('DELETE', `/companies/${id}/follow-requests/${encodeURIComponent(username)}`);
+  }
+  publish(id: number, body: string) { return this.send<CompanyPost>('POST', `/companies/${id}/posts`, { body }); }
+  deletePost(id: number, postId: number) { return this.send<void>('DELETE', `/companies/${id}/posts/${postId}`); }
+  followingPosts() { return this.read<CompanyPost[]>('/companies/following/posts'); }
+  saveProfileSettings(id: number, handle: string, visibility: 'PUBLIC' | 'PRIVATE') {
+    return this.send<{ handle: string | null; visibility: 'PUBLIC' | 'PRIVATE' }>('PUT', `/companies/${id}/profile`, { handle, visibility });
+  }
+  uploadImage(id: number, kind: 'logo' | 'cover', file: File) {
+    const form = new FormData();
+    form.append('image', file);
+    return this.http ? this.http.put<CompanyProfile>(this.url(`/companies/${id}/${kind}`), form).pipe(timeout(60000)) : EMPTY;
+  }
+  removeImage(id: number, kind: 'logo' | 'cover') { return this.send<CompanyProfile>('DELETE', `/companies/${id}/${kind}`); }
+  search(q: string) { return this.read<CompanySearchResult[]>(`/public/companies/search?q=${encodeURIComponent(q)}`); }
   companyOfVenue(venueId: number) { return this.read<{ id?: number; name?: string }>(`/public/venues/${venueId}/company`); }
 }
 

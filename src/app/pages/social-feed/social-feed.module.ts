@@ -1,3 +1,4 @@
+import { CompanyPostsCardComponent } from '../../shared/company-posts/company-posts-card.component';
 import { DuePaymentsCardComponent } from '../../shared/due-payments/due-payments-card.component';
 import { FirstStepsPromptComponent } from '../first-steps/first-steps-prompt.component';
 import { CommonModule } from '@angular/common';
@@ -36,6 +37,7 @@ import { MyLeagueCardComponent } from '../../shared/my-league-card/my-league-car
     JyIconComponent,
     MyLeagueCardComponent,
     DuePaymentsCardComponent,
+    CompanyPostsCardComponent,
     RouterModule.forChild([{ path: '', component: SocialFeedComponent }])
   ]
 })

@@ -500,6 +500,7 @@ const PT: Dictionary = {
   'search.communities': "Comunidades",
   'search.teams': "Equipas",
   'search.venues': "Recintos",
+  'search.companies': "Empresas e clubes",
   'nav.search': "Pesquisar",
   'nav.messages': 'Mensagens',
   'communities.openChat': 'Chat da comunidade',
