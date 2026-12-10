@@ -8754,4 +8754,8 @@ export const ES_BY_PT: Record<string, string> = {
   "Geres vários recintos?": "¿Gestionas varias instalaciones?",
   "Cria uma conta de empresa": "Crea una cuenta de empresa",
   "para os ver todos num só painel.": "para verlas todas en un solo panel.",
+  "Jogos por pagar": "Partidos por pagar",
+  "Tens 1 jogo por pagar": "Tienes 1 partido por pagar",
+  "Tens {{n}} jogos por pagar": "Tienes {{n}} partidos por pagar",
+  "Pagar": "Pagar",
 };

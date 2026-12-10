@@ -9967,4 +9967,8 @@ export const EN: Record<string, string> = {
   "Geres vários recintos?": "Do you run several venues?",
   "Cria uma conta de empresa": "Create a company account",
   "para os ver todos num só painel.": "to see them all in one panel.",
+  "Jogos por pagar": "Games to pay",
+  "Tens 1 jogo por pagar": "You have 1 game to pay",
+  "Tens {{n}} jogos por pagar": "You have {{n}} games to pay",
+  "Pagar": "Pay",
 };

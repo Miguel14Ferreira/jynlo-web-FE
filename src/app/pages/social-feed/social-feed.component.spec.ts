@@ -24,6 +24,9 @@ import { MovableTextComponent } from './movable-text.component';
 @Component({ selector: 'app-first-steps-prompt', standalone: true, template: '' })
 class StubFirstStepsPromptComponent {}
 
+@Component({ selector: 'app-due-payments-card', standalone: true, template: '' })
+class StubDuePaymentsCardComponent {}
+
 @Component({ selector: 'app-community-suggestions', standalone: true, template: '' })
 class StubCommunitySuggestionsComponent {}
 
@@ -83,7 +86,7 @@ describe('SocialFeedComponent discovery sidebar', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SocialFeedComponent],
-      imports: [JyIconComponent, StubMyLeagueCardComponent, SportNamePipe, ...TEST_IMPORTS, StubStoriesComponent, StubPostSaveShareComponent, StubFirstStepsPromptComponent, StubCommunitySuggestionsComponent, VenueSportsBadgesComponent, MovableTextComponent, ProtectedMediaDirective],
+      imports: [JyIconComponent, StubMyLeagueCardComponent, SportNamePipe, ...TEST_IMPORTS, StubStoriesComponent, StubPostSaveShareComponent, StubFirstStepsPromptComponent, StubDuePaymentsCardComponent, StubCommunitySuggestionsComponent, VenueSportsBadgesComponent, MovableTextComponent, ProtectedMediaDirective],
       providers: [
         ...TEST_PROVIDERS,
         { provide: AuthenticationService, useValue: auth },
