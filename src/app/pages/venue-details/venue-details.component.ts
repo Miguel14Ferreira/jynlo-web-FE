@@ -1,5 +1,6 @@
+import { CompanyService } from '../../services/company.service';
 import { venueBookingAction, type VenueBookingAction } from '../../shared/venue-booking-action';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Optional } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Optional , inject } from '@angular/core';
 import { AuthenticationService } from '../../services/authethication.service';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -216,6 +217,7 @@ export class VenueDetailsComponent implements OnInit, OnDestroy {
           this.venue = venue;
           this.applySeo(venue);
           this.loading = false;
+          this.loadCompany(venue.id);
           this.updateView();
         },
         error: () => {
@@ -225,6 +227,18 @@ export class VenueDetailsComponent implements OnInit, OnDestroy {
           this.updateView();
         }
       });
+  }
+
+  /** «Gerido por» a verified company, linking to its public page. */
+  company: { id: number; name: string } | null = null;
+  // Lazy: tests build this component outside an injection context.
+  private readonly companyApi: CompanyService | null = (() => { try { return inject(CompanyService, { optional: true }); } catch { return null; } })();
+  private loadCompany(venueId: number): void {
+    this.company = null;
+    this.companyApi?.companyOfVenue(venueId).subscribe({
+      next: c => { if (c?.id && c.name && this.venue?.id === venueId) { this.company = { id: c.id, name: c.name }; this.updateView(); } },
+      error: () => {}
+    });
   }
 
   private loadRatingSummary(venueId: number): void {

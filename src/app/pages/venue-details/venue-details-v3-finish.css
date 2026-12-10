@@ -103,3 +103,6 @@
   :host .venue-detail-page .venue-information-grid{grid-template-columns:minmax(0,1fr);}
   :host .venue-detail-page .venue-map-iframe{height:260px;}
 }
+
+:host .venue-detail-page .venue-company{margin:6px 0 0;color:#c2dce4;font-size:.92rem}
+:host .venue-detail-page .venue-company a{color:#5ef1d6;font-weight:700}

@@ -77,6 +77,9 @@
           </div>
         }
 
+        @if (company; as co) {
+          <p class="venue-company">{{ 'Gerido por' | t }} <a [routerLink]="['/empresas', co.id]">{{ co.name }}</a> <span aria-hidden="true">✓</span></p>
+        }
         <div class="venue-provenance">
           <span class="venue-source-badge">
             {{ venue.informationSource === 'OFFICIAL'

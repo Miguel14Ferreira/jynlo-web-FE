@@ -42,6 +42,12 @@
             <span class="notification-badge">{{ unreadNotifications > 99 ? '99+' : unreadNotifications }}</span>
           }
         </a>
+        @if (myCompanies.length) {
+          <a class="notification-link nav-secondary nav-venue-link" [routerLink]="companiesLink" routerLinkActive="active-link"
+             [attr.aria-label]="'A minha empresa' | t" [title]="'A minha empresa' | t">
+            <svg class="jynlo-nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg> <span class="nav-text">{{ 'A minha empresa' | t }}</span>
+          </a>
+        }
         @if (managedVenues.length) {
           <a class="notification-link nav-secondary nav-venue-link" [routerLink]="managedVenuesLink" routerLinkActive="active-link"
              [attr.aria-label]="(managedVenues.length === 1 ? 'O meu recinto' : 'Os meus recintos') | t" [title]="(managedVenues.length === 1 ? 'O meu recinto' : 'Os meus recintos') | t">

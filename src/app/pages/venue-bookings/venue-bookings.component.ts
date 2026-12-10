@@ -32,6 +32,7 @@ import { phoneLabel } from '../../shared/tournament-payments-panel/tournament-pa
                 {{ (v.pendingRequests === 1 ? '1 pedido por responder' : '{{n}} pedidos por responder') | t:{ n: v.pendingRequests } }}</span>
             </a>
           }
+          <p class="vb__muted">{{ 'Geres vários recintos?' | t }} <a routerLink="/menu/companies">{{ 'Cria uma conta de empresa' | t }}</a> {{ 'para os ver todos num só painel.' | t }}</p>
         </section>
       }
 

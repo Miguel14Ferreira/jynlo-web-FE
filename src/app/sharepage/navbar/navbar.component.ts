@@ -2,6 +2,7 @@ import { ActiveChatService } from '../../services/active-chat.service';
 import { appTranslate } from 'src/app/i18n/i18n.service';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ManagedVenue, VenueBookingService } from 'src/app/services/venue-booking.service';
+import { CompanyService, MyCompany } from 'src/app/services/company.service';
 import { NavigationEnd, Router } from '@angular/router';
 import { SeoService } from 'src/app/shared/seo.service';
 import { AuthenticationService } from 'src/app/services/authethication.service';
@@ -60,6 +61,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
   chatToastExpanded = false;
   private readonly subscriptions = new Subscription();
   private readonly venueBookings = inject(VenueBookingService);
+  private readonly companyApi = inject(CompanyService, { optional: true });
+  myCompanies: MyCompany[] = [];
+  get companiesLink(): (string | number)[] { return this.myCompanies.length === 1 ? ['/menu/companies', this.myCompanies[0].id] : ['/menu/companies']; }
   private readonly activeChat = inject(ActiveChatService, { optional: true });
   /** "Os meus recintos" shows only to people who manage a venue. */
   managedVenues: ManagedVenue[] = [];
@@ -245,6 +249,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
         if (account) this.managedRequest = this.venueBookings.managed().subscribe({
           next: list => { this.managedVenues = list || []; },
           error: () => { this.managedVenues = []; }
+        });
+        this.myCompanies = [];
+        if (account && this.companyApi) this.companyApi.mine().subscribe({
+          next: list => { this.myCompanies = list || []; },
+          error: () => { this.myCompanies = []; }
         });
       }
       if (account !== this.toastAccount) {
