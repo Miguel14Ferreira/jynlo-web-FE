@@ -13,7 +13,7 @@
   border:1px solid var(--v3-venue-line);border-radius:22px;
   padding:clamp(22px,3.3vw,39px);
   background:linear-gradient(100deg,rgba(3,22,36,.97),rgba(5,43,58,.93) 62%,rgba(5,63,74,.64)),
-    url('/assets/jynlo-feed-hero-sport.webp') right center/auto 100% no-repeat,#062b3b;
+    url('/assets/jynlo-feed-hero-sport.webp') right center/cover no-repeat,#062b3b;
   box-shadow:0 17px 37px rgba(0,12,26,.16);
 }
 :host .venue-detail-page .venue-header h1{

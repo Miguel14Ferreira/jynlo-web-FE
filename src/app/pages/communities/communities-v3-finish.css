@@ -30,7 +30,7 @@
   border-radius:20px;
   background:
     linear-gradient(96deg,rgba(2,22,36,.96),rgba(5,42,55,.93) 65%,rgba(5,61,70,.6)),
-    url('/assets/jynlo-feed-hero-sport.webp') right center / auto 100% no-repeat,
+    url('/assets/jynlo-feed-hero-sport.webp') right center/cover no-repeat,
     #052637;
 }
 :host .communities-page.jynlo-community-main-premium:not(.community-detail-page) .page-header > div:first-child {

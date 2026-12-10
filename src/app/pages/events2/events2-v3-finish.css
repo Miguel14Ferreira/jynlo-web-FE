@@ -18,7 +18,7 @@
   margin:0 0 19px;border:1px solid var(--v3-create-line);
   border-radius:21px;
   background:linear-gradient(97deg,rgba(3,22,36,.97),rgba(5,43,56,.92) 64%,rgba(7,62,69,.6)),
-    url('/assets/jynlo-feed-hero-sport.webp') right center/auto 100% no-repeat,#052b3b;
+    url('/assets/jynlo-feed-hero-sport.webp') right center/cover no-repeat,#052b3b;
 }
 :host .create-page.jynlo-games .page-header>div:first-child{flex:1 1 360px;min-width:0;}
 :host .create-page.jynlo-games .page-header h1{

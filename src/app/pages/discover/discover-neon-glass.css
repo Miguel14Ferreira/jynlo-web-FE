@@ -250,7 +250,7 @@
   padding: clamp(22px,3vw,36px);
   background:
     linear-gradient(95deg,rgba(2,20,34,.99) 0%,rgba(5,39,55,.96) 56%,rgba(6,56,67,.62) 100%),
-    url('/assets/jynlo-feed-hero-sport.webp') right center / auto 100% no-repeat,
+    url('/assets/jynlo-feed-hero-sport.webp') right center/cover no-repeat,
     #062838;
   border: 1px solid rgba(37,218,212,.35);
   border-radius: 21px;
@@ -464,7 +464,7 @@
     border-radius: 21px;
     background:
       linear-gradient(95deg,rgba(2,22,37,.97),rgba(5,39,55,.91) 62%,rgba(5,64,73,.5)),
-      url('/assets/jynlo-feed-hero-sport.webp') right center / auto 100% no-repeat,
+      url('/assets/jynlo-feed-hero-sport.webp') right center/cover no-repeat,
       #042536;
     box-sizing: border-box;
   }
@@ -588,7 +588,7 @@
 :host-context(html[data-theme="light"]) .jynlo-explore-v3 .explore-spotlight {
   background:
     linear-gradient(95deg,rgba(255,255,255,.97) 0%,rgba(241,248,248,.93) 58%,rgba(232,245,243,.55) 100%),
-    url('/assets/jynlo-feed-hero-sport.webp') right center / auto 100% no-repeat,
+    url('/assets/jynlo-feed-hero-sport.webp') right center/cover no-repeat,
     #f1f8f8 !important;
   border-color: rgba(15,118,110,.28) !important;
 }

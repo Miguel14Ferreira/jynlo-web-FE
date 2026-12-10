@@ -13,7 +13,7 @@
   gap:16px 23px;flex-wrap:wrap;padding:clamp(19px,2.8vw,30px);
   margin-bottom:20px;border:1px solid var(--v3-edit-line);border-radius:20px;
   background:linear-gradient(99deg,rgba(3,23,38,.97),rgba(5,45,59,.94) 64%,rgba(6,61,71,.62)),
-    url('/assets/jynlo-feed-hero-sport.webp') right center/auto 100% no-repeat,#052535;
+    url('/assets/jynlo-feed-hero-sport.webp') right center/cover no-repeat,#052535;
 }
 :host .edit-page.jynlo-secondary .page-header>div:first-child{flex:1 1 320px;min-width:0;}
 :host .edit-page.jynlo-secondary .page-header h1{

@@ -30,7 +30,7 @@
   padding:clamp(18px,2.7vw,30px);
   background:
     linear-gradient(95deg,rgba(2,23,38,.97),rgba(5,41,56,.94) 58%,rgba(5,62,72,.65)),
-    url('/assets/jynlo-feed-hero-sport.webp') right center / auto 100% no-repeat,
+    url('/assets/jynlo-feed-hero-sport.webp') right center/cover no-repeat,
     #032031;
   border:1px solid rgba(32,205,205,.37);
   border-radius:21px;

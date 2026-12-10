@@ -121,7 +121,7 @@
     column-gap:28px;
     background:
       linear-gradient(95deg,rgba(4,27,41,.97),rgba(6,49,61,.93) 60%,rgba(5,65,71,.60)),
-      url('/assets/jynlo-feed-hero-sport.webp') right center / auto 100% no-repeat,
+      url('/assets/jynlo-feed-hero-sport.webp') right center/cover no-repeat,
       #062e3c;
   }
   :host .tournaments .tournament-hero > div:first-child {

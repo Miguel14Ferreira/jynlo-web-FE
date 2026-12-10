@@ -69,7 +69,7 @@
   border:1px solid var(--v3-edge);border-radius:19px;
   background:
     linear-gradient(90deg,#021625 5%,#05283bea 48%,#05354460 88%),
-    url('/assets/jynlo-feed-hero-sport.webp') right center / auto 100% no-repeat,
+    url('/assets/jynlo-feed-hero-sport.webp') right center/cover no-repeat,
     radial-gradient(ellipse at 90% 35%,#0fb3c14d,transparent 60%),#031725;
 }
 :host .feed-v3-shell .feed-v3-welcome::after {

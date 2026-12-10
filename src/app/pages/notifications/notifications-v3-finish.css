@@ -16,7 +16,7 @@
   padding:clamp(19px,2.7vw,29px);
   border:1px solid var(--notice-v3-line);border-radius:20px;
   background:linear-gradient(98deg,rgba(3,23,38,.96),rgba(7,44,58,.92) 65%,rgba(6,63,69,.57)),
-    url('/assets/jynlo-feed-hero-sport.webp') right center/auto 100% no-repeat,#052738;
+    url('/assets/jynlo-feed-hero-sport.webp') right center/cover no-repeat,#052738;
 }
 :host .notifications-page.jynlo-secondary .page-header>div:first-child{
   flex:1 1 290px;min-width:0;

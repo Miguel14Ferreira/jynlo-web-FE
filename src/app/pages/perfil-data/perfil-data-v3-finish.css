@@ -17,7 +17,7 @@
   border:1px solid var(--profile-v3-line);border-radius:20px;
   background:
     linear-gradient(100deg,rgba(3,23,38,.97),rgba(5,44,58,.94) 64%,rgba(6,63,72,.6)),
-    url('/assets/jynlo-feed-hero-sport.webp') right center/auto 100% no-repeat,#052638;
+    url('/assets/jynlo-feed-hero-sport.webp') right center/cover no-repeat,#052638;
 }
 :host .profile-page.jynlo-social .page-header>div:first-child{
   min-width:0;flex:1 1 320px;

@@ -18,7 +18,7 @@
   margin-bottom:18px;padding:clamp(20px,2.8vw,31px);
   border:1px solid var(--venue-v3-line);border-radius:21px;
   background:linear-gradient(95deg,rgba(2,21,35,.97),rgba(5,43,57,.94) 62%,rgba(5,63,73,.57)),
-    url('/assets/jynlo-feed-hero-sport.webp') right center/auto 100% no-repeat,#052436;
+    url('/assets/jynlo-feed-hero-sport.webp') right center/cover no-repeat,#052436;
 }
 :host .venue-directory-page.jynlo-social .venue-directory-hero>div:first-child{
   min-width:0;flex:1 1 350px;
