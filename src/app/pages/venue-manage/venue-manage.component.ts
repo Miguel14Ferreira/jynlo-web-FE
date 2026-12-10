@@ -141,7 +141,7 @@ export const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
         }
         @if (requestError) { <p class="vm__error" role="alert">{{ requestError }}</p> }
       </section>
-      <app-venue-stats [venueId]="venueId"></app-venue-stats>
+      <app-venue-stats [venueId]="venueId" [sport]="offer?.courts?.[0]?.sport ?? null"></app-venue-stats>
       @if (blocked.length) {
         <section class="vm__card" aria-labelledby="vm-blocked">
           <h2 id="vm-blocked">{{ 'Jogadores que já não podem reservar' | t }}</h2>

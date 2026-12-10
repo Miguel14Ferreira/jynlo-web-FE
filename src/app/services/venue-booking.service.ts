@@ -18,6 +18,12 @@ export interface VenueStats {
   estimatedRevenueCents: number; paidConfirmed: number;
   players: number; returningPlayers: number; games: number;
   courts: VenueCourtStats[]; confirmedByWeekday: number[]; confirmedByHour: number[];
+  courtId?: number | null;
+  averageBookedHoursPerCourtPerDay?: number | null;
+  unpaidPast?: number; unpaidPastCents?: number;
+  daily?: { date: string; confirmed: number; bookedMinutes: number; occupancyPercent: number | null }[];
+  previous?: { confirmed: number; occupancyPercent: number | null; estimatedRevenueCents: number; players: number } | null;
+  quietSlots?: { dayOfWeek: number; startTime: string; endTime: string; occupancyPercent: number | null; nextDate: string }[];
 }
 
 export interface VenueOnlineStatus { available: boolean; connected: boolean; chargesEnabled: boolean; }
@@ -108,7 +114,9 @@ export class VenueBookingService {
   linkSession(bookingId: number, sessionId: number) {
     return this.post<VenueBooking>(`/venue-bookings/${bookingId}/session`, { sessionId });
   }
-  stats(venueId: number, days: number) { return this.get<VenueStats>(`/venues/${venueId}/management/stats?days=${days}`); }
+  stats(venueId: number, days: number, courtId?: number | null) {
+    return this.get<VenueStats>(`/venues/${venueId}/management/stats?days=${days}` + (courtId ? `&courtId=${courtId}` : ''));
+  }
   managerOffer(venueId: number) { return this.get<BookingOffer>(`/venues/${venueId}/management/offer`); }
   saveCourts(venueId: number, courts: CourtInput[]) { return this.put<BookingOffer>(`/venues/${venueId}/management/courts`, courts); }
   saveHours(venueId: number, hours: BookingHours[]) { return this.put<BookingOffer>(`/venues/${venueId}/management/hours`, hours); }

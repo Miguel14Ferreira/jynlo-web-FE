@@ -31,7 +31,7 @@ export class DemoVenueBookingService extends VenueBookingService {
   private requestsState: VenueBooking[] = demoRequests();
   private blockedState: VenueBlock[] = [];
 
-  override stats(_venueId: number, days: number): Observable<VenueStats> {
+  override stats(_venueId: number, days: number, courtId?: number | null): Observable<VenueStats> {
     const scale = Math.max(1, Math.round(days / 30));
     const open = 24240 * scale;
     return this.reply({
@@ -47,6 +47,20 @@ export class DemoVenueBookingService extends VenueBookingService {
       ],
       confirmedByWeekday: [28, 31, 34, 36, 41, 33, 24].map(n => n * scale),
       confirmedByHour: [0,0,0,0,0,0,0,0,0,4,5,6,5,4,4,5,7,12,30,38,40,34,20,13].map(n => n * scale),
+      courtId: courtId ?? null,
+      averageBookedHoursPerCourtPerDay: 3.6,
+      unpaidPast: 4, unpaidPastCents: 9400,
+      daily: Array.from({ length: days }, (_, i) => {
+        const d = new Date(); d.setDate(d.getDate() - (days - 1 - i));
+        const weekday = (d.getDay() + 6) % 7;
+        const n = [6, 7, 8, 8, 10, 8, 5][weekday];
+        return { date: d.toISOString().slice(0, 10), confirmed: n, bookedMinutes: n * 85, occupancyPercent: Math.round(n * 85 * 100 / (weekday >= 5 ? 2160 : 2520)) };
+      }),
+      previous: { confirmed: 203 * scale, occupancyPercent: 23, estimatedRevenueCents: 446000 * scale, players: 88 * scale },
+      quietSlots: days >= 14 ? [
+        { dayOfWeek: 2, startTime: '14:00', endTime: '17:00', occupancyPercent: 3, nextDate: nextWeekday(2) },
+        { dayOfWeek: 4, startTime: '10:00', endTime: '13:00', occupancyPercent: 6, nextDate: nextWeekday(4) },
+      ] : [],
     });
   }
 
@@ -177,4 +191,11 @@ export function demoRequests(now = new Date()): VenueBooking[] {
       paidClaimedAt: at(0, 8, 20), paidConfirmedAt: at(0, 8, 40) },
     { ...base(6, [2, 'Campo 2 (coberto)'], 'pedro.lopes', 4, 21, 90, 2800), status: 'CONFIRMED', decidedAt: at(0, 11) },
   ] as VenueBooking[];
+}
+
+/** Next date (tomorrow or later) that falls on this ISO weekday, as YYYY-MM-DD. */
+function nextWeekday(iso: number): string {
+  const d = new Date(); d.setDate(d.getDate() + 1);
+  while (((d.getDay() + 6) % 7) + 1 !== iso) d.setDate(d.getDate() + 1);
+  return d.toISOString().slice(0, 10);
 }
