@@ -16,7 +16,7 @@ export function relationState(status: FollowStatus | null | undefined, friends =
 }
 
 export const RELATION_LABEL: Record<RelationState, string> = {
-  friends: 'Amigos ✓',
+  friends: 'A seguir ✓',
   following: 'A seguir ✓',
   requested: 'Pedido enviado ✓',
   followBack: 'Seguir de volta',

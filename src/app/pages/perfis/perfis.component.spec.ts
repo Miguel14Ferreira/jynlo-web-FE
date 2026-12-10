@@ -942,9 +942,9 @@ describe('PerfisComponent', () => {
     expect(actions?.children.length).toBe(3);
     expect(actions?.lastElementChild?.classList.contains('profile-more')).toBeTrue();
     expect(relation?.contains(chat!)).toBeFalse();
-    // One relationship button: following each other shows «Amigos ✓», no separate badge.
+    // One relationship button: following each other shows «A seguir ✓»; «Segue-te» sits by the name.
     expect(badge).toBeNull();
-    expect(following?.textContent).toContain('Amigos ✓');
+    expect(following?.textContent).toContain('A seguir ✓');
     expect(following?.getAttribute('aria-pressed')).toBe('false');
     expect(chat?.getAttribute('href')).toContain('/menu/messages?kind=direct');
     expect(invite?.getAttribute('aria-expanded')).toBe('false');
@@ -965,7 +965,7 @@ describe('PerfisComponent', () => {
     expect(socialGraphService.follow).toHaveBeenCalledOnceWith('ana');
     expect(fixture.nativeElement.querySelector('.profile-follow-toggle')?.getAttribute('aria-pressed')).toBe('true');
     expect(fixture.nativeElement.querySelector('.profile-friend-badge')).toBeNull();
-    expect(fixture.nativeElement.querySelector('.profile-follow-toggle')?.textContent).toContain('Amigos ✓');
+    expect(fixture.nativeElement.querySelector('.profile-follow-toggle')?.textContent).toContain('A seguir ✓');
     expect(fixture.nativeElement.querySelector('.profile-chat-action')).toBeTruthy();
   });
 
@@ -1234,7 +1234,7 @@ describe('PerfisComponent', () => {
 
     expect(service.friendshipStatus).toHaveBeenCalledWith('ana');
     expect(component.isFriend(profile)).toBeTrue();
-    expect(fixture.nativeElement.querySelector('.profile-follow-toggle')?.textContent).toContain('Amigos ✓');
+    expect(fixture.nativeElement.querySelector('.profile-follow-toggle')?.textContent).toContain('A seguir ✓');
     expect(fixture.nativeElement.querySelector('a[href*="/menu/messages?kind=direct"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('.detail-actions button.primary-action')).toBeNull();
     component.sendFriendRequest(profile);
