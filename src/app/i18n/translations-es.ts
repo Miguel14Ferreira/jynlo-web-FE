@@ -8688,4 +8688,6 @@ export const ES_BY_PT: Record<string, string> = {
   "Usamos estes dados só para criar o recinto e falar convosco.": "Usamos estos datos solo para crear la instalación y hablar con vosotros.",
   "Já temos mais de 4000 recintos no diretório. Se o vosso não estiver, criem-no em poucos minutos ou usem o formulário acima e criamo-lo nós.": "Ya tenemos más de 4000 instalaciones en el directorio. Si la vuestra no está, creadla en pocos minutos o usad el formulario de arriba y la creamos nosotros.",
   "Não foi possível enviar. Tenta outra vez ou escreve para geral@jynlosports.com.": "No se ha podido enviar. Inténtalo de nuevo o escribe a geral@jynlosports.com.",
+  "Vejam como funciona (cerca de 1 minuto)": "Mirad cómo funciona (alrededor de 1 minuto)",
+  "Os pedidos, as estatísticas, os campos e o horário, os pagamentos, a equipa e as definições do painel do recinto. Com dados de exemplo.": "Las solicitudes, las estadísticas, las pistas y el horario, los pagos, el equipo y los ajustes del panel de la instalación. Con datos de ejemplo.",
 };

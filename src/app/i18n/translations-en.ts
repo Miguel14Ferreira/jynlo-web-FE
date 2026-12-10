@@ -9898,4 +9898,6 @@ export const EN: Record<string, string> = {
   "Usamos estes dados só para criar o recinto e falar convosco.": "We use these details only to create the venue and talk to you.",
   "Já temos mais de 4000 recintos no diretório. Se o vosso não estiver, criem-no em poucos minutos ou usem o formulário acima e criamo-lo nós.": "We already have over 4,000 venues in the directory. If yours isn't there, create it in a few minutes or use the form above and we'll create it.",
   "Não foi possível enviar. Tenta outra vez ou escreve para geral@jynlosports.com.": "Could not send. Try again or write to geral@jynlosports.com.",
+  "Vejam como funciona (cerca de 1 minuto)": "See how it works (about 1 minute)",
+  "Os pedidos, as estatísticas, os campos e o horário, os pagamentos, a equipa e as definições do painel do recinto. Com dados de exemplo.": "Requests, statistics, courts and hours, payments, team and settings in the venue panel. With example data.",
 };
