@@ -8641,4 +8641,5 @@ export const ES_BY_PT: Record<string, string> = {
   "sexta": "viernes",
   "sábado": "sábado",
   "domingo": "domingo",
+  "Este jogo já começou.": "Este partido ya ha empezado.",
 };

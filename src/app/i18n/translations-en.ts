@@ -9849,4 +9849,6 @@ export const EN: Record<string, string> = {
   "sexta": "Friday",
   "sábado": "Saturday",
   "domingo": "Sunday",
+  "Este jogo já não aceita inscrições.": "This game is no longer taking sign-ups.",
+  "Este jogo já começou.": "This game has already started.",
 };
