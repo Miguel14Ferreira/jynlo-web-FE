@@ -23,6 +23,7 @@ selector: 'app-chat-reactions',
     '[class.toolbar-mode]': 'toolbarMode',
     '[class.has-reactions]': 'entries.length > 0',
     '[class.is-picker-open]': 'expanded',
+    '[class.picker-opens-right]': 'opensRight',
     '[class.is-details-open]': 'detailsOpen'
   },
   template: `
@@ -201,6 +202,8 @@ selector: 'app-chat-reactions',
     :host(.toolbar-mode) .reaction-badges{flex-wrap:nowrap;}
     :host(.toolbar-mode) .reaction-picker{position:absolute;right:0;top:calc(100% + 10px);z-index:100;
       min-width:max-content;max-width:min(90vw,320px);box-shadow:0 12px 30px #0009;}
+    /* Near the left edge (messages from others): open towards the right so no emoji is cut off. */
+    :host(.toolbar-mode.picker-opens-right) .reaction-picker{right:auto;left:0;}
     :host(.toolbar-mode) .reaction-open{border:0;background:transparent;width:34px;height:34px;padding:0;}
      :host(.toolbar-mode) .reaction-open>span:first-child{display:grid;place-items:center;
        width:25px;height:25px;border-radius:50%;background:#f7fafb;color:#153946;
@@ -508,11 +511,28 @@ export class ChatReactionsComponent implements OnInit, OnChanges, OnDestroy {
     if (!wrapper || !next || !wrapper.contains(next)) this.expanded = false;
   }
 
+  /** True when opening leftwards would cut the picker against its scroll area (or the window). */
+  opensRight = false;
+  private needsRoomOnTheRight(trigger?: HTMLElement): boolean {
+    try {
+      if (!trigger) return false;
+      const rect = trigger.getBoundingClientRect();
+      let edge = 0;
+      for (let el = trigger.parentElement; el; el = el.parentElement) {
+        const style = getComputedStyle(el);
+        if (/(auto|scroll|hidden|clip)/.test(style.overflowX + style.overflow)) { edge = el.getBoundingClientRect().left; break; }
+      }
+      // The picker is about 300px wide at most.
+      return rect.right - edge < 300;
+    } catch { return false; }
+  }
+
   togglePicker(event?: Event): void {
     this.expanded = !this.expanded;
     if (this.expanded) {
       this.pickerTrigger = (event?.currentTarget as HTMLElement | null)
         ?? this.reactionToggle?.nativeElement;
+      this.opensRight = this.needsRoomOnTheRight(this.pickerTrigger);
     }
     if (this.expanded && this.store.hasFailed(this.kind, this.conversationId, this.messageId)) {
       this.retry();

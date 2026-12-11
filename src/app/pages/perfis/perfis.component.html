@@ -692,7 +692,7 @@
                 }
               }
               @if (privacyPending.length) {
-                <h3>{{ 'Pedidos para seguir ({{privacyPendingCount}})' | t:{privacyPendingCount: (privacyPending.length)} }}</h3>
+                <h3 id="follow-requests" tabindex="-1">{{ 'Pedidos para seguir ({{privacyPendingCount}})' | t:{privacyPendingCount: (privacyPending.length)} }}</h3>
                 @for (request of privacyPending; track request.id) {
                   <div class="profile-follow-request">
                     <a [routerLink]="['/menu/profiles',request.username]">&#64;{{request.username}}</a>

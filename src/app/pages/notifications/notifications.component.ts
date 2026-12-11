@@ -431,7 +431,16 @@ export class NotificationsComponent implements OnInit, OnDestroy {
 
   /** Someone asked to follow a private profile: the requests are on your own profile. */
   openFollowRequests(): void {
-    void this.router.navigate(['/menu/profiles']);
+    // The requests are listed (with «Aceitar») on your own profile, not on the people search.
+    let me = this.authenticationService.loggedInPerfilname?.trim() || null;
+    if (!me) {
+      try {
+        const part = (localStorage.getItem('t') || '').split('.')[1] || '';
+        const sub = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(part.length / 4) * 4, '=')))?.sub;
+        me = typeof sub === 'string' && sub.trim() ? sub.trim() : null;
+      } catch { me = null; }
+    }
+    void this.router.navigate(me ? ['/menu/profiles', me] : ['/menu/profiles'], { fragment: 'follow-requests' });
   }
 
   openSocialFeed(): void {
