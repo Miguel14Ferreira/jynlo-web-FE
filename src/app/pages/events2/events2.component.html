@@ -1296,8 +1296,17 @@
         } @else {
           <a class="secondary-action jynlo-action jynlo-action--neutral jynlo-premium-btn jynlo-premium-btn--quiet" routerLink="/menu/events">{{ 'common.cancel' | t }}</a>
         }
+        @if (step === 2 && placeKnown && gameDate) {
+          <!-- Quick path: the place is already set (configuration, «Novo jogo como o último», booking): create now. -->
+          <button type="button" data-test="quick-create" class="primary-action jynlo-action jynlo-action--primary jynlo-premium-btn jynlo-premium-btn--primary"
+                  [disabled]="loading || venueSaving || venueMapLinkLoading || gpsAddressLoading || communityCreationBlocked || communityPermissionPending"
+                  (click)="createSession()">{{ loading ? ('createSession.creating' | t) : ('Criar jogo já' | t) }}</button>
+        }
         @if (step < 3) {
-          <button type="button" class="primary-action jynlo-action jynlo-action--primary jynlo-premium-btn jynlo-premium-btn--primary create-next" (click)="nextStep()">{{ 'Seguinte' | t }} →</button>
+          <button type="button" class="primary-action jynlo-action jynlo-premium-btn create-next"
+                  [class.jynlo-action--primary]="!(step === 2 && placeKnown && gameDate)" [class.jynlo-premium-btn--primary]="!(step === 2 && placeKnown && gameDate)"
+                  [class.jynlo-action--neutral]="step === 2 && placeKnown && gameDate"
+                  (click)="nextStep()">{{ (step === 2 && placeKnown && gameDate ? 'Rever o local' : 'Seguinte') | t }} →</button>
         }
         <button type="button" class="secondary-action jynlo-action jynlo-action--neutral jynlo-premium-btn jynlo-premium-btn--quiet"
                 [class.step-off]="step !== 3"

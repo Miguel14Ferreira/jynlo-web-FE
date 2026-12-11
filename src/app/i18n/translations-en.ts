@@ -10099,4 +10099,6 @@ export const EN: Record<string, string> = {
   "Configuração partilhada por @{{owner}} na comunidade {{community}}.": "Configuration shared by @{{owner}} in the {{community}} community.",
   "Deixar de partilhar com {{community}}": "Stop sharing with {{community}}",
   "Partilhar com a comunidade {{community}}": "Share with the {{community}} community",
+  "Criar jogo já": "Create game now",
+  "Rever o local": "Review the place",
 };

@@ -8877,4 +8877,6 @@ export const ES_BY_PT: Record<string, string> = {
   "Configuração partilhada por @{{owner}} na comunidade {{community}}.": "Configuración compartida por @{{owner}} en la comunidad {{community}}.",
   "Deixar de partilhar com {{community}}": "Dejar de compartir con {{community}}",
   "Partilhar com a comunidade {{community}}": "Compartir con la comunidad {{community}}",
+  "Criar jogo já": "Crear partido ya",
+  "Rever o local": "Revisar el lugar",
 };

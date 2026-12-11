@@ -3869,4 +3869,12 @@ describe('Events2Component steps', () => {
     proto.goToStep.call(steps, 3);
     expect(steps.step).toBe(3);
   });
+
+  it('offers «Criar jogo já» only when the place is already known', () => {
+    const get = Object.getOwnPropertyDescriptor((Events2Component as any).prototype, 'placeKnown')!.get!;
+    expect(get.call({ selectedVenueId: null, address: '', city: '', hasCoordinates: false })).toBeFalse();
+    expect(get.call({ selectedVenueId: 7, address: '', city: '', hasCoordinates: false })).toBeTrue();
+    expect(get.call({ selectedVenueId: null, address: 'Rua A', city: 'Lisboa', hasCoordinates: false })).toBeTrue();
+    expect(get.call({ selectedVenueId: null, address: '', city: '', hasCoordinates: true })).toBeTrue();
+  });
 });

@@ -1237,6 +1237,11 @@ export class Events2Component implements OnInit, OnDestroy {
 
   nextStep(): void { this.goToStep(this.step + 1); }
 
+  /** The place is already filled in (venue, address or map point): «Criar jogo já» can skip the last step. */
+  get placeKnown(): boolean {
+    return this.selectedVenueId !== null || (!!this.address?.trim() && !!this.city?.trim()) || this.hasCoordinates;
+  }
+
   /** Enter on an early step moves on; on the last step it creates the session. */
   submitStep(): void {
     if (this.step < 3) { this.nextStep(); return; }
