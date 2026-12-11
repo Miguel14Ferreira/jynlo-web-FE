@@ -684,6 +684,9 @@
               <p>{{ session.description }}</p>
             </section>
           }
+          @if (!session.joined && !isCreator()) {
+            <app-whos-going [sessionId]="session.id" [total]="session.participantCount" [signedIn]="true"></app-whos-going>
+          }
           <div class="detail-grid">
             <div>
               <span>{{ 'mySessions.date' | t }}</span>

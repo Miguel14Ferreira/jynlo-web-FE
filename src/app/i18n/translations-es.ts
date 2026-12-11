@@ -8851,4 +8851,11 @@ export const ES_BY_PT: Record<string, string> = {
   "Fale connosco": "Contáctenos",
   "Número copiado": "Número copiado",
   "Ainda não é possível reservar este recinto pela Jynlo — estamos a trabalhar para isso. Por agora, fala diretamente com o recinto:": "Todavía no se puede reservar este recinto a través de Jynlo — estamos trabajando en ello. Por ahora, contacta directamente con el recinto:",
+  "Quem vai jogar": "Quién va a jugar",
+  "1 pessoa já vai jogar.": "1 persona ya va a jugar.",
+  "{{n}} pessoas já vão jogar.": "{{n}} personas ya van a jugar.",
+  "Entra para veres quem são": "Inicia sesión para ver quiénes son",
+  "{{names}} vai jogar.": "{{names}} va a jugar.",
+  "{{names}} vão jogar.": "{{names}} van a jugar.",
+  "{{names}} e mais {{n}} vão jogar.": "{{names}} y {{n}} más van a jugar.",
 };

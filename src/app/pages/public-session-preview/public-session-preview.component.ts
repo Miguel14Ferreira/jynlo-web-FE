@@ -1,3 +1,4 @@
+import { WhosGoingComponent } from '../../shared/whos-going/whos-going.component';
 import { appLocale } from '../../i18n/i18n.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -51,7 +52,7 @@ import { IbanDetailsComponent } from '../../shared/iban-details/iban-details.com
 @Component({
   selector: 'app-public-session-preview',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, TranslatePipe, PublicSessionChatComponent, IbanDetailsComponent],
+  imports: [CommonModule, RouterModule, FormsModule, TranslatePipe, PublicSessionChatComponent, IbanDetailsComponent, WhosGoingComponent],
   templateUrl: './public-session-preview.component.html',
   styleUrls: ['./public-session-preview.component.css'],
   changeDetection: ChangeDetectionStrategy.Eager

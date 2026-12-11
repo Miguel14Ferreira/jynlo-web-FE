@@ -42,6 +42,13 @@ class MessagesCenterStubComponent {
   @NgInput() me: string | null = null;
 }
 
+@NgComponent({ selector: 'app-whos-going', standalone: true, template: '' })
+class WhosGoingStubComponent {
+  @NgInput() sessionId: number | null = null;
+  @NgInput() total = 0;
+  @NgInput() signedIn = false;
+}
+
 @NgComponent({ selector: 'app-session-court-booking', standalone: true, template: '' })
 class SessionCourtBookingStubComponent {
   @NgInput() sessionId: number | null = null;
@@ -243,7 +250,7 @@ describe('SessionDetailsComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SessionDetailsComponent],
-      imports: [GetAppBannerComponent, JyIconComponent, SportNamePipe, ...TEST_IMPORTS, ChatReactionsStubComponent, SessionPaymentsPanelStubComponent, PreviousUnpaidWarningStubComponent, SessionCourtBookingStubComponent, SessionAddressVisibilityStubComponent, MessagesCenterStubComponent],
+      imports: [GetAppBannerComponent, JyIconComponent, SportNamePipe, ...TEST_IMPORTS, ChatReactionsStubComponent, SessionPaymentsPanelStubComponent, PreviousUnpaidWarningStubComponent, SessionCourtBookingStubComponent, SessionAddressVisibilityStubComponent, MessagesCenterStubComponent, WhosGoingStubComponent],
       providers: [
         ...TEST_PROVIDERS,
         { provide: ChatReadSyncService, useValue: readSync },

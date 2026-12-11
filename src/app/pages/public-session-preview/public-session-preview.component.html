@@ -88,6 +88,9 @@
               </div>
             }
           </div>
+          @if (!guestToken && details.maxParticipants != null && remainingPlaces !== null) {
+            <app-whos-going [sessionId]="details.id" [total]="details.maxParticipants - remainingPlaces" [signedIn]="isAuthenticated"></app-whos-going>
+          }
           @if (!exactInvitationLocation) {
             <p class="privacy-note">{{ 'publicSession.privacyNote' | t }}</p>
           }
