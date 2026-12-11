@@ -26,6 +26,7 @@ const routes: Routes = [
   { path: 'sport-suggestions', loadComponent: () => import('../admin-sport-suggestions/admin-sport-suggestions.component').then(m => m.AdminSportSuggestionsComponent) },
   { path: 'venue-edits', loadComponent: () => import('../admin-venue-edits/admin-venue-edits.component').then(m => m.AdminVenueEditsComponent) },
   { path: 'venue-claims', loadComponent: () => import('../admin-venue-claims/admin-venue-claims.component').then(m => m.AdminVenueClaimsComponent) },
+  { path: 'errors', loadComponent: () => import('../admin-errors/admin-errors.component').then(m => m.AdminErrorsComponent) },
   { path: 'companies', loadComponent: () => import('../admin-companies/admin-companies.component').then(m => m.AdminCompaniesComponent) },
   { path: 'reports', component: AdminUserReportsComponent },
   { path: 'recent-accounts', loadComponent: () => import('../admin-recent-accounts/admin-recent-accounts.component').then(m => m.AdminRecentAccountsComponent) }
