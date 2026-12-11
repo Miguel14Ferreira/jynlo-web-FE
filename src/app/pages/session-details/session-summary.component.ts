@@ -332,7 +332,30 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** «Procurar substitutos automaticamente» (on by default, per game, organiser only). */
+  autoFill = true;
+  autoFillBusy = false;
+
+  private loadAutoFill(id: number): void {
+    this.http.get<{ enabled: boolean }>(environment.apiUrl + '/api/sessions/' + id + '/auto-fill').pipe(timeout(10000), catchError(() => of({ enabled: true })))
+      .subscribe(r => { this.autoFill = r?.enabled !== false; this.cdr.markForCheck(); });
+  }
+
+  setAutoFill(enabled: boolean): void {
+    const id = this.session?.id;
+    if (!id || this.autoFillBusy) return;
+    this.autoFillBusy = true;
+    const before = this.autoFill;
+    this.autoFill = enabled;
+    this.http.put<{ enabled: boolean }>(environment.apiUrl + '/api/sessions/' + id + '/auto-fill', { enabled }).pipe(timeout(10000))
+      .subscribe({
+        next: r => { this.autoFill = r?.enabled ?? enabled; this.autoFillBusy = false; this.cdr.markForCheck(); },
+        error: () => { this.autoFill = before; this.autoFillBusy = false; this.cdr.markForCheck(); }
+      });
+  }
+
   private loadExtras(id: number, session: SessionDetail): void {
+    if (this.isOrganizer()) this.loadAutoFill(id);
     this.loadPostGame(id, session);
     const insider = session.joined || this.isOrganizer();
     // The organiser's address bar carries the invitation, so the page link itself can be sent.

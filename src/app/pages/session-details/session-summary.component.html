@@ -315,6 +315,13 @@
               <small><jy-icon name="ion:globe-outline"></jy-icon> {{ 'Jogo público' | t }} · <button type="button" class="game-summary__textlink" [disabled]="audienceBusy" (click)="changeAudience(false)">{{ 'Voltar a só membros' | t }}</button></small>
             }
             @if (audienceError) { <small role="alert">{{ audienceError }}</small> }
+            @if (open && !started) {
+              <label class="game-summary__autofill">
+                <input type="checkbox" [checked]="autoFill" [disabled]="autoFillBusy" (change)="setAutoFill(!autoFill)">
+                <span><strong>{{ 'Procurar substitutos automaticamente' | t }}</strong><br>
+                  <small>{{ 'Se alguém sair e não houver lista de espera, a Jynlo avisa os teus contactos e a comunidade, e depois jogadores perto (só em jogos públicos). O primeiro a entrar fica com o lugar.' | t }}</small></span>
+              </label>
+            }
             @if (session.priceAmount > 0) {
               <button type="button" class="jynlo-action jynlo-action--neutral game-summary__cta"
                 [attr.aria-expanded]="panel === 'payments'" (click)="toggle('payments')">

@@ -1745,6 +1745,7 @@ const PT: Dictionary = {
   'notifications.preferences.type.CALL_INCOMING': 'Chamadas a entrar',
   'notifications.preferences.type.CALL_MISSED': 'Chamadas perdidas',
   'notifications.preferences.type.CHAT_MENTION': 'Menções nos chats',
+  'notifications.preferences.type.SESSION_SPOT_OPEN': 'Falta um: lugares livres em jogos do teu círculo ou perto de ti',
   'notifications.preferences.type.LIVE_STARTED': 'Pessoas que segues em direto',
   'notifications.preferences.type.VENUE_BOOKING': 'Reservas de campos',
   'notifications.preferences.type.AVAILABILITY_REQUEST': 'Pedidos de disponibilidade (quem pode?)',

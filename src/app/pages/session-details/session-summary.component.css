@@ -76,6 +76,9 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 .game-summary__invite-actions a { text-decoration: none; }
 .game-summary__warn { color: #ffe08a !important; }
 .game-summary__textlink { justify-self: start; border: 0; background: transparent; color: #9fc4c9; text-decoration: underline; cursor: pointer; font: inherit; font-size: .8rem; padding: 0; }
+.game-summary__autofill { display: flex; align-items: flex-start; gap: .6rem; padding: .7rem .8rem; border-radius: 12px; border: 1px solid rgba(96,176,182,.28); cursor: pointer; }
+.game-summary__autofill input { width: 20px; height: 20px; margin-top: .15rem; flex: 0 0 auto; accent-color: #3ddbbd; }
+.game-summary__autofill small { color: #9fc4c9; line-height: 1.4; }
 .game-summary__friends { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; }
 .game-summary__friend { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .game-summary__friend small { color: #9fc4c9; font-size: .72rem; }

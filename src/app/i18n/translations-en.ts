@@ -1739,6 +1739,7 @@ export const EN: Record<string, string> = {
   'notifications.preferences.type.CALL_INCOMING': 'Incoming calls',
   'notifications.preferences.type.CALL_MISSED': 'Missed calls',
   'notifications.preferences.type.CHAT_MENTION': 'Mentions in chats',
+  'notifications.preferences.type.SESSION_SPOT_OPEN': 'One player short: free spots in games from your circle or near you',
   'notifications.preferences.type.LIVE_STARTED': 'People you follow going live',
   'notifications.preferences.type.VENUE_BOOKING': 'Court bookings',
   'Chamada de {{username}}': 'Call from {{username}}',
@@ -10064,4 +10065,7 @@ export const EN: Record<string, string> = {
   "Enviado para {{n}} conversas ✓": "Sent to {{n}} conversations ✓",
   "Não foi possível enviar para: {{names}}": "Couldn't send to: {{names}}",
   "Podes enviar a até 15 conversas de cada vez.": "You can send to up to 15 conversations at a time.",
+  "Procurar substitutos automaticamente": "Look for replacements automatically",
+  "Se alguém sair e não houver lista de espera, a Jynlo avisa os teus contactos e a comunidade, e depois jogadores perto (só em jogos públicos). O primeiro a entrar fica com o lugar.": "If someone leaves and there is no waiting list, Jynlo tells your contacts and the community, then players nearby (public games only). The first to join gets the spot.",
+  "Falta um: lugares livres em jogos do teu círculo ou perto de ti": "One player short: free spots in games from your circle or near you",
 };
