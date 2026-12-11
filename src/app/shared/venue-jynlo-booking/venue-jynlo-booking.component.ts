@@ -103,6 +103,13 @@ export function currentLang(): AppLanguage {
         @if (sendError) { <p class="vjb__error" role="alert">{{ sendError }}</p> }
       </section>
     }
+    @if (!loggedIn && offer && !offer.managed) {
+      <div class="vjb__invite" data-test="venue-owner-invite">
+        <strong>{{ 'Gere este recinto?' | t }}</strong>
+        <p>{{ 'Na Jynlo os jogadores já organizam jogos aqui. Queremos que, no futuro, também possam reservar o campo diretamente — sem custos para o recinto.' | t }}</p>
+        <a class="jynlo-action jynlo-action--primary" routerLink="/for-venues">{{ 'Fale connosco' | t }}</a>
+      </div>
+    }
     @if (loggedIn && status) {
       <div class="vjb__owner">
         @if (status.manager) {
@@ -147,7 +154,15 @@ export function currentLang(): AppLanguage {
             @if (claimError) { <p class="vjb__error" role="alert">{{ claimError }}</p> }
           </div>
         } @else if (!claimOpen) {
-          <button type="button" class="vjb__link" (click)="openClaim()">{{ 'Gerir este recinto na Jynlo' | t }}</button>
+          @if (offer && !offer.managed && status.claimStatus !== 'REJECTED') {
+            <div class="vjb__invite" data-test="venue-owner-invite">
+              <strong>{{ 'Gere este recinto?' | t }}</strong>
+              <p>{{ 'Na Jynlo os jogadores já organizam jogos aqui. Queremos que, no futuro, também possam reservar o campo diretamente — sem custos para o recinto.' | t }}</p>
+              <button type="button" class="jynlo-action jynlo-action--primary" (click)="openClaim()">{{ 'Fale connosco' | t }}</button>
+            </div>
+          } @else {
+            <button type="button" class="vjb__link" (click)="openClaim()">{{ 'Gerir este recinto na Jynlo' | t }}</button>
+          }
           @if (status.claimStatus === 'REJECTED') {
             <p class="vjb__muted">{{ 'O teu último pedido não foi aprovado.' | t }}@if (status.decisionNote) { {{ status.decisionNote }} }</p>
           }
@@ -228,6 +243,8 @@ export function currentLang(): AppLanguage {
     .vjb__slot:disabled { opacity:.35; text-decoration:line-through; cursor:not-allowed; }
     .vjb__slot.is-picked { background:#62e6c4; color:#063a35; }
     .vjb__club { display:grid; gap:.45rem; width:100%; padding:.85rem; border-radius:14px; border:1px solid rgba(90,206,189,.35); background:rgba(4,40,48,.35); }
+    .vjb__invite { display:grid; gap:.45rem; justify-items:start; padding:.85rem 1rem; border-radius:14px; border:1px solid rgba(45,212,191,.35); background:rgba(4,24,34,.6); }
+    .vjb__invite p { margin:0; color:var(--jynlo-muted, #9fb3bf); font-size:.92rem; line-height:1.45; }
     .vjb__confirm, .vjb__claim { display:grid; gap:.55rem; padding:.85rem; border-radius:14px; background:rgba(4,24,34,.6); }
     .vjb__field { display:grid; gap:.3rem; font-size:.82rem; font-weight:700; color:#bfe9df; }
     .vjb__field textarea, .vjb__field input, .vjb__field select { padding:.6rem .8rem; border-radius:10px; border:1px solid rgba(63,216,180,.35);

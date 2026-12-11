@@ -51,7 +51,8 @@
                   target="_blank" rel="noopener noreferrer">{{ 'Reservar campo' | t }} ↗</a>
               }
               @case ('phone') {
-                <a class="jynlo-action jynlo-action--primary venue-book__main" [href]="$any(action).url">📞 {{ 'Ligar para reservar' | t }}</a>
+                <a class="jynlo-action jynlo-action--primary venue-book__main" [href]="$any(action).url"
+                  (click)="onCallClick($event, $any(action).url)" data-test="venue-call">📞 {{ (callCopied ? 'Número copiado' : 'Ligar para reservar') | t }} · {{ callNumber($any(action).url) }}</a>
                 @if ($any(action).whatsapp) {
                   <a class="jynlo-action jynlo-action--neutral" [href]="$any(action).whatsapp"
                     target="_blank" rel="noopener noreferrer">{{ 'WhatsApp' | t }}</a>

@@ -33,7 +33,9 @@ export interface BookingHours { dayOfWeek: number; openTime: string; closeTime: 
 export interface BookingOffer { venueId: number; acceptsBookings: boolean; courts: BookingCourt[]; hours: BookingHours[];
   paymentMethod?: VenuePayMethod | null; mbwayPhone?: string | null;
   /** The venue's cancellation rules: hours before the start a player can still cancel (0 = until it starts). */
-  cancelHours?: number; refundMode?: RefundMode; }
+  cancelHours?: number; refundMode?: RefundMode;
+  /** Someone already runs this venue on Jynlo. */
+  managed?: boolean; }
 export type RefundMode = 'ALWAYS' | 'NEVER' | 'MANUAL';
 export interface BookingSlot { start: string; end: string; free: boolean; }
 export interface CourtSlots { courtId: number; name: string; sport: string | null; priceCents: number | null; slotMinutes: number; slots: BookingSlot[]; }

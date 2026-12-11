@@ -10068,4 +10068,8 @@ export const EN: Record<string, string> = {
   "Procurar substitutos automaticamente": "Look for replacements automatically",
   "Se alguém sair e não houver lista de espera, a Jynlo avisa os teus contactos e a comunidade, e depois jogadores perto (só em jogos públicos). O primeiro a entrar fica com o lugar.": "If someone leaves and there is no waiting list, Jynlo tells your contacts and the community, then players nearby (public games only). The first to join gets the spot.",
   "Falta um: lugares livres em jogos do teu círculo ou perto de ti": "One player short: free spots in games from your circle or near you",
+  "Gere este recinto?": "Do you run this venue?",
+  "Na Jynlo os jogadores já organizam jogos aqui. Queremos que, no futuro, também possam reservar o campo diretamente — sem custos para o recinto.": "On Jynlo, players already organise games here. We want them to be able to book the court directly in the future — at no cost to the venue.",
+  "Fale connosco": "Get in touch",
+  "Número copiado": "Number copied",
 };

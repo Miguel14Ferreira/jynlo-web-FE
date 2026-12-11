@@ -188,6 +188,28 @@ describe('VenueDetailsComponent', () => {
     expect(component.officialContactPageUrl).toBeNull();
   });
 
+  it('shows the number on the call button and copies it on a computer, where tel: links do nothing', () => {
+    const component = new VenueDetailsComponent({} as ActivatedRoute, {} as VenueService);
+    expect(component.callNumber('tel:+351912345678')).toBe('912 345 678');
+    spyOn(window, 'matchMedia').and.returnValue({ matches: false } as MediaQueryList);
+    const clip = jasmine.createSpy('writeText').and.returnValue(Promise.resolve());
+    spyOnProperty(navigator, 'clipboard', 'get').and.returnValue({ writeText: clip } as unknown as Clipboard);
+    const event = new MouseEvent('click', { cancelable: true });
+    component.onCallClick(event, 'tel:+351912345678');
+    expect(event.defaultPrevented).toBeTrue();
+    expect(clip).toHaveBeenCalledWith('+351912345678');
+    expect(component.callCopied).toBeTrue();
+  });
+
+  it('lets phones open the dialler as usual', () => {
+    const component = new VenueDetailsComponent({} as ActivatedRoute, {} as VenueService);
+    spyOn(window, 'matchMedia').and.returnValue({ matches: true } as MediaQueryList);
+    const event = new MouseEvent('click', { cancelable: true });
+    component.onCallClick(event, 'tel:+351912345678');
+    expect(event.defaultPrevented).toBeFalse();
+    expect(component.callCopied).toBeFalse();
+  });
+
   it('does not show a fake pin or fake telephone if data is missing', () => {
     const sanitizer = jasmine.createSpyObj<DomSanitizer>('DomSanitizer', ['bypassSecurityTrustResourceUrl']);
     const component = new VenueDetailsComponent({} as ActivatedRoute, {} as VenueService, null, sanitizer);

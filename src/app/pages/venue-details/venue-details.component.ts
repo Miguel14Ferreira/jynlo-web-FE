@@ -369,6 +369,25 @@ export class VenueDetailsComponent implements OnInit, OnDestroy {
   }
 
   /** Main "Reservar" action: booking link, phone/WhatsApp, a search, or "free access". */
+  /** On a computer a tel: link usually does nothing, so the number is shown and copied instead. */
+  callCopied = false;
+  callNumber(telUrl: string): string {
+    const raw = String(telUrl || '').replace(/^tel:/i, '');
+    const m = raw.match(/^\+351(\d{3})(\d{3})(\d{3})$/);
+    return m ? `${m[1]} ${m[2]} ${m[3]}` : raw;
+  }
+  onCallClick(event: Event, telUrl: string): void {
+    let touch = false;
+    try { touch = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches; } catch { touch = false; }
+    if (touch) return;
+    event.preventDefault();
+    const number = String(telUrl || '').replace(/^tel:/i, '');
+    try { void navigator.clipboard?.writeText(number); } catch { /* the number stays visible on the button */ }
+    this.callCopied = true;
+    this.updateView();
+    setTimeout(() => { this.callCopied = false; this.updateView(); }, 4000);
+  }
+
   get bookingAction(): VenueBookingAction | null {
     return venueBookingAction(this.venue);
   }

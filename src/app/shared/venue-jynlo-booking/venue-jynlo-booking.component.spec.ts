@@ -61,7 +61,7 @@ describe('VenueJynloBookingComponent', () => {
 
   it('hides the booking panel when the venue does not take bookings but offers the claim to signed-in people', () => {
     const fixture = render(true);
-    http.expectOne(r => r.url.endsWith('/booking-offer')).flush({ venueId: 5, acceptsBookings: false, courts: [], hours: [] });
+    http.expectOne(r => r.url.endsWith('/booking-offer')).flush({ venueId: 5, acceptsBookings: false, courts: [], hours: [], managed: true });
     http.expectOne(r => r.url.endsWith('/management'))
       .flush({ manager: false, claimStatus: null, decisionNote: null, acceptsBookings: false });
     fixture.detectChanges();
@@ -102,6 +102,34 @@ describe('VenueJynloBookingComponent', () => {
     c.claim();
     const req = http.expectOne(r => r.method === 'POST' && r.url.endsWith('/venues/5/claims'));
     expect(req.request.body.companyId).toBe(7);
+  });
+
+  it('invites whoever runs a venue nobody manages yet, without promising bookings to players', () => {
+    const fixture = render(true);
+    http.expectOne(r => r.url.endsWith('/booking-offer')).flush({ venueId: 5, acceptsBookings: false, courts: [], hours: [], managed: false });
+    http.expectOne(r => r.url.endsWith('/management'))
+      .flush({ manager: false, claimStatus: null, decisionNote: null, acceptsBookings: false });
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const invite = el.querySelector('[data-test="venue-owner-invite"]') as HTMLElement;
+    expect(invite.textContent).toContain('Gere este recinto?');
+    expect(invite.textContent).toContain('sem custos para o recinto');
+    (invite.querySelector('button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Enviar pedido');
+    http.match(() => true);
+  });
+
+  it('shows the invitation to signed-out visitors only while nobody manages the venue', () => {
+    const fixture = render(false);
+    http.expectOne(r => r.url.endsWith('/booking-offer')).flush({ venueId: 5, acceptsBookings: false, courts: [], hours: [], managed: false });
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector('[data-test="venue-owner-invite"] a') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('/for-venues');
+    const other = render(false);
+    http.expectOne(r => r.url.endsWith('/booking-offer')).flush({ venueId: 5, acceptsBookings: false, courts: [], hours: [], managed: true });
+    other.detectChanges();
+    expect(other.nativeElement.querySelector('[data-test="venue-owner-invite"]')).toBeNull();
   });
 
   it('never asks for the management status of signed-out visitors', () => {
