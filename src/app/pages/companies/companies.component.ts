@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate as t } from '../../i18n/i18n.service';
 import { CompanyInput, CompanyService, MyCompany, companyError } from '../../services/company.service';
@@ -40,6 +40,7 @@ export function emptyCompanyInput(): CompanyInput {
       <section class="co__card" aria-labelledby="co-new">
         <h2 id="co-new">{{ 'Criar uma conta de empresa' | t }}</h2>
         <p class="co__muted">{{ 'Ficas como dono. Depois juntas os recintos que já geres e convidas a tua equipa. A Jynlo verifica a empresa antes de a página pública aparecer.' | t }}</p>
+        @if (venueId) { <p class="co__ok">🏟️ {{ 'O recinto «{{name}}» entra logo na empresa e ficas com o perfil do clube.' | t:{ name: venueName } }}</p> }
         <form (ngSubmit)="create()" #f="ngForm">
           <div class="co__fields">
             <label>{{ 'Nome da empresa' | t }} *<input name="name" [(ngModel)]="form.name" required maxlength="120"></label>
@@ -72,7 +73,15 @@ export class CompaniesComponent implements OnInit {
   error = '';
   createError = '';
 
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  venueId = 0;
+  venueName = '';
+
   ngOnInit(): void {
+    const q = this.route?.snapshot.queryParamMap;
+    const venue = Number(q?.get('recinto')) || 0;
+    const name = (q?.get('nome') || '').trim().slice(0, 120);
+    if (venue > 0) { this.venueId = venue; this.venueName = name; if (name) this.form = { ...this.form, name, kind: 'CLUB' }; }
     this.api.mine().subscribe({
       next: l => { this.list = l ?? []; this.cdr.markForCheck(); },
       error: () => { this.error = t('Não foi possível carregar as tuas empresas.'); this.cdr.markForCheck(); }
@@ -83,7 +92,14 @@ export class CompaniesComponent implements OnInit {
     if (this.busy) return;
     this.busy = true; this.createError = '';
     this.api.create(this.form).subscribe({
-      next: c => { this.busy = false; void this.router.navigate(['/menu/companies', c.id]); },
+      next: c => {
+        if (!this.venueId) { this.busy = false; void this.router.navigate(['/menu/companies', c.id]); return; }
+        // Created from a venue's «Cria o perfil do teu clube»: the venue joins it straight away.
+        this.api.addVenue(c.id, this.venueId).subscribe({
+          next: () => { this.busy = false; void this.router.navigate(['/menu/companies', c.id], { queryParams: { tab: 'profile' } }); },
+          error: () => { this.busy = false; void this.router.navigate(['/menu/companies', c.id], { queryParams: { tab: 'venues' } }); }
+        });
+      },
       error: e => { this.busy = false; this.createError = companyError(e, t('Não foi possível criar a empresa.')); this.cdr.markForCheck(); }
     });
   }

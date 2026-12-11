@@ -67,7 +67,7 @@ describe('VenueJynloBookingComponent', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('.vjb')).toBeNull();
-    expect(el.textContent).toContain('Sou o responsável por este recinto');
+    expect(el.textContent).toContain('Gerir este recinto na Jynlo');
     http.verify();
   });
 
@@ -80,7 +80,28 @@ describe('VenueJynloBookingComponent', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(el.textContent).toContain('Configurar campos e horário (administração)');
     expect(el.textContent).toContain('Cartaz com código QR');
-    expect(el.textContent).not.toContain('Sou o responsável por este recinto');
+    expect(el.textContent).not.toContain('Gerir este recinto na Jynlo');
+  });
+
+  it('suggests the club profile to managers whose venue has no company, and sends the claim in the name of a company', () => {
+    const fixture = render(true);
+    fixture.componentInstance.venueName = 'Padel Ribeira';
+    http.expectOne(r => r.url.endsWith('/booking-offer')).flush({ venueId: 5, acceptsBookings: false, courts: [], hours: [] });
+    http.expectOne(r => r.url.endsWith('/management'))
+      .flush({ manager: true, claimStatus: 'APPROVED', decisionNote: null, acceptsBookings: false, companyId: null });
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.textContent).toContain('Queres criar o perfil do teu clube?');
+    const link = el.querySelector('.vjb__club a') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toContain('recinto=5');
+    const c = fixture.componentInstance;
+    c.openClaim();
+    http.expectOne(r => r.url.endsWith('/companies/mine')).flush([{ id: 7, name: 'Clube Ribeira', role: 'OWNER', verified: true, venues: 1 }]);
+    expect(c.myCompanies.length).toBe(1);
+    c.claimCompanyId = 7; c.claimName = 'Ana Rocha'; c.claimRole = 'Sou a gerente do clube'; c.claimPhone = '912345678';
+    c.claim();
+    const req = http.expectOne(r => r.method === 'POST' && r.url.endsWith('/venues/5/claims'));
+    expect(req.request.body.companyId).toBe(7);
   });
 
   it('never asks for the management status of signed-out visitors', () => {

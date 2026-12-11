@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
+import { CompanyService, MyCompany } from '../../services/company.service';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate as t } from '../../i18n/i18n.service';
 import {
@@ -108,6 +109,18 @@ export function currentLang(): AppLanguage {
           <a class="jynlo-action jynlo-action--neutral" [routerLink]="['/menu/venues', venueId, 'manage']">
             {{ 'Gerir campos e reservas' | t }}</a>
           <a class="jynlo-action jynlo-action--neutral" [routerLink]="['/venues', venueId, 'cartaz']">{{ 'Cartaz com código QR' | t }}</a>
+          @if (status.companyId === null && !clubTipHidden) {
+            <div class="vjb__club">
+              <strong>🏟️ {{ 'Queres criar o perfil do teu clube?' | t }}</strong>
+              <span class="vjb__muted">{{ 'As pessoas passam a poder seguir-te e ver as tuas novidades no feed. Podes juntar outros recintos e a tua equipa.' | t }}</span>
+              <div class="vjb__actions">
+                <a class="jynlo-action jynlo-action--primary" routerLink="/menu/companies" [queryParams]="{ recinto: venueId, nome: venueName || null }">{{ 'Criar o perfil do clube' | t }}</a>
+                <button type="button" class="jynlo-action jynlo-action--neutral" (click)="hideClubTip()">{{ 'Agora não' | t }}</button>
+              </div>
+            </div>
+          } @else if (status.companyId) {
+            <a class="jynlo-action jynlo-action--neutral" [routerLink]="['/menu/companies', status.companyId]">{{ 'A minha empresa' | t }}</a>
+          }
         } @else if (status.adminSetup) {
           <a class="jynlo-action jynlo-action--neutral" [routerLink]="['/menu/venues', venueId, 'manage']">
             {{ 'Configurar campos e horário (administração)' | t }}</a>
@@ -134,7 +147,7 @@ export function currentLang(): AppLanguage {
             @if (claimError) { <p class="vjb__error" role="alert">{{ claimError }}</p> }
           </div>
         } @else if (!claimOpen) {
-          <button type="button" class="vjb__link" (click)="claimOpen = true">{{ 'Sou o responsável por este recinto' | t }}</button>
+          <button type="button" class="vjb__link" (click)="openClaim()">{{ 'Gerir este recinto na Jynlo' | t }}</button>
           @if (status.claimStatus === 'REJECTED') {
             <p class="vjb__muted">{{ 'O teu último pedido não foi aprovado.' | t }}@if (status.decisionNote) { {{ status.decisionNote }} }</p>
           }
@@ -154,6 +167,16 @@ export function currentLang(): AppLanguage {
                 <option value="STAFF">{{ 'Funcionário' | t }}</option>
               </select>
             </label>
+            @if (myCompanies.length) {
+              <label class="vjb__field">
+                <span>{{ 'Em nome de' | t }}</span>
+                <select name="companyId" [(ngModel)]="claimCompanyId">
+                  <option [ngValue]="null">{{ 'Só eu (podes juntá-lo a uma empresa mais tarde)' | t }}</option>
+                  @for (c of myCompanies; track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+                </select>
+                <small class="vjb__muted">{{ 'Se escolheres uma empresa, o recinto entra logo nela quando o pedido for aprovado.' | t }}</small>
+              </label>
+            }
             <label class="vjb__field">
               <span>{{ 'Qual é a tua ligação ao recinto?' | t }}</span>
               <textarea name="role" rows="3" maxlength="300" required [(ngModel)]="claimRole"
@@ -204,6 +227,7 @@ export function currentLang(): AppLanguage {
       color:#eafff9; font:inherit; font-weight:800; cursor:pointer; }
     .vjb__slot:disabled { opacity:.35; text-decoration:line-through; cursor:not-allowed; }
     .vjb__slot.is-picked { background:#62e6c4; color:#063a35; }
+    .vjb__club { display:grid; gap:.45rem; width:100%; padding:.85rem; border-radius:14px; border:1px solid rgba(90,206,189,.35); background:rgba(4,40,48,.35); }
     .vjb__confirm, .vjb__claim { display:grid; gap:.55rem; padding:.85rem; border-radius:14px; background:rgba(4,24,34,.6); }
     .vjb__field { display:grid; gap:.3rem; font-size:.82rem; font-weight:700; color:#bfe9df; }
     .vjb__field textarea, .vjb__field input { padding:.6rem .8rem; border-radius:10px; border:1px solid rgba(63,216,180,.35);
@@ -221,6 +245,8 @@ export function currentLang(): AppLanguage {
 export class VenueJynloBookingComponent implements OnChanges {
   @Input() venueId: number | null = null;
   @Input() loggedIn = false;
+  /** The venue's name, to pre-fill «Criar o perfil do clube». */
+  @Input() venueName = '';
   /** Game this booking is for (from "Reservar na Jynlo" on a session). */
   @Input() sessionId: number | null = null;
 
@@ -254,12 +280,30 @@ export class VenueJynloBookingComponent implements OnChanges {
   claimRoleType: 'OWNER' | 'MANAGER' | 'STAFF' = 'OWNER';
   claimCertidao = '';
   claimCode = '';
+  claimCompanyId: number | null = null;
+  myCompanies: MyCompany[] = [];
+  clubTipHidden = false;
   verification: ClaimVerification | null = null;
   claiming = false;
   claimError = '';
 
   private readonly api = inject(VenueBookingService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly companies = inject(CompanyService, { optional: true });
+
+  openClaim(): void {
+    this.claimOpen = true;
+    this.loadMyCompanies();
+  }
+
+  private loadMyCompanies(): void {
+    this.companies?.mine().subscribe({ next: l => { this.myCompanies = l ?? []; this.cdr.markForCheck(); }, error: () => {} });
+  }
+
+  hideClubTip(): void {
+    this.clubTipHidden = true;
+    try { localStorage.setItem('jynlo.clubTipHidden.' + this.venueId, '1'); } catch { /* storage is optional */ }
+  }
 
   ngOnChanges(): void {
     this.offer = null;
@@ -286,7 +330,8 @@ export class VenueJynloBookingComponent implements OnChanges {
           this.status = status;
           // Came from "É o responsável…?" after signing in: open the request straight away.
           const wantsToManage = typeof location !== 'undefined' && new URLSearchParams(location.search).get('gerir') === '1';
-          if (wantsToManage && !status.manager && !status.adminSetup && status.claimStatus !== 'PENDING') this.claimOpen = true;
+          if (wantsToManage && !status.manager && !status.adminSetup && status.claimStatus !== 'PENDING') this.openClaim();
+          try { this.clubTipHidden = localStorage.getItem('jynlo.clubTipHidden.' + id) === '1'; } catch { this.clubTipHidden = false; }
           if (status.claimStatus === 'PENDING' && !status.manager) this.loadVerification();
           this.cdr.markForCheck();
         },
@@ -339,7 +384,7 @@ export class VenueJynloBookingComponent implements OnChanges {
     this.claiming = true;
     this.claimError = '';
     this.api.claim(this.venueId, this.claimRole.trim(), this.claimPhone.trim() || null,
-      { fullName: this.claimName.trim(), roleType: this.claimRoleType, certidaoCode: this.claimCertidao.trim() || null })
+      { fullName: this.claimName.trim(), roleType: this.claimRoleType, certidaoCode: this.claimCertidao.trim() || null, companyId: this.claimCompanyId })
       .pipe(finalize(() => { this.claiming = false; this.cdr.markForCheck(); }))
       .subscribe({
         next: () => {

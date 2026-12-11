@@ -92,7 +92,7 @@ type CompanyTab = 'overview' | 'profile' | 'venues' | 'team' | 'details';
                   <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="busy" (click)="addVenue(v.venueId)">{{ 'Juntar à empresa' | t }}</button></div>
               }
             } @else {
-              <p class="co__muted">{{ 'Para juntar um recinto, primeiro pede a gestão dele na página do recinto («Sou o responsável por este recinto»). Depois aparece aqui.' | t }}</p>
+              <p class="co__muted">{{ 'Para juntar um recinto, pede a gestão dele na página do recinto («Gerir este recinto na Jynlo») em nome desta empresa. Quando for aprovado, entra logo aqui.' | t }}</p>
             }
             <a class="jynlo-action jynlo-action--neutral" routerLink="/menu/venues">{{ 'Procurar recintos' | t }}</a>
           </section>

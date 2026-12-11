@@ -22,6 +22,7 @@ import { bookingError } from '../../shared/venue-jynlo-booking/venue-jynlo-booki
         <article class="avc__item">
           <strong><a [routerLink]="['/menu/venues', c.venueId]">{{ c.venueName }}</a> · {{ c.venueCity }}</strong>
           <span>&#64;{{ c.username }} · {{ when(c.createdAt) }}@if (c.contactPhone) { · {{ c.contactPhone }} }</span>
+          @if (c.companyName) { <span>🏢 {{ 'Em nome de {{name}}: ao aprovar, o recinto entra nesta empresa.' | t:{ name: c.companyName } }}</span> }
           <p>“{{ c.roleDescription }}”</p>
           @if (check(c.id); as k) {
             <dl class="avc__proof">

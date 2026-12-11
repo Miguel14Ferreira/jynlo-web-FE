@@ -129,7 +129,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
           <li><strong>{{ 'Encontrem o vosso recinto na Jynlo, ou criem-no.' | t }}</strong>
             {{ 'Já temos mais de 4000 recintos no diretório. Se o vosso não estiver, criem-no em poucos minutos ou usem o formulário acima e criamo-lo nós.' | t }}</li>
           <li><strong>{{ 'Digam-nos que são os responsáveis.' | t }}</strong>
-            {{ 'Na página do recinto, ou ao criá-lo, marquem “Sou o responsável por este recinto”. Precisam de uma conta Jynlo, que é grátis. Confirmamos e ficam a gerir o recinto.' | t }}</li>
+            {{ 'Na página do recinto, carreguem em “Gerir este recinto na Jynlo” (ou, ao criá-lo, marquem “Sou o responsável por este recinto”). Precisam de uma conta Jynlo, que é grátis. Confirmamos e ficam a gerir o recinto.' | t }}</li>
           <li><strong>{{ 'Indiquem os campos, os preços e o horário.' | t }}</strong>
             {{ 'Os horários livres passam a aparecer aos jogadores e os pedidos chegam ao vosso painel.' | t }}</li>
         </ol>

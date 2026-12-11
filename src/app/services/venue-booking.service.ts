@@ -38,11 +38,12 @@ export type RefundMode = 'ALWAYS' | 'NEVER' | 'MANUAL';
 export interface BookingSlot { start: string; end: string; free: boolean; }
 export interface CourtSlots { courtId: number; name: string; sport: string | null; priceCents: number | null; slotMinutes: number; slots: BookingSlot[]; }
 export interface DaySlots { venueId: number; date: string; courts: CourtSlots[]; }
-export interface ManagementStatus { manager: boolean; claimStatus: 'PENDING' | 'APPROVED' | 'REJECTED' | null; decisionNote: string | null; acceptsBookings: boolean; adminSetup?: boolean; paused?: boolean; upcomingConfirmed?: number; }
+export interface ManagementStatus { manager: boolean; claimStatus: 'PENDING' | 'APPROVED' | 'REJECTED' | null; decisionNote: string | null; acceptsBookings: boolean; adminSetup?: boolean; paused?: boolean; upcomingConfirmed?: number; companyId?: number | null; }
 export interface VenueClaim {
   id: number; venueId: number; venueName: string | null; venueCity: string | null; username: string;
   roleDescription: string; contactPhone: string | null; status: string; createdAt: string;
   decidedAt: string | null; decidedBy: string | null; decisionNote: string | null;
+  companyId?: number | null; companyName?: string | null;
 }
 /** Proof that the person runs the venue: a code sent to the venue's public email. */
 export interface ClaimVerification { claimId: number; status: 'CODE_SENT' | 'VERIFIED' | 'WAITING_FOR_JYNLO'; sentTo: string | null; sentAt: string | null; verifiedAt: string | null; }
@@ -52,7 +53,7 @@ export interface ClaimCheck {
   certidaoCode: string | null; venueContact: string | null; venueWebsite: string | null; publicEmail: string | null;
   codeSentTo: string | null; codeSentAt: string | null; verifiedAt: string | null; accountCreatedAt: string | null; createdAt: string;
 }
-export interface ClaimDetails { fullName: string; roleType: 'OWNER' | 'MANAGER' | 'STAFF'; certidaoCode: string | null; }
+export interface ClaimDetails { fullName: string; roleType: 'OWNER' | 'MANAGER' | 'STAFF'; certidaoCode: string | null; companyId?: number | null; }
 export interface VenueBooking {
   id: number; venueId: number; venueName: string | null; courtId: number; courtName: string | null;
   requesterUsername: string; startAt: string; endAt: string; status: 'PENDING' | 'CONFIRMED' | 'DECLINED' | 'CANCELLED';
