@@ -51,6 +51,9 @@
                   target="_blank" rel="noopener noreferrer">{{ 'Reservar campo' | t }} ↗</a>
               }
               @case ('phone') {
+                @if (jynloBookable === false) {
+                  <p class="venue-book__note" data-test="venue-no-jynlo-booking">{{ 'Ainda não é possível reservar este recinto pela Jynlo — estamos a trabalhar para isso. Por agora, fala diretamente com o recinto:' | t }}</p>
+                }
                 <a class="jynlo-action jynlo-action--primary venue-book__main" [href]="$any(action).url"
                   (click)="onCallClick($event, $any(action).url)" data-test="venue-call">📞 {{ (callCopied ? 'Número copiado' : 'Ligar para reservar') | t }} · {{ callNumber($any(action).url) }}</a>
                 @if ($any(action).whatsapp) {
@@ -70,7 +73,7 @@
           </div>
         }
         <app-venue-jynlo-booking [venueId]="venue.id" [venueName]="venue.name" [loggedIn]="!isPublicView"
-          [sessionId]="bookingSessionId"></app-venue-jynlo-booking>
+          [sessionId]="bookingSessionId" (offerLoaded)="onJynloOffer($event)"></app-venue-jynlo-booking>
         @if (!isPublicView) {
           <a class="jynlo-action jynlo-action--neutral venue-edit-link"
             [routerLink]="['/menu/venues', venue.id, 'suggest-edit']">

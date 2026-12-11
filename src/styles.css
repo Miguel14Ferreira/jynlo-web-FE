@@ -669,6 +669,7 @@ img[data-zoomable], :has(> img[data-zoomable]) { cursor: zoom-in; }
 /* Venue page: main "Reservar" action under the venue name. */
 .venue-book { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin: .4rem 0 .2rem; }
 .venue-book__main { min-height: 46px; }
+.venue-book__note { flex-basis: 100%; margin: 0; font-size: .92rem; line-height: 1.45; color: var(--jynlo-muted, #9fb3bf); }
 .venue-book .venue-book__main.jynlo-action--primary {
   /* .jynlo-action paints through these variables with !important. */
   --jynlo-action-bg: #3fd8b4; --jynlo-action-hover: #5ee6c8; --jynlo-action-text: #04212a;

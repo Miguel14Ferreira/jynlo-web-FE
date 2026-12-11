@@ -201,6 +201,18 @@ describe('VenueDetailsComponent', () => {
     expect(component.callCopied).toBeTrue();
   });
 
+  it('only says Jynlo bookings are not available yet once the venue offer confirms it', () => {
+    const component = new VenueDetailsComponent({} as ActivatedRoute, {} as VenueService);
+    component.venue = { ...createVenue(), id: 7, contact: '+351 912 345 678' };
+    expect(component.jynloBookable).toBeNull();
+    component.onJynloOffer({ venueId: 99, acceptsBookings: false });
+    expect(component.jynloBookable).toBeNull();
+    component.onJynloOffer({ venueId: 7, acceptsBookings: false });
+    expect(component.jynloBookable).toBeFalse();
+    component.onJynloOffer({ venueId: 7, acceptsBookings: true });
+    expect(component.jynloBookable).toBeTrue();
+  });
+
   it('lets phones open the dialler as usual', () => {
     const component = new VenueDetailsComponent({} as ActivatedRoute, {} as VenueService);
     spyOn(window, 'matchMedia').and.returnValue({ matches: true } as MediaQueryList);

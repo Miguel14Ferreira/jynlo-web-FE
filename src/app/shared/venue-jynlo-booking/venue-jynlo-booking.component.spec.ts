@@ -132,6 +132,14 @@ describe('VenueJynloBookingComponent', () => {
     expect(other.nativeElement.querySelector('[data-test="venue-owner-invite"]')).toBeNull();
   });
 
+  it('tells the venue page whether Jynlo bookings are available', () => {
+    const fixture = render(false);
+    const seen: boolean[] = [];
+    fixture.componentInstance.offerLoaded.subscribe(o => seen.push(o.acceptsBookings));
+    http.expectOne(r => r.url.endsWith('/booking-offer')).flush({ venueId: 5, acceptsBookings: false, courts: [], hours: [], managed: true });
+    expect(seen).toEqual([false]);
+  });
+
   it('never asks for the management status of signed-out visitors', () => {
     render(false);
     http.expectOne(r => r.url.endsWith('/booking-offer')).flush({ venueId: 5, acceptsBookings: false, courts: [], hours: [] });

@@ -10072,4 +10072,5 @@ export const EN: Record<string, string> = {
   "Na Jynlo os jogadores já organizam jogos aqui. Queremos que, no futuro, também possam reservar o campo diretamente — sem custos para o recinto.": "On Jynlo, players already organise games here. We want them to be able to book the court directly in the future — at no cost to the venue.",
   "Fale connosco": "Get in touch",
   "Número copiado": "Number copied",
+  "Ainda não é possível reservar este recinto pela Jynlo — estamos a trabalhar para isso. Por agora, fala diretamente com o recinto:": "You can't book this venue through Jynlo yet — we're working on it. For now, contact the venue directly:",
 };

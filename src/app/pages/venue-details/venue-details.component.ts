@@ -176,7 +176,7 @@ export class VenueDetailsComponent implements OnInit, OnDestroy {
       ++this.venueLoadVersion;
       ++this.photosLoadVersion;
       ++this.sportConditionsLoadVersion;
-      this.venue = null;
+      this.venue = null; this.jynloBookable = null;
       this.loading = false;
       this.photosLoading = false;
       this.sportConditionsLoading = false;
@@ -217,7 +217,7 @@ export class VenueDetailsComponent implements OnInit, OnDestroy {
   retryVenue(): void {
     const venueId = this.currentVenueId ?? Number(this.route.snapshot.paramMap.get('id'));
     if (!Number.isSafeInteger(venueId) || venueId <= 0) {
-      this.venue = null;
+      this.venue = null; this.jynloBookable = null;
       this.loading = false;
       this.loadError = true;
       return;
@@ -369,6 +369,14 @@ export class VenueDetailsComponent implements OnInit, OnDestroy {
   }
 
   /** Main "Reservar" action: booking link, phone/WhatsApp, a search, or "free access". */
+  /** null until known: whether players can book this venue through Jynlo. */
+  jynloBookable: boolean | null = null;
+  onJynloOffer(offer: { venueId: number; acceptsBookings: boolean } | null): void {
+    if (!offer || offer.venueId !== this.venue?.id) return;
+    this.jynloBookable = !!offer.acceptsBookings;
+    this.updateView();
+  }
+
   /** On a computer a tel: link usually does nothing, so the number is shown and copied instead. */
   callCopied = false;
   callNumber(telUrl: string): string {

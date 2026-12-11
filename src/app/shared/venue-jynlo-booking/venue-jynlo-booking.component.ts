@@ -1,5 +1,5 @@
 import { AppLanguage, appLocale, currentAppLanguage } from '../../i18n/i18n.service';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -279,6 +279,8 @@ export class VenueJynloBookingComponent implements OnChanges {
       : t('A devolução de pagamentos fica ao critério do recinto.');
     return when + ' ' + money;
   }
+  /** Tells the venue page whether players can already book here through Jynlo. */
+  @Output() offerLoaded = new EventEmitter<BookingOffer>();
   status: ManagementStatus | null = null;
   days: string[] = [];
   selectedDay = '';
@@ -335,6 +337,7 @@ export class VenueJynloBookingComponent implements OnChanges {
       next: offer => {
         if (id !== this.venueId) return;
         this.offer = offer;
+        this.offerLoaded.emit(offer);
         this.cdr.markForCheck();
         if (offer.acceptsBookings) this.loadSlots();
       },
