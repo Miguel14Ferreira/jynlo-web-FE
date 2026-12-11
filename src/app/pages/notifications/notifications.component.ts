@@ -43,7 +43,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     'TOURNAMENT_RESULT', 'TOURNAMENT_LEADER', 'PAYMENT_REMINDER', 'PAYMENTS_COMPLETE', 'NEARBY_SESSION', 'COMMUNITY_SESSION_CREATED',
     'ATTENDANCE_DISPUTE_ACCEPTED', 'ATTENDANCE_DISPUTE_REJECTED',
     'TEAM_MEMBER_INVITE', 'TEAM_ADMIN_TRANSFER', 'TEAM_ADMIN_ASSIGNED',
-    'CHAT_MESSAGE', 'VENUE_EDIT_DECISION', 'SOCIAL_POST_LIKED',
+    'CHAT_MESSAGE', 'CHAT_MENTION', 'VENUE_EDIT_DECISION', 'SOCIAL_POST_LIKED',
     'SOCIAL_POST_COMMENTED', 'SOCIAL_NEW_FOLLOWER', 'FRIEND_REQUEST', 'CALL_INCOMING', 'CALL_MISSED', 'LIVE_STARTED', 'VENUE_BOOKING', 'OTHER'
   ] as const;
   preferencesOpen = false;
@@ -696,6 +696,14 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     const id = Number(notification.sessionId ?? notification.communityId);
     if (!kind || !Number.isSafeInteger(id) || id <= 0) return;
     void this.router.navigate(['/menu/messages'], { queryParams: { kind, id } });
+  }
+
+  /** «X mencionou-te em …»: opens the chat where it happened. */
+  openMention(notification: AppNotification): void {
+    if (notification.type !== 'CHAT_MENTION') return;
+    if (notification.privateGroupId) { this.openGroup(notification); return; }
+    if (notification.sportsTeamId) { this.openTeamChat(notification); return; }
+    this.openGroupChat(notification);
   }
 
   openChat(notification: AppNotification): void {

@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
 
 export type MessageMode = 'DIRECT' | 'REQUEST' | 'PENDING' | 'RECEIVED' | 'NOT_ALLOWED';
-export interface MessageAvailability { mode: MessageMode; reason: string | null; }
+export interface MessageAvailability { mode: MessageMode; reason: string | null; displayName?: string | null; photoUrl?: string | null; }
 export interface IncomingMessageRequest { id: number; username: string; fullName: string | null; profilePicUrl: string | null; text: string; createdAt: string; }
 export type MessagePolicy = 'EVERYONE' | 'FOLLOWING' | 'COMMUNITIES';
 /** Someone you can chat with because a message request between you was accepted. */

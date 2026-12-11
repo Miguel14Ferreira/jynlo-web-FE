@@ -1738,6 +1738,7 @@ export const EN: Record<string, string> = {
   'notifications.preferences.type.COMMUNITY_SESSION_CREATED': 'New games in your communities',
   'notifications.preferences.type.CALL_INCOMING': 'Incoming calls',
   'notifications.preferences.type.CALL_MISSED': 'Missed calls',
+  'notifications.preferences.type.CHAT_MENTION': 'Mentions in chats',
   'notifications.preferences.type.LIVE_STARTED': 'People you follow going live',
   'notifications.preferences.type.VENUE_BOOKING': 'Court bookings',
   'Chamada de {{username}}': 'Call from {{username}}',
@@ -10051,4 +10052,5 @@ export const EN: Record<string, string> = {
   "Servidor": "Server",
   "App Android": "Android app",
   "App iPhone": "iPhone app",
+  "Menções nos chats": "Mentions in chats",
 };

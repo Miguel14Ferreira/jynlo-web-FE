@@ -414,6 +414,11 @@
                     {{ 'notifications.openChat' | t }}
                   </button>
                 }
+                @if (selected.type === 'CHAT_MENTION') {
+                  <button type="button" class="primary-action jynlo-action jynlo-action--primary" (click)="openMention(selected)">
+                    {{ 'notifications.openChat' | t }}
+                  </button>
+                }
                 @if (selected.type === 'VENUE_BOOKING') {
                   <a class="primary-action jynlo-action jynlo-action--primary" routerLink="/menu/venue-bookings">
                     {{ 'Ver as reservas' | t }}

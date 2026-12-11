@@ -8832,4 +8832,5 @@ export const ES_BY_PT: Record<string, string> = {
   "Servidor": "Servidor",
   "App Android": "App Android",
   "App iPhone": "App iPhone",
+  "Menções nos chats": "Menciones en los chats",
 };
