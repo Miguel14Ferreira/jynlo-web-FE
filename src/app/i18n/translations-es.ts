@@ -8879,4 +8879,9 @@ export const ES_BY_PT: Record<string, string> = {
   "Partilhar com a comunidade {{community}}": "Compartir con la comunidad {{community}}",
   "Criar jogo já": "Crear partido ya",
   "Rever o local": "Revisar el lugar",
+  "Equipa A {{a}} — {{b}} Equipa B": "Equipo A {{a}} — {{b}} Equipo B",
+  "{{n}} golos": "{{n}} goles",
+  "Vê o jogo na Jynlo:": "Mira el partido en Jynlo:",
+  "Partilhar resumo do jogo": "Compartir resumen del partido",
+  "Resumo copiado.": "Resumen copiado.",
 };

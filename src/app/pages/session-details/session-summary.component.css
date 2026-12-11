@@ -151,3 +151,7 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 /* Admin card: same spacing and title size as the other cards (it was glued to «Quem vai» with an oversized title). */
 .game-summary__admin { margin-top: 12px; }
 .game-summary__admin h3 { margin: 0; font-size: 1rem; font-weight: 800; }
+
+.game-summary__recap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.game-summary__recap button { display: inline-flex; align-items: center; gap: 6px; }
+.game-summary__recap small { color: var(--text-muted, #667085); }

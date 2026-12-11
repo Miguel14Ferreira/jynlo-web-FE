@@ -26,6 +26,7 @@ import { AuthenticationService } from '../../services/authethication.service';
 import { playerAvatarUrl } from '../../shared/player-avatar';
 import { shareCardUrl } from '../../shared/share-card-url';
 import { compactSessionShareMessage } from '../../shared/session-share-message';
+import { gameRecapMessage } from '../../shared/session-result-share';
 import { CommunityService } from '../../services/community.service';
 import { appTranslate as t } from '../../i18n/i18n.service';
 import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
@@ -171,6 +172,9 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   score: { a: number; b: number } | null = null;
   /** Who won when the round was recorded without a score. */
   outcome: 'A' | 'B' | 'DRAW' | null = null;
+  /** Goals recorded by the players (sum of their contributions), for the recap. */
+  goals: number | null = null;
+  recapFeedback = '';
   paid: { confirmed: number; total: number } | null = null;
   /** Payment details for players and organiser: MB WAY number to pay and "already paid" state. */
   pay: SessionPayments | null = null;
@@ -388,6 +392,10 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
         this.score = Number.isFinite(a) && Number.isFinite(b) ? { a, b } : null;
         const o = (r as any)?.outcome;
         this.outcome = o === 'A' || o === 'B' || o === 'DRAW' ? o : null;
+        const list = Array.isArray((r as any)?.contributions) ? (r as any).contributions : [];
+        const total = list.reduce((n: number, c: any) => n + (Number.isSafeInteger(c?.goals) && c.goals > 0 ? c.goals : 0), 0);
+        this.goals = total > 0 ? total : null;
+        this.cdr.markForCheck();
       });
     }
     const context$: Observable<SessionContext | null> = this.sessions.context(id).pipe(timeout(10000), catchError(() => of(null)));
@@ -773,6 +781,25 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   async copy(url: string): Promise<void> {
     try { await navigator.clipboard.writeText(url); this.inviteFeedback = t('Link copiado.'); }
     catch { this.inviteError = t('Não foi possível copiar. Copia o link à mão:') + ' ' + url; }
+    this.cdr.markForCheck();
+  }
+
+  /** Recap the players send to the group after the game (no player names; the link opens the game). */
+  get recap(): string | null {
+    const s = this.session;
+    if (!s || !(s.joined || this.isOrganizer())) return null;
+    return gameRecapMessage({ id: s.id, sport: s.sport, gameDate: s.gameDate, place: s.venue?.name || s.city,
+      status: s.status, participantCount: s.participantCount, score: this.score, outcome: this.outcome, goals: this.goals }, appLocale());
+  }
+
+  async shareRecap(): Promise<void> {
+    const text = this.recap;
+    if (!text) return;
+    this.recapFeedback = '';
+    try {
+      if (typeof navigator.share === 'function') { await navigator.share({ text }); }
+      else { await navigator.clipboard.writeText(text); this.recapFeedback = t('Resumo copiado.'); }
+    } catch { /* cancelled */ }
     this.cdr.markForCheck();
   }
 

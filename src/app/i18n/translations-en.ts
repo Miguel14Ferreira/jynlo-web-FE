@@ -10101,4 +10101,9 @@ export const EN: Record<string, string> = {
   "Partilhar com a comunidade {{community}}": "Share with the {{community}} community",
   "Criar jogo já": "Create game now",
   "Rever o local": "Review the place",
+  "Equipa A {{a}} — {{b}} Equipa B": "Team A {{a}} — {{b}} Team B",
+  "{{n}} golos": "{{n}} goals",
+  "Vê o jogo na Jynlo:": "See the game on Jynlo:",
+  "Partilhar resumo do jogo": "Share game recap",
+  "Resumo copiado.": "Recap copied.",
 };

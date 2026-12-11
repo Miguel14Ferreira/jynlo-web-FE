@@ -190,6 +190,13 @@
             @if (hasTeams && !score && outcome) {
               <p class="game-summary__hint game-summary__outcome">{{ (outcome === 'A' ? 'Ganhou a Equipa A · marcador não indicado' : outcome === 'B' ? 'Ganhou a Equipa B · marcador não indicado' : 'Empate · marcador não indicado') | t }}</p>
             }
+            @if (recap) {
+              <div class="game-summary__recap">
+                <button type="button" data-test="share-recap" class="jynlo-action jynlo-action--primary" (click)="shareRecap()">
+                  <jy-icon name="ion:share-social-outline"></jy-icon> {{ 'Partilhar resumo do jogo' | t }}</button>
+                @if (recapFeedback) { <small role="status">{{ recapFeedback }}</small> }
+              </div>
+            }
             @if (removeError) { <small class="game-summary__remove-error" role="alert">{{ removeError }}</small> }
             @if (waitlist.length) {
               <div class="game-summary__waitlist">
