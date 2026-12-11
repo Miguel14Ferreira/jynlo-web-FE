@@ -18,6 +18,10 @@
         </button>
         <button type="button" class="secondary-action jynlo-action jynlo-action--neutral" [disabled]="working" (click)="clear()">{{ 'events.clear' | t }}</button>
       </div>
+      <label class="store-tests-toggle">
+        <input type="checkbox" [checked]="showStoreTests" [disabled]="loading || working" (change)="toggleStoreTests()">
+        {{ 'Mostrar contas de teste da loja (robôs da Google e da Apple)' | t }}
+      </label>
     </form>
 
     @if (errorKey) {

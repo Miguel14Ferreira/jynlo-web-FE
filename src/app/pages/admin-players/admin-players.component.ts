@@ -333,6 +333,14 @@ export class AdminPlayersComponent implements OnInit, OnDestroy {
       });
   }
 
+  /** Google/Apple review robots ("Teste da loja") are hidden unless this is on. */
+  showStoreTests = false;
+
+  toggleStoreTests(): void {
+    this.showStoreTests = !this.showStoreTests;
+    this.load(this.searchedName || '', 0);
+  }
+
   search(): void {
     if (this.working) return;
     const name = this.name.trim();
@@ -408,7 +416,7 @@ export class AdminPlayersComponent implements OnInit, OnDestroy {
     this.request?.unsubscribe();
     this.loading = true;
     this.errorKey = '';
-    this.request = this.service.search(name, page)
+    this.request = this.service.search(name, page, this.showStoreTests)
       .pipe(timeout(10_000), finalize(() => this.loading = false))
       .subscribe({
         next: result => {

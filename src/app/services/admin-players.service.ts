@@ -83,8 +83,10 @@ export class AdminPlayersService {
       { params: new HttpParams().set('days', String(days)) });
   }
 
-  search(name: string, page: number): Observable<AdminPlayerSearch> {
-    const params = new HttpParams().set('name', name.trim()).set('page', String(page));
+  /** storeTests: also list the Google/Apple review robot accounts (hidden by default). */
+  search(name: string, page: number, storeTests = false): Observable<AdminPlayerSearch> {
+    let params = new HttpParams().set('name', name.trim()).set('page', String(page));
+    if (storeTests) params = params.set('storeTests', 'true');
     return this.http.get<AdminPlayerSearch>(environment.apiUrl + '/api/admin/players', { params });
   }
 }

@@ -10053,4 +10053,5 @@ export const EN: Record<string, string> = {
   "App Android": "Android app",
   "App iPhone": "iPhone app",
   "Menções nos chats": "Mentions in chats",
+  "Mostrar contas de teste da loja (robôs da Google e da Apple)": "Show store test accounts (Google and Apple robots)",
 };

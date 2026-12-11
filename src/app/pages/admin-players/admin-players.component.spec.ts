@@ -12,13 +12,13 @@ describe('AdminPlayersComponent paginated list', () => {
     service.search.and.returnValue(of({ players: [player], page: 0, hasMore: false }));
     const component = new AdminPlayersComponent(service, auth);
     component.ngOnInit();
-    expect(service.search).toHaveBeenCalledWith('', 0);
+    expect(service.search).toHaveBeenCalledWith('', 0, false);
     expect(component.players).toEqual([player]);
     component.name = 'ana';
     component.search();
-    expect(service.search).toHaveBeenCalledWith('ana', 0);
+    expect(service.search).toHaveBeenCalledWith('ana', 0, false);
     component.clear();
-    expect(service.search).toHaveBeenCalledWith('', 0);
+    expect(service.search).toHaveBeenCalledWith('', 0, false);
     component.ngOnDestroy();
   });
 });
