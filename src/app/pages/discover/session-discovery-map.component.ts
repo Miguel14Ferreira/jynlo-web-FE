@@ -14,8 +14,12 @@ type MapArea = 'mainland' | 'azores' | 'madeira';
 export type MapLayer = 'all' | 'games' | 'venues';
 export interface MapVenue { id: number; name: string; city: string | null; sports: string | null; latitude: number; longitude: number; acceptsBookings: boolean; }
 interface VenuePin { venue: MapVenue; venues: MapVenue[]; left: number; top: number; }
-/** Below this zoom only the venues that take bookings in Jynlo are loaded (there are thousands of venues). */
+/** Below this zoom the whole country is loaded once and grouped into bubbles; closer in, only the visible area. */
 export const ALL_VENUES_ZOOM = 10;
+/** Portugal with the Azores and Madeira: one request covers every venue when the map is zoomed out. */
+export const COUNTRY_AREA = { minLat: 29.5, maxLat: 42.5, minLon: -31.8, maxLon: -6.0 };
+/** Tapping a bubble with more venues than this zooms in instead of listing them. */
+export const VENUE_LIST_MAX = 25;
 
 /**
  * Public discovery map, deliberately not an exact navigation map.
@@ -116,9 +120,6 @@ selector: 'app-session-discovery-map',
         }
       </div>
       <p class="jynlo-session-map-caption">{{ '© OpenStreetMap contributors · Os jogos aparecem em zonas aproximadas; os recintos, na morada pública.' | t }}</p>
-      @if (layer !== 'games' && zoomedOut) {
-        <p class="jynlo-session-map-caption">{{ 'Com o mapa afastado só aparecem os recintos com reservas na Jynlo. Aproxima para veres todos.' | t }}</p>
-      }
       @if (layer !== 'venues' && offMap.length) {
         <!-- Like the app: every game found is shown, the ones that cannot be pinned are listed here. -->
         <section class="jynlo-session-map-offmap">
@@ -153,7 +154,7 @@ selector: 'app-session-discovery-map',
     .jynlo-session-map-venue{position:absolute;transform:translate(-50%,-100%);z-index:1;width:26px;height:26px;border-radius:7px;border:2px solid #fff7e6;
       background:#f59e0b;color:#3b2300;display:grid;place-items:center;font-weight:900;font-size:.85rem;cursor:pointer;box-shadow:0 3px 12px #052d46a8}
     .jynlo-session-map-venue--book{background:#fb923c;border-color:#2ce0c6;box-shadow:0 0 0 2px #2ce0c6,0 3px 12px #052d46a8}
-    .jynlo-session-map-venue--cluster{width:36px;height:36px;font-size:.85rem}
+    .jynlo-session-map-venue--cluster{min-width:36px;width:auto;padding:0 .45rem;border-radius:999px;height:36px;font-size:.85rem}
     .jynlo-session-map-venue:hover,.jynlo-session-map-venue:focus-visible{background:#fff;transform:translate(-50%,-100%) scale(1.15)}
     .jynlo-session-map-book{color:#5eead4!important;font-weight:800}
     .jynlo-session-map-popup-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem}
@@ -248,6 +249,16 @@ export class SessionDiscoveryMapComponent implements OnChanges, AfterViewInit, O
 
   selectVenuePin(pin: VenuePin): void {
     this.selected = null; this.selectedGroup = [];
+    if (pin.venues.length > VENUE_LIST_MAX && this.zoom < 13) {
+      // A big bubble: zoom in on it rather than listing hundreds of venues.
+      const lat = pin.venues.reduce((t, v) => t + v.latitude, 0) / pin.venues.length;
+      const lon = pin.venues.reduce((t, v) => t + v.longitude, 0) / pin.venues.length;
+      this.selectedVenue = null; this.selectedVenues = [];
+      this.center = { latitude: lat, longitude: lon };
+      this.zoom = Math.min(13, this.zoom + 2);
+      this.update();
+      return;
+    }
     this.selectedVenue = pin.venue;
     this.selectedVenues = [...pin.venues].sort((a, b) => Number(b.acceptsBookings) - Number(a.acceptsBookings) || a.name.localeCompare(b.name, 'pt'));
   }
@@ -264,9 +275,9 @@ export class SessionDiscoveryMapComponent implements OnChanges, AfterViewInit, O
     const centre = this.project(this.center.latitude, this.center.longitude);
     const nw = this.unproject(centre.x - this.width / 2, centre.y - this.height / 2);
     const se = this.unproject(centre.x + this.width / 2, centre.y + this.height / 2);
-    const area = venueArea(nw.latitude, se.latitude, nw.longitude, se.longitude, this.center);
-    const bookableOnly = this.zoomedOut;
-    const key = [area.minLat, area.maxLat, area.minLon, area.maxLon].map(n => n.toFixed(3)).join(',') + (bookableOnly ? ':b' : '');
+    const area = this.zoomedOut ? COUNTRY_AREA : venueArea(nw.latitude, se.latitude, nw.longitude, se.longitude, this.center);
+    const bookableOnly = false;
+    const key = this.zoomedOut ? 'country' : [area.minLat, area.maxLat, area.minLon, area.maxLon].map(n => n.toFixed(3)).join(',');
     if (key === this.venueKey) return;
     this.venueKey = key;
     this.venueRequest?.unsubscribe();
@@ -450,7 +461,6 @@ export class SessionDiscoveryMapComponent implements OnChanges, AfterViewInit, O
     if (this.layer !== 'games') {
       for (const venue of this.venues) {
         if (!Number.isFinite(venue.latitude) || !Number.isFinite(venue.longitude)) continue;
-        if (this.zoomedOut && !venue.acceptsBookings) continue;
         const point = this.project(venue.latitude, venue.longitude);
         const l = point.x - left, tp = point.y - top;
         if (l < 0 || l > this.width || tp < 0 || tp > this.height) continue;
