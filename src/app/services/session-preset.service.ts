@@ -21,6 +21,11 @@ export class SessionPresetService {
     return this.http.put<SessionPreset>(this.url + '/' + id, { name, settings });
   }
 
+  /** Share with a community I belong to, or stop sharing (null). */
+  share(id: number, communityId: number | null): Observable<SessionPreset> {
+    return this.http.put<SessionPreset>(this.url + '/' + id + '/share', { communityId });
+  }
+
   remove(id: number): Observable<void> {
     return this.http.delete<void>(this.url + '/' + id);
   }

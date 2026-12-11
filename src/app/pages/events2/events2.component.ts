@@ -765,8 +765,32 @@ export class Events2Component implements OnInit, OnDestroy {
   get presetChoices(): JynloSelectOption[] {
     return [
       {value: '', label: t('createSession.presets.noSelection')},
-      ...this.presets.map(preset => ({value: String(preset.id), label: preset.name}))
+      ...this.presets.map(preset => ({value: String(preset.id), label: preset.mine === false
+        ? preset.name + ' · ' + (preset.sharedCommunityName || t('comunidade')) + (preset.ownerUsername ? ' (@' + preset.ownerUsername + ')' : '')
+        : preset.name}))
     ];
+  }
+
+  get selectedPreset(): SessionPreset | null {
+    return this.selectedPresetId === null ? null : this.presets.find(p => p.id === this.selectedPresetId) ?? null;
+  }
+  presetSharing = false;
+  /** Share my configuration with the game's community, so every member can use it with one tap. */
+  togglePresetShare(): void {
+    const preset = this.selectedPreset;
+    if (!preset || preset.mine === false || this.presetSharing) return;
+    const target = preset.sharedCommunityId ? null : this.communityId;
+    if (preset.sharedCommunityId == null && !target) return;
+    this.presetSharing = true;
+    this.presetService.share(preset.id, target).pipe(timeout(10_000), finalize(() => this.presetSharing = false)).subscribe({
+      next: updated => {
+        this.presets = this.presets.map(p => p.id === updated.id ? { ...updated, mine: true } : p);
+        this.presetMessage = updated.sharedCommunityId
+          ? t('Partilhada com a comunidade: os membros já a veem quando criam um jogo.')
+          : t('Deixaste de partilhar esta configuração.');
+      },
+      error: () => { this.presetError = t('Não foi possível partilhar a configuração. Tenta outra vez.'); }
+    });
   }
 
   get selectedPresetChoice(): string {

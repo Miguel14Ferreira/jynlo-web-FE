@@ -78,8 +78,20 @@
               </label>
             }
           </div>
-          @if (selectedPresetId !== null) {
+          @if (selectedPreset?.mine === false) {
+            <p class="create-preset-message" role="note">{{ 'Configuração partilhada por @{{owner}} na comunidade {{community}}.' | t:{ owner: selectedPreset?.ownerUsername || '', community: selectedPreset?.sharedCommunityName || '' } }}</p>
+          }
+          @if (selectedPresetId !== null && selectedPreset?.mine !== false) {
             <div class="create-preset-actions">
+              @if (selectedPreset?.sharedCommunityId || communityId) {
+                <button type="button" class="jynlo-action jynlo-action--neutral jynlo-premium-btn jynlo-premium-btn--quiet"
+                        data-test="preset-share" [disabled]="loading || presetSaving || presetDeleting || presetSharing"
+                        (click)="togglePresetShare()">
+                  {{ selectedPreset?.sharedCommunityId
+                     ? ('Deixar de partilhar com {{community}}' | t:{ community: selectedPreset?.sharedCommunityName || '' })
+                     : ('Partilhar com a comunidade {{community}}' | t:{ community: communityName || '' }) }}
+                </button>
+              }
               <button type="button" class="jynlo-action jynlo-action--neutral jynlo-premium-btn jynlo-premium-btn--quiet"
                       [disabled]="loading || presetSaving || presetDeleting"
                       (click)="savePreset(true)">{{ 'createSession.presets.update' | t }}</button>

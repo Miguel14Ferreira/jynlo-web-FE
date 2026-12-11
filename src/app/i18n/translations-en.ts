@@ -10092,4 +10092,11 @@ export const EN: Record<string, string> = {
   "Novo jogo como o último": "New game like the last one",
   "Copia o último jogo: só escolhes a data e crias.": "Copies the last game: just pick the date and create.",
   "A palavra-passe pode ter no máximo 72 caracteres (menos se tiver acentos ou emojis). Escolhe uma mais curta.": "The password can have at most 72 characters (fewer with accents or emojis). Choose a shorter one.",
+  "comunidade": "community",
+  "Partilhada com a comunidade: os membros já a veem quando criam um jogo.": "Shared with the community: members now see it when they create a game.",
+  "Deixaste de partilhar esta configuração.": "You stopped sharing this configuration.",
+  "Não foi possível partilhar a configuração. Tenta outra vez.": "Could not share the configuration. Try again.",
+  "Configuração partilhada por @{{owner}} na comunidade {{community}}.": "Configuration shared by @{{owner}} in the {{community}} community.",
+  "Deixar de partilhar com {{community}}": "Stop sharing with {{community}}",
+  "Partilhar com a comunidade {{community}}": "Share with the {{community}} community",
 };

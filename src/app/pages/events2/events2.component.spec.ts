@@ -27,7 +27,7 @@ describe('Events2Component', () => {
   beforeEach(async () => {
     sessionService = jasmine.createSpyObj<SessionService>('SessionService', ['create']);
     presetService = jasmine.createSpyObj<SessionPresetService>(
-      'SessionPresetService', ['mine', 'create', 'update', 'remove']);
+      'SessionPresetService', ['mine', 'create', 'update', 'remove', 'share']);
     presetService.mine.and.returnValue(of([]));
     communityGroups = jasmine.createSpyObj<CommunityGroupsService>('CommunityGroupsService', ['mine', 'get', 'competition']);
     communityGroups.mine.and.returnValue(of([]));
@@ -461,6 +461,25 @@ describe('Events2Component', () => {
     expect(fixture.nativeElement.querySelector('.create-preset-save-editor')).toBeNull();
     expect(fixture.nativeElement.querySelector('.create-preset-panel')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('app-jynlo-select[name="sessionPresetSelection"]')).not.toBeNull();
+  });
+
+  it('lists configurations shared with my community (read-only) and shares mine with the game community', () => {
+    component.presets = [
+      { id: 1, name: 'Meu futsal', settings: { sport: 'Futsal' } as any, createdAt: '', updatedAt: '', mine: true },
+      { id: 2, name: 'Futsal 2.ª', settings: { sport: 'Futsal' } as any, createdAt: '', updatedAt: '', mine: false,
+        sharedCommunityId: 4, sharedCommunityName: 'Colegio Pio', ownerUsername: 'TMF14' }];
+    expect(component.presetChoices.map(c => c.label)).toContain('Futsal 2.ª · Colegio Pio (@TMF14)');
+    component.selectedPresetId = 1;
+    component.communityId = 4;
+    presetService.share.and.returnValue(of({ id: 1, name: 'Meu futsal', settings: { sport: 'Futsal' } as any,
+      createdAt: '', updatedAt: '', sharedCommunityId: 4, sharedCommunityName: 'Colegio Pio', mine: true }));
+    component.togglePresetShare();
+    expect(presetService.share).toHaveBeenCalledWith(1, 4);
+    expect(component.presets[0].sharedCommunityId).toBe(4);
+    component.selectedPresetId = 2;
+    presetService.share.calls.reset();
+    component.togglePresetShare();
+    expect(presetService.share).not.toHaveBeenCalled();
   });
 
   it('saves a reusable preset without a date, password, photo or registration time', () => {

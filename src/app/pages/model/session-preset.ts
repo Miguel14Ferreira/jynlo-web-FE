@@ -32,4 +32,10 @@ export interface SessionPreset {
   settings: SessionPresetSettings;
   createdAt: string;
   updatedAt: string;
+  /** Shared with a community: its members see it (read-only) when they create a game. */
+  sharedCommunityId?: number | null;
+  sharedCommunityName?: string | null;
+  ownerUsername?: string | null;
+  /** false: someone else's configuration, shared with one of my communities. */
+  mine?: boolean;
 }

@@ -8870,4 +8870,11 @@ export const ES_BY_PT: Record<string, string> = {
   "Novo jogo como o último": "Nuevo partido como el último",
   "Copia o último jogo: só escolhes a data e crias.": "Copia el último partido: solo eliges la fecha y lo creas.",
   "A palavra-passe pode ter no máximo 72 caracteres (menos se tiver acentos ou emojis). Escolhe uma mais curta.": "La contraseña puede tener como máximo 72 caracteres (menos si lleva acentos o emojis). Elige una más corta.",
+  "comunidade": "comunidad",
+  "Partilhada com a comunidade: os membros já a veem quando criam um jogo.": "Compartida con la comunidad: los miembros ya la ven al crear un partido.",
+  "Deixaste de partilhar esta configuração.": "Has dejado de compartir esta configuración.",
+  "Não foi possível partilhar a configuração. Tenta outra vez.": "No se pudo compartir la configuración. Inténtalo de nuevo.",
+  "Configuração partilhada por @{{owner}} na comunidade {{community}}.": "Configuración compartida por @{{owner}} en la comunidad {{community}}.",
+  "Deixar de partilhar com {{community}}": "Dejar de compartir con {{community}}",
+  "Partilhar com a comunidade {{community}}": "Compartir con la comunidad {{community}}",
 };
