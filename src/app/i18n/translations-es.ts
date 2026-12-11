@@ -8834,4 +8834,13 @@ export const ES_BY_PT: Record<string, string> = {
   "App iPhone": "App iPhone",
   "Menções nos chats": "Menciones en los chats",
   "Mostrar contas de teste da loja (robôs da Google e da Apple)": "Mostrar cuentas de prueba de la tienda (robots de Google y Apple)",
+  "Procurar pessoas, grupos ou comunidades": "Buscar personas, grupos o comunidades",
+  "Tirar {{name}}": "Quitar {{name}}",
+  "Sem resultados. Só podes partilhar com quem já conversas, nos teus grupos e comunidades.": "Sin resultados. Puedes compartir con quien ya conversas, tus grupos y comunidades.",
+  "Escreve uma mensagem (opcional)": "Escribe un mensaje (opcional)",
+  "Enviar a {{n}}": "Enviar a {{n}}",
+  "Link copiado ✓": "Enlace copiado ✓",
+  "Enviado para {{n}} conversas ✓": "Enviado a {{n}} conversaciones ✓",
+  "Não foi possível enviar para: {{names}}": "No se pudo enviar a: {{names}}",
+  "Podes enviar a até 15 conversas de cada vez.": "Puedes enviar a hasta 15 conversaciones a la vez.",
 };
