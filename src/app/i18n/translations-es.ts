@@ -8869,4 +8869,5 @@ export const ES_BY_PT: Record<string, string> = {
   "Classificação da época de uma comunidade": "Clasificación de la temporada de una comunidad",
   "Novo jogo como o último": "Nuevo partido como el último",
   "Copia o último jogo: só escolhes a data e crias.": "Copia el último partido: solo eliges la fecha y lo creas.",
+  "A palavra-passe pode ter no máximo 72 caracteres (menos se tiver acentos ou emojis). Escolhe uma mais curta.": "La contraseña puede tener como máximo 72 caracteres (menos si lleva acentos o emojis). Elige una más corta.",
 };

@@ -142,7 +142,7 @@
               name="password"
               required
               [(ngModel)]="password"
-              autocomplete="new-password"
+              autocomplete="new-password" maxlength="72"
               minlength="8"
               [disabled]="loading">
             <button class="jynlo-action jynlo-action--neutral" type="button" aria-controls="registration-password"
@@ -162,7 +162,7 @@
             name="confirmPassword"
             required
             [(ngModel)]="confirmPassword"
-            autocomplete="new-password"
+            autocomplete="new-password" maxlength="72"
             minlength="8"
             [disabled]="loading">
         </label>

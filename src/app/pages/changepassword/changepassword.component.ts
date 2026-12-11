@@ -1,3 +1,4 @@
+import { PASSWORD_TOO_LONG, passwordTooLong } from '../../shared/password-rules';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -50,6 +51,10 @@ export class ChangepasswordComponent {
 
     if (this.newPassword.length < 8) {
       this.errorMessage = t('feedback.password.min8');
+      return;
+    }
+    if (passwordTooLong(this.newPassword)) {
+      this.errorMessage = t(PASSWORD_TOO_LONG);
       return;
     }
 

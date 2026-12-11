@@ -20,7 +20,7 @@
             [type]="showPassword ? 'text' : 'password'"
             name="newPassword"
             [(ngModel)]="newPassword"
-            autocomplete="new-password"
+            autocomplete="new-password" maxlength="72"
             minlength="8"
             maxlength="128"
             [disabled]="loading || !token">
@@ -36,7 +36,7 @@
           [type]="showPassword ? 'text' : 'password'"
           name="confirmPassword"
           [(ngModel)]="confirmPassword"
-          autocomplete="new-password"
+          autocomplete="new-password" maxlength="72"
           minlength="8"
           maxlength="128"
           [disabled]="loading || !token">

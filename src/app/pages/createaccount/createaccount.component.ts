@@ -1,3 +1,4 @@
+import { PASSWORD_TOO_LONG, passwordTooLong } from '../../shared/password-rules';
 import { currentAppLanguage } from '../../i18n/i18n.service';
 import { JynloDateInputDirective } from '../../shared/date-input.directive';
 import { CommonModule } from '@angular/common';
@@ -219,6 +220,9 @@ export class CreateaccountComponent {
 
     if (this.password.length < 8) {
       return t('feedback.register.passwordMin');
+    }
+    if (passwordTooLong(this.password)) {
+      return t(PASSWORD_TOO_LONG);
     }
 
     if (this.password !== this.confirmPassword) {

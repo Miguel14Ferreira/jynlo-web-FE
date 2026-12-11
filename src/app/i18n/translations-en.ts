@@ -10091,4 +10091,5 @@ export const EN: Record<string, string> = {
   "Classificação da época de uma comunidade": "A community's season standings",
   "Novo jogo como o último": "New game like the last one",
   "Copia o último jogo: só escolhes a data e crias.": "Copies the last game: just pick the date and create.",
+  "A palavra-passe pode ter no máximo 72 caracteres (menos se tiver acentos ou emojis). Escolhe uma mais curta.": "The password can have at most 72 characters (fewer with accents or emojis). Choose a shorter one.",
 };
