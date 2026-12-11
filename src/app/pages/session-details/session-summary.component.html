@@ -11,7 +11,7 @@
   } @else {
     <div class="game-summary__layout">
       <main class="game-summary__main">
-        @if (justCreated && isOrganizer()) {
+        @if (justCreated && isOrganizer() && !cancelled) {
           <div class="game-summary__created" role="status">
             <div>
               <strong>✓ {{ 'Jogo criado!' | t }}</strong>

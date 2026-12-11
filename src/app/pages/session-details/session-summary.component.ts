@@ -1,3 +1,4 @@
+import { SessionLiveService } from '../../services/session-live.service';
 import { WhosGoingComponent } from '../../shared/whos-going/whos-going.component';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { gameResultFormat } from './session-result-entry.component';
@@ -89,6 +90,9 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   private readonly i18n = inject(I18nService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly http = inject(HttpClient);
+  private readonly sessionLive = inject(SessionLiveService);
+  private liveSubscription: { unsubscribe(): void } | null = null;
+  private liveTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** Invite people already on Jynlo, like the app: community members, people you chat with, or any @username. */
   invitePeople: { username: string; name: string; photo: string | null; from: 'community' | 'chat' }[] = [];
@@ -246,9 +250,18 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     this.gameId = id;
     try { this.me = decodeJwtSubject(localStorage.getItem('t')); } catch { this.me = null; }
     this.load(id);
+    // Real time: someone joins, leaves or the game changes → the page updates by itself (same as the app).
+    this.liveSubscription = this.sessionLive.watch(id, this.inviteToken).subscribe(() => {
+      if (this.liveTimer) clearTimeout(this.liveTimer);
+      this.liveTimer = setTimeout(() => { this.liveTimer = null; if (this.gameId === id) this.load(id); }, 400);
+    });
   }
 
-  ngOnDestroy(): void { this.subscription?.unsubscribe(); }
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe();
+    this.liveSubscription?.unsubscribe();
+    if (this.liveTimer) clearTimeout(this.liveTimer);
+  }
 
   private load(id: number): void {
     this.subscription?.unsubscribe();
