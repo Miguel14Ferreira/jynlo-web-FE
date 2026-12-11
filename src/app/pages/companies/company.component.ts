@@ -26,7 +26,7 @@ type CompanyTab = 'overview' | 'profile' | 'venues' | 'team' | 'details';
           <span class="co__kicker">{{ kindLabel(c.kind) | t }}</span>
           <h1>{{ c.name }}</h1>
           <p class="co__muted">
-            @if (c.verified) { <span class="co__badge">✓ {{ 'Verificada pela Jynlo' | t }}</span> · <a [routerLink]="['/empresas', c.id]">{{ 'Ver página pública' | t }}</a> }
+            @if (c.verified) { <span class="co__badge">✓ {{ 'Verificada pela Jynlo' | t }}</span> · <a [routerLink]="['/empresas', profile?.handle || c.id]">{{ 'Ver perfil' | t }}</a> }
             @else { <span class="co__badge co__badge--wait">{{ 'Por verificar' | t }}</span> {{ 'A página pública aparece depois de a Jynlo confirmar a empresa.' | t }} }
           </p>
         </header>
@@ -156,7 +156,7 @@ type CompanyTab = 'overview' | 'profile' | 'venues' | 'team' | 'details';
             <section class="co__card" aria-labelledby="co-r">
               <h2 id="co-r">{{ 'Pedidos para seguir' | t }}</h2>
               @for (r of requests; track r.username) {
-                <div class="co__row"><div><strong>{{ r.displayName }}</strong> <span class="co__muted">&#64;{{ r.username }}</span></div>
+                <div class="co__row"><div><strong>{{ r.displayName }}</strong>&nbsp;<span class="co__muted">&#64;{{ r.username }}</span></div>
                   <span class="co__actions"><button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="decide(r.username, true)">{{ 'Aceitar' | t }}</button>
                     <button type="button" class="jynlo-action jynlo-action--neutral" [disabled]="busy" (click)="decide(r.username, false)">{{ 'Recusar' | t }}</button></span></div>
               } @empty { <p class="co__muted">{{ 'Sem pedidos pendentes.' | t }}</p> }

@@ -69,7 +69,7 @@ type ProfileTab = 'venues' | 'posts' | 'members';
         @if (tab === 'venues') {
           <section class="co__card">
             @for (v of c.venues; track v.venueId) {
-              <div class="co__row"><div><strong>{{ v.name }}</strong> <span class="co__muted">· {{ v.city }}@if (v.sports) { · {{ v.sports }} }</span></div>
+              <div class="co__row"><div><strong>{{ v.name }}</strong>&nbsp;<span class="co__muted">· {{ v.city }}@if (v.sports) { · {{ v.sports }} }</span></div>
                 <a class="jynlo-action jynlo-action--primary" [routerLink]="['/menu/venues', v.venueId]">{{ 'Ver recinto' | t }}</a></div>
             } @empty { <p class="co__muted">{{ 'Ainda sem recintos públicos.' | t }}</p> }
           </section>
@@ -111,7 +111,7 @@ type ProfileTab = 'venues' | 'posts' | 'members';
         @if (tab === 'members' && !c.locked) {
           <section class="co__card">
             @for (m of c.members || []; track m.username) {
-              <div class="co__row"><a [routerLink]="['/menu/profiles', m.username]"><strong>{{ m.displayName }}</strong> <span class="co__muted">&#64;{{ m.username }}</span></a>
+              <div class="co__row"><a [routerLink]="['/menu/profiles', m.username]"><strong>{{ m.displayName }}</strong>&nbsp;<span class="co__muted">&#64;{{ m.username }}</span></a>
                 <span class="co__badge">{{ (m.role === 'OWNER' ? 'Dono' : 'Gestor') | t }}</span></div>
             }
           </section>
@@ -124,13 +124,15 @@ type ProfileTab = 'venues' | 'posts' | 'members';
   styles: [COMPANY_STYLES, `
     .cp__head{display:grid;gap:12px;margin-bottom:14px}
     .cp__cover{height:clamp(120px,22vw,220px);border-radius:18px;background:linear-gradient(135deg,#0b3b4a,#0f5c58 55%,#22d3b8) center/cover no-repeat;border:1px solid rgba(90,206,189,.22)}
-    .cp__id{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin-top:-54px;padding:0 12px}
+    .cp__id{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 14px;margin-top:-48px;padding:0 12px}
     .cp__logo{width:96px;height:96px;flex:0 0 auto;border-radius:22px;overflow:hidden;display:grid;place-items:center;background:#06303b;border:3px solid #04161e;color:#7ae5c5;font-size:2rem;font-weight:900}
     .cp__logo img{width:100%;height:100%;object-fit:cover}
     .cp__logo--sm{width:40px;height:40px;border-radius:10px;border-width:1px;font-size:.95rem}
-    .cp__names{display:grid;gap:2px;flex:1 1 240px;min-width:0}
+    .cp__names{display:grid;gap:2px;flex:1 1 240px;min-width:0;padding-top:56px}
+    .cp__names h1{margin:0;line-height:1.1}
     .cp__names h1{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-    .cp__buttons{display:flex;gap:8px}
+    .cp__buttons{display:flex;gap:8px;padding-top:62px}
+    @media (max-width:640px){.cp__names{order:3;flex-basis:100%;padding-top:0}.cp__buttons{padding-top:56px;margin-left:auto}}
     .cp__stats{display:flex;flex-wrap:wrap;gap:16px;padding:0 12px;color:#cfe9ea}
     .cp__bio{margin:0;padding:0 12px;white-space:pre-line;color:#d8f3f1}
     .cp__contacts{padding:0 12px}
