@@ -1250,8 +1250,16 @@
                     <h3>{{ 'communities.sessionsTitle' | t }}</h3>
                   </div>
                   <div class="row-actions community-session-create-action">
-                    @if (selected.membersCanCreateSessions !== false || canManage()) {
+                    @if ((selected.membersCanCreateSessions !== false || canManage()) && lastCommunityGame(); as last) {
                       <a class="primary-action button-link small jynlo-action jynlo-action--primary jynlo-action--compact"
+                        data-test="community-repeat-last" routerLink="/menu/createEvent" [queryParams]="repeatLastParams(last)"
+                        [title]="'Copia o último jogo: só escolhes a data e crias.' | t">
+                        {{ 'Novo jogo como o último' | t }}
+                      </a>
+                    }
+                    @if (selected.membersCanCreateSessions !== false || canManage()) {
+                      <a class="primary-action button-link small jynlo-action jynlo-action--compact"
+                        [class.jynlo-action--primary]="!lastCommunityGame()"
                         routerLink="/menu/createEvent" [queryParams]="{ community: selected.id }">
                         {{ 'communities.createSession' | t }}
                       </a>

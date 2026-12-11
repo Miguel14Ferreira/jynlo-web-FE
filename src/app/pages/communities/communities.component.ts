@@ -345,6 +345,27 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
   activeCommunitySeason?: CommunitySeason;
   communityTrophies: CommunitySeason[] = [];
   communitySessions: SessionSummary[] = [];
+  /** The community's latest game (cancelled ones are not listed), for «Novo jogo como o último». */
+  lastCommunityGame(): SessionSummary | null {
+    const valid = this.communitySessions.filter(s => s && s.status !== 'CANCELLED' && Number.isFinite(Date.parse(String(s.gameDate))));
+    if (!valid.length) return null;
+    return valid.reduce((a, b) => Date.parse(String(b.gameDate)) > Date.parse(String(a.gameDate)) ? b : a);
+  }
+  /** Same as «Jogar outra vez»: same sport, place and time, one week later (or the next same weekday). */
+  repeatLastParams(last: SessionSummary): Record<string, string | number> {
+    const params: Record<string, string | number> = { repeatFrom: last.id };
+    if (this.selected?.id) params['community'] = this.selected.id;
+    if (last.sport) params['sport'] = last.sport;
+    if (last.city) params['city'] = last.city;
+    const original = new Date(String(last.gameDate));
+    if (!Number.isNaN(original.getTime())) {
+      const next = new Date(original.getTime());
+      do next.setDate(next.getDate() + 7); while (next.getTime() < Date.now() + 60 * 60_000);
+      const pad = (n: number) => String(n).padStart(2, '0');
+      params['when'] = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}T${pad(next.getHours())}:${pad(next.getMinutes())}`;
+    }
+    return params;
+  }
   recordedCommunitySessionIds = new Set<number>();
   sessionResultSession?: SessionSummary;
   /** label: @handle for accounts, the table name for players who confirmed through the WhatsApp link. */

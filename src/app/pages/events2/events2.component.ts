@@ -1091,6 +1091,7 @@ export class Events2Component implements OnInit, OnDestroy {
     const bookingId = Number(params.get('booking'));
     if (Number.isSafeInteger(bookingId) && bookingId > 0) this.bookingId = bookingId;
     if (Number.isSafeInteger(bookedVenue) && bookedVenue > 0) this.prefillBookedVenue(bookedVenue);
+    if (this.repeatFrom && !(Number.isSafeInteger(bookedVenue) && bookedVenue > 0)) this.prefillFromPrevious(this.repeatFrom);
 
     if (this.sportSelected) this.loadVenues();
 
@@ -1150,6 +1151,26 @@ export class Events2Component implements OnInit, OnDestroy {
   /** Typing another time than the picked court slot drops the booking request. */
   onGameDateEdited(): void {
     if (this.pickedSlot && this.gameDate !== slotLocalDateTime(this.pickedSlot.start)) this.pickedSlot = null;
+  }
+
+  /**
+   * «Jogar outra vez» / «Novo jogo como o último»: copies the previous game's numbers, price, the payment way that
+   * needs nothing typed, the venue and the meeting point, so only the date is left to choose.
+   */
+  private prefillFromPrevious(sessionId: number): void {
+    this.sessionService.detail(sessionId).pipe(timeout(10_000)).subscribe({
+      next: d => {
+        if (!d || this.repeatFrom !== sessionId) return;
+        if (Number.isSafeInteger(d.maxParticipants) && d.maxParticipants >= 2) this.maxParticipants = d.maxParticipants;
+        if (Number.isSafeInteger(d.minParticipants) && (d.minParticipants ?? 0) >= 2) this.selectedMinimumPlayers = d.minParticipants ?? null;
+        if (typeof d.priceAmount === 'number' && d.priceAmount >= 0) this.priceAmount = d.priceAmount;
+        if (d.paymentMethod === 'ONLINE' || d.paymentMethod === 'IN_PERSON') this.payMethod = d.paymentMethod;
+        if (d.meetingPointInstructions && !this.meetingPointInstructions) this.meetingPointInstructions = d.meetingPointInstructions.slice(0, 240);
+        if (d.address && !this.address) this.address = d.address;
+        if (d.venue?.id) this.prefillBookedVenue(d.venue.id);
+      },
+      error: () => { /* The organiser fills the rest by hand. */ }
+    });
   }
 
   private prefillBookedVenue(venueId: number): void {

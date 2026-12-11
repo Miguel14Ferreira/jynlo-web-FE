@@ -444,7 +444,10 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     if (!this.session || this.cancelling) return;
     this.cancelling = true; this.cancelError = '';
     this.sessions.cancel(this.session.id).subscribe({
-      next: () => { this.cancelling = false; this.cancelAsk = false; this.load(this.session!.id); },
+      next: () => { this.cancelling = false; this.cancelAsk = false;
+        // «Cancelado» shows as soon as the server confirms, even before the page reloads.
+        if (this.session) this.session = { ...this.session, status: 'CANCELLED' };
+        this.cdr.markForCheck(); this.load(this.session!.id); },
       error: () => { this.cancelling = false; this.cancelError = t('Não foi possível cancelar o jogo. Tenta outra vez.'); this.cdr.markForCheck(); }
     });
   }

@@ -10089,4 +10089,6 @@ export const EN: Record<string, string> = {
   "Lista de jogos com vagas na Jynlo": "List of games with open spots on Jynlo",
   "Página de um jogo com quem vai jogar": "A game page showing who is playing",
   "Classificação da época de uma comunidade": "A community's season standings",
+  "Novo jogo como o último": "New game like the last one",
+  "Copia o último jogo: só escolhes a data e crias.": "Copies the last game: just pick the date and create.",
 };
