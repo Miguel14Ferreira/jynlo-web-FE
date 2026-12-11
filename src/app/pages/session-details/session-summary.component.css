@@ -155,3 +155,6 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 .game-summary__recap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
 .game-summary__recap button { display: inline-flex; align-items: center; gap: 6px; }
 .game-summary__recap small { color: var(--text-muted, #667085); }
+
+.game-summary__weather { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.game-summary__weather a { font-size: .85em; opacity: .75; }

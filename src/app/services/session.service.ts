@@ -270,6 +270,11 @@ export class SessionService {
     return this.http.post<{ sessionId: number; token: string; path: string }>(this.baseUrl + '/' + id + '/teams/share', {});
   }
 
+  /** IPMA forecast for an outdoor game in the next 5 days; null when there is none. */
+  weather(id: number): Observable<SessionWeather | null> {
+    return this.http.get<SessionWeather | null>(this.baseUrl + '/' + id + '/weather');
+  }
+
   officialResult(id: number): Observable<import('../shared/session-result-share').OfficialGameScore> {
     return this.http.get<import('../shared/session-result-share').OfficialGameScore>(
       this.baseUrl + '/' + id + '/official-result');
@@ -521,4 +526,9 @@ export class SessionService {
 
     return this.http.post<SessionDetail>(this.baseUrl, formData);
   }
+}
+
+export interface SessionWeather {
+  date: string; minC: number | null; maxC: number | null; rainChance: number | null;
+  weatherType: number; descriptionPt: string; descriptionEn: string; place: string; source: string;
 }

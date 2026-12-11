@@ -81,6 +81,13 @@
             @if (mapsUrl; as url) {
               <a [href]="url" target="_blank" rel="noopener noreferrer">{{ 'Abrir no Google Maps' | t }} ↗</a>
             }
+            @if (weather && weatherLine) {
+              <small class="game-summary__weather" data-test="weather">
+                <jy-icon name="ion:partly-sunny-outline" [size]="13"></jy-icon>
+                {{ 'Previsão' | t }}: {{ weatherLine }}
+                <a href="https://www.ipma.pt" target="_blank" rel="noopener noreferrer">{{ 'Fonte: IPMA' | t }}</a>
+              </small>
+            }
             @if (session.canSeeExactAddress && session.meetingPointInstructions) {
               <small class="game-summary__meeting"><jy-icon name="ion:location-outline" [size]="13"></jy-icon> {{ session.meetingPointInstructions }}</small>
             }

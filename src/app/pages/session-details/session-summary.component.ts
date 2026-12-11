@@ -7,7 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Observable, Subscription, catchError, finalize, forkJoin, of, timeout } from 'rxjs';
 import { CommunityGroupsService } from '../../services/community-groups.service';
-import { SessionService, SessionContext } from '../../services/session.service';
+import { SessionService, SessionContext, SessionWeather } from '../../services/session.service';
 import { SessionDetail } from '../model/session-detail';
 import { SessionParticipant } from '../model/session-participant';
 import { TranslatePipe } from '../../i18n/translate.pipe';
@@ -175,6 +175,7 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
   /** Goals recorded by the players (sum of their contributions), for the recap. */
   goals: number | null = null;
   recapFeedback = '';
+  weather: SessionWeather | null = null;
   paid: { confirmed: number; total: number } | null = null;
   /** Payment details for players and organiser: MB WAY number to pay and "already paid" state. */
   pay: SessionPayments | null = null;
@@ -383,6 +384,13 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
         this.inviteToken = link.token;
         void this.router.navigate([], { relativeTo: this.route, queryParams: { guest: link.token },
           queryParamsHandling: 'merge', replaceUrl: true });
+      });
+    }
+    // IPMA forecast (outdoor games, next 5 days); the server decides, 204 = nothing to show.
+    if (session.status !== 'CANCELLED' && Date.parse(session.gameDate) > Date.now() - 3 * 3600_000) {
+      this.sessions.weather(id).pipe(timeout(10000), catchError(() => of(null))).subscribe(w => {
+        this.weather = w && typeof w === 'object' && w.weatherType > 0 ? w : null;
+        this.cdr.markForCheck();
       });
     }
     // After the game, the teams board shows the official score instead of "5 vs 5".
@@ -782,6 +790,19 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
     try { await navigator.clipboard.writeText(url); this.inviteFeedback = t('Link copiado.'); }
     catch { this.inviteError = t('Não foi possível copiar. Copia o link à mão:') + ' ' + url; }
     this.cdr.markForCheck();
+  }
+
+  /** «8°–15° · Períodos de chuva · 81% de chuva» from the IPMA forecast. */
+  get weatherLine(): string {
+    const w = this.weather;
+    if (!w) return '';
+    const parts: string[] = [];
+    if (w.minC != null && w.maxC != null) parts.push(w.minC + '°–' + w.maxC + '°');
+    const english = appLocale().startsWith('en');
+    const desc = english ? (w.descriptionEn || w.descriptionPt) : w.descriptionPt;
+    if (desc) parts.push(desc);
+    if (w.rainChance != null && w.rainChance >= 20) parts.push(t('{{n}}% de chuva', { n: w.rainChance }));
+    return parts.join(' · ');
   }
 
   /** Recap the players send to the group after the game (no player names; the link opens the game). */

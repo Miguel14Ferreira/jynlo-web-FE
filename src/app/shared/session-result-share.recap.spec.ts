@@ -24,3 +24,4 @@ describe('gameRecapMessage', () => {
     expect(gameRecapMessage(null)).toBeNull();
   });
 });
+
