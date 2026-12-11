@@ -483,7 +483,8 @@ const VENUE_MANAGE_TABS: { id: VenueManageTab; label: string }[] = [
     .vm__day { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; padding:.45rem 0; border-top:1px solid rgba(96,176,182,.15); }
     .vm__day > strong { width:6.5rem; }
     .vm__range { display:inline-flex; align-items:center; gap:.3rem; }
-    .vm__range select { min-width:6.2rem; padding:0 .8rem; font-size:1rem; font-weight:700; text-align:center; }
+    /* Room for the time and for the list arrow on the right, so the arrow never sits on the numbers. */
+    .vm__range select { width:8.2rem !important; min-width:8.2rem !important; padding:0 2.5rem 0 .95rem !important; font-size:1rem; font-weight:700; text-align:left; background-position:right .7rem center !important; }
     .vm__remove, .vm__add { min-height:44px; min-width:44px; border-radius:10px; border:1px solid rgba(96,176,182,.35); background:transparent;
       color:#dff7f1; font:inherit; font-weight:700; cursor:pointer; padding:0 .6rem; }
     .vm__ok { margin:0; color:#7ae5c5; font-weight:700; }
