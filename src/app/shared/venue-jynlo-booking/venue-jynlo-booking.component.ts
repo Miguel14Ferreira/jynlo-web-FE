@@ -230,9 +230,9 @@ export function currentLang(): AppLanguage {
     .vjb__club { display:grid; gap:.45rem; width:100%; padding:.85rem; border-radius:14px; border:1px solid rgba(90,206,189,.35); background:rgba(4,40,48,.35); }
     .vjb__confirm, .vjb__claim { display:grid; gap:.55rem; padding:.85rem; border-radius:14px; background:rgba(4,24,34,.6); }
     .vjb__field { display:grid; gap:.3rem; font-size:.82rem; font-weight:700; color:#bfe9df; }
-    .vjb__field textarea, .vjb__field input { padding:.6rem .8rem; border-radius:10px; border:1px solid rgba(63,216,180,.35);
+    .vjb__field textarea, .vjb__field input, .vjb__field select { padding:.6rem .8rem; border-radius:10px; border:1px solid rgba(63,216,180,.35);
       background:#0a3340; color:#effffb; font:inherit; font-weight:500; }
-    .vjb__field input { min-height:44px; }
+    .vjb__field input, .vjb__field select { min-height:44px; }
     .vjb__actions { display:flex; flex-wrap:wrap; gap:.5rem; }
     .vjb__ok { margin:0; color:#7ae5c5; font-weight:700; }
     .vjb__ok a { color:#a0ffe9; margin-left:.35rem; }
