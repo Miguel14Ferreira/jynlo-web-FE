@@ -218,9 +218,9 @@
             @if (venue.contact?.trim()) {
               <p class="venue-contact-number">{{ venue.contact }}</p>
               @if (publicTelephoneUrl; as phoneUrl) {
-                <a [href]="phoneUrl"
+                <a [href]="phoneUrl" (click)="onCallClick($event, phoneUrl)"
                    class="jynlo-action jynlo-action--primary venue-visit-action">
-                  {{ 'venue.visit.call' | t }}
+                  {{ callCopied ? ('Número copiado' | t) : ('venue.visit.call' | t) }}
                 </a>
               }
               <small class="venue-contact-caveat">{{ 'venue.visit.confirmContact' | t }}</small>
