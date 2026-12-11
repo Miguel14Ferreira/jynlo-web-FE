@@ -8858,4 +8858,6 @@ export const ES_BY_PT: Record<string, string> = {
   "{{names}} vai jogar.": "{{names}} va a jugar.",
   "{{names}} vão jogar.": "{{names}} van a jugar.",
   "{{names}} e mais {{n}} vão jogar.": "{{names}} y {{n}} más van a jugar.",
+  "Zona aproximada do jogo": "Zona aproximada del partido",
+  "Zona aproximada. A morada exata aparece depois de entrares no jogo.": "Zona aproximada. La dirección exacta aparece cuando te unes al partido.",
 };

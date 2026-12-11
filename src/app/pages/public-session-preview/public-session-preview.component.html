@@ -88,6 +88,12 @@
               </div>
             }
           </div>
+          @if (zoneMapUrl; as zoneMap) {
+            <div class="public-zone-map" data-test="public-zone-map">
+              <iframe [src]="zoneMap" [title]="'Zona aproximada do jogo' | t" loading="lazy" referrerpolicy="no-referrer"></iframe>
+              <small>{{ 'Zona aproximada. A morada exata aparece depois de entrares no jogo.' | t }}</small>
+            </div>
+          }
           @if (!guestToken && details.maxParticipants != null && remainingPlaces !== null) {
             <app-whos-going [sessionId]="details.id" [total]="details.maxParticipants - remainingPlaces" [signedIn]="isAuthenticated"></app-whos-going>
           }

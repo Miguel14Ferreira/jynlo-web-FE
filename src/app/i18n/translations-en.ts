@@ -10080,4 +10080,6 @@ export const EN: Record<string, string> = {
   "{{names}} vai jogar.": "{{names}} is playing.",
   "{{names}} vão jogar.": "{{names}} are playing.",
   "{{names}} e mais {{n}} vão jogar.": "{{names}} and {{n}} more are playing.",
+  "Zona aproximada do jogo": "Approximate area of the game",
+  "Zona aproximada. A morada exata aparece depois de entrares no jogo.": "Approximate area. The exact address shows once you join the game.",
 };

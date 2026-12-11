@@ -1,4 +1,5 @@
 import { WhosGoingComponent } from '../../shared/whos-going/whos-going.component';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { appLocale } from '../../i18n/i18n.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -36,6 +37,9 @@ interface SessionPublicPreview {
   privateGame?: boolean | null;
   communityName?: string | null;
   seasonName?: string | null;
+  /** Centre of the coarse zone (ordinary public preview): only for a small map of the area. */
+  approxLatitude?: number | null;
+  approxLongitude?: number | null;
 }
 
 interface ConfirmedSessionPlayer {
@@ -925,6 +929,23 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
   }
 
   /** The account that just cancelled, shown so a friend notices it is not theirs. */
+  private readonly sanitizer = inject(DomSanitizer);
+  private zoneMapKey = '';
+  private zoneMapValue: SafeResourceUrl | null = null;
+  /** A small OpenStreetMap of the game's zone (never the exact place) on the ordinary public preview. */
+  get zoneMapUrl(): SafeResourceUrl | null {
+    const d = this.session;
+    const lat = d?.approxLatitude, lon = d?.approxLongitude;
+    if (this.guestToken || lat == null || lon == null || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    const box = [lon - 0.0375, lat - 0.025, lon + 0.0375, lat + 0.025].map(n => n.toFixed(5)).join(',');
+    if (box !== this.zoneMapKey) {
+      this.zoneMapKey = box;
+      this.zoneMapValue = this.sanitizer.bypassSecurityTrustResourceUrl(
+        'https://www.openstreetmap.org/export/embed.html?bbox=' + encodeURIComponent(box) + '&layer=mapnik');
+    }
+    return this.zoneMapValue;
+  }
+
   get signedInHandle(): string {
     const name = this.authenticationService.loggedInPerfilname?.trim();
     return name ? '@' + name : '';

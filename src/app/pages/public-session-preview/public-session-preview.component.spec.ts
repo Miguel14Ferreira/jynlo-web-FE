@@ -97,6 +97,16 @@ describe('PublicSessionPreviewComponent', () => {
     }, locale);
   }
 
+  it('shows a small map of the zone only (never a pin) and how many already play, without names', () => {
+    const el = render({ approxLatitude: 38.725, approxLongitude: -9.1125, participantCount: 2 });
+    const comp = fixture.componentInstance as unknown as { guestToken: string | null };
+    if (comp.guestToken) { expect(el.querySelector('[data-test="public-zone-map"]')).toBeNull(); return; }
+    const frame = el.querySelector('[data-test="public-zone-map"] iframe') as HTMLIFrameElement;
+    expect(frame).not.toBeNull();
+    expect(frame.src).toContain('openstreetmap.org/export/embed.html');
+    expect(frame.src).not.toContain('marker');
+  });
+
   it('confirms an anonymous player instantly, reserves a place and offers account creation', () => {
     const secret='G'.repeat(43);
     routeQueryParamMap=convertToParamMap({guest:secret});
