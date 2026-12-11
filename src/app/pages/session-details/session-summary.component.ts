@@ -1,3 +1,4 @@
+import { WhosGoingComponent } from '../../shared/whos-going/whos-going.component';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { gameResultFormat } from './session-result-entry.component';
 import { CommonModule } from '@angular/common';
@@ -75,7 +76,7 @@ import { PublicSessionPreviewComponent } from '../public-session-preview/public-
 @Component({
   selector: 'app-session-summary',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe, SportNamePipe, PublicSessionChatComponent, SessionTeamBuilderComponent, SessionResultEntryComponent, SessionPaymentsPanelComponent, MessagesCenterComponent, JyIconComponent, PublicSessionPreviewComponent],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe, SportNamePipe, PublicSessionChatComponent, SessionTeamBuilderComponent, SessionResultEntryComponent, SessionPaymentsPanelComponent, MessagesCenterComponent, JyIconComponent, PublicSessionPreviewComponent, WhosGoingComponent],
   templateUrl: './session-summary.component.html',
   styleUrls: ['./session-summary.component.css', './session-summary-hybrid.css'],
   // The embedded Messages chat updates outside this component's inputs, so it needs the eager strategy.

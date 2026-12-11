@@ -54,7 +54,11 @@
 .hero-badge--b { right: -1rem; top: -1.2rem; }
 
 /* How it works: three steps, no boxes */
-.pillar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; }
+.pillar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; margin-block: 1.5rem; }
+/* Real Jynlo screens (scripts/home-step-shots.py regenerates them). */
+.pillar-shot { width: 100%; aspect-ratio: 16 / 11; object-fit: cover; object-position: top center; border-radius: 16px;
+  border: 1px solid rgba(45, 212, 191, .22); box-shadow: 0 18px 40px rgba(0, 0, 0, .28); background: #07222c; margin-bottom: .6rem; }
+.pillar-shot--3 { object-fit: contain; object-position: center; }
 .pillar-grid article { display: grid; gap: .6rem; align-content: start; }
 .pillar-num { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
   background: var(--hv-accent); color: var(--hv-accent-ink); font-weight: 900; }

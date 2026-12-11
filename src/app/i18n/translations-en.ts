@@ -10084,4 +10084,9 @@ export const EN: Record<string, string> = {
   "Zona aproximada. A morada exata aparece depois de entrares no jogo.": "Approximate area. The exact address shows once you join the game.",
   "Mudar para o modo escuro": "Switch to dark mode",
   "Mudar para o modo claro": "Switch to light mode",
+  "O chat do jogo aparece quando entrares.": "The game chat shows once you join.",
+  "Organizado por": "Organised by",
+  "Lista de jogos com vagas na Jynlo": "List of games with open spots on Jynlo",
+  "Página de um jogo com quem vai jogar": "A game page showing who is playing",
+  "Classificação da época de uma comunidade": "A community's season standings",
 };
