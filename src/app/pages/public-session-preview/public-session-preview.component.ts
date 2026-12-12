@@ -611,6 +611,33 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
       ? '/sessions/' + this.sessionId + '?guest=' + this.guestToken : null;
   }
 
+  private guestUpgradeKey(kind: 'dismissed' | 'intent'): string {
+    return 'jynlo.guestUpgrade.' + kind + '.' + (this.sessionId ?? '');
+  }
+
+  /** «Agora não»: hidden on this phone for this game only; the next game asks again. */
+  get guestUpgradeDismissed(): boolean {
+    try { return !!localStorage.getItem(this.guestUpgradeKey('dismissed')); } catch { return false; }
+  }
+
+  dismissGuestUpgrade(): void {
+    try { localStorage.setItem(this.guestUpgradeKey('dismissed'), String(Date.now())); } catch {}
+  }
+
+  /** Remember that this guest went to create an account / sign in from the confirmation. */
+  markGuestUpgradeIntent(): void {
+    try { sessionStorage.setItem(this.guestUpgradeKey('intent'), String(Date.now())); } catch {}
+  }
+
+  /** Back with an account within the hour: link the seat without an extra tap. */
+  private consumeGuestUpgradeIntent(now = Date.now()): boolean {
+    try {
+      const at = Number(sessionStorage.getItem(this.guestUpgradeKey('intent')) || 0);
+      sessionStorage.removeItem(this.guestUpgradeKey('intent'));
+      return Number.isFinite(at) && at > 0 && now - at < 3600_000;
+    } catch { return false; }
+  }
+
   linkGuestAccount(): void {
     if (!this.sessionId || !this.guestReceipt || this.guestStep !== 'approved'
         || !this.isAuthenticated || this.guestLinking) return;
@@ -1184,6 +1211,7 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
           r.status==='REJECTED'?'rejected':
           r.status==='CANCELLED'?'cancelled':'pending';
         if (r.status==='APPROVED') this.loadGuestHistory();
+        if (r.status==='APPROVED' && this.isAuthenticated && this.consumeGuestUpgradeIntent()) this.linkGuestAccount();
       },
       error: (error: unknown) => {
         // A revoked or unknown receipt must not block a different guest on

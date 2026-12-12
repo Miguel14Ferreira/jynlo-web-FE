@@ -61,6 +61,12 @@ export class CreateaccountComponent {
     private route: ActivatedRoute
   ) {}
 
+  ngOnInit(): void {
+    // Coming from a game confirmed without an account: keep the name already given there.
+    const name = (this.route.snapshot.queryParamMap.get('name') || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 80);
+    if (name && !this.nickname) this.nickname = name;
+  }
+
   countryName(label: string): string {
     return countryNameFromLabel(label);
   }

@@ -8887,4 +8887,6 @@ export const ES_BY_PT: Record<string, string> = {
   "{{n}}% de chuva": "{{n}}% de lluvia",
   "Previsão": "Previsión",
   "Fonte: IPMA": "Fuente: IPMA",
+  "Não percas o próximo jogo": "No te pierdas el próximo partido",
+  "Sem conta não recebes aviso se o jogo mudar de hora, se abrir uma vaga ou quando o grupo marcar o próximo. Demora 20 segundos e a tua vaga fica igual.": "Sin cuenta no te avisamos si el partido cambia de hora, si se abre una plaza o cuando el grupo organice el siguiente. Tarda 20 segundos y tu plaza sigue igual.",
 };

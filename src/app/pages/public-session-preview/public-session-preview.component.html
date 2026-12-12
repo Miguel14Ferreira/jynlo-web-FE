@@ -382,6 +382,35 @@
                          : guestStep === 'cancelled' ?
                            (guestCancelledBySelf ? 'guestRsvp.cancelledBySelfHelp' : 'guestRsvp.cancelledHelp')
                          : 'guestRsvp.pendingHelp') | t }}</p>
+                @if (guestStep === 'approved' && !guestUpgradeDismissed && !guestEditingIdentity && !guestChangingIdentity
+                     && !guestConfirmCancellation && !guestCancelling) {
+                  <!-- Right under «Presença confirmada!»: the one moment a guest decides to stay. -->
+                  <div class="guest-rsvp-upgrade guest-upgrade-card" data-test="guest-upgrade">
+                    @if (guestGamesAsGuest >= 3) {
+                      <h3>{{ 'guestRsvp.regularTitle' | t:{ games: guestGamesAsGuest } }}</h3>
+                      <p>{{ (guestRosterPlayer ? 'guestRsvp.regularHelpRoster' : 'guestRsvp.regularHelp') | t }}</p>
+                    } @else {
+                      <h3>{{ 'Não percas o próximo jogo' | t }}</h3>
+                      <p>{{ 'Sem conta não recebes aviso se o jogo mudar de hora, se abrir uma vaga ou quando o grupo marcar o próximo. Demora 20 segundos e a tua vaga fica igual.' | t }}</p>
+                    }
+                    @if (isAuthenticated) {
+                      <button type="button" class="guest-rsvp-primary" [disabled]="guestLinking" (click)="linkGuestAccount()">
+                        {{ (guestLinking ? 'guestRsvp.linking' : 'guestRsvp.linkAccount') | t }}
+                      </button>
+                    } @else {
+                      <a class="guest-rsvp-primary" routerLink="/login/registerNewUser" (click)="markGuestUpgradeIntent()"
+                        [queryParams]="{returnUrl: guestRegistrationReturnUrl, name: guestConfirmedName || null}">
+                        {{ 'Criar conta' | t }}
+                      </a>
+                      <div class="guest-upgrade-secondary">
+                        <a routerLink="/login" (click)="markGuestUpgradeIntent()"
+                          [queryParams]="{returnUrl: guestRegistrationReturnUrl}">{{ 'guestRsvp.haveAccount' | t }}</a>
+                        <span aria-hidden="true">·</span>
+                        <button type="button" class="guest-upgrade-later" (click)="dismissGuestUpgrade()">{{ 'Agora não' | t }}</button>
+                      </div>
+                    }
+                  </div>
+                }
                 @if (guestStep === 'approved') {
                   <p class="guest-rsvp-hint">{{ 'guestRsvp.chatAvailable' | t }}</p>
                 }
@@ -483,38 +512,6 @@
                       }
                     }
                   </div>
-                  @if (!guestEditingIdentity && !guestChangingIdentity
-                       && !guestConfirmCancellation && !guestCancelling) {
-                    <div class="guest-rsvp-upgrade">
-                      @if (guestGamesAsGuest >= 3) {
-                        <h3>{{ 'guestRsvp.regularTitle' | t:{ games: guestGamesAsGuest } }}</h3>
-                        <p>{{ (guestRosterPlayer ? 'guestRsvp.regularHelpRoster' : 'guestRsvp.regularHelp') | t }}</p>
-                      } @else {
-                        <h3>{{ 'guestRsvp.createAccountTitle' | t }}</h3>
-                        <p>{{ 'guestRsvp.createAccountHelp' | t }}</p>
-                      }
-                    @if (isAuthenticated) {
-                      <button type="button" class="guest-rsvp-primary"
-                        [disabled]="guestLinking" (click)="linkGuestAccount()">
-                        {{ (guestLinking ? 'guestRsvp.linking' : 'guestRsvp.linkAccount') | t }}
-                      </button>
-                    } @else {
-                      <a class="guest-rsvp-primary" routerLink="/login"
-                        [queryParams]="{returnUrl: guestRegistrationReturnUrl, intent: 'signup'}">
-                        {{ 'guestRsvp.createAccountSocial' | t }}
-                      </a>
-                      <a class="guest-rsvp-back" routerLink="/login/registerNewUser"
-                        [queryParams]="{returnUrl: guestRegistrationReturnUrl}">
-                        {{ 'guestRsvp.createAccountEmail' | t }}
-                      </a>
-                      <a class="guest-rsvp-back" routerLink="/login"
-                        [queryParams]="{returnUrl: guestRegistrationReturnUrl}">
-                        {{ 'guestRsvp.haveAccount' | t }}
-                      </a>
-                    }
-                      <p>{{ 'guestRsvp.noThanks' | t }}</p>
-                    </div>
-                  }
                 }
                 @if (guestStep === 'linked') {
                   <a class="guest-rsvp-primary" [routerLink]="returnUrl">

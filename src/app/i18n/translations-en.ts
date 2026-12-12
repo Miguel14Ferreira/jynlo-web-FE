@@ -10109,4 +10109,6 @@ export const EN: Record<string, string> = {
   "{{n}}% de chuva": "{{n}}% chance of rain",
   "Previsão": "Forecast",
   "Fonte: IPMA": "Source: IPMA",
+  "Não percas o próximo jogo": "Don't miss the next game",
+  "Sem conta não recebes aviso se o jogo mudar de hora, se abrir uma vaga ou quando o grupo marcar o próximo. Demora 20 segundos e a tua vaga fica igual.": "Without an account you won't be told if the game changes time, a spot opens up or the group sets up the next one. It takes 20 seconds and your spot stays the same.",
 };
