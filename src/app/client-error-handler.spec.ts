@@ -1,4 +1,5 @@
 import { buildWebReport, ClientErrorHandler, MAX_REPORTS_PER_PAGE, REPEAT_WINDOW_MS } from './client-error-handler';
+import { isStaleBuildError, reloadForNewBuild, STALE_RELOAD_WINDOW_MS } from './client-error-handler';
 import { environment } from '../environment/environment';
 
 describe('ClientErrorHandler', () => {
@@ -45,5 +46,20 @@ describe('ClientErrorHandler', () => {
   it('does not report during local development', () => {
     (environment as { production: boolean }).production = false;
     expect(new ClientErrorHandler().report(new Error('dev'), 0)).toBeFalse();
+  });
+
+  it('recognises a file of an old build and reloads only once in 5 minutes', () => {
+    const e = new Error('Loading chunk 2076 failed. (error: https://jynlosports.com/common.js)');
+    e.name = 'ChunkLoadError';
+    expect(isStaleBuildError(e)).toBeTrue();
+    expect(isStaleBuildError({ rejection: e })).toBeTrue();
+    expect(isStaleBuildError(new Error('TypeError: x is undefined'))).toBeFalse();
+    const store = new Map<string, string>();
+    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); } };
+    let reloads = 0;
+    expect(reloadForNewBuild(1_000_000, storage, () => reloads++)).toBeTrue();
+    expect(reloadForNewBuild(1_000_000 + 60_000, storage, () => reloads++)).toBeFalse();
+    expect(reloadForNewBuild(1_000_000 + STALE_RELOAD_WINDOW_MS + 1, storage, () => reloads++)).toBeTrue();
+    expect(reloads).toBe(2);
   });
 });

@@ -54,6 +54,40 @@ export function buildWebReport(error: unknown, route: string): ClientErrorReport
   };
 }
 
+/** A file of the previous build is gone: the tab was open across a deploy. */
+export function isStaleBuildError(error: unknown): boolean {
+  const inner = (error && typeof error === 'object' && 'rejection' in error)
+    ? (error as { rejection: unknown }).rejection : error;
+  const name = inner instanceof Error ? inner.name : '';
+  const message = inner instanceof Error ? inner.message : typeof inner === 'string' ? inner : '';
+  return name === 'ChunkLoadError' || /Loading chunk [\w-]+ failed/.test(message)
+    || /Failed to fetch dynamically imported module|error loading dynamically imported module/i.test(message);
+}
+
+export const STALE_RELOAD_KEY = 'jynlo.staleReloadAt';
+export const STALE_RELOAD_WINDOW_MS = 5 * 60_000;
+
+/**
+ * Reloads once to pick up the new build. Never twice in 5 minutes, so a real outage
+ * cannot cause a reload loop (then the error is reported as usual).
+ * @returns true when a reload was started.
+ */
+export function reloadForNewBuild(now = Date.now(), storage: Pick<Storage, 'getItem' | 'setItem'> | null = safeSession(),
+                                  reload: () => void = () => globalThis.location?.reload()): boolean {
+  if (!storage) return false;
+  try {
+    const last = Number(storage.getItem(STALE_RELOAD_KEY) || 0);
+    if (Number.isFinite(last) && now - last < STALE_RELOAD_WINDOW_MS) return false;
+    storage.setItem(STALE_RELOAD_KEY, String(now));
+  } catch { return false; }
+  reload();
+  return true;
+}
+
+function safeSession(): Storage | null {
+  try { return globalThis.sessionStorage ?? null; } catch { return null; }
+}
+
 @Injectable()
 export class ClientErrorHandler implements ErrorHandler {
   private sent = 0;
@@ -62,6 +96,9 @@ export class ClientErrorHandler implements ErrorHandler {
   constructor() {}
 
   handleError(error: unknown): void {
+    // After a deploy, tabs still running the old build ask for files that no longer exist.
+    // Loading the new build fixes it; it is not a bug worth an alert.
+    if (isStaleBuildError(error) && reloadForNewBuild()) return;
     console.error(error);
     try {
       this.report(error);
