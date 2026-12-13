@@ -20,6 +20,23 @@
             <button type="button" class="jynlo-action jynlo-action--primary" (click)="inviteOpen ? null : toggleInvite()">{{ 'Convidar jogadores' | t }}</button>
           </div>
         }
+        @if (bringFriendVisible) {
+          <div class="game-summary__created game-summary__bring" role="status" data-test="bring-friend">
+            <div>
+              <strong>{{ (spotsLeft === 1 ? 'Falta 1 jogador' : 'Faltam {{n}} jogadores') | t:{n: spotsLeft} }}</strong>
+              <span>{{ 'Conheces alguém que queira jogar? Partilha o jogo.' | t }}</span>
+            </div>
+            @if (publicLink; as link) {
+              <div class="game-summary__invite-actions">
+                <a class="jynlo-action jynlo-action--primary" [href]="whatsapp(link)" target="_blank" rel="noopener noreferrer">{{ 'WhatsApp' | t }}</a>
+                <button type="button" class="jynlo-action jynlo-action--neutral" (click)="copy(link)">{{ 'Copiar link' | t }}</button>
+                <button type="button" class="game-summary__textlink" data-test="bring-friend-dismiss" (click)="dismissBringFriend()">{{ 'Agora não' | t }}</button>
+              </div>
+            }
+            @if (inviteFeedback && !inviteOpen) { <small role="status">{{ inviteFeedback }}</small> }
+            @if (inviteError && !inviteOpen) { <small class="game-summary__error" role="alert">{{ inviteError }}</small> }
+          </div>
+        }
         <div class="game-summary__band">
           @if (communityPhoto; as photo) {
             <span class="game-summary__band-photo" aria-hidden="true"><img [src]="photo" alt=""></span>

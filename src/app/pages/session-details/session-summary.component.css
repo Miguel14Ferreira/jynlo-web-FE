@@ -69,6 +69,7 @@ h1 { margin: 4px 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; 
 .game-summary__created div { display: grid; gap: 3px; }
 .game-summary__created span { color: #c8e8ed; font-size: .9rem; }
 .game-summary__created a { text-decoration: none; }
+.game-summary__bring .game-summary__invite-actions { align-items: center; }
 
 .game-summary__invite h3 { margin: 6px 0 0; font-size: .95rem; }
 .game-summary__invite p { margin: 0; color: #c8e8ed; font-size: .85rem; }

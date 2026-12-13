@@ -693,6 +693,28 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
 
   photoFailed(player: RosterPlayer): void { player.photo = null; }
 
+  /** Free places in the game (players already in, guests included). */
+  get spotsLeft(): number {
+    const s = this.session;
+    return s ? Math.max(0, (s.maxParticipants ?? 0) - this.rosterCount) : 0;
+  }
+
+  bringFriendDismissed = false;
+
+  /** A player (not the organiser) of an open public game with free places: ask them to bring someone. */
+  get bringFriendVisible(): boolean {
+    const s = this.session;
+    if (!s || !s.joined || this.isOrganizer() || !this.open || this.spotsLeft <= 0 || !this.publicLink) return false;
+    if (this.bringFriendDismissed) return false;
+    try { return localStorage.getItem('jynlo.bringFriend.' + s.id) !== 'no'; } catch { return true; }
+  }
+
+  dismissBringFriend(): void {
+    this.bringFriendDismissed = true;
+    try { if (this.session) localStorage.setItem('jynlo.bringFriend.' + this.session.id, 'no'); } catch {}
+    this.cdr.markForCheck();
+  }
+
   get canSharePublicly(): boolean { return this.session?.canSharePublicly === true; }
 
   get publicLink(): string | null {
