@@ -1135,8 +1135,8 @@
                     <p class="comments-empty">{{ 'feed.commentsEmpty' | t }}</p>
                   }
 
-                  @for (comment of commentsByPost[item.postId] || []; track comment.id) {
-                    <div class="comment-row">
+                  @for (comment of threadedComments(commentsByPost[item.postId]); track comment.id) {
+                    <div class="comment-row" [class.comment-row--reply]="comment.isReply">
                       <a
                         class="comment-avatar"
                         [routerLink]="['/menu/profiles', comment.authorUsername]"
@@ -1167,7 +1167,7 @@
                             <button type="button" (click)="cancelCommentEdit()" [disabled]="savingCommentId !== null">{{ 'Cancelar' | t }}</button>
                           </div>
                         } @else {
-                          <p>{{ comment.content }}</p>
+                          <p>@if (comment.isReply && comment.replyToUsername) {<span class="comment-reply-to">@{{ comment.replyToUsername }}</span> }{{ comment.content }}</p>
                         }
                         @if (comment.editedAt) { <small class="comment-edited">{{ 'Editado' | t }}</small> }
                         <div class="comment-interactions">
@@ -1177,6 +1177,9 @@
                             [attr.aria-label]="comment.likedByMe ? ('Retirar gosto no comentário' | t) : ('Gostar do comentário' | t)">
                             <span aria-hidden="true">♥</span> {{ comment.likeCount || 0 }}
                           </button>
+                          @if (currentUsername) {
+                            <button type="button" class="comment-reply-btn" data-test="comment-reply" (click)="startReply(item.postId, comment)">{{ 'Responder' | t }}</button>
+                          }
                           @if (comment.authorUsername === currentUsername && editingCommentId !== comment.id) {
                             <button type="button" (click)="beginCommentEdit(comment)">{{ 'Editar' | t }}</button>
                           }
@@ -1205,6 +1208,12 @@
                     </div>
                   }
 
+                  @if (replyTo && replyTo.postId === item.postId) {
+                    <div class="comment-replying">
+                      <span>{{ 'A responder a @{{v}}' | t:{ v: replyTo.username } }}</span>
+                      <button type="button" (click)="replyTo = null" [attr.aria-label]="'Cancelar resposta' | t">×</button>
+                    </div>
+                  }
                   <div class="comment-composer">
                     <input
                       type="text"
@@ -1311,8 +1320,8 @@
                     <p class="comments-empty">{{ 'feed.commentsEmpty' | t }}</p>
                   }
 
-                  @for (comment of commentsByPost[item.postId] || []; track comment.id) {
-                    <div class="comment-row">
+                  @for (comment of threadedComments(commentsByPost[item.postId]); track comment.id) {
+                    <div class="comment-row" [class.comment-row--reply]="comment.isReply">
                       <a
                         class="comment-avatar"
                         [routerLink]="['/menu/profiles', comment.authorUsername]"
@@ -1333,7 +1342,10 @@
                           </a>
                           <span>@{{ comment.authorUsername }} · {{ comment.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
                         </div>
-                        <p>{{ comment.content }}</p>
+                        <p>@if (comment.isReply && comment.replyToUsername) {<span class="comment-reply-to">@{{ comment.replyToUsername }}</span> }{{ comment.content }}</p>
+                        @if (currentUsername) {
+                            <button type="button" class="comment-reply-btn" data-test="comment-reply" (click)="startReply(item.postId, comment)">{{ 'Responder' | t }}</button>
+                          }
                       </div>
 
                       @if (comment.authorUsername === currentUsername) {
@@ -1358,6 +1370,12 @@
                     </div>
                   }
 
+                  @if (replyTo && replyTo.postId === item.postId) {
+                    <div class="comment-replying">
+                      <span>{{ 'A responder a @{{v}}' | t:{ v: replyTo.username } }}</span>
+                      <button type="button" (click)="replyTo = null" [attr.aria-label]="'Cancelar resposta' | t">×</button>
+                    </div>
+                  }
                   <div class="comment-composer">
                     <input
                       type="text"

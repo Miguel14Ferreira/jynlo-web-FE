@@ -1,3 +1,4 @@
+import { threadComments } from '../../shared/comment-threads';
 import { currentAppLanguage } from '../../i18n/i18n.service';
 import { InboxApiService } from '../../services/inbox-api.service';
 import { playersMissingForGame } from '../../shared/session-minimum-players';
@@ -2236,7 +2237,8 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
     this.interactionLoadingPostId = postId;
     this.actionError = '';
 
-    this.feedService.addComment(postId, content)
+    const parentId = this.replyTo?.postId === postId ? this.replyTo.id : null;
+    this.feedService.addComment(postId, content, parentId)
       .pipe(
         timeout(10_000),
         finalize(() => this.interactionLoadingPostId = null)
@@ -2248,10 +2250,22 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
             comment
           ];
           this.commentDrafts[postId] = '';
+          if (this.replyTo?.postId === postId) this.replyTo = null;
           item.commentCount++;
         },
         error: () => this.actionError = t('feedback.feed.commentError')
       });
+  }
+
+  /** «Responder»: the comment being answered in this post (one level of threads). */
+  replyTo: { postId: number; id: number; username: string } | null = null;
+
+  startReply(postId: number, comment: SocialComment): void {
+    this.replyTo = { postId, id: comment.id, username: comment.authorUsername };
+  }
+
+  threadedComments(list: SocialComment[] | undefined): (SocialComment & { isReply: boolean })[] {
+    return threadComments(list || []);
   }
 
   deleteComment(item: FeedItem, comment: SocialComment): void {

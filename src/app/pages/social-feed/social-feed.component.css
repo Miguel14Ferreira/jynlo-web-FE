@@ -1608,3 +1608,9 @@ h1 {
 .feed-author > .feed-author-link { flex: 1 1 14rem; min-width: 0; }
 .feed-author > button, .feed-author > app-post-save-share { white-space: nowrap; flex: 0 0 auto; }
 .feed-author > button { word-break: keep-all; overflow-wrap: normal; }
+
+.comment-row--reply { margin-left: 44px; }
+.comment-reply-to { color: var(--jynlo-mint, #3ddbc4); font-weight: 700; }
+.comment-reply-btn { background: none; border: 0; padding: 0; color: var(--jynlo-mint, #3ddbc4); font-weight: 700; cursor: pointer; font: inherit; font-size: .9em; }
+.comment-replying { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .9em; opacity: .85; padding: 4px 2px; }
+.comment-replying button { background: none; border: 0; color: inherit; font-size: 1.2em; cursor: pointer; }

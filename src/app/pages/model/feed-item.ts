@@ -33,6 +33,9 @@ export interface SocialComment {
   editedAt?: string | null;
   likeCount?: number;
   likedByMe?: boolean;
+  /** Thread (top-level comment) this reply belongs to; null for top-level. */
+  parentId?: number | null;
+  replyToUsername?: string | null;
 }
 
 export interface PostLikeStatus {

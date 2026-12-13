@@ -121,10 +121,10 @@ export class SocialFeedService {
     );
   }
 
-  addComment(postId: number, content: string): Observable<SocialComment> {
+  addComment(postId: number, content: string, parentId: number | null = null): Observable<SocialComment> {
     return this.http.post<SocialComment>(
       this.baseUrl + '/posts/' + postId + '/comments',
-      { content }
+      parentId && parentId > 0 ? { content, parentId } : { content }
     );
   }
 
