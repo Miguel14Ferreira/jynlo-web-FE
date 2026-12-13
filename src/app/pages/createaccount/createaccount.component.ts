@@ -63,7 +63,12 @@ export class CreateaccountComponent {
 
   ngOnInit(): void {
     // Coming from a game confirmed without an account: keep the name already given there.
-    const name = (this.route.snapshot.queryParamMap.get('name') || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 80);
+    let name = '';
+    try {
+      name = sessionStorage.getItem('jynlo.guestSignupName') || '';
+      sessionStorage.removeItem('jynlo.guestSignupName');
+    } catch {}
+    name = name.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 80);
     if (name && !this.nickname) this.nickname = name;
   }
 

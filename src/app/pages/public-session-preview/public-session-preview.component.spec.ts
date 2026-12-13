@@ -144,7 +144,7 @@ describe('PublicSessionPreviewComponent', () => {
     expect(page.querySelector('.guest-rsvp-upgrade')).not.toBeNull();
     expect(page.textContent).toContain('Presença confirmada');
     expect(page.textContent).toContain('Não percas o próximo jogo');
-    expect(page.querySelector('[data-test="guest-upgrade"] a.guest-rsvp-primary')?.getAttribute('href')).toContain('name=');
+    expect(page.querySelector('[data-test="guest-upgrade"] a.guest-rsvp-primary')?.getAttribute('href')).not.toContain('name=');
     localStorage.removeItem('jynlo-guest-receipt:42:'+secret.slice(0,18));
   });
 

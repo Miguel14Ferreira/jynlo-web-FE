@@ -53,6 +53,8 @@ interface ConfirmedSessionPlayer {
 }
 
 import { IbanDetailsComponent } from '../../shared/iban-details/iban-details.component';
+export const GUEST_SIGNUP_NAME_KEY = 'jynlo.guestSignupName';
+
 @Component({
   selector: 'app-public-session-preview',
   standalone: true,
@@ -626,7 +628,11 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
 
   /** Remember that this guest went to create an account / sign in from the confirmation. */
   markGuestUpgradeIntent(): void {
-    try { sessionStorage.setItem(this.guestUpgradeKey('intent'), String(Date.now())); } catch {}
+    try {
+      sessionStorage.setItem(this.guestUpgradeKey('intent'), String(Date.now()));
+      // The name goes to the sign-up form through this tab's storage, never in the address (logs, history).
+      if (this.guestConfirmedName) sessionStorage.setItem(GUEST_SIGNUP_NAME_KEY, this.guestConfirmedName.slice(0, 80));
+    } catch {}
   }
 
   /** Back with an account within the hour: link the seat without an extra tap. */

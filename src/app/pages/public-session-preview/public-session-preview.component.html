@@ -399,7 +399,7 @@
                       </button>
                     } @else {
                       <a class="guest-rsvp-primary" routerLink="/login/registerNewUser" (click)="markGuestUpgradeIntent()"
-                        [queryParams]="{returnUrl: guestRegistrationReturnUrl, name: guestConfirmedName || null}">
+                        [queryParams]="{returnUrl: guestRegistrationReturnUrl}">
                         {{ 'Criar conta' | t }}
                       </a>
                       <div class="guest-upgrade-secondary">
