@@ -10,6 +10,8 @@ import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { catchError, finalize, of, timeout } from 'rxjs';
 import { FeedItem, SocialComment } from '../model/feed-item';
 import { SocialFeedService } from '../../services/social-feed.service';
+import { threadComments } from '../../shared/comment-threads';
+import { injectAppDialog } from '../../shared/app-dialog/app-dialog.service';
 
 /** Full-sized profile publication. One dialog for photographs, videos and albums. */
 @Component({
@@ -80,8 +82,8 @@ selector: 'app-profile-post-viewer',
           <div class="post-viewer-comments">
             @if(loading){<p>{{ 'A carregar comentários…' | t }}</p>}
             @if(error){<p role="alert">{{error}}</p>}
-            @for(comment of comments;track comment.id){
-              <div class="post-viewer-comment">
+            @for(comment of threaded;track comment.id){
+              <div class="post-viewer-comment" [class.post-viewer-comment--reply]="comment.isReply">
                 <a [routerLink]="['/menu/profiles',comment.authorUsername]" (click)="closed.emit()">
                   <strong>{{comment.authorDisplayName}}</strong>
                 </a>
@@ -96,7 +98,7 @@ selector: 'app-profile-post-viewer',
                     </div>
                   </div>
                 } @else {
-                  <p>{{comment.content}}</p>
+                  <p>@if (comment.isReply && comment.replyToUsername) {<span class="post-viewer-reply-to">@{{ comment.replyToUsername }}</span> }{{comment.content}}</p>
                 }
                 <button type="button" [disabled]="busyComment===comment.id"
                   (click)="toggleCommentLike(comment)" [attr.aria-pressed]="!!comment.likedByMe">
@@ -106,10 +108,25 @@ selector: 'app-profile-post-viewer',
                      && editingCommentId !== comment.id) {
                   <button type="button" (click)="startCommentEdit(comment)">{{ 'Editar' | t }}</button>
                 }
+                <button type="button" data-test="viewer-comment-reply" (click)="startReply(comment)">{{ 'Responder' | t }}</button>
+                @if (comment.authorUsername.toLowerCase() !== viewerUsername.toLowerCase()) {
+                  @if (reportedCommentIds.has(comment.id)) {
+                    <small>{{ 'Denunciado' | t }}</small>
+                  } @else {
+                    <button type="button" data-test="viewer-comment-report" [disabled]="reportingCommentId === comment.id"
+                      (click)="reportComment(comment)">{{ 'Denunciar' | t }}</button>
+                  }
+                }
                 @if(comment.editedAt){<small>{{ 'Editado' | t }}</small>}
               </div>
             }
           </div>
+          @if (replyTo) {
+            <div class="post-viewer-replying" data-test="viewer-replying">
+              <span>{{ 'A responder a @{{v}}' | t:{ v: replyTo.username } }}</span>
+              <button type="button" (click)="replyTo = null" [attr.aria-label]="'Cancelar resposta' | t">×</button>
+            </div>
+          }
           <form class="post-viewer-comment-form" (submit)="submitComment();$event.preventDefault()">
             <input [(ngModel)]="draft" name="comment" [placeholder]="'Escrever um comentário…' | t" maxlength="500"
               [attr.aria-label]="'Escrever comentário' | t" [disabled]="sending">
@@ -159,6 +176,10 @@ selector: 'app-profile-post-viewer',
       padding:7px 10px;cursor:pointer}
     .post-viewer-comments{flex:1;min-height:0;overflow-y:auto;display:grid;align-content:start;gap:14px}
     .post-viewer-comment{border-bottom:1px solid #ffffff16;padding-bottom:10px}
+    .post-viewer-comment--reply{margin-left:28px}
+    .post-viewer-reply-to{color:#3ddbc4;font-weight:700}
+    .post-viewer-replying{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;opacity:.85;padding:2px}
+    .post-viewer-replying button{background:none;border:0;color:inherit;font-size:18px;cursor:pointer}
     .post-viewer-comment a{color:white;text-decoration:none}
     .post-viewer-comment p{margin:5px 0;overflow-wrap:anywhere}
     .post-viewer-comment button{font-size:12px;padding:3px 8px}
@@ -202,6 +223,11 @@ export class ProfilePostViewerComponent implements OnChanges {
     this.swipeStartX=null;
   }
   comments:SocialComment[]=[];
+  private readonly appDialog=injectAppDialog();
+  replyTo:{id:number;username:string}|null=null;
+  reportingCommentId:number|null=null;
+  readonly reportedCommentIds=new Set<number>();
+  get threaded(){return threadComments(this.comments);}
   draft='';
   loading=false;
   error='';
@@ -218,7 +244,7 @@ export class ProfilePostViewerComponent implements OnChanges {
       ...(this.post.extraMedia||[])
     ];
   }
-  ngOnChanges():void{this.index=0;this.zoomed=false;this.editingCommentId=null;this.commentEditDraft='';this.loadComments();}
+  ngOnChanges():void{this.replyTo=null;this.index=0;this.zoomed=false;this.editingCommentId=null;this.commentEditDraft='';this.loadComments();}
   change(step:number):void{if(this.media.length)this.index=(this.index+step+this.media.length)%this.media.length;}
   encode(value:string):string{return encodeURIComponent(value);}
   loadComments():void{
@@ -275,10 +301,28 @@ export class ProfilePostViewerComponent implements OnChanges {
     const text=this.draft.trim();
     if(!text||this.post.postId==null||this.sending)return;
     this.sending=true;
-    this.feed.addComment(this.post.postId,text).pipe(timeout(10000),
+    const parentId=this.replyTo?.id??null;
+    this.feed.addComment(this.post.postId,text,parentId).pipe(timeout(10000),
       finalize(()=>this.sending=false)).subscribe({
-      next:result=>{this.comments.push(result);this.post.commentCount++;this.draft='';},
+      next:result=>{this.comments.push(result);this.post.commentCount++;this.draft='';this.replyTo=null;},
       error:()=>this.error=appTranslate('Não foi possível publicar o comentário.')
+    });
+  }
+  startReply(comment:SocialComment):void{
+    this.replyTo={id:comment.id,username:comment.authorUsername};
+  }
+  reportComment(comment:SocialComment):void{
+    if(this.post.postId==null||this.reportingCommentId!==null||this.reportedCommentIds.has(comment.id)
+      ||comment.authorUsername.toLowerCase()===this.viewerUsername.toLowerCase())return;
+    const postId=this.post.postId;
+    void this.appDialog.prompt(appTranslate('feed.reportCommentReasonPrompt'),{confirmLabel:'Denunciar',maxLength:1000,placeholder:appTranslate('Explica o que se passa')}).then(reason=>{
+      if(!reason)return;
+      this.reportingCommentId=comment.id;
+      this.feed.reportComment(postId,comment.id,reason.slice(0,1000)).pipe(timeout(10000),
+        finalize(()=>this.reportingCommentId=null)).subscribe({
+        next:()=>this.reportedCommentIds.add(comment.id),
+        error:()=>this.error=appTranslate('feedback.feed.commentReportError')
+      });
     });
   }
   async copyLink():Promise<void>{

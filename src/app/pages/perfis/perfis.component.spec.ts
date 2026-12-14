@@ -104,7 +104,7 @@ describe('PerfisComponent', () => {
     socialGraphService.followers.and.returnValue(of([]));
     socialGraphService.following.and.returnValue(of([]));
 
-    socialFeed = jasmine.createSpyObj<SocialFeedService>('SocialFeedService', ['profilePosts', 'comments', 'addComment', 'editComment', 'likePost', 'unlikePost', 'likeComment', 'unlikeComment']);
+    socialFeed = jasmine.createSpyObj<SocialFeedService>('SocialFeedService', ['profilePosts', 'comments', 'addComment', 'editComment', 'likePost', 'unlikePost', 'likeComment', 'unlikeComment', 'reportComment']);
     socialFeed.profilePosts.and.returnValue(of([]));
     socialFeed.comments.and.returnValue(of([]));
     stories = jasmine.createSpyObj<SocialStoriesService>('SocialStoriesService',['profile']);
@@ -285,6 +285,49 @@ describe('PerfisComponent', () => {
     viewer.saveCommentEdit(viewer.comments[0]);
     expect(socialFeed.editComment).toHaveBeenCalledOnceWith(502,77,'Novo');
     expect(viewer.comments[0].content).toBe('Novo');
+  });
+
+  it('lets me reply to and report comments from the expanded publication viewer', () => {
+    component.profilePage=true;
+    component.currentUsername='ana';
+    (component as any).loadProfile('ana');
+    const post={
+      type:'POST',postId:503,authorUsername:'ana',authorDisplayName:'Ana',
+      authorProfilePicUrl:null,content:'Treino',imageUrl:'/media/posts/photo.jpg',
+      createdAt:new Date().toISOString(),sessionId:null,sport:null,city:null,gameDate:null,
+      likeCount:0,likedByMe:false,commentCount:2
+    } as FeedItem;
+    const now=new Date().toISOString();
+    socialFeed.comments.and.returnValue(of([
+      {id:80,postId:503,authorUsername:'rui',authorDisplayName:'Rui',authorProfilePicUrl:null,content:'Boa!',createdAt:now,likedByMe:false,likeCount:0},
+      {id:81,postId:503,authorUsername:'ana',authorDisplayName:'Ana',authorProfilePicUrl:null,content:'Obrigada',createdAt:now,likedByMe:false,likeCount:0,parentId:80,replyToUsername:'rui'}
+    ] as any));
+    socialFeed.addComment.and.returnValue(of({id:82,postId:503,authorUsername:'ana',authorDisplayName:'Ana',
+      authorProfilePicUrl:null,content:'Sim',createdAt:now,likedByMe:false,likeCount:0,parentId:80,replyToUsername:'rui'} as any));
+    socialFeed.reportComment.and.returnValue(of(void 0));
+    component.profilePosts=[post];
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('.profile-publication-open') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const root=fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('.post-viewer-comment--reply').length).toBe(1);
+    expect(root.querySelector('.post-viewer-reply-to')?.textContent).toContain('@rui');
+    // Only other people's comments can be reported.
+    expect(root.querySelectorAll('[data-test="viewer-comment-report"]').length).toBe(1);
+    (root.querySelector('[data-test="viewer-comment-reply"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(root.querySelector('[data-test="viewer-replying"]')?.textContent).toContain('@rui');
+    const viewer=fixture.debugElement.query(de=>de.componentInstance instanceof ProfilePostViewerComponent)
+      .componentInstance as ProfilePostViewerComponent;
+    viewer.draft='Sim';
+    viewer.submitComment();
+    expect(socialFeed.addComment).toHaveBeenCalledWith(503,'Sim',80);
+    expect(viewer.replyTo).toBeNull();
+    (viewer as any).appDialog={prompt:()=>Promise.resolve('spam'),confirm:()=>Promise.resolve(true)};
+    viewer.reportComment(viewer.comments[0]);
+    return Promise.resolve().then(()=>{
+      expect(socialFeed.reportComment).toHaveBeenCalledWith(503,80,'spam');
+    });
   });
 
   it('opens a profile publication in a large overlay without navigating away', () => {

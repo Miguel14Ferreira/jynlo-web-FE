@@ -10117,4 +10117,5 @@ export const EN: Record<string, string> = {
   'Conheces alguém que queira jogar? Partilha o jogo.': 'Know someone who wants to play? Share the game.',
   'Ainda não tens jogos esta semana.': 'You have no games this week yet.',
   'Encontrar jogo': 'Find a game',
+  'Denunciado': 'Reported',
 };
