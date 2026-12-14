@@ -14,9 +14,9 @@
           <p>{{ 'week.subtitle' | t }}</p>
         </div>
         <a class="jynlo-action jynlo-action--neutral week-hub-create jynlo-premium-btn jynlo-premium-btn--quiet jynlo-premium-btn--small"
-           routerLink="/menu/my-sessions">{{ 'week.allMyGames' | t }} <span aria-hidden="true">↗</span></a>
+           routerLink="/menu/my-sessions">{{ 'week.allMyGames' | t }} <span aria-hidden="true">→</span></a>
       </div>
-      <div class="week-hub-grid">
+      <div class="week-hub-grid week-hub-grid--single">
         <article class="week-hub-card week-next-card" [attr.aria-label]="'Os teus próximos jogos' | t">
           <p class="week-next-kicker">{{ 'O teu próximo jogo' | t }}</p>
           @if (myWeekGamesLoading) {
@@ -24,8 +24,10 @@
           } @else if (myWeekGamesError) {
             <p class="week-muted" role="alert">{{ 'week.unavailable' | t }}</p>
           } @else if (!nextGame && myWeekWaitlist.length === 0) {
-            <p class="week-muted">{{ 'week.noUpcoming' | t }}</p>
-            <a class="week-empty-action" routerLink="/menu/events">{{ 'Encontrar um jogo esta semana' | t }} →</a>
+            <div class="week-empty-row" data-test="week-empty">
+              <p class="week-muted">{{ 'Ainda não tens jogos esta semana.' | t }}</p>
+              <a class="jynlo-action jynlo-action--primary" routerLink="/menu/events">{{ 'Encontrar jogo' | t }}</a>
+            </div>
           } @else {
             @if (nextGame; as game) {
               <div class="week-next-head">
@@ -77,29 +79,6 @@
               </a>
             }
           }
-        </article>
-        <article class="week-hub-card" [attr.aria-label]="'Jogos a precisar de jogadores' | t">
-          <p class="week-next-kicker">{{ 'Jogos com vagas perto de ti' | t }}</p>
-          @if ((loadingSessions || myWeekGamesLoading) && myWeekOffers.length === 0) {
-            <p class="week-muted" role="status">{{ 'week.loading' | t }}</p>
-          } @else if ((sessionSearchError || myWeekGamesError) && myWeekOffers.length === 0) {
-            <p class="week-muted" role="alert">{{ 'week.unavailable' | t }}</p>
-          } @else if (myWeekOffers.length === 0) {
-            <p class="week-muted">{{ 'Ainda ninguém abriu jogos para esta semana.' | t }}</p>
-            <a class="week-empty-action" routerLink="/menu/createEvent">{{ 'Sê o primeiro: cria um jogo em 1 minuto' | t }} →</a>
-          } @else {
-            @for (session of weekOffersShown; track session.id) {
-              <div class="week-offer">
-                <a [routerLink]="['/menu/events', session.id]">
-                  <strong>{{ session.sport | sportName }} · {{ session.city }}</strong>
-                  <span>{{ nextGameWhenLabel(session).day }} {{ session.gameDate | date:'HH:mm' }} ·
-                    {{ (session.maxParticipants - session.participantCount) === 1 ? ('falta 1' | t) : (('faltam' | t) + ' ' + (session.maxParticipants - session.participantCount)) }}</span>
-                </a>
-                <a class="jynlo-action jynlo-action--neutral" [routerLink]="['/menu/events', session.id]">{{ 'Ver detalhes' | t }}</a>
-              </div>
-            }
-          }
-          <a class="week-card-link" routerLink="/menu/discover">{{ 'Encontrar mais jogos' | t }} →</a>
         </article>
       </div>
       <app-my-league-card class="week-league"></app-my-league-card>
@@ -1458,9 +1437,6 @@
         <section class="state-card feed-discovery-card">
           <div class="feed-v3-side-heading">
             <h2>{{ (suggestedSessions.length > 0 ? 'feed.suggestedSessionsTitle' : 'menu.findSessions') | t }}</h2>
-            @if (suggestedSessions.length > 0) {
-              <a class="feed-inline-link" routerLink="/menu/events">{{ 'feed.v3.viewAll' | t }} <span aria-hidden="true">↗</span></a>
-            }
           </div>
           @if (suggestedSessions.length > 0) {
             <div class="feed-suggested-sessions">
@@ -1470,28 +1446,25 @@
                     <span class="feed-session-sport-icon" aria-hidden="true"><jy-icon [sport]="session.sport" [size]="20"></jy-icon></span>
                     <span class="feed-suggested-details">
                       <strong>{{ session.sport | sportName }}</strong>
-                      <span>{{ session.city }} · {{ session.gameDate | date:'dd/MM HH:mm' }}</span>
+                      <span>{{ session.city }} · {{ nextGameWhenLabel(session).day }} · {{ session.gameDate | date:'HH:mm' }}</span>
                     </span>
                     <span class="feed-session-chevron" aria-hidden="true"><jy-icon name="ion:chevron-forward" [size]="16"></jy-icon></span>
                   </span>
                   <span class="feed-session-occupancy">
-                    <span>{{ session.participantCount }} / {{ session.maxParticipants }} {{ 'week.players' | t }}</span>
-                    @if (missingForGame(session) > 0) {
-                      <strong class="feed-session-missing">{{ (missingForGame(session) === 1 ? 'Falta 1 para haver jogo' : 'Faltam {{n}} para haver jogo') | t:{ n: missingForGame(session) } }}</strong>
-                    } @else {
-                      <strong>{{ (session.maxParticipants - session.participantCount) === 1 ? ('1 vaga' | t) : ((session.maxParticipants - session.participantCount) + ' ' + ('discover.when.vacancies' | t)) }}</strong>
-                    }
+                    <span>{{ session.participantCount }}/{{ session.maxParticipants }} · {{ (session.maxParticipants - session.participantCount) === 1 ? ('falta 1' | t) : (('faltam' | t) + ' ' + (session.maxParticipants - session.participantCount)) }}</span>
                   </span>
                   <span class="feed-session-capacity-track" aria-hidden="true">
                     <span [style.width.%]="sessionCapacityPercent(session)"></span>
                   </span>
-                  <span class="feed-suggested-link-label">{{ 'feed.viewSession' | t }} →</span>
                 </a>
               }
             </div>
+          } @else if (!loadingSessions) {
+            <p class="week-muted" data-test="suggested-empty">{{ 'Ainda ninguém abriu jogos para esta semana.' | t }}</p>
+            <a class="feed-inline-link" routerLink="/menu/createEvent">{{ 'Sê o primeiro: cria um jogo em 1 minuto' | t }} →</a>
           }
           <a class="jynlo-action jynlo-action--neutral feed-sidebar-link jynlo-premium-btn jynlo-premium-btn--quiet" routerLink="/menu/events">
-            {{ 'discover.when.action' | t }} →
+            {{ 'Ver todos os jogos' | t }} →
           </a>
         </section>
 

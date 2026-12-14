@@ -10115,4 +10115,6 @@ export const EN: Record<string, string> = {
   'Falta 1 jogador': '1 player missing',
   'Faltam {{n}} jogadores': '{{n}} players missing',
   'Conheces alguém que queira jogar? Partilha o jogo.': 'Know someone who wants to play? Share the game.',
+  'Ainda não tens jogos esta semana.': 'You have no games this week yet.',
+  'Encontrar jogo': 'Find a game',
 };

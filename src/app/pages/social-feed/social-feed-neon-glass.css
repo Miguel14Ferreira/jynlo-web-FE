@@ -392,3 +392,8 @@
   :host .feed-page .feed-v3-shell .feed-rail-links {gap:1px;margin-top:4px;}
   :host .feed-page .feed-v3-shell .feed-rail-art {display:none;}
 }
+
+/* Week hub: one card (next game); open games live only in the sidebar. */
+:host .feed-v3-shell .week-hub-grid.week-hub-grid--single {grid-template-columns:minmax(0,1fr);}
+:host .feed-v3-shell .week-empty-row {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+:host .feed-v3-shell .week-empty-row .week-muted {margin:0;}

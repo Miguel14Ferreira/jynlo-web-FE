@@ -8892,4 +8892,6 @@ export const ES_BY_PT: Record<string, string> = {
   "A responder a @{{v}}": "Respondiendo a @{{v}}",
   'Faltam {{n}} jogadores': 'Faltan {{n}} jugadores',
   'Conheces alguém que queira jogar? Partilha o jogo.': '¿Conoces a alguien que quiera jugar? Comparte el partido.',
+  'Ainda não tens jogos esta semana.': 'Aún no tienes partidos esta semana.',
+  'Encontrar jogo': 'Encontrar partido',
 };

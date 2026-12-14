@@ -542,10 +542,11 @@ describe('SocialFeedComponent discovery sidebar', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('.jynlo-feed-premium .jynlo-feed-hero')).toBeNull();
     expect(root.querySelector('.jynlo-premium-week .week-hub-grid')).not.toBeNull();
-    expect(root.querySelectorAll('.jynlo-premium-week .week-hub-card').length).toBe(2);
+    // The week hub keeps only my next game; open games live in the sidebar (no duplicates).
+    expect(root.querySelectorAll('.jynlo-premium-week .week-hub-card').length).toBe(1);
     expect(root.querySelector('.jynlo-premium-week .week-hub-card[aria-label="As tuas comunidades"]')).toBeNull();
     expect(root.querySelector('.jynlo-premium-feed-grid')).not.toBeNull();
-    expect(root.querySelector('a[href="/menu/createEvent"]')).not.toBeNull();
+    expect(root.querySelector('a[href="/menu/events"]')).not.toBeNull();
     component.ngOnDestroy();
   }));
 
@@ -1314,8 +1315,9 @@ describe('SocialFeedComponent discovery sidebar', () => {
     expect(root.querySelector('.feed-main')?.querySelector('.composer')).not.toBeNull();
     expect(hub?.querySelector('a[href="/menu/events/4"]')).not.toBeNull();
     expect(hub?.querySelector('a[href="/menu/events/5"]')).not.toBeNull();
-    // Open games nearby lead to their details ("Ver detalhes").
-    expect(hub?.querySelector('a[href="/menu/events/6"]')).not.toBeNull();
+    // Open games are only in the sidebar now, so the same game never appears twice.
+    expect(hub?.querySelector('a[href="/menu/events/6"]')).toBeNull();
+    expect(root.querySelector('.feed-sidebar a[href="/menu/events/6"]')).not.toBeNull();
     expect(root.querySelector('.feed-v3-community-panel a[href="/menu/communities/13"]')).not.toBeNull();
     expect(hub?.querySelector('a[href="/menu/events/7"]')).toBeNull();
     expect(hub?.querySelector('a[href="/menu/events/8"]')).toBeNull();
@@ -1357,11 +1359,12 @@ describe('SocialFeedComponent discovery sidebar', () => {
     tick(351);
     fixture.detectChanges();
     const hub = (fixture.nativeElement as HTMLElement).querySelector('.week-hub');
-    expect(hub?.textContent).toContain(t('week.noUpcoming'));
-    expect(hub?.textContent).toContain(t('Ainda ninguém abriu jogos para esta semana.'));
-    expect(hub?.querySelector('a.week-empty-action[href="/menu/createEvent"]')).not.toBeNull();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(hub?.querySelector('[data-test="week-empty"]')?.textContent).toContain(t('Ainda não tens jogos esta semana.'));
+    expect(hub?.querySelectorAll('[data-test="week-empty"] a[href="/menu/events"]').length).toBe(1);
+    expect(root.querySelector('[data-test="suggested-empty"]')?.textContent).toContain(t('Ainda ninguém abriu jogos para esta semana.'));
+    expect(root.querySelector('.feed-sidebar a[href="/menu/createEvent"]')).not.toBeNull();
     expect(hub?.querySelector('.week-hub-card[aria-label="As tuas comunidades"]')).toBeNull();
-    expect(hub?.querySelector('a[href="/menu/discover"]')).not.toBeNull();
     expect(hub?.querySelector('a[href="/menu/my-sessions"]')).not.toBeNull();
     expect((fixture.nativeElement as HTMLElement).querySelector('.feed-v3-welcome')).toBeNull();
   }));
@@ -1444,7 +1447,7 @@ describe('SocialFeedComponent discovery sidebar', () => {
     expect(aside.querySelector('.feed-suggested-session')?.getAttribute('href'))
       .toBe('/menu/events/24');
     const sessionCard = aside.querySelector('.feed-session-spotlight') as HTMLElement;
-    expect(sessionCard.textContent).toContain('2 / 4');
+    expect(sessionCard.textContent).toContain('2/4 · ' + t('faltam') + ' 2');
     expect(sessionCard.textContent).toContain('Padel');
     expect((sessionCard.querySelector('.feed-session-capacity-track > span') as HTMLElement)
       .style.width).toBe('50%');
