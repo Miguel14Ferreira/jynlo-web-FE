@@ -544,6 +544,8 @@ describe('SocialFeedComponent discovery sidebar', () => {
     expect(root.querySelector('.jynlo-premium-week .week-hub-grid')).not.toBeNull();
     // The week hub keeps only my next game; open games live in the sidebar (no duplicates).
     expect(root.querySelectorAll('.jynlo-premium-week .week-hub-card').length).toBe(1);
+    const grid = root.querySelector('.jynlo-premium-week .week-hub-grid') as HTMLElement;
+    expect(getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length).toBe(1);
     expect(root.querySelector('.jynlo-premium-week .week-hub-card[aria-label="As tuas comunidades"]')).toBeNull();
     expect(root.querySelector('.jynlo-premium-feed-grid')).not.toBeNull();
     expect(root.querySelector('a[href="/menu/events"]')).not.toBeNull();
