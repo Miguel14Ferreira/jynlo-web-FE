@@ -35,6 +35,6 @@ void prepareInitialTranslations()
 if (environment.production && typeof navigator !== 'undefined' && 'serviceWorker' in navigator
     && location.protocol === 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Service worker not registered.', error));
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(error => console.warn('Service worker not registered.', error));
   });
 }
