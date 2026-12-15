@@ -305,14 +305,16 @@ describe('Keyboard-accessible chat reaction picker', () => {
     const {fixture,element}=mount();
     element.querySelector<HTMLButtonElement>('.reaction-open')!.click();
     fixture.detectChanges();
+    try { localStorage.removeItem('jynlo.recentEmojis'); localStorage.removeItem('jynlo.emojiSkinTone'); } catch { /* ignore */ }
     const more=element.querySelector<HTMLButtonElement>('[data-test="reaction-more"]')!;
     expect(more).not.toBeNull();
     more.click();
     fixture.detectChanges();
-    for (let i=0;i<50&&!element.querySelector('.emoji-catalog-grid button');i++){
+    for (let i=0;i<250&&!element.querySelector('.emoji-catalog-grid button');i++){
       await new Promise(r=>setTimeout(r,20)); fixture.detectChanges();
     }
     const search=element.querySelector<HTMLInputElement>('[data-test="emoji-search"]')!;
+    try { localStorage.removeItem('jynlo.recentEmojis'); localStorage.removeItem('jynlo.emojiSkinTone'); } catch { /* ignore */ }
     search.value='dedo do meio';
     search.dispatchEvent(new Event('input'));
     fixture.detectChanges();

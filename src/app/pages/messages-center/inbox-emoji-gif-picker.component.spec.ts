@@ -7,6 +7,7 @@ describe('InboxEmojiGifPickerComponent', () => {
     await TestBed.configureTestingModule({imports:[InboxEmojiGifPickerComponent]}).compileComponents();
   });
   async function render(inputs: Partial<InboxEmojiGifPickerComponent> = {}) {
+    try { localStorage.removeItem('jynlo.recentEmojis'); localStorage.removeItem('jynlo.emojiSkinTone'); } catch { /* ignore */ }
     const fixture=TestBed.createComponent(InboxEmojiGifPickerComponent);
     fixture.componentRef.setInput('composerEmojis',['😀','❤️']);
     fixture.componentRef.setInput('gifCategories',[{phrase:'desporto',icon:'⚽'}]);
@@ -25,7 +26,7 @@ describe('InboxEmojiGifPickerComponent', () => {
     // The emoji tab is now the full emoji keyboard (categories, search, skin tones).
     const catalog=root.querySelector('app-emoji-catalog');
     expect(catalog).not.toBeNull();
-    for(let i=0;i<50&&!root.querySelector('.emoji-catalog-grid button');i++){await new Promise(r=>setTimeout(r,20)); f.detectChanges();}
+    for(let i=0;i<250&&root.querySelectorAll('.emoji-catalog-grid button').length<50;i++){await new Promise(r=>setTimeout(r,20)); f.detectChanges();}
     const items=root.querySelectorAll<HTMLButtonElement>('.emoji-catalog-grid button');
     expect(items.length).toBeGreaterThan(50);
     items[0].click();

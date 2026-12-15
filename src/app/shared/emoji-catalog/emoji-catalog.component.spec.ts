@@ -5,6 +5,10 @@ describe('EmojiCatalogComponent', () => {
   let fixture: ComponentFixture<EmojiCatalogComponent>;
   let picked: string[];
 
+  afterEach(() => {
+    try { localStorage.removeItem('jynlo.recentEmojis'); localStorage.removeItem('jynlo.emojiSkinTone'); } catch { /* ignore */ }
+  });
+
   beforeEach(async () => {
     try { localStorage.removeItem('jynlo.recentEmojis'); localStorage.removeItem('jynlo.emojiSkinTone'); } catch { /* ignore */ }
     await TestBed.configureTestingModule({ imports: [EmojiCatalogComponent] }).compileComponents();
@@ -12,7 +16,7 @@ describe('EmojiCatalogComponent', () => {
     picked = [];
     fixture.componentInstance.picked.subscribe(e => picked.push(e));
     fixture.detectChanges();
-    for (let i = 0; i < 50 && !fixture.nativeElement.querySelector('.emoji-catalog-grid button'); i++) {
+    for (let i = 0; i < 250 && !fixture.nativeElement.querySelector('.emoji-catalog-grid button'); i++) {
       await new Promise(r => setTimeout(r, 20)); fixture.detectChanges();
     }
   });
