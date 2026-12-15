@@ -52,6 +52,11 @@
   "overrides": {
     "vite": "8.3.5",
     "http-proxy-middleware": "^4.2.2",
-    "terser": "^5.51.4"
+    "terser": "^5.51.4",
+    "css-what": "^8.1.0",
+    "@livekit/throws-transformer": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
+    }
   }
 }
