@@ -4,6 +4,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { GifChoice } from './gif-picker.client';
 import { CHAT_STICKERS } from '../../shared/chat-stickers/chat-stickers';
 import { ChatStickerComponent } from '../../shared/chat-stickers/chat-sticker.component';
+import { EmojiCatalogComponent } from '../../shared/emoji-catalog/emoji-catalog.component';
 
 /**
  * Presentational picker only. All GIPHY network searches, fallback catalog,
@@ -13,7 +14,7 @@ import { ChatStickerComponent } from '../../shared/chat-stickers/chat-sticker.co
 @Component({
   selector: 'section[app-inbox-emoji-gif-picker]',
   standalone: true,
-  imports: [FormsModule, TranslatePipe, ChatStickerComponent],
+  imports: [FormsModule, TranslatePipe, ChatStickerComponent, EmojiCatalogComponent],
   templateUrl: './inbox-emoji-gif-picker.component.html',
   styleUrls: ['./inbox-emoji-gif-picker.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

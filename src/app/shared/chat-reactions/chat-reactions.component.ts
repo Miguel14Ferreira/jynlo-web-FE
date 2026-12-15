@@ -9,6 +9,7 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { ProfileQuickViewService } from '../../services/profile-quick-view.service';
 import { Optional } from '@angular/core';
 import { Router } from '@angular/router';
+import { EmojiCatalogComponent } from '../emoji-catalog/emoji-catalog.component';
 
 let reactionPickerSequence = 0;
 
@@ -17,7 +18,7 @@ let reactionPickerSequence = 0;
   changeDetection: ChangeDetectionStrategy.Eager,
 selector: 'app-chat-reactions',
   standalone: true,
-  imports: [CommonModule, TranslatePipe],
+  imports: [CommonModule, TranslatePipe, EmojiCatalogComponent],
   // The bubble can reserve room only when reaction badges exist.
   host: {
     '[class.toolbar-mode]': 'toolbarMode',
@@ -84,7 +85,17 @@ selector: 'app-chat-reactions',
                   [disabled]="store.isBusy(kind, conversationId, messageId)"
                   (click)="pick(emoji)">{{ emoji }}</button>
               }
-            </div>
+                @if (kind !== 'team') {
+                  <button type="button" class="reaction-choice reaction-more" data-test="reaction-more"
+                    [attr.aria-label]="'Mais emojis' | t" [attr.title]="'Mais emojis' | t"
+                    [attr.aria-expanded]="catalogOpen"
+                    [disabled]="store.isBusy(kind, conversationId, messageId)"
+                    (click)="catalogOpen = !catalogOpen">＋</button>
+                }
+              </div>
+              @if (catalogOpen) {
+                <app-emoji-catalog (picked)="pick($event)"></app-emoji-catalog>
+              }
             @if (state.myEmoji) {
               <div class="reaction-picker-footer">
                 <button type="button" class="reaction-remove"
@@ -131,7 +142,17 @@ selector: 'app-chat-reactions',
                         [disabled]="store.isBusy(kind, conversationId, messageId)"
                         (click)="pick(emoji)">{{ emoji }}</button>
                   }
-                </div>
+                    @if (kind !== 'team') {
+                      <button type="button" class="reaction-choice reaction-more" data-test="reaction-more"
+                        [attr.aria-label]="'Mais emojis' | t" [attr.title]="'Mais emojis' | t"
+                        [attr.aria-expanded]="catalogOpen"
+                        [disabled]="store.isBusy(kind, conversationId, messageId)"
+                        (click)="catalogOpen = !catalogOpen">＋</button>
+                    }
+                  </div>
+                  @if (catalogOpen) {
+                    <app-emoji-catalog (picked)="pick($event)"></app-emoji-catalog>
+                  }
               </div>
             }
             <div class="reaction-details-filters" role="group" [attr.aria-label]="'chat.reactionFilter' | t">
@@ -239,11 +260,13 @@ selector: 'app-chat-reactions',
       flex-direction:column;gap:5px;width:max-content;max-width:100%;
       padding:6px;border:1px solid #487d7b;border-radius:15px;
       background:#183a46;box-shadow:0 5px 18px rgba(0,10,20,.26);}
-    .reaction-choices {display:grid;grid-template-columns:repeat(6,36px);
+    .reaction-choices {display:grid;grid-template-columns:repeat(7,36px);
       gap:3px;max-width:100%;}
     .reaction-choice {display:grid;place-items:center;width:36px;height:36px;
       padding:0;border:0;border-radius:10px;background:transparent;font-size:1.13rem;line-height:1;}
     .reaction-choice[aria-pressed="true"] {background:#276a5d;}
+    .reaction-more{color:#a8f9e4;font-weight:850;border:1px solid #4b8f86;}
+    .reaction-details-chooser{flex-direction:column;align-items:center;gap:8px;}
     .reaction-choice:hover {background:#316b65;}
     .reaction-picker-footer {display:flex;justify-content:flex-end;align-items:center;
       border-top:1px solid rgba(146,217,205,.16);padding-top:4px;}
@@ -310,7 +333,7 @@ selector: 'app-chat-reactions',
       overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
     @media(max-width:380px) {
       .reaction-picker {padding:5px;}
-      .reaction-choices {grid-template-columns:repeat(6,34px);gap:2px;}
+      .reaction-choices {grid-template-columns:repeat(7,34px);gap:2px;}
       .reaction-choice {width:34px;height:36px;}
       .reaction-details-backdrop {padding:10px;}
       .reaction-details-header {padding:14px 13px 10px;}
@@ -345,6 +368,8 @@ export class ChatReactionsComponent implements OnInit, OnChanges, OnDestroy {
   // Instance-local ID avoids duplicate aria-controls even for repeated messages.
   readonly pickerId = 'chat-reactions-' + ++reactionPickerSequence;
   expanded = false;
+  /** The full emoji keyboard behind the ＋ (chats only). */
+  catalogOpen = false;
   detailsOpen = false;
   detailsPickerOpen = false;
   detailsLoading = false;
@@ -394,8 +419,16 @@ export class ChatReactionsComponent implements OnInit, OnChanges, OnDestroy {
     return this.store.get(this.kind, this.conversationId, this.messageId);
   }
   get entries(): { emoji: string; count: number }[] {
-    return this.emojis.filter(emoji => (this.summary?.counts?.[emoji] || 0) > 0)
-      .map(emoji => ({ emoji, count: this.summary?.counts[emoji] || 0 }));
+    const counts = this.summary?.counts ?? {};
+    const quick = this.emojis as readonly string[];
+    return Object.keys(counts).filter(emoji => (counts[emoji] || 0) > 0)
+      .sort((a, b) => {
+        const qa = quick.indexOf(a), qb = quick.indexOf(b);
+        if (qa >= 0 && qb >= 0) return qa - qb;
+        if (qa >= 0 || qb >= 0) return qa >= 0 ? -1 : 1;
+        return (counts[b] || 0) - (counts[a] || 0);
+      })
+      .map(emoji => ({ emoji, count: counts[emoji] || 0 }));
   }
 
   get totalCount(): number {
@@ -529,6 +562,7 @@ export class ChatReactionsComponent implements OnInit, OnChanges, OnDestroy {
 
   togglePicker(event?: Event): void {
     this.expanded = !this.expanded;
+    this.catalogOpen = false;
     if (this.expanded) {
       this.pickerTrigger = (event?.currentTarget as HTMLElement | null)
         ?? this.reactionToggle?.nativeElement;
@@ -552,6 +586,7 @@ export class ChatReactionsComponent implements OnInit, OnChanges, OnDestroy {
     this.error = false;
     this.closeDetails(false);
     this.expanded = false;
+    this.catalogOpen = false;
     this.store.toggle(this.kind, this.conversationId, this.messageId, emoji,
       () => { this.error = true; });
   }

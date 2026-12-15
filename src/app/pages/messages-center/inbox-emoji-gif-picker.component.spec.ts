@@ -22,10 +22,14 @@ describe('InboxEmojiGifPickerComponent', () => {
     expect(root.querySelector('[role=tab]')?.getAttribute('aria-selected')).toBe('true');
     const chosen=jasmine.createSpy('emoji');
     f.componentInstance.emojiSelected.subscribe(chosen);
-    const items=root.querySelectorAll<HTMLButtonElement>('.inbox-picker-emoji-grid button');
-    expect(items.length).toBe(2);
-    items[1].click();
-    expect(chosen).toHaveBeenCalledOnceWith('❤️');
+    // The emoji tab is now the full emoji keyboard (categories, search, skin tones).
+    const catalog=root.querySelector('app-emoji-catalog');
+    expect(catalog).not.toBeNull();
+    for(let i=0;i<50&&!root.querySelector('.emoji-catalog-grid button');i++){await new Promise(r=>setTimeout(r,20)); f.detectChanges();}
+    const items=root.querySelectorAll<HTMLButtonElement>('.emoji-catalog-grid button');
+    expect(items.length).toBeGreaterThan(50);
+    items[0].click();
+    expect(chosen).toHaveBeenCalledTimes(1);
   });
   it('switches tabs and closes only via separate parent intentions',async()=>{
     const f=await render({attachmentControlsReady:true});

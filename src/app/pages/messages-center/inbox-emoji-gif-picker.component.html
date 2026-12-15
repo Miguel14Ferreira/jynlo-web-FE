@@ -15,13 +15,8 @@
                           (click)="closeRequested.emit()">×</button>
                       </div>
                       @if (pickerTab === 'emoji') {
-                        <div class="inbox-picker-emoji-grid" role="group"
-                          [attr.aria-label]="'chat.emojiPicker' | t">
-                          @for (emoji of composerEmojis; track emoji) {
-                            <button type="button" [attr.aria-label]="emoji"
-                              (click)="emojiSelected.emit(emoji)">{{ emoji }}</button>
-                          }
-                        </div>
+                        <app-emoji-catalog class="inbox-picker-catalog" [attr.aria-label]="'chat.emojiPicker' | t"
+                          (picked)="emojiSelected.emit($event)"></app-emoji-catalog>
                       } @else if (pickerTab === 'sticker') {
                         <div class="inbox-picker-sticker-grid" role="group" [attr.aria-label]="'Stickers' | t">
                           @for (sticker of stickers; track sticker.id) {

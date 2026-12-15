@@ -18,6 +18,8 @@ export interface ChatReactionParticipant {
   emoji: string;
   mine: boolean;
 }
+import { isSingleEmoji } from '../shared/emoji-catalog/emoji-utils';
+
 export const CHAT_REACTION_EMOJIS = ['👍', '❤️', '😂', '🎉', '👏', '🔥'] as const;
 
 /**
@@ -221,7 +223,8 @@ export class ChatReactionStoreService {
 
   toggle(kind: ChatReactionKind, id: string | number, messageId: number,
          emoji: string, onError: () => void): void {
-    if (!CHAT_REACTION_EMOJIS.includes(emoji as typeof CHAT_REACTION_EMOJIS[number])) return;
+    // Chats accept any single emoji (like WhatsApp); team posts keep the fixed six.
+    if (kind === 'team' ? !CHAT_REACTION_EMOJIS.includes(emoji as typeof CHAT_REACTION_EMOJIS[number]) : !isSingleEmoji(emoji)) return;
     const key = this.key(kind, id, messageId);
     const current = this.cache.get(key);
     if (!current || this.busy.has(key)) return;

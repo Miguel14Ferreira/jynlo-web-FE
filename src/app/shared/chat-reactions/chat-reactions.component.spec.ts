@@ -300,4 +300,47 @@ describe('Keyboard-accessible chat reaction picker', () => {
     expect(store.watch).toHaveBeenCalledWith('direct','carla',51);
     fixture.destroy();
   });
+
+  it('opens the full emoji keyboard from ＋ and reacts with any emoji, like WhatsApp', async () => {
+    const {fixture,element}=mount();
+    element.querySelector<HTMLButtonElement>('.reaction-open')!.click();
+    fixture.detectChanges();
+    const more=element.querySelector<HTMLButtonElement>('[data-test="reaction-more"]')!;
+    expect(more).not.toBeNull();
+    more.click();
+    fixture.detectChanges();
+    for (let i=0;i<50&&!element.querySelector('.emoji-catalog-grid button');i++){
+      await new Promise(r=>setTimeout(r,20)); fixture.detectChanges();
+    }
+    const search=element.querySelector<HTMLInputElement>('[data-test="emoji-search"]')!;
+    search.value='dedo do meio';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    const button=Array.from(element.querySelectorAll<HTMLButtonElement>('.emoji-catalog-grid button'))
+      .find(b=>b.textContent?.trim()==='🖕')!;
+    button.click();
+    expect(store.toggle).toHaveBeenCalledWith('direct','bea',51,'🖕',jasmine.any(Function));
+    fixture.destroy();
+  });
+
+  it('shows the count of any emoji, not only the six quick ones', () => {
+    store.get.and.returnValue({messageId:51,counts:{'🖕🏻':2,'👍':1},myEmoji:null});
+    const {fixture,element}=mount();
+    const chips=Array.from(element.querySelectorAll<HTMLButtonElement>('.reaction-count')).map(b=>b.textContent?.replace(/\s+/g,''));
+    expect(chips).toEqual(['👍','🖕🏻2']);
+    fixture.destroy();
+  });
+
+  it('keeps team posts to the six quick reactions (no ＋)', () => {
+    const fixture=TestBed.createComponent(ChatReactionsComponent);
+    fixture.componentInstance.kind='team' as never;
+    fixture.componentInstance.conversationId='1';
+    fixture.componentInstance.messageId=51;
+    fixture.detectChanges();
+    const element=fixture.nativeElement as HTMLElement;
+    element.querySelector<HTMLButtonElement>('.reaction-open')!.click();
+    fixture.detectChanges();
+    expect(element.querySelector('[data-test="reaction-more"]')).toBeNull();
+    fixture.destroy();
+  });
 });

@@ -1,4 +1,5 @@
 import { currentAppLanguage } from '../../i18n/i18n.service';
+import { isSingleEmoji } from '../../shared/emoji-catalog/emoji-utils';
 import { InboxPostCardComponent } from './inbox-post-card.component';
 import { readSharedPostId } from '../social-feed/post-save-share.component';
 import { HttpClient } from '@angular/common/http';
@@ -3385,7 +3386,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
 
   /** Insert at the caret, preserving selected text, pending drafts and focus. */
   insertEmoji(emoji: string): void {
-    if (!this.canEditDraft() || !this.composerEmojis.includes(emoji)) return;
+    if (!this.canEditDraft() || !isSingleEmoji(emoji)) return;
     const textarea = this.composerTextarea?.nativeElement;
     const start = textarea?.selectionStart ?? this.draft.length;
     const end = textarea?.selectionEnd ?? start;
