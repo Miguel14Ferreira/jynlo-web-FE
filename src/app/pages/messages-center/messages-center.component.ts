@@ -1313,7 +1313,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
       const waiting = new Set(this.sentRequests.map(r => (r.username || '').toLowerCase()));
       for (const peer of Array.isArray(chatPeers) ? chatPeers : []) {
         const name = typeof peer === 'string' ? peer.trim() : '';
-        if (!/^[a-zA-Z0-9_.@-]{1,128}$/.test(name) || friendNames.has(name.toLowerCase()) || waiting.has(name.toLowerCase())) continue;
+        if (!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(name) || friendNames.has(name.toLowerCase()) || waiting.has(name.toLowerCase())) continue;
         friendNames.add(name.toLowerCase());
         entries.push({
           key: inboxKey('direct', name),

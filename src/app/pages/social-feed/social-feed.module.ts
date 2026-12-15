@@ -1,3 +1,4 @@
+import { FeedInvitesComponent } from './feed-invites.component';
 import { CompanyPostsCardComponent } from '../../shared/company-posts/company-posts-card.component';
 import { DuePaymentsCardComponent } from '../../shared/due-payments/due-payments-card.component';
 import { FirstStepsPromptComponent } from '../first-steps/first-steps-prompt.component';
@@ -22,7 +23,7 @@ import { MyLeagueCardComponent } from '../../shared/my-league-card/my-league-car
 @NgModule({
   declarations: [SocialFeedComponent],
   imports: [
-    CommunitySuggestionsComponent,SportNamePipe, 
+    CommunitySuggestionsComponent,SportNamePipe,FeedInvitesComponent, 
     CommonModule,
     ProtectedMediaDirective,
     FormsModule,
