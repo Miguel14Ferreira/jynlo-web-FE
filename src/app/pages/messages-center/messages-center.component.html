@@ -353,7 +353,8 @@
                     } @else {
                       <strong>{{ message.replyToSender }}</strong>
                     }
-                    <span>{{ displayMessagePreview(message.replyToText) }}</span>
+                    <button type="button" class="inbox-message-quote-jump" (click)="jumpToQuoted(message.replyToMessageId)"
+                      [attr.aria-label]="'Ir para a mensagem original' | t" [title]="'Ir para a mensagem original' | t">{{ displayMessagePreview(message.replyToText) }}</button>
                   </div>
                 }
                 @if (message.deletedAt) {

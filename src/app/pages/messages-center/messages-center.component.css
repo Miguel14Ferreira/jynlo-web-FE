@@ -377,3 +377,5 @@
 .inbox-identity-open { position: absolute; inset: 0; z-index: 1; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 12px; }
 .inbox-identity-open:focus-visible { outline: 2px solid #5ee6d4; outline-offset: 2px; }
 .inbox-chat-identity--group .inbox-members-line { position: relative; z-index: 2; }
+.inbox-message-quote-jump{all:unset;cursor:pointer;color:#e2f2f4;font-size:.875rem;line-height:1.4;overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:pre-wrap}
+.inbox-message-quote-jump:focus-visible{outline:2px solid #61edce;outline-offset:2px;border-radius:4px}

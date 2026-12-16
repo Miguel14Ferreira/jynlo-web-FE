@@ -1758,20 +1758,25 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
       this.searchResultNotInPreview = true;
       return;
     }
+    this.locateInHistory(conversation, result.id);
+  }
+
+  /** Loads a bounded window of history around an older message and scrolls to it (search hits, quoted replies). */
+  private locateInHistory(conversation: InboxConversation, targetId: number): void {
     // Never append a detached old hit to the newest messages. Fetch an
     // authorized, bounded chronological window around it instead.
     const version = ++this.historyLocateVersion;
     this.searchResultNotInPreview = true;
     this.historyLocateLoading = true;
     const key = conversation.key;
-    this.inboxApi.messageContext({ kind: conversation.kind as InboxApiKind, id: String(conversation.id) }, result.id)
+    this.inboxApi.messageContext({ kind: conversation.kind as InboxApiKind, id: String(conversation.id) }, targetId)
       .pipe(timeout(10_000), finalize(() => {
         if (version === this.historyLocateVersion) this.historyLocateLoading = false;
       })).subscribe({
         next: hits => {
           if (version !== this.historyLocateVersion || this.selectedKey !== key
-              || this.selectedSearchResultId !== result.id) return;
-          if (!hits.some(hit => hit.id === result.id)) {
+              || this.selectedSearchResultId !== targetId) return;
+          if (!hits.some(hit => hit.id === targetId)) {
             this.historyLocateError = true;
             return;
           }
@@ -1794,13 +1799,34 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
           })));
           this.searchResultNotInPreview = false;
           this.scrollRequested = false;
-          this.pendingScrollToMessageId = result.id;
+          this.pendingScrollToMessageId = targetId;
         },
         error: () => {
           if (version === this.historyLocateVersion && this.selectedKey === key)
             this.historyLocateError = true;
         }
       });
+  }
+
+  /** Tap on the quoted message of a reply: go to the original, like WhatsApp, highlighting it for a moment. */
+  jumpToQuoted(id: number | null | undefined): void {
+    const conversation = this.selected;
+    if (!conversation || !id || id <= 0) return;
+    this.selectedSearchResultId = id;
+    this.historyLocateError = false;
+    if (this.messages.some(item => item.id === id && item.key === conversation.key)) {
+      setTimeout(() => { if (this.selectedSearchResultId === id && !this.messageSearchOpen) this.selectedSearchResultId = null; }, 2500);
+      const target = this.previewLog?.nativeElement?.querySelector<HTMLElement>('[data-message-id="' + id + '"]');
+      if (target) {
+        target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        target.focus({ preventScroll: true });
+      } else {
+        this.pendingScrollToMessageId = id;
+      }
+      return;
+    }
+    if (conversation.kind === 'team') return;
+    this.locateInHistory(conversation, id);
   }
 
   returnToRecent(): void {

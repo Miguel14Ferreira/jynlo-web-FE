@@ -25,6 +25,7 @@ selector: 'app-chat-reactions',
     '[class.has-reactions]': 'entries.length > 0',
     '[class.is-picker-open]': 'expanded',
     '[class.picker-opens-right]': 'opensRight',
+    '[class.picker-opens-up]': 'opensUp',
     '[class.is-details-open]': 'detailsOpen'
   },
   template: `
@@ -225,6 +226,8 @@ selector: 'app-chat-reactions',
       min-width:max-content;max-width:min(90vw,320px);box-shadow:0 12px 30px #0009;}
     /* Near the left edge (messages from others): open towards the right so no emoji is cut off. */
     :host(.toolbar-mode.picker-opens-right) .reaction-picker{right:auto;left:0;}
+    /* Near the bottom of the chat (last messages): open upwards, never over the message box. */
+    :host(.toolbar-mode.picker-opens-up) .reaction-picker{top:auto;bottom:calc(100% + 10px);}
     :host(.toolbar-mode) .reaction-open{border:0;background:transparent;width:34px;height:34px;padding:0;}
      :host(.toolbar-mode) .reaction-open>span:first-child{display:grid;place-items:center;
        width:25px;height:25px;border-radius:50%;background:#f7fafb;color:#153946;
@@ -544,6 +547,24 @@ export class ChatReactionsComponent implements OnInit, OnChanges, OnDestroy {
     if (!wrapper || !next || !wrapper.contains(next)) this.expanded = false;
   }
 
+  /** True when the picker (with the full emoji list, about 320px tall) does not fit below inside the chat. */
+  opensUp = false;
+  private needsRoomAbove(trigger?: HTMLElement): boolean {
+    try {
+      if (!trigger) return false;
+      const rect = trigger.getBoundingClientRect();
+      let top = 0, bottom = window.innerHeight;
+      for (let el = trigger.parentElement; el; el = el.parentElement) {
+        const style = getComputedStyle(el);
+        if (/(auto|scroll|hidden|clip)/.test(style.overflowY + style.overflow)) {
+          const box = el.getBoundingClientRect(); top = box.top; bottom = box.bottom; break;
+        }
+      }
+      const below = bottom - rect.bottom, above = rect.top - top;
+      return below < 320 && above > below;
+    } catch { return false; }
+  }
+
   /** True when opening leftwards would cut the picker against its scroll area (or the window). */
   opensRight = false;
   private needsRoomOnTheRight(trigger?: HTMLElement): boolean {
@@ -567,6 +588,7 @@ export class ChatReactionsComponent implements OnInit, OnChanges, OnDestroy {
       this.pickerTrigger = (event?.currentTarget as HTMLElement | null)
         ?? this.reactionToggle?.nativeElement;
       this.opensRight = this.needsRoomOnTheRight(this.pickerTrigger);
+      this.opensUp = this.needsRoomAbove(this.pickerTrigger);
     }
     if (this.expanded && this.store.hasFailed(this.kind, this.conversationId, this.messageId)) {
       this.retry();

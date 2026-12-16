@@ -10155,4 +10155,5 @@ export const EN: Record<string, string> = {
   "Não foi possível responder. Tenta novamente.": "Couldn't answer. Please try again.",
   "Tens 1 pedido para seguir · ver": "You have 1 follow request · see",
   "Tens {{n}} pedidos para seguir · ver": "You have {{n}} follow requests · see",
+  "Ir para a mensagem original": "Go to the original message",
 };

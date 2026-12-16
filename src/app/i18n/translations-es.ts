@@ -8928,4 +8928,5 @@ export const ES_BY_PT: Record<string, string> = {
   "Não foi possível responder. Tenta novamente.": "No se pudo responder. Inténtalo de nuevo.",
   "Tens 1 pedido para seguir · ver": "Tienes 1 solicitud para seguirte · ver",
   "Tens {{n}} pedidos para seguir · ver": "Tienes {{n}} solicitudes para seguirte · ver",
+  "Ir para a mensagem original": "Ir al mensaje original",
 };
