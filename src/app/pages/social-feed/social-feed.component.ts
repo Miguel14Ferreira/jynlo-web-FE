@@ -1239,6 +1239,10 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
     }
     // Reconcile after connection loss; regular updates arrive via WebSocket.
     interval(20000).pipe(takeUntil(this.destroyed)).subscribe(() => this.refreshPersonalLive());
+    // «A minha semana desportiva»: players join and leave while the feed stays open (5/10 → 6/10).
+    interval(45000).pipe(takeUntil(this.destroyed)).subscribe(() => this.refreshMyWeekIfVisible());
+    this.realtime?.notificationsChanged$?.pipe(auditTime(1500), takeUntil(this.destroyed))
+      .subscribe(() => this.refreshMyWeekIfVisible());
     // Suggestions and weekly vacancies still need discovery; the composer does not.
     this.loadingSessions = true;
     this.sessionService.discover({
@@ -1433,6 +1437,17 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
     return environment.apiUrl + (path.startsWith('/') ? path : '/' + path);
   }
 
+  private lastMyWeekRefresh = 0;
+  /** Quietly reloads the week card (no spinner) when the tab is visible, at most every 15 s. */
+  private refreshMyWeekIfVisible(): void {
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+    if (Date.now() - this.lastMyWeekRefresh < 15000) return;
+    this.lastMyWeekRefresh = Date.now();
+    this.loadCompletedSessions();
+  }
+  @HostListener('window:focus')
+  refreshMyWeekOnFocus(): void { this.refreshMyWeekIfVisible(); }
+
   private loadCompletedSessions(): void {
     this.sessionService.mine().pipe(
       timeout(10_000),
@@ -1441,9 +1456,11 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
     ).subscribe(mine => {
       this.myWeekGamesLoading = false;
       if (!mine) {
-        this.myWeekGamesError = true;
+        // A failed background refresh keeps the card that is already on screen.
+        if (!this.myWeekMine) this.myWeekGamesError = true;
         return;
       }
+      this.myWeekGamesError = false;
       this.myWeekMine = mine;
       this.myWeekGames = nextWeekGames(mine);
       this.loadNextGameInfo();
