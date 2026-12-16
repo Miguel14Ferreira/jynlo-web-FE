@@ -5807,6 +5807,7 @@ export const ES_BY_PT: Record<string, string> = {
   "Os teus direitos": "Tus derechos",
   "Os teus grupos, jogos e conversas, sempre à mão": "Tus grupos, partidos y conversaciones, siempre a mano",
   "Os teus próximos jogos": "Tus próximos partidos",
+  "O próximo jogo, a tua liga e oportunidades para jogar.": "Tu próximo partido, tu liga y oportunidades para jugar.",
   "Os teus próximos jogos, oportunidades de participar e comunidades num só lugar.": "Tus próximos partidos, oportunidades para participar y comunidades en un solo lugar.",
   "Os torneios continuam independentes. Podes juntar a este campeonato um torneio da mesma modalidade, sem voltar a criar resultados.": "Los torneos siguen siendo independientes. Puedes añadir a este campeonato un torneo del mismo deporte, sin volver a crear resultados.",
   "Os torneios por eliminatórias não têm classificação por pontos. Consulta os confrontos e os resultados abaixo.": "Los torneos por eliminatorias no tienen clasificación por puntos. Consulta los enfrentamientos y los resultados abajo.",
