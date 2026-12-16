@@ -966,8 +966,7 @@
       (click)="closeImageViewer()">
       <button type="button" class="inbox-image-lightbox-close"
         [attr.aria-label]="'common.close' | t" (click)="closeImageViewer()">✕</button>
-      <img class="inbox-image-lightbox-media" [src]="largeImageUrl"
-        [alt]="'chat.imageExpanded' | t" (click)="$event.stopPropagation()">
+      <app-zoomable-image class="inbox-image-lightbox-media" [src]="largeImageUrl" [alt]="'chat.imageExpanded' | t"></app-zoomable-image>
     </div>
   }
 </section>

@@ -1,3 +1,4 @@
+import { ZoomableImageComponent } from '../../shared/zoomable-image.component';
 import { currentAppLanguage } from '../../i18n/i18n.service';
 import { isSingleEmoji } from '../../shared/emoji-catalog/emoji-utils';
 import { InboxPostCardComponent } from './inbox-post-card.component';
@@ -86,7 +87,7 @@ const VOICE_NOTE_AUDIO_BITRATE = 48_000;
 @Component({
   selector: 'app-messages-center',
   standalone: true,
-  imports: [JyIconComponent, CommonModule, FormsModule, RouterLink, TranslatePipe, ChatReactionsComponent, GiphyEmbedComponent, InboxConversationListComponent, InboxEmojiGifPickerComponent, ChatStickerComponent, InboxShareMenuComponent, InboxSharePickerComponent, InboxHistorySearchComponent, ChatImageInViewDirective, InboxStoryCardComponent, InboxCallUpCardComponent, InboxPostCardComponent, InboxPollCardComponent, AutoGrowDirective, MessageRequestsPanelComponent, RequestComposePaneComponent, TypingBubbleComponent, InboxPeopleResultsComponent, ConversationDetailsPanelComponent],
+  imports: [JyIconComponent, CommonModule, FormsModule, RouterLink, TranslatePipe, ChatReactionsComponent, GiphyEmbedComponent, InboxConversationListComponent, InboxEmojiGifPickerComponent, ChatStickerComponent, InboxShareMenuComponent, InboxSharePickerComponent, InboxHistorySearchComponent, ChatImageInViewDirective, InboxStoryCardComponent, InboxCallUpCardComponent, InboxPostCardComponent, InboxPollCardComponent, AutoGrowDirective, MessageRequestsPanelComponent, RequestComposePaneComponent, TypingBubbleComponent, InboxPeopleResultsComponent, ConversationDetailsPanelComponent, ZoomableImageComponent],
   templateUrl: './messages-center.component.html',
   styleUrls: ['./messages-center.component.css', './messages-center-premium.component.css', './messages-center-v3-finish.css', './messages-center-embedded.css'],
   changeDetection: ChangeDetectionStrategy.Eager

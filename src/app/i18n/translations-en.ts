@@ -10161,4 +10161,8 @@ export const EN: Record<string, string> = {
   "Ver comunidades": "See communities",
   "{{n}} jogos por responder nas tuas comunidades": "{{n}} games to answer in your communities",
   "O resultado deste jogo entra na classificação da comunidade{{season}}: vitórias, empates e derrotas somam pontos a cada jogador. Vês a tabela na comunidade, em «Classificação».": "The result of this game goes into the community ranking{{season}}: wins, draws and losses add points to each player. You can see the table in the community, under «Ranking».",
+  "Zoom da imagem": "Image zoom",
+  "Afastar": "Zoom out",
+  "Aproximar": "Zoom in",
+  "Tamanho original": "Original size",
 };

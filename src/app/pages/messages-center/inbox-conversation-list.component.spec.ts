@@ -61,7 +61,7 @@ describe('InboxConversationListComponent', () => {
     f.componentInstance.rowAction.subscribe(acted);
     root.querySelectorAll<HTMLButtonElement>('.inbox-entry-menu')[0].click();
     f.detectChanges();
-    const labels=[...root.querySelectorAll('.inbox-entry-actions button')].map(b=>b.textContent!.trim());
+    const labels=[...root.querySelectorAll('.inbox-entry-actions button')].map(b=>b.textContent!.replace(/^[^A-Za-zÀ-ÿ]+/u,'').trim());
     expect(labels).toContain('Fixar');
     expect(labels).toContain('Arquivar');
     expect(labels).toContain('Apagar para mim');

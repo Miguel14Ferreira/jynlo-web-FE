@@ -8934,4 +8934,8 @@ export const ES_BY_PT: Record<string, string> = {
   "Ver comunidades": "Ver comunidades",
   "{{n}} jogos por responder nas tuas comunidades": "{{n}} partidos por responder en tus comunidades",
   "O resultado deste jogo entra na classificação da comunidade{{season}}: vitórias, empates e derrotas somam pontos a cada jogador. Vês a tabela na comunidade, em «Classificação».": "El resultado de este partido entra en la clasificación de la comunidad{{season}}: victorias, empates y derrotas suman puntos a cada jugador. Ves la tabla en la comunidad, en «Clasificación».",
+  "Zoom da imagem": "Zoom de la imagen",
+  "Afastar": "Alejar",
+  "Aproximar": "Acercar",
+  "Tamanho original": "Tamaño original",
 };

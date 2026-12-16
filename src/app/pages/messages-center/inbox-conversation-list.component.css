@@ -108,3 +108,10 @@
 .inbox-entry-actions .is-danger { color:#ff9a9a; }
 .inbox-entry-confirm { margin:4px 8px 8px; font-size:.82rem; line-height:1.35; color:#c6dbe1; }
 .inbox-entry-confirm-row { display:flex; justify-content:flex-end; gap:6px; }
+
+/* Floating menu next to «···» (or the mouse on right click), above the list and never cut off by it. */
+.inbox-entry-actions.is-floating{position:fixed;z-index:1200;margin:0;width:240px;animation:inbox-menu-in .12s ease-out}
+.inbox-entry-actions button{display:flex;align-items:center;gap:10px}
+.inbox-entry-actions button>span[aria-hidden]{width:18px;text-align:center}
+.inbox-entry-wrap.is-menu-open .inbox-entry{border-color:#5ee6d0;background:#16465a}
+@keyframes inbox-menu-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}

@@ -1,4 +1,4 @@
-<div class="inbox-entries">
+<div class="inbox-entries" (scroll)="onOutside()">
             @if (sentRequests.length) {
               <button type="button" class="inbox-sent-toggle" [attr.aria-expanded]="sentOpen" (click)="toggleSent()">
                 <span>{{ 'Pedidos de mensagem que enviaste' | t }} <span class="inbox-sent-count">{{ sentRequests.length }}</span></span>
@@ -27,7 +27,8 @@
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
               </button>
               @if (menuKey === 'sent:' + s.id) {
-                <div class="inbox-entry-actions" role="menu" (keydown.escape)="closeMenu()">
+                <div class="inbox-entry-actions" role="menu" (keydown.escape)="closeMenu()" (click)="$event.stopPropagation()"
+                  [class.is-floating]="menuPos" [style.top.px]="menuPos?.top" [style.left.px]="menuPos?.left">
                   <p class="inbox-entry-confirm" role="status">{{ 'A outra pessoa deixa de ver o pedido. Podes voltar a enviar-lhe uma mensagem mais tarde.' | t }}</p>
                   <div class="inbox-entry-confirm-row">
                     <button type="button" role="menuitem" (click)="closeMenu()">{{ 'Cancelar' | t }}</button>
@@ -38,7 +39,7 @@
               </div>
             }
             @for (conversation of conversations; track conversation.key) {
-              <div class="inbox-entry-wrap" [class.is-menu-open]="menuKey === conversation.key">
+              <div class="inbox-entry-wrap" [class.is-menu-open]="menuKey === conversation.key" (contextmenu)="onContextMenu(conversation.key, $event)">
               <button type="button" class="inbox-entry"
                 [class.is-selected]="selectedKey === conversation.key"
                 [attr.aria-pressed]="selectedKey === conversation.key"
@@ -74,7 +75,8 @@
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
               </button>
               @if (menuKey === conversation.key) {
-                <div class="inbox-entry-actions" role="menu" (keydown.escape)="closeMenu()">
+                <div class="inbox-entry-actions" role="menu" (keydown.escape)="closeMenu()" (click)="$event.stopPropagation()"
+                  [class.is-floating]="menuPos" [style.top.px]="menuPos?.top" [style.left.px]="menuPos?.left">
                   @if (confirmDeleteKey === conversation.key) {
                     <p class="inbox-entry-confirm" role="status">{{ 'As mensagens são apagadas só para ti. A outra pessoa continua a vê-las e, se te escrever, a conversa volta a aparecer.' | t }}</p>
                     <div class="inbox-entry-confirm-row">
@@ -84,16 +86,16 @@
                   } @else {
                     @if (!archivedView) {
                       <button type="button" role="menuitem" [disabled]="actionsBusy" (click)="act(conversation, pinnedKeys.has(conversation.key) ? 'unpin' : 'pin')">
-                        {{ (pinnedKeys.has(conversation.key) ? 'Desafixar' : 'Fixar') | t }}</button>
+                        <span aria-hidden="true">📌</span> {{ (pinnedKeys.has(conversation.key) ? 'Desafixar' : 'Fixar') | t }}</button>
                     }
                     <button type="button" role="menuitem" [disabled]="actionsBusy" (click)="act(conversation, mutedKeys.has(conversation.key) ? 'unmute' : 'mute')">
-                      {{ (mutedKeys.has(conversation.key) ? 'Ativar avisos' : 'Silenciar') | t }}</button>
+                      <span aria-hidden="true">{{ mutedKeys.has(conversation.key) ? '🔔' : '🔕' }}</span> {{ (mutedKeys.has(conversation.key) ? 'Ativar avisos' : 'Silenciar') | t }}</button>
                     <button type="button" role="menuitem" [disabled]="actionsBusy" (click)="act(conversation, archivedView ? 'unarchive' : 'archive')">
-                      {{ (archivedView ? 'Desarquivar' : 'Arquivar') | t }}</button>
+                      <span aria-hidden="true">🗄</span> {{ (archivedView ? 'Desarquivar' : 'Arquivar') | t }}</button>
                     <button type="button" role="menuitem" [disabled]="actionsBusy" (click)="act(conversation, unreadFor(conversation) > 0 ? 'read' : 'unread')">
-                      {{ (unreadFor(conversation) > 0 ? 'Marcar como lida' : 'Marcar como não lida') | t }}</button>
+                      <span aria-hidden="true">{{ unreadFor(conversation) > 0 ? '✓' : '●' }}</span> {{ (unreadFor(conversation) > 0 ? 'Marcar como lida' : 'Marcar como não lida') | t }}</button>
                     @if (conversation.kind === 'direct') {
-                      <button type="button" role="menuitem" class="is-danger" [disabled]="actionsBusy" (click)="act(conversation, 'delete')">{{ 'Apagar para mim' | t }}</button>
+                      <button type="button" role="menuitem" class="is-danger" [disabled]="actionsBusy" (click)="act(conversation, 'delete')"><span aria-hidden="true">🗑</span> {{ 'Apagar para mim' | t }}</button>
                     }
                   }
                 </div>
