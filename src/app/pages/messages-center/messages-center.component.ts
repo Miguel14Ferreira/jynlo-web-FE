@@ -624,6 +624,8 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   /** Opens «Detalhes» and loads the photos and voice notes it shows, so they appear as in the app. */
   openDetails(): void {
     this.detailsOpen = true;
+    // Always the current members: people join and leave while the chat stays open.
+    this.refreshGroupMembers();
     const media = this.detailsFiles.filter(f => f.mime.startsWith('image/')).slice(0, 9);
     for (const f of media) {
       const m = f.ref as InboxMessage;
@@ -657,9 +659,13 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   groupMembers: { key: string; total: number; members: { username: string | null; fullName: string | null; profilePicUrl: string | null; guest: boolean }[] } | null = null;
   membersOpen = false;
   private loadGroupMembers(): void {
-    const c = this.selected;
     this.membersOpen = false;
     this.detailsOpen = false;
+    this.refreshGroupMembers();
+  }
+  /** Reloads the member list without closing anything: someone joined the game after the chat was opened. */
+  private refreshGroupMembers(): void {
+    const c = this.selected;
     if (!c || c.kind === 'direct') { this.groupMembers = null; return; }
     const key = c.key;
     if (!this.profileHttp) return;
@@ -2040,6 +2046,12 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     // visible history, unread counts, or pending sends after account change.
     if (this.receiptSessionToken && !this.isReceiptSessionCurrent()) return;
     if (!this.conversations.some(item => item.key === key) || message.id <= 0) return;
+    // A message from someone not yet in the member list (just joined): refresh «N membros».
+    const g = this.groupMembers;
+    if (g && g.key === key && this.selected?.key === key && message.sender
+        && !g.members.some(m => (m.username || '').toLowerCase() === message.sender.toLowerCase())) {
+      this.refreshGroupMembers();
+    }
     // Mutations reuse the original message ID. They must never count as new
     // arrivals or acknowledge unread messages, even if a socket sends them twice.
     if (message.editedAt || message.deletedAt) {
