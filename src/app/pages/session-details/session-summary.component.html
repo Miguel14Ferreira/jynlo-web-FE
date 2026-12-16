@@ -493,8 +493,14 @@
                 {{ (inviteJoining ? 'A confirmar…' : full ? 'Entrar na lista de espera' : 'Confirmar presença') | t }}</button>
               @if (inviteJoinError) { <p class="game-summary__err" role="alert">{{ inviteJoinError }}</p> }
             } @else {
-            <a class="jynlo-action jynlo-action--primary game-summary__cta" [routerLink]="['gerir']" [queryParams]="{ join: '1' }">
-              {{ (full ? 'Entrar na lista de espera' : 'Participar') | t }}</a>
+            @if (!session.privateGame) {
+              <button type="button" class="jynlo-action jynlo-action--primary game-summary__cta" data-test="summary-join"
+                [disabled]="joining" (click)="joinHere()">{{ (joining ? 'A confirmar…' : full ? 'Entrar na lista de espera' : 'Participar') | t }}</button>
+              @if (joinError) { <p class="game-summary__err" role="alert">{{ joinError }}</p> }
+            } @else {
+              <a class="jynlo-action jynlo-action--primary game-summary__cta" [routerLink]="['gerir']" [queryParams]="{ join: '1' }">
+                {{ (full ? 'Entrar na lista de espera' : 'Participar') | t }}</a>
+            }
             }
           </div>
         } @else {

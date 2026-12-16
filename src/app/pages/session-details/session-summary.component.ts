@@ -1,3 +1,4 @@
+import { CommunityOpenGamesService } from '../../services/community-open-games.service';
 import { SessionLiveService } from '../../services/session-live.service';
 import { WhosGoingComponent } from '../../shared/whos-going/whos-going.component';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
@@ -225,6 +226,24 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
       error: (e: any) => {
         this.inviteJoining = false;
         this.inviteJoinError = typeof e?.error?.message === 'string' && e.error.message.length < 160
+          ? e.error.message : t('Não foi possível confirmar a presença. Tenta de novo.');
+        this.cdr.markForCheck();
+      }
+    });
+  }
+  /** «Participar» on the summary joins right away (one tap, as in the app); the full page stays for private games. */
+  joining = false;
+  private readonly communityOpenGames = (() => { try { return inject(CommunityOpenGamesService, { optional: true }); } catch { return null; } })();
+  joinError = '';
+  joinHere(): void {
+    if (this.joining || !this.gameId || !this.session || this.session.privateGame) return;
+    this.joining = true;
+    this.joinError = '';
+    this.sessions.join(this.gameId, '').pipe(timeout(10000)).subscribe({
+      next: () => { this.joining = false; this.error = ''; this.loading = true; this.communityOpenGames?.refresh(true); this.cdr.markForCheck(); this.load(this.gameId); },
+      error: (e: any) => {
+        this.joining = false;
+        this.joinError = typeof e?.error?.message === 'string' && e.error.message.length < 160
           ? e.error.message : t('Não foi possível confirmar a presença. Tenta de novo.');
         this.cdr.markForCheck();
       }
