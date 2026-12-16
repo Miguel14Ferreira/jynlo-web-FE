@@ -788,3 +788,6 @@ app-alterardados .form-grid > label { align-content: start; align-self: start; }
 /* Google sign-in button: its iframe is light. With the page in a dark colour scheme the browser paints an opaque
    white backdrop behind it (white corners/bars around the pill). Matching the scheme keeps it transparent. */
 iframe[src*="accounts.google.com"] { color-scheme: light; }
+
+/* Jogo: «Ficaste na Equipa X» (fica aqui por causa do limite de CSS do componente). */
+.confirmed-teams-mine{margin:4px 0 10px;padding:8px 14px;border-radius:999px;display:inline-block;font-weight:800;color:#07211c;background:#61edce}
