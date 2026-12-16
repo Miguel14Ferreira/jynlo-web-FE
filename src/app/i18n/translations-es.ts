@@ -8919,4 +8919,13 @@ export const ES_BY_PT: Record<string, string> = {
   "Local a confirmar": "Lugar por confirmar",
   "Ficaste na Equipa A": "Estás en el Equipo A",
   "Ficaste na Equipa B": "Estás en el Equipo B",
+  "Convites e pedidos": "Invitaciones y solicitudes",
+  "Sem convites nem pedidos": "Sin invitaciones ni solicitudes",
+  "Quando alguém te convidar para um jogo ou comunidade, ou pedir para te seguir, aparece aqui.": "Cuando alguien te invite a un partido o comunidad, o pida seguirte, aparecerá aquí.",
+  "Decide em que jogos e comunidades queres entrar e quem te pode seguir. Nada acontece sem a tua resposta.": "Decide en qué partidos y comunidades quieres entrar y quién puede seguirte. Nada ocurre sin tu respuesta.",
+  "@{{a}} pediu para te seguir": "@{{a}} pidió seguirte",
+  "@{{a}} já te pode seguir.": "@{{a}} ya puede seguirte.",
+  "Não foi possível responder. Tenta novamente.": "No se pudo responder. Inténtalo de nuevo.",
+  "Tens 1 pedido para seguir · ver": "Tienes 1 solicitud para seguirte · ver",
+  "Tens {{n}} pedidos para seguir · ver": "Tienes {{n}} solicitudes para seguirte · ver",
 };

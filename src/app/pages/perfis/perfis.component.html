@@ -692,16 +692,7 @@
                 }
               }
               @if (privacyPending.length) {
-                <h3 id="follow-requests" tabindex="-1">{{ 'Pedidos para seguir ({{privacyPendingCount}})' | t:{privacyPendingCount: (privacyPending.length)} }}</h3>
-                @for (request of privacyPending; track request.id) {
-                  <div class="profile-follow-request">
-                    <a [routerLink]="['/menu/profiles',request.username]">&#64;{{request.username}}</a>
-                    <button type="button" [disabled]="privacyBusy"
-                      (click)="decidePendingFollow(request.id,true)">{{ 'Aceitar' | t }}</button>
-                    <button type="button" [disabled]="privacyBusy"
-                      (click)="decidePendingFollow(request.id,false)">{{ 'Recusar' | t }}</button>
-                  </div>
-                }
+                <a id="follow-requests" class="profile-follow-requests-link" routerLink="/menu/convites" data-test="follow-requests-link">{{ followRequestsLink() }}</a>
               }
               @if (privacyError) { <p role="alert">{{privacyError}}</p> }
             </section>

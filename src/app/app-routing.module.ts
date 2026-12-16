@@ -111,6 +111,7 @@ const routes: Routes = [
   {path:'menu/groups',loadComponent:() => import('./pages/private-groups/private-groups.component').then(m => m.PrivateGroupsComponent),canActivate:[AuthenticationGuard]},
   {path:'menu/friendList/chat/:username',canActivate:[AuthenticationGuard,legacyPrivateChatRedirect],children:[]},
   {path:'menu/friendList/chat/:username1/:username2',canActivate:[AuthenticationGuard,legacyPrivateChatRedirect],children:[]},
+  {path:'menu/convites',loadComponent:() => import('./pages/invites/invites-page.component').then(m => m.InvitesPageComponent),canActivate:[AuthenticationGuard],data:{seo:{title:'Convites e pedidos',index:false}}},
   {path:'menu/notifications',loadChildren:() => import('./pages/notifications/notifications.module').then(m => m.NotificationsModule),canActivate:[AuthenticationGuard]},
   {path:'menu/notifications/:id',loadChildren:() => import('./pages/notifications/notifications.module').then(m => m.NotificationsModule),canActivate:[AuthenticationGuard]},
   {path:'menu/teams/competitions',loadComponent:() => import('./pages/sports-teams/sports-team-competition-discovery.component').then(m => m.TeamCompetitionDiscoveryComponent),canActivate:[AuthenticationGuard]},

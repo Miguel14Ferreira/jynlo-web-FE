@@ -1,3 +1,4 @@
+import { InvitesInboxService } from '../../services/invites-inbox.service';
 import { ActiveChatService } from '../../services/active-chat.service';
 import { appTranslate } from 'src/app/i18n/i18n.service';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
@@ -65,6 +66,18 @@ export class NavbarComponent implements OnInit, OnDestroy {
   myCompanies: MyCompany[] = [];
   get companiesLink(): (string | number)[] { return this.myCompanies.length === 1 ? ['/menu/companies', this.myCompanies[0].id] : ['/menu/companies']; }
   private readonly activeChat = inject(ActiveChatService, { optional: true });
+  /** «Convites e pedidos»: game and community invites plus follow requests waiting for an answer. */
+  private readonly invitesInbox = (() => { try { return inject(InvitesInboxService, { optional: true }); } catch { return null; } })();
+  pendingInvites = 0;
+  private invitesRequest?: Subscription;
+  loadPendingInvites(): void {
+    if (!this.authenticated || !this.invitesInbox) return;
+    this.invitesRequest?.unsubscribe();
+    this.invitesRequest = this.invitesInbox.load().subscribe({
+      next: rows => { if (this.authenticated) this.pendingInvites = rows.length; },
+      error: () => { /* keep the last known count */ }
+    });
+  }
   /** "Os meus recintos" shows only to people who manage a venue. */
   managedVenues: ManagedVenue[] = [];
   private managedAccount: string | null | undefined = undefined;
@@ -129,6 +142,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.watchNavHeight();
     let signedIn = false;
     try { signedIn = this.authService.isLoggedIn(); } catch { signedIn = false; }
+    if (this.invitesInbox) this.subscriptions.add(this.invitesInbox.changed$.subscribe(() => this.loadPendingInvites()));
     if (signedIn) {
       this.subscriptions.add(this.venueBookings.accepting().subscribe({
         next: ids => { this.bookingsOpen = (ids || []).length > 0; },
@@ -273,6 +287,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
         this.realtimeService.disconnect();
         this.unreadRequest?.unsubscribe();
         this.unreadNotifications = 0;
+        this.pendingInvites = 0;
+        this.invitesRequest?.unsubscribe();
         this.updateBrowserTabTitle();
         if (this.notificationTimer) {
           clearInterval(this.notificationTimer);
@@ -310,6 +326,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     loadUnreadNotifications(): void {
       if (!this.authenticated) return;
       this.loadUnreadMessages();
+      this.loadPendingInvites();
       // Discard older responses if a new refresh occurs (logout, navigation,
       // incoming chat message). They must not replace the latest server count.
       this.unreadRequest?.unsubscribe();

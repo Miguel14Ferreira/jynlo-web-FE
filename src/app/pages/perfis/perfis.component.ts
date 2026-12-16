@@ -216,6 +216,10 @@ export class PerfisComponent implements OnInit, OnDestroy {
       if(target.id==='follow-requests')target.focus({preventScroll:true});
     },0);
   }
+  followRequestsLink():string {
+    const n=this.privacyPending.length;
+    return n===1?appTranslate('Tens 1 pedido para seguir · ver'):appTranslate('Tens {{n}} pedidos para seguir · ver',{n});
+  }
   changeProfilePrivacy(privateProfile:boolean):void {
     if(this.privacyBusy || !this.privacyStatus?.privateModeAvailable)return;
     this.privacyBusy=true;

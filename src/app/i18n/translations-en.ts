@@ -10146,4 +10146,13 @@ export const EN: Record<string, string> = {
   "Local a confirmar": "Place to be confirmed",
   "Ficaste na Equipa A": "You are in Team A",
   "Ficaste na Equipa B": "You are in Team B",
+  "Convites e pedidos": "Invites and requests",
+  "Sem convites nem pedidos": "No invites or requests",
+  "Quando alguém te convidar para um jogo ou comunidade, ou pedir para te seguir, aparece aqui.": "When someone invites you to a game or community, or asks to follow you, it shows up here.",
+  "Decide em que jogos e comunidades queres entrar e quem te pode seguir. Nada acontece sem a tua resposta.": "Decide which games and communities to join and who can follow you. Nothing happens without your answer.",
+  "@{{a}} pediu para te seguir": "@{{a}} asked to follow you",
+  "@{{a}} já te pode seguir.": "@{{a}} can now follow you.",
+  "Não foi possível responder. Tenta novamente.": "Couldn't answer. Please try again.",
+  "Tens 1 pedido para seguir · ver": "You have 1 follow request · see",
+  "Tens {{n}} pedidos para seguir · ver": "You have {{n}} follow requests · see",
 };

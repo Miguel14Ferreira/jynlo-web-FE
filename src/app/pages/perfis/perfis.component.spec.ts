@@ -198,7 +198,7 @@ describe('PerfisComponent', () => {
     expect(action.textContent).toContain('Tornar público');
   });
 
-  it('«Ver pedidos para seguir» opens the own profile and scrolls straight to the follow requests', fakeAsync(() => {
+  it('the own profile points to «Convites e pedidos» for follow requests', fakeAsync(() => {
     const route=TestBed.inject(ActivatedRoute) as any;
     route.snapshot.fragment='follow-requests';
     privacy.status.and.returnValue(of({privateProfile:true,canViewContent:true,privateModeAvailable:true}));
