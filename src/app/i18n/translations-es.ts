@@ -8917,4 +8917,6 @@ export const ES_BY_PT: Record<string, string> = {
   "Ver todos os convites ({{n}})": "Ver todas las invitaciones ({{n}})",
   "Convidado por @{{a}}": "Invitado por @{{a}}",
   "Local a confirmar": "Lugar por confirmar",
+  "Ficaste na Equipa A": "Estás en el Equipo A",
+  "Ficaste na Equipa B": "Estás en el Equipo B",
 };

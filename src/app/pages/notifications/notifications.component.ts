@@ -46,7 +46,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     'COMMUNITY_JOIN_REJECTED', 'SESSION_INVITE', 'AVAILABILITY_REQUEST', 'AVAILABILITY_REMINDER', 'WAITLIST_PROMOTED', 'SESSION_PLAYER_LEFT',
     'SESSION_REMOVED', 'SESSION_CANCELLED', 'SESSION_MEETING_POINT_UPDATED',
     'SESSION_POST_GAME_REVIEW', 'SESSION_REMINDER',
-    'TOURNAMENT_RESULT', 'TOURNAMENT_LEADER', 'PAYMENT_REMINDER', 'PAYMENTS_COMPLETE', 'NEARBY_SESSION', 'SESSION_SPOT_OPEN', 'COMMUNITY_SESSION_CREATED',
+    'TOURNAMENT_RESULT', 'TOURNAMENT_LEADER', 'PAYMENT_REMINDER', 'PAYMENTS_COMPLETE', 'NEARBY_SESSION', 'SESSION_SPOT_OPEN', 'SESSION_TEAMS_READY', 'COMMUNITY_SESSION_CREATED',
     'ATTENDANCE_DISPUTE_ACCEPTED', 'ATTENDANCE_DISPUTE_REJECTED',
     'TEAM_MEMBER_INVITE', 'TEAM_ADMIN_TRANSFER', 'TEAM_ADMIN_ASSIGNED',
     'CHAT_MESSAGE', 'CHAT_MENTION', 'VENUE_EDIT_DECISION', 'SOCIAL_POST_LIKED',
@@ -457,6 +457,12 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   openSession(notification: AppNotification): void {
     // Old or malformed alerts must not send users to invalid session routes.
     if (!Number.isSafeInteger(notification.sessionId) || (notification.sessionId ?? 0) <= 0) {
+      return;
+    }
+
+    if (notification.type === 'SESSION_TEAMS_READY') {
+      // Straight to the confirmed teams (the page scrolls to them).
+      this.router.navigate(['/menu/events', notification.sessionId], { fragment: 'session-confirmed-teams' });
       return;
     }
 

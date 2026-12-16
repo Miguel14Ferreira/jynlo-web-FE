@@ -1740,6 +1740,7 @@ export const EN: Record<string, string> = {
   'notifications.preferences.type.CALL_MISSED': 'Missed calls',
   'notifications.preferences.type.CHAT_MENTION': 'Mentions in chats',
   'notifications.preferences.type.SESSION_SPOT_OPEN': 'One player short: free spots in games from your circle or near you',
+  'notifications.preferences.type.SESSION_TEAMS_READY': 'The teams of one of your games are set',
   'notifications.preferences.type.LIVE_STARTED': 'People you follow going live',
   'notifications.preferences.type.VENUE_BOOKING': 'Court bookings',
   'Chamada de {{username}}': 'Call from {{username}}',
@@ -10143,4 +10144,6 @@ export const EN: Record<string, string> = {
   "Convite recusado.": "Invite declined.",
   "Convidado por @{{a}}": "Invited by @{{a}}",
   "Local a confirmar": "Place to be confirmed",
+  "Ficaste na Equipa A": "You are in Team A",
+  "Ficaste na Equipa B": "You are in Team B",
 };

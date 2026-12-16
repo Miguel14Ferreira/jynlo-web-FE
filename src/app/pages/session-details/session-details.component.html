@@ -1575,6 +1575,9 @@
               @if (!sessionParticipantsLoading && !sessionParticipantsError) {
                 @if (hasConfirmedTeams()) {
                   <p id="session-confirmed-teams" class="confirmed-teams-status">{{ 'sessionDetail.teamsConfirmed' | t }}</p>
+                  @if (myTeamCode(); as team) {
+                    <p class="confirmed-teams-mine" data-test="my-team">{{ team === 'A' ? ('Ficaste na Equipa A' | t) : ('Ficaste na Equipa B' | t) }}</p>
+                  }
                   @if (isCreator()) {
                     @if (canGenerateTeams() && !teamsEditing) {
                       <button type="button" class="jynlo-action jynlo-action--neutral confirmed-teams-edit"

@@ -3036,6 +3036,15 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       });
   }
 
+  /** The team of the person looking at the game, once the organiser confirmed the teams. */
+  myTeamCode(): 'A' | 'B' | null {
+    const me = this.currentUsername?.toLowerCase();
+    if (!me) return null;
+    if (this.teamParticipants('A').some(p => p.username?.toLowerCase() === me)) return 'A';
+    if (this.teamParticipants('B').some(p => p.username?.toLowerCase() === me)) return 'B';
+    return null;
+  }
+
   teamParticipants(code: 'A' | 'B'): SessionParticipant[] {
     return code === 'A' ? this.teamAParticipants : this.teamBParticipants;
   }
