@@ -8929,4 +8929,9 @@ export const ES_BY_PT: Record<string, string> = {
   "Tens 1 pedido para seguir · ver": "Tienes 1 solicitud para seguirte · ver",
   "Tens {{n}} pedidos para seguir · ver": "Tienes {{n}} solicitudes para seguirte · ver",
   "Ir para a mensagem original": "Ir al mensaje original",
+  "Ver e entrar": "Ver y entrar",
+  "Nas tuas comunidades": "En tus comunidades",
+  "Ver comunidades": "Ver comunidades",
+  "{{n}} jogos por responder nas tuas comunidades": "{{n}} partidos por responder en tus comunidades",
+  "O resultado deste jogo entra na classificação da comunidade{{season}}: vitórias, empates e derrotas somam pontos a cada jogador. Vês a tabela na comunidade, em «Classificação».": "El resultado de este partido entra en la clasificación de la comunidad{{season}}: victorias, empates y derrotas suman puntos a cada jugador. Ves la tabla en la comunidad, en «Clasificación».",
 };

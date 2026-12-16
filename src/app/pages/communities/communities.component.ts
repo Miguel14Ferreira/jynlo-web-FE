@@ -346,6 +346,14 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
   communityTrophies: CommunitySeason[] = [];
   communitySessions: SessionSummary[] = [];
   /** The community's latest game (cancelled ones are not listed), for «Novo jogo como o último». */
+  /** «Próximo jogo» at the top of the community (the most important thing in a community is its game). */
+  nextCommunityGame(): SessionSummary | null {
+    const now = Date.now();
+    const next = this.communitySessions
+      .filter(s => s && s.status !== 'CANCELLED' && Date.parse(String(s.gameDate)) > now)
+      .sort((a, b) => Date.parse(String(a.gameDate)) - Date.parse(String(b.gameDate)));
+    return next[0] ?? null;
+  }
   lastCommunityGame(): SessionSummary | null {
     const valid = this.communitySessions.filter(s => s && s.status !== 'CANCELLED' && Number.isFinite(Date.parse(String(s.gameDate))));
     if (!valid.length) return null;

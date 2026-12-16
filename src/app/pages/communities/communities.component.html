@@ -898,6 +898,17 @@
                 (cancelRequested)="cancelFeaturesEdit()"
               ></app-community-feature-settings>
             }
+            @if (activeTab === 'home' && selected && nextCommunityGame(); as next) {
+              <section class="community-next-game" data-test="community-next-game">
+                <div>
+                  <span class="section-kicker">{{ 'Próximo jogo' | t }}</span>
+                  <strong>{{ next.sport }} · {{ next.city }}</strong>
+                  <small>{{ next.gameDate | date:'EEE d MMM, HH:mm' }} · {{ next.participantCount }}/{{ next.maxParticipants }}</small>
+                </div>
+                <a class="primary-action button-link small jynlo-action jynlo-action--primary jynlo-action--compact"
+                  [routerLink]="['/menu/events', next.id]">{{ (next.joinedByViewer ? 'Ver jogo' : 'Ver e entrar') | t }}</a>
+              </section>
+            }
             @if (activeTab === 'home' && selected) {
               <app-community-month-leaders [communityId]="selected.id" [canManage]="canManage()" [version]="monthHighlightsVersion"></app-community-month-leaders>
             }

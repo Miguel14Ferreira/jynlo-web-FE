@@ -1,4 +1,5 @@
 import { InvitesInboxService } from '../../services/invites-inbox.service';
+import { CommunityOpenGamesService } from '../../services/community-open-games.service';
 import { ActiveChatService } from '../../services/active-chat.service';
 import { appTranslate } from 'src/app/i18n/i18n.service';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
@@ -69,6 +70,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
   /** «Convites e pedidos»: game and community invites plus follow requests waiting for an answer. */
   private readonly invitesInbox = (() => { try { return inject(InvitesInboxService, { optional: true }); } catch { return null; } })();
   pendingInvites = 0;
+  /** Games of my communities I have not answered yet: a badge on «Comunidades» (same as the app). */
+  private readonly communityOpenGames = (() => { try { return inject(CommunityOpenGamesService, { optional: true }); } catch { return null; } })();
+  communityGames = 0;
   private invitesRequest?: Subscription;
   loadPendingInvites(): void {
     if (!this.authenticated || !this.invitesInbox) return;
@@ -143,6 +147,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
     let signedIn = false;
     try { signedIn = this.authService.isLoggedIn(); } catch { signedIn = false; }
     if (this.invitesInbox) this.subscriptions.add(this.invitesInbox.changed$.subscribe(() => this.loadPendingInvites()));
+    if (this.communityOpenGames) this.subscriptions.add(this.communityOpenGames.games$.subscribe(games => {
+      this.communityGames = this.authenticated ? games.length : 0;
+    }));
     if (signedIn) {
       this.subscriptions.add(this.venueBookings.accepting().subscribe({
         next: ids => { this.bookingsOpen = (ids || []).length > 0; },
@@ -288,6 +295,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
         this.unreadRequest?.unsubscribe();
         this.unreadNotifications = 0;
         this.pendingInvites = 0;
+        this.communityOpenGames?.clear();
         this.invitesRequest?.unsubscribe();
         this.updateBrowserTabTitle();
         if (this.notificationTimer) {
@@ -327,6 +335,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
       if (!this.authenticated) return;
       this.loadUnreadMessages();
       this.loadPendingInvites();
+      this.communityOpenGames?.refresh();
       // Discard older responses if a new refresh occurs (logout, navigation,
       // incoming chat message). They must not replace the latest server count.
       this.unreadRequest?.unsubscribe();

@@ -677,6 +677,13 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
 
   team(code: 'A' | 'B'): RosterPlayer[] { return this.roster.filter(p => p.team === code); }
 
+  /** «Conta para a classificação» explains itself in place, without leaving the game. */
+  rankingInfoOpen = false;
+  rankingExplanation(): string {
+    const season = this.context?.seasonName ? ' (' + this.context.seasonName + ')' : '';
+    return t('O resultado deste jogo entra na classificação da comunidade{{season}}: vitórias, empates e derrotas somam pontos a cada jogador. Vês a tabela na comunidade, em «Classificação».', { season });
+  }
+
   get rosterCount(): number {
     return this.session ? Math.max(this.session.participantCount, this.roster.length) : 0;
   }

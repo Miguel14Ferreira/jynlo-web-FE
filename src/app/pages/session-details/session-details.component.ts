@@ -1,3 +1,4 @@
+import { CommunityOpenGamesService } from '../../services/community-open-games.service';
 import { venueCatalogueDisplayLabel } from '../../shared/venue-catalogue-display';
 import { shareCardUrl } from '../../shared/share-card-url';
 import { appTranslate, appLocale } from '../../i18n/i18n.service';
@@ -1198,6 +1199,8 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
           this.joinPassword = '';
           this.joinOutcomeUnknown = false;
           this.actionSuccess = this.joinSuccessMessage(response);
+          // The «Comunidades» badge and «Nas tuas comunidades» stop counting this game.
+          this.communityOpenGames?.refresh(true);
           // The POST result is authoritative even if the follow-up details GET fails.
           if (this.session) {
             this.session = {
@@ -2896,6 +2899,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   private fragmentScrolled = false;
+  private readonly communityOpenGames = (() => { try { return inject(CommunityOpenGamesService, { optional: true }); } catch { return null; } })();
 
   /** Places still open when the organiser makes the teams early (they can redo them later). */
   missingForTeams(): number {

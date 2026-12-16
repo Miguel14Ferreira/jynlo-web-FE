@@ -50,7 +50,11 @@
           <p class="game-summary__organizer">{{ 'Publicado por' | t }} <a [routerLink]="['/menu/profiles', session.creatorUsername]">&#64;{{ session.creatorUsername }}</a></p>
         }
         @if (context?.seasonGame) {
-          <p class="game-summary__season"><span><jy-icon name="ion:trophy-outline" [size]="13"></jy-icon> {{ 'Conta para a classificação' | t }}</span> {{ context?.seasonName }}</p>
+          <p class="game-summary__season"><button type="button" class="game-summary__season-info" data-test="ranking-info"
+            [attr.aria-expanded]="rankingInfoOpen" (click)="rankingInfoOpen = !rankingInfoOpen"><jy-icon name="ion:trophy-outline" [size]="13"></jy-icon> {{ 'Conta para a classificação' | t }} ⓘ</button> {{ context?.seasonName }}</p>
+          @if (rankingInfoOpen) {
+            <p class="game-summary__season-explain" role="note">{{ rankingExplanation() }}</p>
+          }
         }
 
         <div class="game-summary__facts">
@@ -188,11 +192,21 @@
               <div class="game-summary__chips">
                 @for (p of roster; track p.key) {
                   <span class="game-summary__chip-player">
-                    <span class="game-summary__chip-avatar" aria-hidden="true">
-                      @if (p.photo) { <img [src]="p.photo" alt="" loading="lazy" (error)="photoFailed(p)"> } @else { {{ initial(p.name) }} }
-                    </span>
-                    <strong>{{ p.name }}</strong>
-                    @if (p.username && p.username !== p.name) { <small>{{ '@' + p.username }}</small> }
+                    @if (p.username && !p.guest) {
+                      <a class="game-summary__chip-profile" data-test="roster-profile" [routerLink]="['/menu/profiles', p.username]"
+                        [attr.aria-label]="('Abrir perfil de @{{username}}' | t:{username: p.username})">
+                        <span class="game-summary__chip-avatar" aria-hidden="true">
+                          @if (p.photo) { <img [src]="p.photo" alt="" loading="lazy" (error)="photoFailed(p)"> } @else { {{ initial(p.name) }} }
+                        </span>
+                        <strong>{{ p.name }}</strong>
+                        @if (p.username !== p.name) { <small>{{ '@' + p.username }}</small> }
+                      </a>
+                    } @else {
+                      <span class="game-summary__chip-avatar" aria-hidden="true">
+                        @if (p.photo) { <img [src]="p.photo" alt="" loading="lazy" (error)="photoFailed(p)"> } @else { {{ initial(p.name) }} }
+                      </span>
+                      <strong>{{ p.name }}</strong>
+                    }
                     @if (p.guest) { <small>{{ 'Sem conta' | t }}</small> }
                     @if (canCall(p)) {
                       <button type="button" class="game-summary__call" (click)="callPlayer(p)"
