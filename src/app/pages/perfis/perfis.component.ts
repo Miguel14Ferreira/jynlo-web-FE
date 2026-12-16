@@ -201,9 +201,20 @@ export class PerfisComponent implements OnInit, OnDestroy {
   }
   loadPendingFollows():void {
     this.privacyService.requests().pipe(timeout(10000)).subscribe({
-      next:requests=>this.privacyPending=requests,
+      next:requests=>{this.privacyPending=requests;this.revealFollowRequests();},
       error:()=>this.privacyError=appTranslate('Não foi possível consultar os pedidos para seguir.')
     });
+  }
+  /** «Ver pedidos para seguir» (notifications) opens the profile with #follow-requests: scroll straight to the list. */
+  private revealFollowRequests():void {
+    if(this.route.snapshot.fragment!=='follow-requests')return;
+    setTimeout(()=>{
+      const target=document.getElementById('follow-requests')
+        ?? document.querySelector<HTMLElement>('.profile-privacy-settings');
+      if(!target)return;
+      try{target.scrollIntoView({behavior:'smooth',block:'start'});}catch{target.scrollIntoView();}
+      if(target.id==='follow-requests')target.focus({preventScroll:true});
+    },0);
   }
   changeProfilePrivacy(privateProfile:boolean):void {
     if(this.privacyBusy || !this.privacyStatus?.privateModeAvailable)return;

@@ -1,7 +1,7 @@
 import { PlayerStatsComponent } from '../../shared/player-highlights/player-stats.component';
 import { ProfileMessageActionComponent } from '../../shared/message-requests/profile-message-action.component';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Component as StubComponent, EventEmitter as StubEmitter, Output as StubOutput } from '@angular/core';
 
 @StubComponent({ selector: 'app-people-suggestions', standalone: true, template: '<p class="people-suggestions-stub"></p>' })
@@ -197,6 +197,24 @@ describe('PerfisComponent', () => {
     expect(component.privacyStatus?.privateProfile).toBeTrue();
     expect(action.textContent).toContain('Tornar público');
   });
+
+  it('«Ver pedidos para seguir» opens the own profile and scrolls straight to the follow requests', fakeAsync(() => {
+    const route=TestBed.inject(ActivatedRoute) as any;
+    route.snapshot.fragment='follow-requests';
+    privacy.status.and.returnValue(of({privateProfile:true,canViewContent:true,privateModeAvailable:true}));
+    privacy.requests.and.returnValue(of([{id:5,requesterUsername:'Vasco Coração',createdAt:'2026-12-16T09:55:00Z'} as any]));
+    const scroll=spyOn(HTMLElement.prototype,'scrollIntoView');
+    component.currentUsername='ana';
+    component.profilePage=true;
+    (component as any).loadProfile('ana');
+    fixture.detectChanges();
+    tick();
+    const heading=(fixture.nativeElement as HTMLElement).querySelector('#follow-requests');
+    expect(heading).not.toBeNull();
+    expect(scroll).toHaveBeenCalled();
+    expect(scroll.calls.mostRecent().object).toBe(heading as HTMLElement);
+    route.snapshot.fragment=undefined;
+  }));
 
   it('does not reveal private profile posts or stories to a non-follower', () => {
     privacy.status.and.returnValue(of({
