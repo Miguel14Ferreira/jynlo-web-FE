@@ -22,9 +22,19 @@ export function nextWeekGames(
   [...mine.created, ...mine.joined].forEach(session => {
     if (upcoming(session, now) && !unique.has(session.id)) unique.set(session.id, session);
   });
-  return [...unique.values()]
+  const week = [...unique.values()]
     .sort((a, b) => Date.parse(a.gameDate) - Date.parse(b.gameDate))
     .slice(0, 3);
+  if (week.length) return week;
+  // Nothing this week: still show the next game, whatever the date (as the app's «Próximo jogo»).
+  const later = [...mine.created, ...mine.joined]
+    .filter(session => {
+      const time = Date.parse(session.gameDate);
+      return Number.isFinite(time) && time >= now
+        && ['OPEN', 'FULL'].includes(session.status?.toUpperCase() ?? '');
+    })
+    .sort((a, b) => Date.parse(a.gameDate) - Date.parse(b.gameDate));
+  return later.slice(0, 1);
 }
 
 export function nextWeekWaitlist(

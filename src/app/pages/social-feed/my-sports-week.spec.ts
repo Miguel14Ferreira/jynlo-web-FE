@@ -70,4 +70,11 @@ describe('A minha semana desportiva — dados reais e privacidade', () => {
     expect(weekOffers(candidates, mine, null, now).map(g => g.id)).toEqual([2, 1]);
     expect(candidates.map(g => g.id)).toEqual([1, 2]);
   });
+
+  it('shows the next game even when it is after this week (as the app does)', () => {
+    const now = Date.parse('2026-12-16T18:00:00Z');
+    const later = { id: 9, sport: 'Futsal', city: 'Lisboa', gameDate: '2027-01-25T20:00:00Z', status: 'OPEN' } as any;
+    const games = nextWeekGames({ created: [later], joined: [], waitlisted: [] } as any, now);
+    expect(games.map(g => g.id)).toEqual([9]);
+  });
 });
