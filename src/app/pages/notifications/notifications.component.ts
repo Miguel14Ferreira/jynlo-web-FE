@@ -15,6 +15,12 @@ import { JoinSessionResponse, PendingSessionInvite, SessionService } from '../..
 import { NotificationApiService, NotificationPreferences } from '../../services/notification-api.service';
 import { AuthenticationService } from '../../services/authethication.service';
 
+
+/** A new message in a chat (not a message request): shown in «Mensagens», not in Notificações. */
+export function isPlainChatMessage(n: { type?: string | null; subject?: string | null }): boolean {
+  return n?.type === 'CHAT_MESSAGE' && n.subject !== 'Pedido de mensagem';
+}
+
 @Component({
   selector: 'app-notifications',
   templateUrl: './notifications.component.html',
@@ -172,7 +178,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
         // Backend decides visibility and unread counts, including old alerts.
         this.notificationService.mine().pipe(timeout(10_000)).subscribe({
           next: items => {
-            this.notifications = [...items].sort(
+            this.notifications = items.filter(item => !isPlainChatMessage(item)).sort(
               (a, b) => this.timestamp(b.createdAt) - this.timestamp(a.createdAt)
             );
             if (this.selected && !this.notifications.some(item => item.id === this.selected?.id)) {
@@ -204,7 +210,8 @@ export class NotificationsComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: notifications => {
-          this.notifications = [...notifications].sort(
+          // New chat messages live in «Mensagens» (with their own badge); requests to message you stay here.
+          this.notifications = notifications.filter(item => !isPlainChatMessage(item)).sort(
             (a, b) => this.timestamp(b.createdAt) - this.timestamp(a.createdAt)
           );
           this.updateUnreadCount();
