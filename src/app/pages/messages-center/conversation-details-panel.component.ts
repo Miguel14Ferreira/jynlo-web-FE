@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { finalize, timeout } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
@@ -153,13 +153,13 @@ export interface DetailsFile { key: string; name: string; mime: string; ref: unk
   styles: [`
     :host { position:fixed; inset:0; z-index:1200; display:block; }
     .cdp-backdrop { position:absolute; inset:0; background:rgba(2,8,16,.55); }
-    .cdp { position:absolute; top:0; right:0; bottom:0; width:min(400px,100vw); background:#07111f; color:#eef6f8;
+    .cdp { position:absolute; top:0; right:0; bottom:0; width:min(460px,100vw); max-width:100vw; box-sizing:border-box; overflow-x:hidden; background:#07111f; color:#eef6f8;
       border-left:1px solid rgba(148,163,184,.16); display:flex; flex-direction:column; box-shadow:-18px 0 40px rgba(0,0,0,.35); }
     .cdp__top { display:flex; align-items:center; gap:.6rem; padding:.8rem 1rem; border-bottom:1px solid rgba(148,163,184,.12); }
     .cdp__top strong { font-size:1.05rem; }
     .cdp__close { width:40px; height:40px; border:0; border-radius:50%; background:transparent; color:inherit; font-size:1.3rem; cursor:pointer; }
     .cdp__close:hover { background:rgba(255,255,255,.06); }
-    .cdp__body { overflow-y:auto; padding:1.2rem 1rem 2rem; display:grid; gap:1.1rem; align-content:start; }
+    .cdp__body { overflow-y:auto; overflow-x:hidden; min-width:0; padding:1.2rem 1rem 2rem; display:grid; gap:1.1rem; align-content:start; }
     .cdp__hero { display:grid; justify-items:center; gap:.3rem; text-align:center; }
     .cdp__avatar { position:relative; width:112px; height:112px; border-radius:50%; overflow:hidden; display:grid; place-items:center;
       background:#0f2a36; color:#5ee6d4; font-size:2.6rem; font-weight:800; }
@@ -210,7 +210,24 @@ export interface DetailsFile { key: string; name: string; mime: string; ref: unk
     @media (max-width: 640px) { .cdp { border-left:0; } }
   `]
 })
-export class ConversationDetailsPanelComponent implements OnChanges {
+export class ConversationDetailsPanelComponent implements OnChanges, OnInit, OnDestroy {
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private homeParent: Node | null = null;
+  /**
+   * The chat column has its own stacking/transform, which trapped this "full screen" panel inside it
+   * (narrow, cut off on the right). Moving the element to <body> lets it take the real side of the screen.
+   */
+  ngOnInit(): void {
+    const el = this.host.nativeElement as HTMLElement;
+    if (typeof document === 'undefined' || el.parentNode === document.body) return;
+    this.homeParent = el.parentNode;
+    document.body.appendChild(el);
+  }
+  ngOnDestroy(): void {
+    const el = this.host.nativeElement as HTMLElement;
+    if (el.parentNode === document.body) el.remove();
+    this.homeParent = null;
+  }
   @Input() title = '';
   @Input() subtitle: string | null = null;
   @Input() avatarUrl: string | null = null;
