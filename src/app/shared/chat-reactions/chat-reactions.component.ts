@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { skip, Subscription } from 'rxjs';
 import {
   CHAT_REACTION_EMOJIS, ChatReactionKind,
@@ -76,7 +76,9 @@ selector: 'app-chat-reactions',
         }
       </div>
       @if (expanded && !disabled) {
-        <div [id]="pickerId" class="reaction-picker" role="group" [attr.aria-label]="'chat.react' | t">
+        <div #pickerBox [id]="pickerId" class="reaction-picker" role="group" [attr.aria-label]="'chat.react' | t"
+          [class.reaction-picker--floating]="toolbarMode"
+          (keydown.escape)="dismissPicker($event)" (focusout)="onFocusOut($event)">
           @if (summary; as state) {
             <div class="reaction-choices">
               @for (emoji of emojis; track emoji) {
@@ -91,7 +93,7 @@ selector: 'app-chat-reactions',
                     [attr.aria-label]="'Mais emojis' | t" [attr.title]="'Mais emojis' | t"
                     [attr.aria-expanded]="catalogOpen"
                     [disabled]="store.isBusy(kind, conversationId, messageId)"
-                    (click)="catalogOpen = !catalogOpen">＋</button>
+                    (click)="catalogOpen = !catalogOpen; fitPicker()">＋</button>
                 }
               </div>
               @if (catalogOpen) {
@@ -222,6 +224,7 @@ selector: 'app-chat-reactions',
     :host(.toolbar-mode){position:relative;display:inline-flex;align-items:center;flex:none;}
     :host(.toolbar-mode) .chat-reactions{align-items:center;max-width:none;}
     :host(.toolbar-mode) .reaction-badges{flex-wrap:nowrap;}
+    .reaction-picker--floating{min-width:max-content;max-width:min(92vw,320px);box-shadow:0 14px 34px #000a;overscroll-behavior:contain;}
     :host(.toolbar-mode) .reaction-picker{position:absolute;right:0;top:calc(100% + 10px);z-index:100;
       min-width:max-content;max-width:min(90vw,320px);box-shadow:0 12px 30px #0009;}
     /* Near the left edge (messages from others): open towards the right so no emoji is cut off. */
@@ -365,6 +368,10 @@ export class ChatReactionsComponent implements OnInit, OnChanges, OnDestroy {
     if (el && this.detailsOverPage && typeof document !== 'undefined' && el.parentNode !== document.body) document.body.appendChild(el);
   }
   @ViewChild('reactionToggle') private reactionToggle?: ElementRef<HTMLButtonElement>;
+  @ViewChild('pickerBox') private pickerBox?: ElementRef<HTMLElement>;
+  private readonly host = inject(ElementRef<HTMLElement>, { optional: true });
+  /** Caps the picker to the room left in the chat, so it never slides under the header or the composer. */
+  pickerMaxHeight: number | null = null;
   @ViewChild('detailsClose') private detailsClose?: ElementRef<HTMLButtonElement>;
   @ViewChild('reactionChoice') private reactionChoice?: ElementRef<HTMLButtonElement>;
   readonly emojis = CHAT_REACTION_EMOJIS;
@@ -413,6 +420,8 @@ export class ChatReactionsComponent implements OnInit, OnChanges, OnDestroy {
   }
   ngOnChanges(): void { this.watchCurrent(); }
   ngOnDestroy(): void {
+    this.stopFollowing();
+    this.pickerBox?.nativeElement.remove();
     this.detailsSubscription?.unsubscribe();
     this.reactionUpdates?.unsubscribe();
     this.stopWatching();
@@ -544,7 +553,9 @@ export class ChatReactionsComponent implements OnInit, OnChanges, OnDestroy {
     if (!this.expanded) return;
     const wrapper = event.currentTarget as HTMLElement | null;
     const next = event.relatedTarget as Node | null;
-    if (!wrapper || !next || !wrapper.contains(next)) this.expanded = false;
+    const host = this.host?.nativeElement, box = this.pickerBox?.nativeElement;
+    const inside = !!next && (!!wrapper?.contains(next) || !!host?.contains(next) || !!box?.contains(next));
+    if (!inside) { this.expanded = false; this.stopFollowing(); }
   }
 
   /** True when the picker (with the full emoji list, about 320px tall) does not fit below inside the chat. */
@@ -563,6 +574,85 @@ export class ChatReactionsComponent implements OnInit, OnChanges, OnDestroy {
       const below = bottom - rect.bottom, above = rect.top - top;
       return below < 320 && above > below;
     } catch { return false; }
+  }
+
+  /** The room above and below the trigger inside its clipping scroll area (or the window). */
+  private roomAround(trigger: HTMLElement): { above: number; below: number } {
+    const rect = trigger.getBoundingClientRect();
+    let top = 0, bottom = window.innerHeight;
+    for (let el = trigger.parentElement; el; el = el.parentElement) {
+      const style = getComputedStyle(el);
+      if (/(auto|scroll|hidden|clip)/.test(style.overflowY + style.overflow)) {
+        const box = el.getBoundingClientRect(); top = Math.max(top, box.top); bottom = Math.min(bottom, box.bottom); break;
+      }
+    }
+    return { above: rect.top - top, below: bottom - rect.bottom };
+  }
+
+  /**
+   * In the chat toolbar the picker floats over the whole page (moved to <body>,
+   * fixed to the viewport), so the chat header, the message list edges or the
+   * composer can never cut it. It opens below the button, or above when there
+   * is more room there, and scrolls inside only if even the window is too short.
+   */
+  fitPicker(): void {
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn: () => void) => setTimeout(fn, 0);
+    raf(() => { try { this.cdr.detectChanges(); } catch { return; } this.placePicker(); });
+  }
+
+  private readonly onViewportChange = (event?: Event) => {
+    const box = this.pickerBox?.nativeElement;
+    if (event?.target instanceof Node && box?.contains(event.target)) return;
+    this.placePicker();
+  };
+  private following = false;
+
+  private placePicker(): void {
+    try {
+      const trigger = this.pickerTrigger, box = this.pickerBox?.nativeElement;
+      if (!this.expanded || !trigger || !box) { this.stopFollowing(); return; }
+      if (!this.toolbarMode) {
+        // Inline pickers (session page cards) keep their old in-flow layout.
+        const { above, below } = this.roomAround(trigger);
+        this.opensUp = box.scrollHeight + 18 > below && above > below;
+        this.cdr.markForCheck();
+        return;
+      }
+      const r = trigger.getBoundingClientRect();
+      if (!r.width && !r.height) { this.expanded = false; this.cdr.markForCheck(); this.stopFollowing(); return; }
+      if (box.parentElement !== document.body) document.body.appendChild(box);
+      const margin = 8, gap = 10, vw = window.innerWidth, vh = window.innerHeight;
+      box.style.position = 'fixed';
+      box.style.zIndex = '10000';
+      box.style.maxHeight = '';
+      const natural = box.scrollHeight, width = box.offsetWidth;
+      const below = vh - r.bottom - gap - margin, above = r.top - gap - margin;
+      const up = natural > below && above > below;
+      const room = Math.max(120, Math.floor(up ? above : below));
+      const height = Math.min(natural, room);
+      let left = this.opensRight ? r.left : r.right - width;
+      left = Math.max(margin, Math.min(left, vw - width - margin));
+      box.style.left = Math.round(left) + 'px';
+      box.style.top = Math.round(up ? r.top - gap - height : r.bottom + gap) + 'px';
+      box.style.right = 'auto';
+      box.style.bottom = 'auto';
+      box.style.maxHeight = natural > room ? room + 'px' : '';
+      box.style.overflowY = natural > room ? 'auto' : '';
+      this.opensUp = up;
+      this.pickerMaxHeight = natural > room ? room : null;
+      if (!this.following) {
+        this.following = true;
+        window.addEventListener('scroll', this.onViewportChange, { capture: true, passive: true });
+        window.addEventListener('resize', this.onViewportChange, { passive: true });
+      }
+    } catch { /* layout APIs unavailable: keep the CSS default */ }
+  }
+
+  private stopFollowing(): void {
+    if (!this.following) return;
+    this.following = false;
+    window.removeEventListener('scroll', this.onViewportChange, { capture: true } as EventListenerOptions);
+    window.removeEventListener('resize', this.onViewportChange);
   }
 
   /** True when opening leftwards would cut the picker against its scroll area (or the window). */
@@ -589,6 +679,8 @@ export class ChatReactionsComponent implements OnInit, OnChanges, OnDestroy {
         ?? this.reactionToggle?.nativeElement;
       this.opensRight = this.needsRoomOnTheRight(this.pickerTrigger);
       this.opensUp = this.needsRoomAbove(this.pickerTrigger);
+      this.pickerMaxHeight = null;
+      this.fitPicker();
     }
     if (this.expanded && this.store.hasFailed(this.kind, this.conversationId, this.messageId)) {
       this.retry();
