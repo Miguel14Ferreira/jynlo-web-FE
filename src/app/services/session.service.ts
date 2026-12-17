@@ -26,6 +26,8 @@ export type PlayerComplimentType = 'FAIR_PLAY' | 'GREAT_TEAMMATE' | 'POSITIVE_EN
 
 export interface PlayerCompliment {
   senderUsername: string;
+  /** Wrote through the game link, without a Jynlo account (no profile to open). */
+  senderGuest?: boolean;
   recipientUsername: string;
   type: PlayerComplimentType;
   updatedAt: string;

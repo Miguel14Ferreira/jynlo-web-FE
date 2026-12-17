@@ -10165,4 +10165,6 @@ export const EN: Record<string, string> = {
   "Afastar": "Zoom out",
   "Aproximar": "Zoom in",
   "Tamanho original": "Original size",
+  "Convidado": "Guest",
+  "Entrou pelo link do jogo, sem conta Jynlo.": "Joined through the game link, without a Jynlo account.",
 };

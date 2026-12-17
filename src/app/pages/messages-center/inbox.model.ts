@@ -21,6 +21,8 @@ export interface InboxMessage {
   id: number;
   key: string;
   sender: string;
+  /** Game guest without a Jynlo account: shown as «Convidado», never as a profile link. */
+  senderGuest?: boolean;
   text: string;
   createdAt: string;
   editedAt?: string | null;

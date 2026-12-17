@@ -324,7 +324,9 @@
                 [attr.data-message-id]="message.id" tabindex="-1">
                 <div class="inbox-bubble-meta">
                   @if (!continuesGroupAt(i)) {
-                    @if (message.sender && message.sender.toLowerCase() !== 'system') {
+                    @if (message.senderGuest) {
+                      <strong class="inbox-sender-guest" [title]="'Entrou pelo link do jogo, sem conta Jynlo.' | t">{{ message.sender }} <small>· {{ 'Convidado' | t }}</small></strong>
+                    } @else if (message.sender && message.sender.toLowerCase() !== 'system') {
                       <button type="button" class="inbox-sender-profile" (click)="openContact(message.sender)"
                         [attr.title]="('chat.viewProfile' | t) + ': ' + message.sender">
                         {{ isMine(message) ? ('chat.you' | t) : message.sender }}

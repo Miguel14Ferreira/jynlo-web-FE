@@ -8939,4 +8939,5 @@ export const ES_BY_PT: Record<string, string> = {
   "Afastar": "Alejar",
   "Aproximar": "Acercar",
   "Tamanho original": "Tamaño original",
+  "Entrou pelo link do jogo, sem conta Jynlo.": "Entró por el enlace del partido, sin cuenta Jynlo.",
 };

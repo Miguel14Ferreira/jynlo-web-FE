@@ -2018,7 +2018,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
 
   private fromSession(entry: SessionMessage): InboxMessage {
     return { key: inboxKey('session', entry.sessionId), id: entry.id,
-      sender: entry.senderUsername, text: entry.body, createdAt: entry.createdAt,
+      sender: entry.senderUsername, senderGuest: !!entry.senderGuest, text: entry.body, createdAt: entry.createdAt,
       editedAt: entry.editedAt, deletedAt: entry.deletedAt,
       replyToMessageId: entry.replyToMessageId, replyToSender: entry.replyToSender,
       replyToText: entry.replyToText,
