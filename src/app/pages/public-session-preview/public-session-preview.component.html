@@ -233,7 +233,7 @@
                     maxlength="100" [(ngModel)]="invitationLoginUsername" name="inviteUsername" required />
                   <label for="invite-login-password">{{ 'inviteCenter.loginPassword' | t }}</label>
                   <input id="invite-login-password" type="password" autocomplete="current-password"
-                    [(ngModel)]="invitationLoginPassword" name="invitePassword" required />
+                    [(ngModel)]="invitationLoginPassword" name="invitePassword" required autocapitalize="off" autocorrect="off" spellcheck="false" />
                   @if (invitationLoginError) {
                     <p role="alert" class="guest-rsvp-error">{{ invitationLoginError | t }}</p>
                   }

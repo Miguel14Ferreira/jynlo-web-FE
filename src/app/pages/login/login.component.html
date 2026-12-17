@@ -66,7 +66,7 @@
               [(ngModel)]="password"
               autocomplete="current-password"
               [disabled]="loading"
-              [placeholder]="'login.passwordPlaceholder' | t">
+              [placeholder]="'login.passwordPlaceholder' | t" autocapitalize="off" autocorrect="off" spellcheck="false">
             <button class="jynlo-action jynlo-action--neutral" type="button" aria-controls="login-password"
               [attr.aria-pressed]="showPassword"
               [attr.aria-label]="(showPassword ? 'common.hide' : 'common.show') | t"

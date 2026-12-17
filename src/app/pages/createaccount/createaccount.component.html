@@ -144,7 +144,7 @@
               [(ngModel)]="password"
               autocomplete="new-password" maxlength="72"
               minlength="8"
-              [disabled]="loading">
+              [disabled]="loading" autocapitalize="off" autocorrect="off" spellcheck="false">
             <button class="jynlo-action jynlo-action--neutral" type="button" aria-controls="registration-password"
               [attr.aria-pressed]="showPassword"
               [attr.aria-label]="(showPassword ? 'common.hide' : 'common.show') | t"
@@ -164,7 +164,7 @@
             [(ngModel)]="confirmPassword"
             autocomplete="new-password" maxlength="72"
             minlength="8"
-            [disabled]="loading">
+            [disabled]="loading" autocapitalize="off" autocorrect="off" spellcheck="false">
         </label>
 
         <label>

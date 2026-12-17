@@ -13,7 +13,13 @@ button:disabled { opacity: .45; cursor: default; }
 .state { margin: 1.25rem 0 0; }
 .search-form label { display: block; font-weight: 800; margin-bottom: .6rem; }
 .search-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: .7rem; }
-.store-tests-toggle { display: inline-flex; align-items: center; gap: .5rem; margin-top: .6rem; font-size: .88rem; font-weight: 600; min-height: 36px; cursor: pointer; }
+.search-form .store-tests-toggle { display: inline-flex; align-items: center; gap: .6rem; margin: .75rem 0 0; font-size: .88rem; font-weight: 600; color: #cbd5e1; min-height: 36px; cursor: pointer; user-select: none; }
+.store-tests-toggle input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 1.15rem; height: 1.15rem; min-width: 0; margin: 0; padding: 0; display: grid; place-content: center; border: 1.5px solid rgba(255,255,255,.35); border-radius: .3rem; background: rgba(255,255,255,.06); cursor: pointer; transition: background .15s, border-color .15s; }
+.store-tests-toggle input[type=checkbox]::after { content: ''; width: .32rem; height: .6rem; border: solid #0b2a2a; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px,-1px); opacity: 0; }
+.store-tests-toggle input[type=checkbox]:checked { background: #2dd4bf; border-color: #2dd4bf; }
+.store-tests-toggle input[type=checkbox]:checked::after { opacity: 1; }
+.store-tests-toggle:hover input[type=checkbox]:not(:disabled) { border-color: #5eead4; }
+.store-tests-toggle input[type=checkbox]:disabled { opacity: .5; cursor: default; }
 input { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid rgba(255,255,255,.16); border-radius: .75rem; padding: .8rem; color: #fff; background: rgba(255,255,255,.06); font: inherit; }
 input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
 .error { color: #fecaca; border-color: rgba(248,113,113,.4); }

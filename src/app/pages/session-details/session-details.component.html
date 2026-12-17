@@ -1331,7 +1331,7 @@
                         autocomplete="off"
                         [(ngModel)]="joinPassword"
                         [disabled]="actionLoading"
-                        [placeholder]="'sessionDetail.passwordPlaceholder' | t">
+                        [placeholder]="'sessionDetail.passwordPlaceholder' | t" autocapitalize="off" autocorrect="off" spellcheck="false">
                     </label>
                   } @else {
                     <button type="button" class="link-button" (click)="legacyPasswordOpen = true">{{ 'Recebeste uma palavra-passe? Usa-a aqui.' | t }}</button>
