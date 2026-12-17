@@ -3166,7 +3166,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
 
   get guestLinkWhatsAppUrl(): string {
     return this.guestLinkUrl
-      ? 'https://wa.me/?text='+encodeURIComponent(this.compactShareText()+'\n'+this.guestLinkUrl)
+      ? 'https://wa.me/?text='+encodeURIComponent(this.guestLinkUrl)
       : '';
   }
 
@@ -3359,7 +3359,7 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   whatsappShareUrl(): string | null {
     const url = this.organizerShareUrl();
     if (!url) return null;
-    return 'https://wa.me/?text=' + encodeURIComponent(this.compactShareText() + '\n' + url);
+    return 'https://wa.me/?text=' + encodeURIComponent(url);
   }
 
   async copyPublicShareLink(): Promise<void> {

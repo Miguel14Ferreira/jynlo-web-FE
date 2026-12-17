@@ -979,7 +979,7 @@ describe('SessionDetailsComponent', () => {
     expect(new URL(component.googleCalendarUrl()!).searchParams.get('location')).toBe('Lisboa');
   });
 
-  it('shares only concise game details and a public URL, without generic promotion', () => {
+  it('WhatsApp gets only the public link of the game', () => {
     (component as any).currentUsername = 'creator-user';
     component.session = {
       ...session, status: 'OPEN', canSharePublicly: true,
@@ -988,11 +988,10 @@ describe('SessionDetailsComponent', () => {
     const link = component.whatsappShareUrl()!;
     expect(link).not.toBeNull();
     const text = new URL(link).searchParams.get('text')!;
-    expect(text).toContain('Padel');
-    expect(text).toContain('Local: Lisboa');
-    expect(text).toContain('Vagas: 2 disponíveis');
-    expect(text).toContain('/sessions/7');
-    expect(text).not.toContain('Vem jogar connosco na Jynlo!');
+    // Only the link: a changed date never stays wrong in an old chat message.
+    expect(text).toMatch(/sessions\/7\S*$/);
+    expect(text).not.toMatch(/\s/);
+    expect(text).not.toContain('Quando:');
   });
 
   it('sends a public session link to a selected friend only on explicit action', () => {

@@ -617,37 +617,17 @@ describe('PublicSessionPreviewComponent', () => {
       .toBe('https://jynlosports.com/sessions/42');
   });
 
-  it('shares a short game-first WhatsApp message, with no promotional sentence', () => {
+  it('WhatsApp gets only the link: date, place and places come from the always-current preview', () => {
     const i18n = TestBed.inject(I18nService);
-    const page = render({ participantCount: 2 });
-    // Only one share link on the page now; the WhatsApp text is still what the share sends.
-    expect(page.querySelector('.whatsapp-share-action')).toBeNull();
+    render({ participantCount: 2 });
     const publicUrl = 'https://jynlosports.com/sessions/42';
-    const text = new URL(fixture.componentInstance.whatsappShareUrl()!).searchParams.get('text')!;
-    expect(text).toBe(shareText('pt-PT') + '\n' + publicUrl);
-    expect(text).toContain('Padel');
-    expect(text).toContain('Local: Lisboa');
-    expect(text).toContain('Vagas: 2 disponíveis');
-    expect(text).not.toContain('Junta-te a nós na Jynlo');
-
+    const text = () => new URL(fixture.componentInstance.whatsappShareUrl()!).searchParams.get('text')!;
+    expect(text()).toBe(publicUrl);
     i18n.setLanguage('en');
     fixture.detectChanges();
-    const en = fixture.componentInstance.whatsappShareUrl()!;
-    expect(new URL(en).searchParams.get('text'))
-      .toBe(shareText('en-GB') + '\n' + publicUrl);
-    expect(en).not.toContain('menu/events');
-  });
-
-  it('keeps the invite useful without sport, city or public count', () => {
-    const i18n = TestBed.inject(I18nService);
-    render({ sport: null, city: null, participantCount: null });
-    const sharedText = () => new URL(fixture.componentInstance.whatsappShareUrl()!)
-      .searchParams.get('text')!;
-    expect(sharedText()).toContain('Jogo desportivo');
-    expect(sharedText()).not.toContain('Vagas:');
-    i18n.setLanguage('en');
-    expect(sharedText()).toContain('Sports game');
-    expect(sharedText()).not.toContain('Jynlo!');
+    expect(text()).toBe(publicUrl);
+    expect(fixture.componentInstance.whatsappShareUrl()).not.toContain('menu/events');
+    i18n.setLanguage('pt');
   });
 
   it('opens only the publicly known municipality in Maps', () => {

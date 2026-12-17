@@ -1520,7 +1520,7 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
     if (!url) {
       return null;
     }
-    return 'https://wa.me/?text=' + encodeURIComponent(this.shareMessage() + '\n' + url);
+    return 'https://wa.me/?text=' + encodeURIComponent(url);
   }
 
   async shareSession(): Promise<void> {

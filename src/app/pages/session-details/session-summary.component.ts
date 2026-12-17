@@ -766,7 +766,8 @@ export class SessionSummaryComponent implements OnInit, OnDestroy {
       appLocale());
   }
 
-  whatsapp(url: string): string { return 'https://wa.me/?text=' + encodeURIComponent(this.shareText() + '\n' + url); }
+  /** Only the link: the date, place and places come from the always-current link preview, never from text that goes stale. */
+  whatsapp(url: string): string { return 'https://wa.me/?text=' + encodeURIComponent(url); }
 
   teamsShareBusy = false;
   teamsShareError = '';
