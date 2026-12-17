@@ -4065,6 +4065,21 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     return new Intl.DateTimeFormat(locale, {day:'2-digit',month:'2-digit'}).format(date);
   }
 
+  /** «sáb., 20/12 · 21:00» for a game chat, from the kickoff the sessions list supplied. */
+  gameWhen(conversation: InboxConversation): string {
+    const kickoff = this.sessionKickoffs.get(Number(conversation.id));
+    if (!Number.isFinite(kickoff)) return '';
+    const date = new Date(kickoff as number);
+    const day = new Intl.DateTimeFormat(appLocale(), { weekday: 'short', day: '2-digit', month: '2-digit' }).format(date);
+    const time = new Intl.DateTimeFormat(appLocale(), { hour: '2-digit', minute: '2-digit' }).format(date);
+    return day + ' · ' + time;
+  }
+
+  openGameDetails(sessionId: number): void {
+    if (!Number.isFinite(sessionId) || sessionId <= 0) return;
+    this.profileRouter.navigate(['/menu/events', sessionId]);
+  }
+
   formatDate(value: string): string {
     const millis = Date.parse(value || '');
     return Number.isFinite(millis)

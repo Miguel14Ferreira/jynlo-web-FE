@@ -35,11 +35,17 @@ export interface DetailsFile { key: string; name: string; mime: string; ref: unk
             @else { {{ (title || '?').charAt(0).toUpperCase() }} }
           </span>
           <h2>{{ title }}</h2>
-          @if (subtitle) { <p>{{ subtitle }}</p> }
+          @if (subtitle && gameId) {
+            <button type="button" class="cdp__sub-link" (click)="openGame.emit(gameId)">
+              <jy-icon name="ion:calendar-outline"></jy-icon> {{ subtitle }}</button>
+          } @else if (subtitle) { <p>{{ subtitle }}</p> }
         </div>
         <div class="cdp__actions">
           @if (directUsername) {
             <button type="button" (click)="profile.emit(directUsername)"><span><jy-icon name="ion:person-outline"></jy-icon></span>{{ 'Perfil' | t }}</button>
+          }
+          @if (gameId) {
+            <button type="button" class="cdp__game" (click)="openGame.emit(gameId)"><span><jy-icon name="ion:calendar-outline"></jy-icon></span>{{ 'Jogo' | t }}</button>
           }
           @if (canSearch) {
             <button type="button" (click)="search.emit()"><span><jy-icon name="ion:search-outline"></jy-icon></span>{{ 'Pesquisar' | t }}</button>
@@ -166,6 +172,9 @@ export interface DetailsFile { key: string; name: string; mime: string; ref: unk
     .cdp__avatar img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
     .cdp__hero h2 { margin:.5rem 0 0; font-size:1.4rem; overflow-wrap:anywhere; }
     .cdp__hero p { margin:0; color:#9fb3c2; }
+    .cdp__sub-link { display:inline-flex; align-items:center; gap:.35rem; margin:0; padding:.2rem .55rem; border:0; border-radius:999px;
+      background:transparent; color:#5ee6d4; font:inherit; font-weight:600; cursor:pointer; }
+    .cdp__sub-link:hover { background:#12283c; text-decoration:underline; }
     .cdp__actions { display:flex; justify-content:center; flex-wrap:wrap; gap:.6rem; }
     .cdp__actions button { display:grid; justify-items:center; gap:.35rem; width:78px; border:0; background:transparent; color:inherit;
       font:inherit; font-size:.8rem; font-weight:700; cursor:pointer; }
@@ -243,6 +252,8 @@ export class ConversationDetailsPanelComponent implements OnChanges, OnInit, OnD
   @Input() muteError = '';
   @Input() canCall = false;
   @Input() canSearch = true;
+  /** Game chats only: opens the game's details page. */
+  @Input() gameId: number | null = null;
   /** Private chat: enables profile, block and report. */
   @Input() directUsername: string | null = null;
   /** Private group: enables «Sair do grupo». */
@@ -256,6 +267,7 @@ export class ConversationDetailsPanelComponent implements OnChanges, OnInit, OnD
   @Output() search = new EventEmitter<void>();
   @Output() mute = new EventEmitter<void>();
   @Output() call = new EventEmitter<void>();
+  @Output() openGame = new EventEmitter<number>();
   @Output() openFile = new EventEmitter<unknown>();
   @Output() left = new EventEmitter<void>();
 

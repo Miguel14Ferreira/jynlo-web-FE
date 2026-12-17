@@ -211,7 +211,8 @@
           </header>
           @if (detailsOpen) {
             <app-conversation-details-panel
-              [title]="conversation.title" [subtitle]="conversation.kind === 'direct' ? '@' + conversation.id : (kindLabel(conversation.kind) | t)"
+              [title]="conversation.title" [subtitle]="conversation.kind === 'direct' ? '@' + conversation.id : (conversation.kind === 'session' && gameWhen(conversation)) || (kindLabel(conversation.kind) | t)"
+              [gameId]="conversation.kind === 'session' && !embeddedSessionId ? +conversation.id : null"
               [avatarUrl]="conversation.avatarUrl || null" [group]="conversation.kind !== 'direct'"
               [members]="detailsMembers(conversation)" [membersTotal]="groupMembers?.key === conversation.key ? groupMembers!.total : 0"
               [files]="detailsFiles" [muted]="isMuted(conversation)" [muteBusy]="muteLoading" [muteError]="muteError"
@@ -224,6 +225,7 @@
               (mute)="toggleConversationMute(conversation)"
               (call)="detailsOpen = false; conversation.kind === 'direct' ? startCall(conversation, 'voice') : startGroupCall(conversation, 'voice')"
               (openFile)="detailsOpen = false; openDetailsFile($event)"
+              (openGame)="detailsOpen = false; openGameDetails($event)"
               (left)="detailsOpen = false; leftGroup()"></app-conversation-details-panel>
           }
           @if (groupCall?.active && groupCall?.key === conversation.key && !(calls?.state$ | async)) {
