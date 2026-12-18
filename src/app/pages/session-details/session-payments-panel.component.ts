@@ -97,6 +97,16 @@ selector: 'app-session-payments-panel',
             <p class="session-payments__muted">{{ 'payments.noPlayers' | t }}</p>
           } @else {
             <!-- «Na app»: Stripe marks each payment by itself, nothing to mark by hand. -->
+            @if (data.method === 'MBWAY') {
+              <p class="session-payments__muted session-payments__tip"><jy-icon name="ion:bulb-outline"></jy-icon>
+                {{ 'Dica: no MB WAY, usa «Dividir conta» para pedir o dinheiro a todos de uma vez. Cada um só tem de aceitar.' | t }}</p>
+            }
+            @if (data.method !== 'ONLINE' && claimedPending().length > 1) {
+              <div class="session-payments__row session-payments__all">
+                <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="confirmClaimed()">
+                  ✓ {{ 'Confirmar os que dizem que pagaram ({{n}})' | t:{ n: claimedPending().length } }}</button>
+              </div>
+            }
             @if (data.method !== 'ONLINE' && data.confirmedCount < data.playerCount) {
               <div class="session-payments__row session-payments__all">
                 <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="confirmAll()">
@@ -129,6 +139,10 @@ selector: 'app-session-payments-panel',
                       (click)="confirm(player.username, !player.confirmedAt)">
                       {{ (player.confirmedAt ? 'payments.undoConfirm' : 'payments.confirm') | t }}
                     </button>
+                    @if (player.claimedAt && !player.confirmedAt && !player.guest) {
+                      <button type="button" class="jynlo-action session-payments__not-received" [disabled]="busy"
+                        (click)="notReceived(player.username)">{{ 'Não recebi' | t }}</button>
+                    }
                   }
                 </li>
               }
@@ -172,6 +186,7 @@ selector: 'app-session-payments-panel',
                   {{ (copied ? 'payments.copied' : 'payments.copy') | t }}
                 </button>
               </div>
+              <small class="session-payments__muted">{{ 'No MB WAY: Enviar dinheiro, colar o número e pôr {{amount}}.' | t:{ amount: amountLabel() } }}</small>
             } @else {
               <p class="session-payments__muted">{{ 'payments.noMbway' | t }}</p>
             }
@@ -213,6 +228,7 @@ selector: 'app-session-payments-panel',
     .session-payments__state{font-size:.8rem;opacity:.8}
     .session-payments__state.is-paid{color:#6ff0d4;opacity:1;font-weight:800}
     .session-payments__state.is-claimed{color:#ffd27a;opacity:1}
+    .session-payments__tip{display:flex;gap:.4rem;align-items:flex-start;margin:.2rem 0 .6rem}
     .session-payments__phone{font-size:1.2rem;letter-spacing:.04em}
     .session-payments__muted{opacity:.75;font-size:.82rem;margin:0}
     .session-payments__ask{display:grid;gap:.5rem;padding:.8rem;border-radius:14px;background:rgba(111,240,212,.12);border:1px solid rgba(111,240,212,.4)}
@@ -379,6 +395,20 @@ export class SessionPaymentsPanelComponent implements OnChanges, OnDestroy {
     if (this.busy || !this.data) return;
     this.lastBatch = this.data.players.filter(player => !player.confirmedAt).map(player => player.username);
     this.run(this.payments.confirmMany(this.sessionId, this.lastBatch, true));
+  }
+  /** Players who said "Já paguei" and wait for the organiser. */
+  claimedPending(): string[] {
+    return (this.data?.players ?? []).filter(p => p.claimedAt && !p.confirmedAt && !p.paidOnline).map(p => p.username);
+  }
+  confirmClaimed(): void {
+    if (this.busy || !this.data) return;
+    this.lastBatch = this.claimedPending();
+    if (this.lastBatch.length) this.run(this.payments.confirmMany(this.sessionId, this.lastBatch, true));
+  }
+  /** "Não recebi": clears the player's claim and tells them to check the MB WAY. */
+  notReceived(username: string): void {
+    this.lastBatch = [];
+    this.run(this.payments.notReceived(this.sessionId, username));
   }
   undoAll(): void {
     if (this.busy || !this.lastBatch.length) return;
