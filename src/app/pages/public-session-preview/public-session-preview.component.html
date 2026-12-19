@@ -694,11 +694,17 @@
                         <p>⏳ {{ 'A confirmar o pagamento…' | t }}</p>
                       } @else if (guestPrepayChoice()) {
                         <div class="guest-prepay" data-test="guest-prepay">
-                          <p><strong>{{ 'Como queres pagar?' | t }}</strong></p>
-                          <p>💳 <strong>{{ 'Pagar já' | t }}</strong> — {{ 'o teu lugar fica pago. Se não jogares, o organizador devolve-te o dinheiro.' | t }}</p>
-                          <p>👤 <strong>{{ 'Criar conta (grátis, 1 minuto)' | t }}</strong> — {{ 'pagas a partir do início do jogo e a app lembra-te.' | t }}</p>
+                          <p><strong>{{ 'Porque pagas já?' | t }}</strong> {{ 'Sem conta não te conseguimos lembrar depois do jogo. Pagar agora garante o teu lugar e o organizador não fica à espera.' | t }}</p>
+                          <p>↩️ <strong>{{ 'Se o jogo for cancelado ou não se realizar, o dinheiro volta para ti automaticamente.' | t }}</strong> {{ 'Se não puderes ir, avisa o organizador: ele pode devolver-te.' | t }}</p>
+                          <p><strong>{{ 'Preferes criar conta (grátis, 1 minuto)?' | t }}</strong></p>
+                          <ul class="guest-prepay__perks">
+                            <li>{{ 'só pagas quando o jogo começar, e a app lembra-te;' | t }}</li>
+                            <li>{{ 'és avisado se o jogo mudar de hora ou abrir uma vaga;' | t }}</li>
+                            <li>{{ 'vês os próximos jogos do grupo e inscreves-te num toque.' | t }}</li>
+                          </ul>
                           <a class="jynlo-action jynlo-action--neutral" routerLink="/login/registerNewUser" (click)="markGuestUpgradeIntent()"
                             [queryParams]="{returnUrl: guestRegistrationReturnUrl}">{{ 'Criar conta e pagar depois' | t }}</a>
+                          <p class="guest-prepay__or">{{ 'Ou paga já:' | t }}</p>
                         </div>
                       } @else {
                         <p>{{ 'Paga {{amount}} aqui, por MB WAY ou cartão. Ficas marcado como pago automaticamente.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>

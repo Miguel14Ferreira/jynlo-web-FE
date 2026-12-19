@@ -618,3 +618,5 @@ h1 {
 .guest-prepay { display: grid; gap: 6px; margin: 0 0 10px; }
 .guest-prepay p { margin: 0; }
 .guest-prepay a { justify-self: start; }
+.guest-prepay__perks { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.guest-prepay__or { margin-top: 6px !important; opacity: .8; }

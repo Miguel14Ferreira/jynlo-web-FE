@@ -179,6 +179,7 @@
                   (click)="markNotPlayed()">{{ (notPlayedConfirm ? 'Confirmar: o jogo não se realizou' : 'O jogo não se realizou') | t }}</button>
                 @if (notPlayedConfirm) {
                   <button type="button" class="jynlo-action jynlo-action--neutral" (click)="notPlayedConfirm = false">{{ 'Cancelar' | t }}</button>
+                  @if ((session?.priceAmount ?? 0) > 0) { <small class="refund-note">💶 {{ 'Quem pagou na app recebe o dinheiro de volta automaticamente. A comissão da Stripe não é reembolsada.' | t }}</small> }
                 }
               }
               @if (canReviewPostGame()) {
@@ -417,6 +418,7 @@
                      aria-labelledby="session-cancel-title">
               <h3 id="session-cancel-title">{{ 'mySessions.cancelTitle' | t }}</h3>
               <p>{{ 'mySessions.cancelText' | t }}</p>
+              @if ((session?.priceAmount ?? 0) > 0) { <p class="refund-note" data-test="auto-refund-note">💶 {{ 'Quem pagou na app recebe o dinheiro de volta automaticamente. A comissão da Stripe não é reembolsada.' | t }}</p> }
               <div class="session-cancel-actions">
                 <button type="button" class="jynlo-action jynlo-action--neutral"
                         [disabled]="cancelSessionWorking"
