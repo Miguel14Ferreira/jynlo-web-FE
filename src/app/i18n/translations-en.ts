@@ -9245,6 +9245,7 @@ export const EN: Record<string, string> = {
   "Instalar no Android (Google Play)": "Install on Android (Google Play)",
   "Instalar no iPhone (App Store)": "Install on iPhone (App Store)",
   "Usar no site": "Use the website",
+  "Ver foto": "View photo",
   "Marcar todos como pago ({{n}})": "Mark everyone as paid ({{n}})",
   "Marcaste 1 pagamento.": "You marked 1 payment.",
   "Marcaste {{n}} pagamentos.": "You marked {{n}} payments.",

@@ -4391,6 +4391,7 @@ export const ES_BY_PT: Record<string, string> = {
   "Instalar no Android (Google Play)": "Instalar en Android (Google Play)",
   "Instalar no iPhone (App Store)": "Instalar en iPhone (App Store)",
   "Usar no site": "Usar la web",
+  "Ver foto": "Ver foto",
   "Marcar todos como pago ({{n}})": "Marcar todos como pagados ({{n}})",
   "Marcar {{name}} como faltou": "Marcar a {{name}} como ausente",
   "Marcas registadas": "Marcas registradas",

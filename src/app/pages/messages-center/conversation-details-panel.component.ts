@@ -29,11 +29,22 @@ export interface DetailsFile { key: string; name: string; mime: string; ref: unk
       </header>
       <div class="cdp__body">
         <div class="cdp__hero">
-          <span class="cdp__avatar" aria-hidden="true">
-            @if (avatarUrl && !avatarFailed) { <img [src]="avatarUrl" alt="" referrerpolicy="no-referrer" (error)="avatarFailed = true"> }
-            @else if (group) { <jy-icon name="ion:people-outline" [size]="44"></jy-icon> }
-            @else { {{ (title || '?').charAt(0).toUpperCase() }} }
-          </span>
+          @if (avatarUrl && !avatarFailed) {
+            <button type="button" class="cdp__avatar cdp__avatar--zoom" (click)="avatarZoom = true" [attr.aria-label]="'Ver foto' | t">
+              <img [src]="avatarUrl" alt="" referrerpolicy="no-referrer" (error)="avatarFailed = true">
+            </button>
+          } @else {
+            <span class="cdp__avatar" aria-hidden="true">
+              @if (group) { <jy-icon name="ion:people-outline" [size]="44"></jy-icon> }
+              @else { {{ (title || '?').charAt(0).toUpperCase() }} }
+            </span>
+          }
+          @if (avatarZoom && avatarUrl) {
+            <div class="cdp__zoom" role="dialog" aria-modal="true" [attr.aria-label]="title" (click)="avatarZoom = false" (keydown.escape)="avatarZoom = false" tabindex="-1">
+              <img [src]="avatarUrl" [alt]="title" referrerpolicy="no-referrer">
+              <button type="button" class="cdp__zoom-close" [attr.aria-label]="'Fechar' | t" (click)="avatarZoom = false">✕</button>
+            </div>
+          }
           <h2>{{ title }}</h2>
           @if (subtitle && gameId) {
             <button type="button" class="cdp__sub-link" (click)="openGame.emit(gameId)">
@@ -157,6 +168,10 @@ export interface DetailsFile { key: string; name: string; mime: string; ref: unk
     </aside>
   `,
   styles: [`
+    .cdp__avatar--zoom { border:0; padding:0; cursor:zoom-in; }
+    .cdp__zoom { position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,.92); display:grid; place-items:center; cursor:zoom-out; }
+    .cdp__zoom img { max-width:min(92vw, 720px); max-height:86vh; object-fit:contain; border-radius:12px; }
+    .cdp__zoom-close { position:absolute; top:16px; right:16px; width:40px; height:40px; border-radius:50%; border:0; background:rgba(255,255,255,.12); color:#fff; font-size:18px; cursor:pointer; }
     :host { position:fixed; inset:0; z-index:1200; display:block; }
     .cdp-backdrop { position:absolute; inset:0; background:rgba(2,8,16,.55); }
     .cdp { position:absolute; top:0; right:0; bottom:0; width:min(460px,100vw); max-width:100vw; box-sizing:border-box; overflow-x:hidden; background:#07111f; color:#eef6f8;
@@ -261,6 +276,7 @@ export class ConversationDetailsPanelComponent implements OnChanges, OnInit, OnD
   @Input() me = '';
   /** Lower-case usernames the viewer may remove (group creator). */
   @Input() removable: string[] = [];
+  avatarZoom = false;
   @Output() removeMember = new EventEmitter<string>();
   @Output() closed = new EventEmitter<void>();
   @Output() profile = new EventEmitter<string>();
