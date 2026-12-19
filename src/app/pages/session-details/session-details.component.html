@@ -1353,7 +1353,9 @@
 
 
           @if ((session.joined || isCreator()) && session.priceAmount > 0) {
-            <app-session-payments-panel [sessionId]="session.id" [priceAmount]="session.priceAmount" [transferReference]="'Jynlo jogo ' + session.id"></app-session-payments-panel>
+            <div id="session-payments" class="session-payments-anchor">
+              <app-session-payments-panel [sessionId]="session.id" [priceAmount]="session.priceAmount" [transferReference]="'Jynlo jogo ' + session.id"></app-session-payments-panel>
+            </div>
           }
 
           @if (session.joined || isCreator()) {

@@ -1,33 +1,42 @@
-import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { of } from 'rxjs';
 import { DuePaymentsCardComponent } from './due-payments-card.component';
+import { SessionPaymentService } from '../../services/session-payment.service';
 
 describe('DuePaymentsCardComponent', () => {
-  beforeEach(() => TestBed.configureTestingModule({
-    imports: [DuePaymentsCardComponent],
-    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
-  }));
+  let fixture: ComponentFixture<DuePaymentsCardComponent>;
+  const payments = { claim: jasmine.createSpy('claim').and.returnValue(of({})), checkout: jasmine.createSpy('checkout') };
+  const due = [{ sessionId: 3552, sport: 'Futsal', gameDate: '2026-12-19T11:35:00Z', amount: 1, method: 'MBWAY', mbwayPhone: '912345678' }];
 
-  it('shows nothing when there is nothing to pay and a Pagar link per game otherwise', () => {
-    const fixture = TestBed.createComponent(DuePaymentsCardComponent);
+  beforeEach(async () => {
+    payments.claim.calls.reset();
+    await TestBed.configureTestingModule({
+      imports: [DuePaymentsCardComponent],
+      providers: [provideRouter([]),
+        { provide: HttpClient, useValue: { get: () => of(due) } },
+        { provide: SessionPaymentService, useValue: payments }]
+    }).compileComponents();
+    fixture = TestBed.createComponent(DuePaymentsCardComponent);
     fixture.detectChanges();
-    const http = TestBed.inject(HttpTestingController);
-    http.expectOne(r => r.url.endsWith('/api/payments/due')).flush([
-      { sessionId: 2852, sport: 'Padel', gameDate: '2026-12-10T15:10:00Z', amount: 1, method: 'ONLINE' },
-    ]);
-    fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.textContent).toContain('1 jogo por pagar');
-    expect(el.querySelector('a')?.getAttribute('href')).toContain('/menu/events/2852');
   });
 
-  it('stays hidden when the list is empty', () => {
-    const fixture = TestBed.createComponent(DuePaymentsCardComponent);
+  it('shows the MB WAY number and pays from the feed', () => {
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.textContent).toContain('912 345 678');
+    const link = host.querySelector('a.dp__link') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toContain('/menu/events/3552#session-payments');
+  });
+
+  it('asks «Já pagaste?» on return and removes the game once claimed', () => {
+    const c = fixture.componentInstance;
+    (c as any).awaitingReturn = 3552;
+    c.onReturn();
     fixture.detectChanges();
-    TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/api/payments/due')).flush([]);
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.dp')).toBeNull();
+    expect(c.asking).toBe(3552);
+    c.claim(c.due[0]);
+    expect(payments.claim).toHaveBeenCalledWith(3552, true);
+    expect(c.due.length).toBe(0);
   });
 });

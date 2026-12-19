@@ -458,6 +458,12 @@ export class NotificationsComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (notification.type === 'PAYMENT_REMINDER') {
+      // Straight to the payment section (the page scrolls to it).
+      this.router.navigate(['/menu/events', notification.sessionId], { fragment: 'session-payments' });
+      return;
+    }
+
     if (notification.type === 'WAITLIST_PROMOTED') {
       // Promotion is already handled by the backend. Show the current membership
       // state rather than inviting the user to join a second time.
