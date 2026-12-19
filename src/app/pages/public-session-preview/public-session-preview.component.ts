@@ -1401,7 +1401,7 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
   payLinkError = '';
   private payLinkLoaded = false;
 
-  guestPayment(): { priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean; payOpensAt?: string | null; iban?: string | null; ibanHolder?: string | null } | null {
+  guestPayment(): { priceAmount: number; method: string | null; mbwayPhone: string | null; paid: boolean; payOpensAt?: string | null; iban?: string | null; ibanHolder?: string | null; payBy?: string | null } | null {
     if (this.payLinkToken) {
       if (!this.payLinkLoaded && this.sessionId) {
         this.payLinkLoaded = true;
@@ -1476,6 +1476,12 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
 
   /** Paying in the app opens after the game. */
   /** Online game that has not started: a guest without an account pays now or creates an account and pays later. */
+  /** «Paga até às 20:15»: the guest's time to pay, in their language. */
+  payByTime(iso: string): string {
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' });
+  }
+
   guestPrepayChoice(): boolean {
     const at = this.session?.gameDate ? Date.parse(this.session.gameDate) : NaN;
     return !this.isAuthenticated && Number.isFinite(at) && Date.now() < at;

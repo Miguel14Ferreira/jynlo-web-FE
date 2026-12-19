@@ -39,6 +39,7 @@
       </div>
     }
 
+    <app-unpaid-join-guard [creating]="true" [active]="true"></app-unpaid-join-guard>
     <form class="create-card" (ngSubmit)="submitStep()">
       <ol class="create-steps" [attr.aria-label]="'Passos para criar o jogo' | t">
         @for (s of stepLabels; track s.n) {

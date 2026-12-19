@@ -694,6 +694,10 @@
                         <p>⏳ {{ 'A confirmar o pagamento…' | t }}</p>
                       } @else if (guestPrepayChoice()) {
                         <div class="guest-prepay" data-test="guest-prepay">
+                          @if (pay.payBy) {
+                            <p class="guest-prepay__deadline" data-test="guest-pay-by">⏱️ <strong>{{ 'Paga até às {{time}} para garantir o teu lugar.' | t:{ time: payByTime(pay.payBy) } }}</strong>
+                              {{ 'Se não pagares, o lugar fica livre para outro jogador.' | t }}</p>
+                          }
                           <p><strong>{{ 'Porque pagas já?' | t }}</strong> {{ 'Sem conta não te conseguimos lembrar depois do jogo. Pagar agora garante o teu lugar e o organizador não fica à espera.' | t }}</p>
                           <p>↩️ <strong>{{ 'Se o jogo for cancelado ou não se realizar, o dinheiro volta para ti automaticamente.' | t }}</strong> {{ 'Se não puderes ir, avisa o organizador: ele pode devolver-te.' | t }}</p>
                           <p><strong>{{ 'Preferes criar conta (grátis, 1 minuto)?' | t }}</strong></p>

@@ -1,3 +1,6 @@
+import { Component as UjgComponent, Input as UjgInput } from '@angular/core';
+@UjgComponent({ selector: 'app-unpaid-join-guard', standalone: true, template: '' })
+class UnpaidJoinGuardStub { @UjgInput() creating = false; @UjgInput() active = false; @UjgInput() sessionId: number | null = null; }
 import { PaymentMethodGuideComponent } from '../../shared/payment-method-guide/payment-method-guide.component';
 import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { VenueSlotPickerComponent } from '../../shared/venue-slot-picker/venue-slot-picker.component';
@@ -67,7 +70,7 @@ describe('Events2Component', () => {
 
     await TestBed.configureTestingModule({
       declarations: [Events2Component],
-      imports: [JyIconComponent, ...TEST_IMPORTS, LocationMethodSelectorComponent, VenueSlotPickerComponent, PaymentMethodGuideComponent],
+      imports: [JyIconComponent, ...TEST_IMPORTS, LocationMethodSelectorComponent, VenueSlotPickerComponent, PaymentMethodGuideComponent, UnpaidJoinGuardStub],
       providers: [
         ...TEST_PROVIDERS,
         { provide: SessionService, useValue: sessionService },

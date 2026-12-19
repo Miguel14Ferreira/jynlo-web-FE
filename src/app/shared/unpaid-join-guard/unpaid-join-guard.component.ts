@@ -9,9 +9,8 @@ import { DuePayment } from '../due-payments/due-payments-card.component';
 export interface UnpaidCheck { blocking: DuePayment[]; others: DuePayment[]; }
 
 /**
- * Before signing up: a game paid in the app that is still owed.
- * Owed to this organiser or community → the sign-up waits until it is paid (the server refuses it too);
- * owed elsewhere → only a reminder. Pay right here and come back to this game.
+ * A game paid in the app that is still owed: signing up for games and creating games wait until it is
+ * paid (the server refuses them too). Pay right here and come back.
  */
 @Component({
   selector: 'app-unpaid-join-guard',
@@ -22,9 +21,9 @@ export interface UnpaidCheck { blocking: DuePayment[]; others: DuePayment[]; }
     @if (owed(); as d) {
       <div class="ujg" [class.ujg--block]="blocked()" role="status" data-test="unpaid-join-guard">
         <strong>💳 {{ 'Tens 1 jogo por pagar ({{sport}}, {{amount}})' | t:{ sport: d.sport || ('jogo' | t), amount: amount(d.amount) } }}</strong>
-        <p>{{ (blocked()
-          ? 'Paga-o primeiro para te inscreveres nos jogos deste grupo. Depois de pagar voltas aqui.'
-          : 'Foi pago na app noutro grupo. Não te impede de entrar aqui, mas não te esqueças.') | t }}</p>
+        <p>{{ (creating
+          ? 'Paga-o primeiro para criares jogos. O resto da app funciona normalmente.'
+          : 'Paga-o primeiro para te inscreveres noutros jogos. Depois de pagar voltas aqui.') | t }}</p>
         <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="pay(d)">
           {{ (busy ? 'common.processing' : 'Pagar {{amount}}') | t:{ amount: amount(d.amount) } }}</button>
         @if (error) { <small role="alert">{{ 'Não foi possível abrir o pagamento. Tenta de novo.' | t }}</small> }
@@ -43,6 +42,8 @@ export class UnpaidJoinGuardComponent implements OnChanges {
   @Input() sessionId: number | null = null;
   /** Only ask when the viewer could sign up. */
   @Input() active = false;
+  /** On the create page: creating games waits until it is paid. */
+  @Input() creating = false;
 
   private http = inject(HttpClient);
   private payments = inject(SessionPaymentService);
@@ -53,9 +54,11 @@ export class UnpaidJoinGuardComponent implements OnChanges {
   private loadedFor: number | null = null;
 
   ngOnChanges(): void {
-    if (!this.active || !this.sessionId || this.loadedFor === this.sessionId) return;
-    this.loadedFor = this.sessionId;
-    this.http.get<UnpaidCheck>(environment.apiUrl + '/api/sessions/' + this.sessionId + '/payments/unpaid-check')
+    const key = this.creating ? -1 : this.sessionId;
+    if (!this.active || !key || this.loadedFor === key) return;
+    this.loadedFor = key;
+    const url = this.creating ? '/api/payments/unpaid-check' : '/api/sessions/' + this.sessionId + '/payments/unpaid-check';
+    this.http.get<UnpaidCheck>(environment.apiUrl + url)
       .pipe(timeout(10000)).subscribe({
         next: c => { this.check = c; this.cdr.markForCheck(); },
         error: () => { this.check = null; }
@@ -73,7 +76,7 @@ export class UnpaidJoinGuardComponent implements OnChanges {
     if (this.busy) return;
     this.busy = true;
     this.error = false;
-    const back = this.sessionId ? '/menu/events/' + this.sessionId : null;
+    const back = this.creating ? '/menu/createEvent' : this.sessionId ? '/menu/events/' + this.sessionId : null;
     this.payments.checkout(d.sessionId, back).pipe(timeout(20000)).subscribe({
       next: link => { this.busy = false; if (link?.url?.startsWith('https://')) window.location.href = link.url; },
       error: () => { this.busy = false; this.error = true; this.cdr.markForCheck(); }
