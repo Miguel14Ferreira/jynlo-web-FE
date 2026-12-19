@@ -66,6 +66,10 @@ export class SessionPaymentService {
   claim(sessionId: number, paid: boolean): Observable<SessionPayments> {
     return this.http.put<SessionPayments>(this.url(sessionId) + '/me', { paid });
   }
+  /** «Jogo por conta da Jynlo»: progress towards the next free game. */
+  freeGame(): Observable<FreeGameProgress> {
+    return this.http.get<FreeGameProgress>(environment.apiUrl + '/api/payments/free-game');
+  }
   onlineStatus(): Observable<OnlinePaymentStatus> {
     return this.http.get<OnlinePaymentStatus>(environment.apiUrl + '/api/payments/online/status');
   }
@@ -86,4 +90,14 @@ export class SessionPaymentService {
   confirmMany(sessionId: number, usernames: string[] | null, paid: boolean): Observable<SessionPayments> {
     return this.http.post<SessionPayments>(this.url(sessionId) + '/players/batch', { usernames, paid });
   }
+}
+
+export interface FreeGameProgress {
+  enabled: boolean;
+  counted: number;
+  every: number;
+  towardsNext: number;
+  available: boolean;
+  maxCents: number;
+  blockedReason: string | null;
 }

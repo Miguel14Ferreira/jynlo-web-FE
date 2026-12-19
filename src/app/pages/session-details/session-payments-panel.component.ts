@@ -5,7 +5,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, In
 import { FormsModule } from '@angular/forms';
 import { Subscription, timeout } from 'rxjs';
 import { TranslatePipe } from '../../i18n/translate.pipe';
-import { OnlinePaymentStatus, PayMethod, SessionPayments, SessionPaymentService } from '../../services/session-payment.service';
+import { FreeGameProgress, OnlinePaymentStatus, PayMethod, SessionPayments, SessionPaymentService } from '../../services/session-payment.service';
 
 /**
  * "Quem já pagou?" for a paid session. Players pay the organiser by MB WAY,
@@ -159,7 +159,7 @@ selector: 'app-session-payments-panel',
           }
         } @else {
           @if (data.me?.confirmedAt) {
-            <p class="session-payments__ok">✅ {{ (data.method === 'ONLINE' ? 'Pagamento recebido. Obrigado!' : 'payments.youConfirmed') | t }}</p>
+            <p class="session-payments__ok">✅ {{ (paidByJynlo ? 'Este jogo foi por conta da Jynlo. Bom jogo!' : data.method === 'ONLINE' ? 'Pagamento recebido. Obrigado!' : 'payments.youConfirmed') | t }}</p>
           } @else {
             @if (data.method === 'ONLINE' && payNotYet(data.payOpensAt)) {
               <p><jy-icon name="ion:card-outline"></jy-icon> {{ 'Pagas {{amount}} aqui na app (MB WAY ou cartão). O botão para pagar aparece quando o jogo começar.' | t:{ amount: amountLabel() } }}</p>
@@ -168,9 +168,20 @@ selector: 'app-session-payments-panel',
                 <p class="session-payments__muted" role="status"><jy-icon name="ion:hourglass-outline"></jy-icon> {{ 'payments.onlineChecking' | t }}</p>
               } @else {
                 @if (cancelled) { <p class="session-payments__muted">{{ 'payments.onlineCancelled' | t }}</p> }
-                <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="payOnline()">
-                  <jy-icon name="ion:card-outline"></jy-icon> {{ 'payments.payOnline' | t:{ amount: amountLabel() } }} ↗</button>
-                <small class="session-payments__muted">{{ 'payments.payOnlineHint' | t }}</small>
+                @if (freeGameCovers()) {
+                  <p class="session-payments__ok" data-test="free-game">🎁 {{ 'Este jogo é por conta da Jynlo: completaste {{n}} jogos pagos na app.' | t:{ n: freeGame!.every } }}</p>
+                  <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="payOnline()">
+                    {{ 'Jogar por conta da Jynlo' | t }}</button>
+                } @else {
+                  <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="payOnline()">
+                    <jy-icon name="ion:card-outline"></jy-icon> {{ 'payments.payOnline' | t:{ amount: amountLabel() } }} ↗</button>
+                  <small class="session-payments__muted">{{ 'payments.payOnlineHint' | t }}</small>
+                  @if (freeGame?.enabled && freeGame!.towardsNext > 0 && !freeGame!.available) {
+                    <small class="session-payments__muted" data-test="free-game-progress">{{ '{{n}} de {{total}} jogos pagos na app para o próximo jogo por conta da Jynlo.' | t:{ n: freeGame!.towardsNext, total: freeGame!.every } }}</small>
+                  } @else if (freeGame?.blockedReason && freeGame!.towardsNext >= freeGame!.every) {
+                    <small class="session-payments__muted">{{ freeGame!.blockedReason | t }}</small>
+                  }
+                }
               }
             } @else if (data.method === 'MBWAY' && payNotYet(data.payOpensAt)) {
               <p><jy-icon name="ion:phone-portrait-outline"></jy-icon> {{ 'Pagas {{amount}} por MB WAY. O número para pagar aparece quando o jogo começar.' | t:{ amount: amountLabel() } }}</p>
@@ -265,6 +276,8 @@ export class SessionPaymentsPanelComponent implements OnChanges, OnDestroy {
   online: OnlinePaymentStatus | null = null;
   checking = false;
   cancelled = false;
+  freeGame: FreeGameProgress | null = null;
+  paidByJynlo = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('pagamento') === 'jynlo';
   private polls: ReturnType<typeof setTimeout>[] = [];
   private load?: Subscription;
   private loadedId = 0;
@@ -434,8 +447,20 @@ export class SessionPaymentsPanelComponent implements OnChanges, OnDestroy {
     });
   }
 
+  /** The next game is free and this one fits in the limit. */
+  freeGameCovers(): boolean {
+    const f = this.freeGame;
+    return !!f && f.enabled && f.available && this.priceAmount != null && Math.round(this.priceAmount * 100) <= f.maxCents;
+  }
+
   private apply(data: SessionPayments): void {
     this.data = data;
+    if (!data.organiser && data.method === 'ONLINE' && !data.me?.confirmedAt && !this.freeGame) {
+      this.payments.freeGame().pipe(timeout(10000)).subscribe({
+        next: progress => { this.freeGame = progress; this.cdr.markForCheck(); },
+        error: () => { /* the normal pay button stays */ }
+      });
+    }
     this.changed.emit(data);
     this.loading = false;
     if (data.organiser) {

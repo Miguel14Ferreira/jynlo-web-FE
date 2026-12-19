@@ -29,6 +29,7 @@ const routes: Routes = [
   { path: 'errors', loadComponent: () => import('../admin-errors/admin-errors.component').then(m => m.AdminErrorsComponent) },
   { path: 'companies', loadComponent: () => import('../admin-companies/admin-companies.component').then(m => m.AdminCompaniesComponent) },
   { path: 'reports', component: AdminUserReportsComponent },
+  { path: 'free-games', loadComponent: () => import('../admin-free-games/admin-free-games.component').then(m => m.AdminFreeGamesComponent) },
   { path: 'recent-accounts', loadComponent: () => import('../admin-recent-accounts/admin-recent-accounts.component').then(m => m.AdminRecentAccountsComponent) }
 ];
 
