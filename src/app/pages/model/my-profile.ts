@@ -50,4 +50,7 @@ export interface ProfileActivity {
   participantsMobilized: number;
   communitiesJoined: number;
   achievements: string[];
+  weeklyStreak?: number;
+  bestWeeklyStreak?: number;
+  playedThisWeek?: boolean;
 }

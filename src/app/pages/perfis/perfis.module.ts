@@ -8,6 +8,7 @@ import { RouterModule } from '@angular/router';
 import { ProtectedMediaDirective } from '../../shared/protected-media.directive';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { PerfisComponent } from './perfis.component';
+import { PlayerStreakComponent } from '../../shared/player-streak/player-streak.component';
 import { ProfileGamesDialogComponent } from './profile-games-dialog.component';
 import { ProfilePostViewerComponent } from './profile-post-viewer.component';
 import { ProfileStoryViewerComponent } from './profile-story-viewer.component';
@@ -25,6 +26,7 @@ import { SportNamePipe } from '../../i18n/sport-name.pipe';
     ReactiveFormsModule,
     TranslatePipe,
     VenueSportsBadgesComponent,
+    PlayerStreakComponent,
     ProfilePostViewerComponent,
     ProfileStoryViewerComponent,
     ProfileHighlightsComponent,

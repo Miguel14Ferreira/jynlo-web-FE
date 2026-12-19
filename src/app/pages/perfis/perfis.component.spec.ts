@@ -1,3 +1,4 @@
+import { PlayerStreakComponent } from '../../shared/player-streak/player-streak.component';
 import { PlayerStatsComponent } from '../../shared/player-highlights/player-stats.component';
 import { ProfileMessageActionComponent } from '../../shared/message-requests/profile-message-action.component';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
@@ -126,7 +127,7 @@ describe('PerfisComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [PerfisComponent],
-      imports: [SportNamePipe, ...TEST_IMPORTS, VenueSportsBadgesComponent, ProtectedMediaDirective, ProfilePostViewerComponent, ProfileStoryViewerComponent, ProfileHighlightsComponent, ProfileMessageActionComponent, PlayerStatsComponent, PeopleSuggestionsStubComponent],
+      imports: [SportNamePipe, ...TEST_IMPORTS, VenueSportsBadgesComponent, ProtectedMediaDirective, ProfilePostViewerComponent, ProfileStoryViewerComponent, ProfileHighlightsComponent, ProfileMessageActionComponent, PlayerStatsComponent, PeopleSuggestionsStubComponent, PlayerStreakComponent],
       providers: [
         ...TEST_PROVIDERS,
         { provide: CommunityService, useValue: service },
