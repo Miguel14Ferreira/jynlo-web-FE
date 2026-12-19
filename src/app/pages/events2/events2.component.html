@@ -1201,6 +1201,7 @@
                       <small>{{ 'Pagam na app e ficam marcados como pagos sozinhos. Tem comissão da Stripe.' | t }}</small></span></label>
                 }
               </div>
+              <app-payment-method-guide [method]="payMethod"></app-payment-method-guide>
               @if (payMethod === 'ONLINE') {
                 <div class="nested-field">
                   @if (!payOnline?.chargesEnabled) {

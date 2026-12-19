@@ -1,3 +1,4 @@
+import { PaymentMethodGuideComponent } from '../../shared/payment-method-guide/payment-method-guide.component';
 import { GetAppBannerComponent } from '../../shared/get-app-banner/get-app-banner.component';
 import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
@@ -250,7 +251,7 @@ describe('SessionDetailsComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SessionDetailsComponent],
-      imports: [GetAppBannerComponent, JyIconComponent, SportNamePipe, ...TEST_IMPORTS, ChatReactionsStubComponent, SessionPaymentsPanelStubComponent, PreviousUnpaidWarningStubComponent, SessionCourtBookingStubComponent, SessionAddressVisibilityStubComponent, MessagesCenterStubComponent, WhosGoingStubComponent],
+      imports: [GetAppBannerComponent, JyIconComponent, SportNamePipe, ...TEST_IMPORTS, PaymentMethodGuideComponent, ChatReactionsStubComponent, SessionPaymentsPanelStubComponent, PreviousUnpaidWarningStubComponent, SessionCourtBookingStubComponent, SessionAddressVisibilityStubComponent, MessagesCenterStubComponent, WhosGoingStubComponent],
       providers: [
         ...TEST_PROVIDERS,
         { provide: ChatReadSyncService, useValue: readSync },

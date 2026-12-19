@@ -1,3 +1,4 @@
+import { PaymentMethodGuideComponent } from '../../shared/payment-method-guide/payment-method-guide.component';
 import { JynloDateInputDirective } from '../../shared/date-input.directive';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 import { CommonModule } from '@angular/common';
@@ -18,6 +19,6 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [Events2Component],
-  imports: [JyIconComponent, JynloDateInputDirective, SportNamePipe, CommonModule, FormsModule, RouterModule.forChild(routes), TranslatePipe, LocationMethodSelectorComponent, JynloSelectComponent, VenueSlotPickerComponent]
+  imports: [PaymentMethodGuideComponent, JyIconComponent, JynloDateInputDirective, SportNamePipe, CommonModule, FormsModule, RouterModule.forChild(routes), TranslatePipe, LocationMethodSelectorComponent, JynloSelectComponent, VenueSlotPickerComponent]
 })
 export class CreateEventModule {}

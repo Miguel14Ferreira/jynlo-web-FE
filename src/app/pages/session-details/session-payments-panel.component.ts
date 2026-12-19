@@ -1,4 +1,5 @@
 import { appTranslate, appLocale } from '../../i18n/i18n.service';
+import { PaymentMethodGuideComponent } from '../../shared/payment-method-guide/payment-method-guide.component';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -17,7 +18,7 @@ import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
   changeDetection: ChangeDetectionStrategy.Eager,
 selector: 'app-session-payments-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, IbanDetailsComponent, JyIconComponent],
+  imports: [CommonModule, FormsModule, TranslatePipe, IbanDetailsComponent, JyIconComponent, PaymentMethodGuideComponent],
   template: `
     <section class="session-payments" aria-labelledby="session-payments-title">
       <div class="session-payments__head">
@@ -58,6 +59,7 @@ selector: 'app-session-payments-panel',
                   {{ 'payments.methodOnline' | t }}</button>
               }
             </div>
+            <app-payment-method-guide [method]="methodDraft"></app-payment-method-guide>
             @if (methodDraft === 'ONLINE') {
               @if (online?.chargesEnabled) {
                 <small class="session-payments__muted">{{ (data.method === 'ONLINE' ? 'payments.onlineChosen' : 'payments.onlineHint') | t }}</small>

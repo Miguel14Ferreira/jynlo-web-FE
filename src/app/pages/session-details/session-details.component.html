@@ -613,6 +613,7 @@
                           <span>{{ 'payments.methodOnline' | t }}</span></label>
                       }
                     </div>
+                    <app-payment-method-guide [method]="payMethod"></app-payment-method-guide>
                     @if (payMethod === 'ONLINE') {
                       <small>{{ 'Os jogadores pagam na app (MB WAY ou cartão) a partir do início do jogo e ficam marcados como pagos sozinhos. O dinheiro vai direto para a tua conta Stripe; a Jynlo não fica com nada.' | t }}</small>
                   @let fee = stripeFee(detailsDraft.priceAmount);

@@ -1,3 +1,4 @@
+import { PaymentMethodGuideComponent } from '../../shared/payment-method-guide/payment-method-guide.component';
 import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { VenueSlotPickerComponent } from '../../shared/venue-slot-picker/venue-slot-picker.component';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
@@ -30,7 +31,7 @@ describe('Create session venue server autocomplete', () => {
     venues.listPhotos.and.returnValue(of([]));
     await TestBed.configureTestingModule({
       declarations: [Events2Component],
-      imports: [JyIconComponent, ...TEST_IMPORTS, LocationMethodSelectorComponent, VenueSlotPickerComponent],
+      imports: [JyIconComponent, ...TEST_IMPORTS, LocationMethodSelectorComponent, VenueSlotPickerComponent, PaymentMethodGuideComponent],
       providers: [
         ...TEST_PROVIDERS,
         { provide: VenueService, useValue: venues },
