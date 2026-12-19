@@ -50,7 +50,7 @@
   },
   "packageManager": "npm@10.9.9",
   "overrides": {
-    "vite": "8.3.5",
+    "vite": "8.3.7",
     "http-proxy-middleware": "^4.2.2",
     "terser": "^5.51.4",
     "css-what": "^8.1.0",
