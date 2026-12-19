@@ -614,7 +614,7 @@
                       }
                     </div>
                     @if (payMethod === 'ONLINE') {
-                      <small>{{ 'Os jogadores pagam na app (MB WAY ou cartão) depois do jogo e ficam marcados como pagos sozinhos. O dinheiro vai direto para a tua conta Stripe; a Jynlo não fica com nada.' | t }}</small>
+                      <small>{{ 'Os jogadores pagam na app (MB WAY ou cartão) a partir do início do jogo e ficam marcados como pagos sozinhos. O dinheiro vai direto para a tua conta Stripe; a Jynlo não fica com nada.' | t }}</small>
                   @let fee = stripeFee(detailsDraft.priceAmount);
                   <small class="stripe-fee-note"><jy-icon name="ion:cash-outline"></jy-icon> {{ 'A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: a {{price}} por jogador, a Stripe fica com {{fee}} e recebes {{net}} de cada um ({{ten}} com 10 jogadores). Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.' | t:fee }}</small>
                       @if (!payOnline?.chargesEnabled) {
@@ -629,7 +629,7 @@
                       </label>
                       <label>{{ 'Nome do titular da conta' | t }}
                         <input type="text" name="editPayIbanHolder" [(ngModel)]="payIbanHolder" autocomplete="name" maxlength="70" [disabled]="detailsSaving">
-                        <small>{{ 'Só os jogadores inscritos veem o IBAN, depois do jogo.' | t }}</small>
+                        <small>{{ 'Só os jogadores inscritos veem o IBAN a partir do início do jogo.' | t }}</small>
                       </label>
                     }
                     @if (payMethod === 'MBWAY') {

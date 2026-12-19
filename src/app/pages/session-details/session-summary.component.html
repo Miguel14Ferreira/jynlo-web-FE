@@ -71,7 +71,7 @@
             @if (session.priceAmount > 0 && (pay?.method || session.paymentMethod); as method) {
               <small>{{ (method === 'MBWAY' ? 'MB WAY' : method === 'ONLINE' ? 'Pagamento na app' : method === 'TRANSFER' ? 'Transferência bancária' : 'Em mão, no dia') | t }}</small>
               @if (method !== 'IN_PERSON' && pay && !pay.organiser && payNotYet(pay.payOpensAt)) {
-                <small>{{ 'Paga-se depois do jogo' | t }}</small>
+                <small>{{ 'Paga-se a partir do início do jogo' | t }}</small>
               }
             }
             @if (!cancelled && session.priceAmount > 0 && pay?.method === 'MBWAY' && pay?.mbwayPhone; as number) {

@@ -90,7 +90,7 @@ selector: 'app-session-payments-panel',
                 <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy || !ibanDraft.trim() || !ibanHolderDraft.trim()"
                   (click)="saveTransfer()">{{ 'payments.save' | t }}</button>
               </div>
-              <small class="session-payments__muted">{{ 'Só os jogadores inscritos veem o IBAN, depois do jogo. Pagam-te por transferência, marcam "Já paguei" e confirmas tu quando o dinheiro chegar. Sem comissões.' | t }}</small>
+              <small class="session-payments__muted">{{ 'Só os jogadores inscritos veem o IBAN a partir do início do jogo. Pagam-te por transferência, marcam "Já paguei" e confirmas tu quando o dinheiro chegar. Sem comissões.' | t }}</small>
             }
           </div>
           @if (data.players.length === 0) {
@@ -160,7 +160,7 @@ selector: 'app-session-payments-panel',
             <p class="session-payments__ok">✅ {{ (data.method === 'ONLINE' ? 'Pagamento recebido. Obrigado!' : 'payments.youConfirmed') | t }}</p>
           } @else {
             @if (data.method === 'ONLINE' && payNotYet(data.payOpensAt)) {
-              <p><jy-icon name="ion:card-outline"></jy-icon> {{ 'Pagas {{amount}} aqui na app depois do jogo (MB WAY ou cartão). O botão para pagar aparece no fim do jogo.' | t:{ amount: amountLabel() } }}</p>
+              <p><jy-icon name="ion:card-outline"></jy-icon> {{ 'Pagas {{amount}} aqui na app (MB WAY ou cartão). O botão para pagar aparece quando o jogo começar.' | t:{ amount: amountLabel() } }}</p>
             } @else if (data.method === 'ONLINE') {
               @if (checking) {
                 <p class="session-payments__muted" role="status"><jy-icon name="ion:hourglass-outline"></jy-icon> {{ 'payments.onlineChecking' | t }}</p>
@@ -171,9 +171,9 @@ selector: 'app-session-payments-panel',
                 <small class="session-payments__muted">{{ 'payments.payOnlineHint' | t }}</small>
               }
             } @else if (data.method === 'MBWAY' && payNotYet(data.payOpensAt)) {
-              <p><jy-icon name="ion:phone-portrait-outline"></jy-icon> {{ 'Pagas {{amount}} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.' | t:{ amount: amountLabel() } }}</p>
+              <p><jy-icon name="ion:phone-portrait-outline"></jy-icon> {{ 'Pagas {{amount}} por MB WAY. O número para pagar aparece quando o jogo começar.' | t:{ amount: amountLabel() } }}</p>
             } @else if (data.method === 'TRANSFER' && payNotYet(data.payOpensAt)) {
-              <p><jy-icon name="ion:business-outline"></jy-icon> {{ 'Pagas {{amount}} por transferência depois do jogo. O IBAN aparece no fim do jogo.' | t:{ amount: amountLabel() } }}</p>
+              <p><jy-icon name="ion:business-outline"></jy-icon> {{ 'Pagas {{amount}} por transferência. O IBAN aparece quando o jogo começar.' | t:{ amount: amountLabel() } }}</p>
             } @else if (data.method === 'TRANSFER' && data.iban) {
               <app-iban-details [iban]="data.iban" [holder]="data.ibanHolder ?? null" [amount]="amountLabel()" [reference]="transferReference"></app-iban-details>
             } @else if (data.method === 'IN_PERSON') {
