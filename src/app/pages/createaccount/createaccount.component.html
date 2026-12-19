@@ -19,10 +19,12 @@
       </div>
     }
 
-    <a class="social-signup" routerLink="/login" [queryParams]="{ intent: 'signup' }" queryParamsHandling="merge">
+    <a class="social-signup social-signup--primary" data-test="social-signup" routerLink="/login" [queryParams]="{ intent: 'signup' }" queryParamsHandling="merge">
       <span class="social-signup__label">{{ 'register.social.label' | t }}</span>
       <strong>{{ 'register.social.action' | t }}</strong>
+      <small>{{ 'Um toque, sem palavra-passe nem email para confirmar.' | t }}</small>
     </a>
+    <p class="register-or" aria-hidden="true">{{ 'ou com o teu email' | t }}</p>
 
     @if (errorMessage && !existingAccountRecovery) {
       <div class="feedback error-feedback">{{ errorMessage }}</div>
@@ -82,55 +84,21 @@
       </section>
     } @else {
     <form class="register-card" method="post" (ngSubmit)="register()" novalidate>
-      <section class="photo-section">
-        <div class="photo-preview">
-          @if (photoPreview) {
-            <img [src]="photoPreview" [alt]="'register.photo' | t">
-          } @else {
-            <span>+</span>
-          }
-        </div>
-
-        <div>
-          <strong>{{ 'register.photo' | t }}</strong>
-          <p>{{ 'register.photoOptional' | t }}</p>
-          <label class="upload-action jynlo-action jynlo-action--neutral">
-            <input
-              type="file"
-              accept="image/*"
-              [disabled]="loading"
-              (change)="onPhotoChange($event)">
-            {{ 'register.choosePhoto' | t }}
-          </label>
-        </div>
-      </section>
-
       <div class="form-grid">
         <label>
-          <span>{{ 'login.username' | t }} *</span>
-          <input name="username" [(ngModel)]="username" autocomplete="username" required minlength="3" maxlength="50" [disabled]="loading">
-          <small class="registration-hint">{{ 'feedback.register.usernameMin' | t }}</small>
-        </label>
-
-        <label>
-          <span>{{ 'register.nickname' | t }}</span>
+          <span>{{ 'O teu nome' | t }}</span>
           <input
             name="nickname"
             [(ngModel)]="nickname"
             maxlength="80"
+            autocomplete="name"
             [disabled]="loading"
             [placeholder]="'register.nicknamePlaceholder' | t">
         </label>
 
         <label>
           <span>{{ 'common.email' | t }} *</span>
-          <input type="email" name="email" [(ngModel)]="email" autocomplete="email" required [disabled]="loading">
-        </label>
-
-        <label>
-          <span>{{ 'register.birthDate' | t }} *</span>
-          <input type="date" name="dateOfBirth" [(ngModel)]="dateOfBirth" required [min]="minBirthDate" [max]="maxBirthDate" [disabled]="loading">
-          <small class="registration-hint">{{ 'feedback.register.minimumAge' | t }}</small>
+          <input type="email" name="email" [(ngModel)]="email" autocomplete="email" required [disabled]="loading" autocapitalize="off" autocorrect="off" spellcheck="false">
         </label>
 
         <label>
@@ -156,15 +124,9 @@
         </label>
 
         <label>
-          <span>{{ 'register.confirmPassword' | t }} *</span>
-          <input
-            [type]="showPassword ? 'text' : 'password'"
-            name="confirmPassword"
-            required
-            [(ngModel)]="confirmPassword"
-            autocomplete="new-password" maxlength="72"
-            minlength="8"
-            [disabled]="loading" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <span>{{ 'register.birthDate' | t }} *</span>
+          <input type="date" name="dateOfBirth" [(ngModel)]="dateOfBirth" required [min]="minBirthDate" [max]="maxBirthDate" [disabled]="loading">
+          <small class="registration-hint">{{ 'feedback.register.minimumAge' | t }}</small>
         </label>
 
         <label>
@@ -178,19 +140,52 @@
           ></app-jynlo-select>
         </label>
 
-        <label>
-          <span>{{ 'common.gender' | t }}</span>
-          <app-jynlo-select name="gender" [(ngModel)]="gender"
-            [options]="[
-              {value: '', label: ('register.select' | t)},
-              {value: 'masculino', label: ('register.male' | t)},
-              {value: 'feminino', label: ('register.female' | t)},
-              {value: 'outro', label: ('register.other' | t)}
-            ]"
-            [ariaLabel]="'common.gender' | t" [placeholder]="'register.select' | t"
-            [disabled]="loading" [blocked]="loading">
-          </app-jynlo-select>
-        </label>
+        <details class="full-width register-more">
+          <summary>{{ 'Mais detalhes (opcional): nome de utilizador, género e fotografia' | t }}</summary>
+          <div class="form-grid">
+            <label>
+              <span>{{ 'login.username' | t }}</span>
+              <input name="username" [(ngModel)]="username" autocomplete="username" minlength="3" maxlength="50" [disabled]="loading">
+              <small class="registration-hint">{{ 'Se deixares vazio, criamos um a partir do teu nome. Podes mudá-lo depois.' | t }}</small>
+            </label>
+            <label>
+              <span>{{ 'common.gender' | t }}</span>
+              <app-jynlo-select name="gender" [(ngModel)]="gender"
+                [options]="[
+                  {value: '', label: ('register.select' | t)},
+                  {value: 'masculino', label: ('register.male' | t)},
+                  {value: 'feminino', label: ('register.female' | t)},
+                  {value: 'outro', label: ('register.other' | t)}
+                ]"
+                [ariaLabel]="'common.gender' | t" [placeholder]="'register.select' | t"
+                [disabled]="loading" [blocked]="loading">
+              </app-jynlo-select>
+            </label>
+          </div>
+          <section class="photo-section">
+          <div class="photo-preview">
+            @if (photoPreview) {
+              <img [src]="photoPreview" [alt]="'register.photo' | t">
+            } @else {
+              <span>+</span>
+            }
+          </div>
+
+          <div>
+            <strong>{{ 'register.photo' | t }}</strong>
+            <p>{{ 'register.photoOptional' | t }}</p>
+            <label class="upload-action jynlo-action jynlo-action--neutral">
+              <input
+                type="file"
+                accept="image/*"
+                [disabled]="loading"
+                (change)="onPhotoChange($event)">
+              {{ 'register.choosePhoto' | t }}
+            </label>
+          </div>
+        </section>
+
+        </details>
 
         <div class="full-width legal-consent">
           <label class="consent-row" for="legalConsent">

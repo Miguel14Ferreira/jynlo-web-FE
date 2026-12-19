@@ -14,7 +14,7 @@ import { finalize, timeout } from 'rxjs';
 import { RegistrationRequest } from '../model/registration-request';
 import { AuthenticationService } from '../../services/authethication.service';
 import { COUNTRY_CALLING_CODES, COUNTRY_SELECT_CHOICES, countryNameFromLabel } from '../../shared/country-calling-codes';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { registrationSessionId, registrationCommunityId, rememberRegistrationDestination } from '../../shared/registration-return-url';
 
 @Component({
@@ -58,7 +58,8 @@ export class CreateaccountComponent {
 
   constructor(
     private authenticationService: AuthenticationService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -93,6 +94,7 @@ export class CreateaccountComponent {
     }
 
     const request: RegistrationRequest = {
+      // Optional: the server makes one from the name and it can be changed later.
       username: this.username.trim(),
       password: this.password,
       nickname: this.nickname.trim() || null,
@@ -119,7 +121,8 @@ export class CreateaccountComponent {
         next: response => {
           rememberRegistrationDestination(this.route.snapshot.queryParamMap.get('returnUrl'));
           this.successMessage = t('feedback.register.created');
-          this.registrationComplete = true;
+          // In straight away: the email can be confirmed later.
+          this.signInAfterRegistration();
         },
         error: error => {
           this.errorMessage = this.errorFrom(
@@ -135,8 +138,27 @@ export class CreateaccountComponent {
       });
   }
 
+  /** Signs in with what was just typed and goes back where the person came from (e.g. the game). */
+  private signInAfterRegistration(): void {
+    this.loading = true;
+    this.authenticationService.login(this.email.trim(), this.password)
+      .pipe(timeout(10_000), finalize(() => this.loading = false))
+      .subscribe({
+        next: response => {
+          if (response?.token) {
+            this.authenticationService.saveToken(response.token);
+            const back = this.route.snapshot.queryParamMap.get('returnUrl');
+            this.router.navigateByUrl(back && back.startsWith('/') && !back.startsWith('//') ? back : '/menu/feed');
+            return;
+          }
+          this.registrationComplete = true;
+        },
+        error: () => { this.registrationComplete = true; }
+      });
+  }
+
   resendConfirmation(): void {
-    const username = this.username.trim();
+    const username = (this.username || this.email).trim();
     if (!username || this.resendLoading) {
       return;
     }
@@ -213,9 +235,7 @@ export class CreateaccountComponent {
 
   private validate(): string | null {
     const required = [
-      this.username,
       this.password,
-      this.confirmPassword,
       this.dateOfBirth,
       this.country,
       this.email
@@ -225,7 +245,7 @@ export class CreateaccountComponent {
       return t('feedback.register.required');
     }
 
-    if (this.username.trim().length < 3) {
+    if (this.username.trim() && this.username.trim().length < 3) {
       return t('feedback.register.usernameMin');
     }
 
@@ -236,9 +256,6 @@ export class CreateaccountComponent {
       return t(PASSWORD_TOO_LONG);
     }
 
-    if (this.password !== this.confirmPassword) {
-      return t('feedback.register.passwordMismatch');
-    }
 
     if (!this.isAdultBirthDate(this.dateOfBirth)) {
       return t('feedback.register.minimumAge');

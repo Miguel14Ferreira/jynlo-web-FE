@@ -706,8 +706,10 @@
                             <li>{{ 'és avisado se o jogo mudar de hora ou abrir uma vaga;' | t }}</li>
                             <li>{{ 'vês os próximos jogos do grupo e inscreves-te num toque.' | t }}</li>
                           </ul>
+                          <a class="jynlo-action jynlo-action--primary" data-test="guest-google-signup" routerLink="/login" (click)="markGuestUpgradeIntent()"
+                            [queryParams]="{intent: 'signup', returnUrl: guestRegistrationReturnUrl}">{{ 'Continuar com Google ou Apple' | t }}</a>
                           <a class="jynlo-action jynlo-action--neutral" routerLink="/login/registerNewUser" (click)="markGuestUpgradeIntent()"
-                            [queryParams]="{returnUrl: guestRegistrationReturnUrl}">{{ 'Criar conta e pagar depois' | t }}</a>
+                            [queryParams]="{returnUrl: guestRegistrationReturnUrl}">{{ 'Criar conta com email' | t }}</a>
                           <p class="guest-prepay__or">{{ 'Ou paga já:' | t }}</p>
                         </div>
                       } @else {

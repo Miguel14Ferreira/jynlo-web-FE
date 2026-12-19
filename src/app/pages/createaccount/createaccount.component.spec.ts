@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { Router, ActivatedRoute, convertToParamMap } from '@angular/router';
 import { takeRegistrationDestination } from '../../shared/registration-return-url';
 import { of } from 'rxjs';
 
@@ -15,8 +15,10 @@ describe('CreateaccountComponent', () => {
 
   beforeEach(async () => {
     queryParamMap = convertToParamMap({});
-    auth = jasmine.createSpyObj<AuthenticationService>('AuthenticationService', ['register', 'resendRegistrationConfirmation']);
+    auth = jasmine.createSpyObj<AuthenticationService>('AuthenticationService', ['register', 'resendRegistrationConfirmation', 'login', 'saveToken']);
     auth.register.and.returnValue(of({ message: 'Conta criada' } as any));
+    // No token: stays on the «check your email» card (the sign-in itself is tested below).
+    auth.login.and.returnValue(of({} as any));
     auth.resendRegistrationConfirmation.and.returnValue(of({ message: 'Email reenviado' } as any));
 
     await TestBed.configureTestingModule({
@@ -196,13 +198,19 @@ describe('CreateaccountComponent', () => {
     expect(component.errorMessage).toContain('Termos de Utilização');
   });
 
-  it('should reject mismatching passwords', () => {
+  it('needs neither a username nor a repeated password, and signs in straight away', () => {
     fillValidForm();
-    component.confirmPassword = 'different-password';
+    component.username = '';
+    component.confirmPassword = '';
+    auth.login.and.returnValue(of({ token: 'jwt' } as any));
+    const router = TestBed.inject(Router);
+    const go = spyOn(router, 'navigateByUrl').and.resolveTo(true);
 
     component.register();
 
-    expect(auth.register).not.toHaveBeenCalled();
-    expect(component.errorMessage).toContain('não coincidem');
+    expect(auth.register).toHaveBeenCalled();
+    expect(auth.login).toHaveBeenCalledWith('miguel@example.com', 'password-123');
+    expect(auth.saveToken).toHaveBeenCalledWith('jwt');
+    expect(go).toHaveBeenCalledWith('/menu/feed');
   });
 });

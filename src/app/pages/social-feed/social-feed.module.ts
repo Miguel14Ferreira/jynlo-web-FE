@@ -2,6 +2,7 @@ import { CommunityOpenGamesComponent } from './community-open-games.component';
 import { FeedInvitesComponent } from './feed-invites.component';
 import { CompanyPostsCardComponent } from '../../shared/company-posts/company-posts-card.component';
 import { DuePaymentsCardComponent } from '../../shared/due-payments/due-payments-card.component';
+import { EmailConfirmBannerComponent } from '../../shared/email-confirm-banner/email-confirm-banner.component';
 import { FirstStepsPromptComponent } from '../first-steps/first-steps-prompt.component';
 import { CommonModule } from '@angular/common';
 import { CommunitySuggestionsComponent } from '../../shared/community-suggestions/community-suggestions.component';
@@ -39,6 +40,7 @@ import { MyLeagueCardComponent } from '../../shared/my-league-card/my-league-car
     JyIconComponent,
     MyLeagueCardComponent,
     DuePaymentsCardComponent,
+    EmailConfirmBannerComponent,
     CompanyPostsCardComponent,
     RouterModule.forChild([{ path: '', component: SocialFeedComponent }])
   ]

@@ -432,3 +432,10 @@ textarea {
 .social-signup:hover { background: rgba(94,234,212,.14); }
 .social-signup__label { font-size: .8rem; color: #9ee7d8; font-weight: 700; }
 .social-signup strong { font-size: 1rem; }
+
+.social-signup--primary { display: grid; gap: 4px; padding: 16px 18px; border-width: 2px; }
+.social-signup--primary small { opacity: .75; font-weight: 600; }
+.register-or { text-align: center; opacity: .7; margin: 6px 0 2px; font-size: .9rem; }
+.register-more { margin-top: 4px; }
+.register-more summary { cursor: pointer; font-weight: 700; opacity: .85; padding: 6px 0; }
+.register-more .form-grid { margin-top: 10px; }

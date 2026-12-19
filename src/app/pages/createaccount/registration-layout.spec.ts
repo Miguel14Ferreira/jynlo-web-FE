@@ -13,7 +13,7 @@ describe('Registration layout alignment', () => {
     fixture.detectChanges();
     const grid = fixture.nativeElement.querySelector('.form-grid') as HTMLElement;
     const labels = Array.from(grid.querySelectorAll(':scope > label')) as HTMLLabelElement[];
-    expect(labels.length).toBe(8);
+    expect(labels.length).toBe(5); // name, email, password, birth date, country (the rest is under «Mais detalhes»)
     expect(getComputedStyle(grid).alignItems).toBe('start');
 
     const fields = labels.map(label =>
@@ -26,7 +26,7 @@ describe('Registration layout alignment', () => {
     }
 
     if (getComputedStyle(grid).gridTemplateColumns.split(' ').length === 2) {
-      for (const [left, right] of [[0, 1], [2, 3], [4, 5], [6, 7]]) {
+      for (const [left, right] of [[0, 1], [2, 3]]) {
         expect(Math.abs(fields[left].getBoundingClientRect().top -
           fields[right].getBoundingClientRect().top)).toBeLessThan(1);
       }
