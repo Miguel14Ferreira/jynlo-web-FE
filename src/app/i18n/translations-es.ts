@@ -4343,6 +4343,7 @@ export const ES_BY_PT: Record<string, string> = {
   "és avisado se o jogo mudar de hora ou abrir uma vaga;": "te avisamos si el partido cambia de hora o se abre una plaza;",
   "vês os próximos jogos do grupo e inscreves-te num toque.": "ves los próximos partidos del grupo y te apuntas con un toque.",
   "Ou paga já:": "O paga ya:",
+  "O chat do jogo fecha quando o jogo começa. Para combinar alguma coisa, fala diretamente com o organizador.": "El chat del partido se cierra cuando empieza el partido. Para acordar algo, habla directamente con el organizador.",
   "Marcar todos como pago ({{n}})": "Marcar todos como pagados ({{n}})",
   "Marcar {{name}} como faltou": "Marcar a {{name}} como ausente",
   "Marcas registadas": "Marcas registradas",

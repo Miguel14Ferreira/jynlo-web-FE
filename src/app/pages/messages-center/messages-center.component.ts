@@ -1490,6 +1490,8 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     if (this.inboxVersion > 0 && !this.loading) this.openPendingDeepLink();
   }
 
+  /** Embedded game chat that is not available (closed at kickoff, cancelled, or not a confirmed player). */
+  embeddedUnavailable = false;
   private validatingDirectDeepLink: string | null = null;
   private pendingDirectUsername: string | null = null;
 
@@ -1499,7 +1501,15 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
     const target = this.conversations.find(item => item.key === key);
     if (target) {
       this.pendingDeepLinkKey = null;
+      this.embeddedUnavailable = false;
       if (target.key !== this.selectedKey) this.selectConversation(target);
+      return;
+    }
+    // Inside a game page: the inbox is loaded and this chat is not in it (the game already started,
+    // was cancelled, or the viewer is not a confirmed player). Say so instead of «A abrir…» forever.
+    if (this.embedded && key.startsWith('session:')) {
+      this.pendingDeepLinkKey = null;
+      this.embeddedUnavailable = true;
       return;
     }
     // A fellow confirmed player is not necessarily a friend. Never infer
@@ -1566,6 +1576,7 @@ export class MessagesCenterComponent implements OnInit, OnDestroy, AfterViewChec
   private closeSelectedSessionChat(): void {
     const conversation = this.selected;
     if (!conversation || conversation.kind !== 'session') return;
+    if (this.embedded) this.embeddedUnavailable = true;
     this.typing.stop();
     this.cancelVoiceRecording();
     this.clearAttachmentRetry();

@@ -9195,6 +9195,7 @@ export const EN: Record<string, string> = {
   "és avisado se o jogo mudar de hora ou abrir uma vaga;": "you're told if the game changes time or a spot opens;",
   "vês os próximos jogos do grupo e inscreves-te num toque.": "you see the group's next games and sign up in one tap.",
   "Ou paga já:": "Or pay now:",
+  "O chat do jogo fecha quando o jogo começa. Para combinar alguma coisa, fala diretamente com o organizador.": "The game chat closes when the game starts. To arrange anything, talk to the organiser directly.",
   "Marcar todos como pago ({{n}})": "Mark everyone as paid ({{n}})",
   "Marcaste 1 pagamento.": "You marked 1 payment.",
   "Marcaste {{n}} pagamentos.": "You marked {{n}} payments.",
