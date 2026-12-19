@@ -9211,6 +9211,7 @@ export const EN: Record<string, string> = {
   "Reenviar email": "Resend email",
   "Continuar com Google ou Apple": "Continue with Google or Apple",
   "Criar conta com email": "Sign up with email",
+  "A Jynlo já está no Instagram": "Jynlo is now on Instagram",
   "Marcar todos como pago ({{n}})": "Mark everyone as paid ({{n}})",
   "Marcaste 1 pagamento.": "You marked 1 payment.",
   "Marcaste {{n}} pagamentos.": "You marked {{n}} payments.",

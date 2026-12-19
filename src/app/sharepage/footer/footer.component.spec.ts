@@ -32,6 +32,6 @@ describe('FooterComponent', () => {
     ) as HTMLAnchorElement[];
 
     expect(links.map(link => link.getAttribute('href')))
-      .toEqual(['/terms', '/privacy', '/jogos', '/for-venues', '/contact', 'mailto:geral@jynlosports.com']);
+      .toEqual(['/terms', '/privacy', '/jogos', '/for-venues', '/contact', 'https://www.instagram.com/jynlosports/', 'mailto:geral@jynlosports.com']);
   });
 });

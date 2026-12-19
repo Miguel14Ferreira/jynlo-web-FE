@@ -4357,6 +4357,7 @@ export const ES_BY_PT: Record<string, string> = {
   "Enviado. Vê o teu email.": "Enviado. Revisa tu email.",
   "Reenviar email": "Reenviar email",
   "Continuar com Google ou Apple": "Continuar con Google o Apple",
+  "A Jynlo já está no Instagram": "Jynlo ya está en Instagram",
   "Marcar todos como pago ({{n}})": "Marcar todos como pagados ({{n}})",
   "Marcar {{name}} como faltou": "Marcar a {{name}} como ausente",
   "Marcas registadas": "Marcas registradas",
