@@ -8,8 +8,8 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
  * iPhone: the TestFlight public link (needs an approved iOS build).
  */
 export const APP_LINKS = {
-  android: '',
-  ios: '',
+  android: 'https://play.google.com/store/apps/details?id=com.jynlo.app',
+  ios: 'https://apps.apple.com/pt/app/jynlo/id6835094526',
 };
 
 export type AppPlatform = 'android' | 'ios' | null;
