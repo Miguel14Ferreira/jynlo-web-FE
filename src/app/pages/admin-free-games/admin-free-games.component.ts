@@ -6,7 +6,8 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 import { environment } from '../../../environment/environment';
 
 interface Item { id: number; sessionId: number; player: string; amountCents: number; createdAt: string; reimbursedAt: string | null; }
-interface OrganiserDue { organiser: string; fullName: string | null; email: string | null; games: number; totalCents: number; pendingCents: number; items: Item[]; }
+interface Payout { method: 'MBWAY' | 'TRANSFER'; mbwayPhone: string | null; iban: string | null; ibanHolder: string | null; }
+interface OrganiserDue { organiser: string; fullName: string | null; email: string | null; games: number; totalCents: number; pendingCents: number; items: Item[]; payout: Payout | null; }
 interface Month { month: string; totalCents: number; pendingCents: number; capCents: number; organisers: OrganiserDue[]; }
 
 /** «Jogos por conta da Jynlo»: who to reimburse this month, and marking them as paid. */
@@ -39,13 +40,22 @@ interface Month { month: string; totalCents: number; pendingCents: number; capCe
               <div><strong>{{ o.fullName || ('@' + o.organiser) }}</strong> <span class="afg__muted">&#64;{{ o.organiser }}{{ o.email ? ' · ' + o.email : '' }}</span></div>
               <strong>{{ eur(o.pendingCents) }}</strong>
             </header>
+            @if (o.payout) {
+              <p class="afg__pay">{{ o.payout.method === 'MBWAY' ? 'MB WAY' : 'IBAN' }}:
+                <strong>{{ o.payout.method === 'MBWAY' ? o.payout.mbwayPhone : groupIban(o.payout.iban) }}</strong>
+                @if (o.payout.method === 'TRANSFER') { <span class="afg__muted">({{ o.payout.ibanHolder }})</span> }
+                <button type="button" class="jynlo-action jynlo-action--neutral jynlo-action--compact" (click)="copy(o)">{{ copied === o.organiser ? ('Copiado' | t) : ('Copiar' | t) }}</button>
+              </p>
+            } @else {
+              <p class="afg__muted">⏳ {{ 'A aguardar que o organizador indique onde quer receber.' | t }}</p>
+            }
             <ul>
               @for (i of o.items; track i.id) {
                 <li><a [routerLink]="['/menu/events', i.sessionId]">{{ 'Jogo' | t }} #{{ i.sessionId }}</a> · &#64;{{ i.player }} · {{ eur(i.amountCents) }}
                   @if (i.reimbursedAt) { <span class="afg__ok">✓ {{ 'Reembolsado' | t }}</span> }</li>
               }
             </ul>
-            @if (o.pendingCents > 0) {
+            @if (o.pendingCents > 0 && o.payout) {
               <button type="button" class="jynlo-action jynlo-action--primary jynlo-action--compact" [disabled]="busy" (click)="reimbursed(o)">
                 {{ 'Já paguei {{amount}} a este organizador' | t:{ amount: eur(o.pendingCents) } }}</button>
             }
@@ -67,6 +77,7 @@ interface Month { month: string; totalCents: number; pendingCents: number; capCe
     .afg__card header { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
     .afg__card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
     .afg__ok { color: #2EE6C8; font-weight: 600; }
+    .afg__pay { margin: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   `]
 })
 export class AdminFreeGamesComponent implements OnInit {
@@ -105,6 +116,18 @@ export class AdminFreeGamesComponent implements OnInit {
         error: () => { this.busy = false; this.error = 'Não foi possível marcar. Tenta de novo.'; this.cdr.markForCheck(); }
       });
   }
+
+  copied = '';
+
+  copy(o: OrganiserDue): void {
+    const value = o.payout?.method === 'MBWAY' ? o.payout.mbwayPhone : o.payout?.iban;
+    if (!value) return;
+    try { void navigator.clipboard?.writeText(value); } catch { /* copy by hand */ }
+    this.copied = o.organiser;
+    this.cdr.markForCheck();
+  }
+
+  groupIban(iban: string | null): string { return (iban ?? '').replace(/(.{4})(?!$)/g, '$1 '); }
 
   eur(cents: number): string {
     return (cents / 100).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' });

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { TranslatePipe } from 'src/app/i18n/translate.pipe';
 import { appTranslate as t } from 'src/app/i18n/i18n.service';
 import { OnlinePaymentStatus, SessionPaymentService } from 'src/app/services/session-payment.service';
+import { FreeGamePayoutComponent } from './free-game-payout.component';
 
 /** "Pagamentos na app": whether the organiser can receive payments in the app, and where to manage them (Stripe). */
 @Component({
@@ -10,7 +11,7 @@ import { OnlinePaymentStatus, SessionPaymentService } from 'src/app/services/ses
   standalone: true,
   // Angular 22 defaults to OnPush; these update plain fields from HTTP callbacks.
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [CommonModule, TranslatePipe],
+  imports: [CommonModule, TranslatePipe, FreeGamePayoutComponent],
   styles: [`
     .online-payments__fee { margin: .35rem 0 0; font-size: .82rem; opacity: .8; }
     .online-payments__actions { display: flex; margin-top: .85rem; }
@@ -26,6 +27,7 @@ import { OnlinePaymentStatus, SessionPaymentService } from 'src/app/services/ses
           <div class="online-payments__actions">
             <a class="jynlo-action jynlo-action--neutral" href="https://dashboard.stripe.com" target="_blank" rel="noopener">{{ 'Gerir na Stripe' | t }} ↗</a>
           </div>
+          <app-free-game-payout></app-free-game-payout>
         } @else {
           <p>{{ status?.connected
             ? ('Começaste a ativar mas falta terminar o registo na Stripe.' | t)
