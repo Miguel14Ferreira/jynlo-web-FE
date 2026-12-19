@@ -1161,6 +1161,16 @@
 
         <section class="option-card">
           <label class="toggle-row">
+            <input type="checkbox" name="accountsOnly" [(ngModel)]="accountsOnly" [disabled]="loading" data-test="accounts-only-toggle">
+            <span>
+              <strong>🔒 {{ 'Só jogadores com conta' | t }}</strong>
+              <small>{{ 'Quem não tem conta Jynlo não pode confirmar pela ligação de convite. Útil para saber quem deve jogos e lembrar toda a gente.' | t }}</small>
+            </span>
+          </label>
+        </section>
+
+        <section class="option-card">
+          <label class="toggle-row">
             <input
               type="checkbox"
               name="hasPrice"

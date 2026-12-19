@@ -327,6 +327,8 @@ export class Events2Component implements OnInit, OnDestroy {
   password = '';
 
   hasPrice = false;
+  /** «Só jogadores com conta»: guests without an account cannot confirm. */
+  accountsOnly = false;
   /** "Como se paga?" — asked with the price so players see the MB WAY number straight away (same as the app). */
   payMethod: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | 'TRANSFER' | null = null;
   payIban = (() => { try { return groupIban(localStorage.getItem('jynlo.lastIban')); } catch { return ''; } })();
@@ -1346,6 +1348,8 @@ export class Events2Component implements OnInit, OnDestroy {
         // Every creator sees an appropriate share dialog on first entry.
         // Community/private links stay authenticated; public preview is never invented.
         next: session => {
+          // Never blocks the game: it can still be changed on the game page.
+          if (this.accountsOnly) this.sessionService.setAccountsOnly(session.id, true).pipe(timeout(10_000)).subscribe({ error: () => {} });
           if (charging && this.payMethod) {
             const phone = this.payMethod === 'MBWAY' ? this.payDigits : null;
             const iban = this.payMethod === 'TRANSFER' ? normaliseIban(this.payIban) : null;

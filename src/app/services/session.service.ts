@@ -185,6 +185,13 @@ export class SessionService {
     return this.http.get<{position:number;name:string;username:string|null;guest:boolean}[]>(this.baseUrl+'/'+id+'/waitlist');
   }
 
+  /** «Só jogadores com conta»: guests without an account cannot confirm. */
+  accountsOnly(id:number): Observable<{accountsOnly:boolean}> {
+    return this.http.get<{accountsOnly:boolean}>(this.baseUrl+'/'+id+'/accounts-only');
+  }
+  setAccountsOnly(id:number,accountsOnly:boolean): Observable<{accountsOnly:boolean}> {
+    return this.http.put<{accountsOnly:boolean}>(this.baseUrl+'/'+id+'/accounts-only',{accountsOnly});
+  }
   guestRequests(id:number): Observable<SessionGuestRequest[]> {
     return this.http.get<SessionGuestRequest[]>(this.baseUrl+'/'+id+'/guest-requests');
   }

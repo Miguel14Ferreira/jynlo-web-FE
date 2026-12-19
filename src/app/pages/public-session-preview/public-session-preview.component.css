@@ -613,3 +613,8 @@ h1 {
 .guest-upgrade-card p { margin: 0 0 12px; }
 .guest-upgrade-secondary { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; font-size: .92em; }
 .guest-upgrade-later { background: none; border: 0; padding: 0; color: inherit; opacity: .75; text-decoration: underline; cursor: pointer; font: inherit; }
+
+.accounts-only-note { margin: 8px 0; }
+.guest-prepay { display: grid; gap: 6px; margin: 0 0 10px; }
+.guest-prepay p { margin: 0; }
+.guest-prepay a { justify-self: start; }

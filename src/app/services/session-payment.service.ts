@@ -72,8 +72,8 @@ export class SessionPaymentService {
   onlineOnboarding(returnPath: string): Observable<{ url: string }> {
     return this.http.post<{ url: string }>(environment.apiUrl + '/api/payments/online/onboarding', { returnPath });
   }
-  checkout(sessionId: number): Observable<{ url: string }> {
-    return this.http.post<{ url: string }>(this.url(sessionId) + '/checkout', {});
+  checkout(sessionId: number, returnPath: string | null = null): Observable<{ url: string }> {
+    return this.http.post<{ url: string }>(this.url(sessionId) + '/checkout', returnPath ? { returnPath } : {});
   }
   confirm(sessionId: number, username: string, paid: boolean): Observable<SessionPayments> {
     return this.http.put<SessionPayments>(this.url(sessionId) + '/players/' + encodeURIComponent(username), { paid });

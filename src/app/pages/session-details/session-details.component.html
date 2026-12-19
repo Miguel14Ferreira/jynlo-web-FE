@@ -362,6 +362,14 @@
 
                 </div>
                 <p class="guest-organizer-hint">{{ 'guestAdmin.rotateWarning' | t }}</p>
+                <label class="toggle-row accounts-only-toggle" data-test="accounts-only-toggle">
+                  <input type="checkbox" [checked]="accountsOnly" [disabled]="accountsOnlySaving" (change)="toggleAccountsOnly($any($event.target).checked)">
+                  <span>
+                    <strong>🔒 {{ 'Só jogadores com conta' | t }}</strong>
+                    <small>{{ 'Quem não tem conta Jynlo não pode confirmar pela ligação de convite. Útil para saber quem deve jogos e lembrar toda a gente.' | t }}</small>
+                  </span>
+                </label>
+                @if (accountsOnlyError) { <small role="alert">{{ accountsOnlyError }}</small> }
                 @if (guestLinkUrl) {
                   <div class="guest-organizer-link">
                     <label for="guest-organizer-share-url">{{ 'guestAdmin.shareLink' | t }}</label>
@@ -1339,6 +1347,7 @@
                   }
                 }
 
+                <app-unpaid-join-guard [sessionId]="sessionId" [active]="canJoinSession()"></app-unpaid-join-guard>
                 @if (!session.privateGame || legacyPasswordOpen) {
                   <button
                     type="button"

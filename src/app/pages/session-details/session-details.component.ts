@@ -3332,10 +3332,31 @@ export class SessionDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   private oneLinkToken: string | null = null;
   private oneLinkRequestedFor: number | null = null;
 
+  /** «Só jogadores com conta» (organiser): guests without an account cannot confirm through the link. */
+  accountsOnly = false;
+  accountsOnlySaving = false;
+  accountsOnlyError = '';
+  toggleAccountsOnly(value: boolean): void {
+    const id = this.session?.id;
+    if (!id || this.accountsOnlySaving) return;
+    const before = this.accountsOnly;
+    this.accountsOnly = value;
+    this.accountsOnlySaving = true;
+    this.accountsOnlyError = '';
+    this.sessionService.setAccountsOnly(id, value).pipe(timeout(10000), finalize(() => this.accountsOnlySaving = false)).subscribe({
+      next: r => { this.accountsOnly = !!r?.accountsOnly; },
+      error: () => { this.accountsOnly = before; this.accountsOnlyError = t('Não foi possível guardar. Tenta de novo.'); }
+    });
+  }
+
   private ensureOneLinkToken(): void {
     const id = this.session?.id;
     if (!id || this.oneLinkRequestedFor === id || !this.canShareGuestInvites()) return;
     this.oneLinkRequestedFor = id;
+    this.sessionService.accountsOnly?.(id)?.pipe(timeout(10000)).subscribe({
+      next: r => { if (this.session?.id === id) this.accountsOnly = !!r?.accountsOnly; },
+      error: () => { /* stays off */ }
+    });
     // The server returns the link already in use and only creates one the first time.
     this.sessionService.currentGuestLink(id).pipe(timeout(10000)).subscribe({
       next: reply => {

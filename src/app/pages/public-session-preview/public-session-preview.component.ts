@@ -40,6 +40,8 @@ interface SessionPublicPreview {
   /** Centre of the coarse zone (ordinary public preview): only for a small map of the area. */
   approxLatitude?: number | null;
   approxLongitude?: number | null;
+  /** Invitation preview only: the organiser accepts only players with a Jynlo account. */
+  accountsOnly?: boolean | null;
 }
 
 interface ConfirmedSessionPlayer {
@@ -1473,6 +1475,12 @@ export class PublicSessionPreviewComponent implements OnInit, OnDestroy {
   }
 
   /** Paying in the app opens after the game. */
+  /** Online game that has not started: a guest without an account pays now or creates an account and pays later. */
+  guestPrepayChoice(): boolean {
+    const at = this.session?.gameDate ? Date.parse(this.session.gameDate) : NaN;
+    return !this.isAuthenticated && Number.isFinite(at) && Date.now() < at;
+  }
+
   payNotYet(opensAt?: string | null): boolean {
     const at = opensAt ? Date.parse(opensAt) : NaN;
     return Number.isFinite(at) && Date.now() < at;

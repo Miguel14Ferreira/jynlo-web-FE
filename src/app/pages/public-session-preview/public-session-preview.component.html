@@ -222,8 +222,14 @@
                 <p>{{ 'inviteCenter.identifyHelp' | t }}</p>
                 <button type="button" class="guest-rsvp-primary invitation-have-account"
                   (click)="chooseInvitationIdentity(true)">{{ 'inviteCenter.haveAccount' | t }}</button>
-                <button type="button" class="guest-rsvp-back invitation-no-account"
-                  (click)="chooseInvitationIdentity(false)">{{ 'inviteCenter.noAccount' | t }}</button>
+                @if (session?.accountsOnly) {
+                  <p class="guest-rsvp-hint accounts-only-note" data-test="accounts-only">🔒 {{ 'Este jogo é só para jogadores com conta. Criar conta é grátis e demora 1 minuto.' | t }}</p>
+                  <a class="guest-rsvp-back invitation-register" routerLink="/login/registerNewUser"
+                    [queryParams]="{ returnUrl: participationReturnUrl }">{{ 'Criar conta' | t }}</a>
+                } @else {
+                  <button type="button" class="guest-rsvp-back invitation-no-account"
+                    (click)="chooseInvitationIdentity(false)">{{ 'inviteCenter.noAccount' | t }}</button>
+                }
               } @else if (guestStep === 'choose' && invitationStage === 'login') {
                 <h2>{{ 'inviteCenter.loginHereTitle' | t }}</h2>
                 <p>{{ 'inviteCenter.loginHereHelp' | t }}</p>
@@ -686,6 +692,14 @@
                     } @else if (pay.method === 'ONLINE') {
                       @if (guestPaymentReturned) {
                         <p>⏳ {{ 'A confirmar o pagamento…' | t }}</p>
+                      } @else if (guestPrepayChoice()) {
+                        <div class="guest-prepay" data-test="guest-prepay">
+                          <p><strong>{{ 'Como queres pagar?' | t }}</strong></p>
+                          <p>💳 <strong>{{ 'Pagar já' | t }}</strong> — {{ 'o teu lugar fica pago. Se não jogares, o organizador devolve-te o dinheiro.' | t }}</p>
+                          <p>👤 <strong>{{ 'Criar conta (grátis, 1 minuto)' | t }}</strong> — {{ 'pagas a partir do início do jogo e a app lembra-te.' | t }}</p>
+                          <a class="jynlo-action jynlo-action--neutral" routerLink="/login/registerNewUser" (click)="markGuestUpgradeIntent()"
+                            [queryParams]="{returnUrl: guestRegistrationReturnUrl}">{{ 'Criar conta e pagar depois' | t }}</a>
+                        </div>
                       } @else {
                         <p>{{ 'Paga {{amount}} aqui, por MB WAY ou cartão. Ficas marcado como pago automaticamente.' | t:{ amount: guestAmount(pay.priceAmount) } }}</p>
                       }
