@@ -1,7 +1,8 @@
 import { inject } from '@angular/core';
 import { MessageAlertService } from '../../services/message-alert.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { appTranslate as t, appLocale } from '../../i18n/i18n.service';
+import { appTranslate as t, appLocale, currentAppLanguage } from '../../i18n/i18n.service';
+import { localizeServerText, genericNotificationText } from '../../shared/server-text-i18n';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { auditTime, Subscription } from 'rxjs';
 import { DirectChatRealtimeService } from '../../services/direct-chat-realtime.service';
@@ -621,7 +622,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     const community = this.invitedCommunityName(notification);
     return community
       ? t('notification.communityInviteSubject', { community })
-      : this.legacyBrand(t(notification.subject));
+      : this.serverText(notification, 'subject');
   }
 
   notificationMessage(notification: AppNotification): string {
@@ -682,7 +683,22 @@ export class NotificationsComponent implements OnInit, OnDestroy {
           username: notification.relatedUsername,
           community
         })
-      : this.legacyBrand(t(notification.message));
+      : this.serverText(notification, 'message');
+  }
+
+  /**
+   * The server stores notices in Portuguese. In English or Spanish: our own translation when the text is one we
+   * know (names kept), otherwise the same plain text the phone shows for that kind of notice. Chat previews are
+   * people's own words and stay as written.
+   */
+  private serverText(notification: AppNotification, part: 'subject' | 'message'): string {
+    const text = (part === 'subject' ? notification.subject : notification.message) || '';
+    const translated = t(text);
+    const lang = currentAppLanguage();
+    if (lang === 'pt' || translated !== text) return this.legacyBrand(translated);
+    return localizeServerText(text, lang)
+      ?? genericNotificationText(notification.type, part, lang)
+      ?? this.legacyBrand(text);
   }
 
   private joinNotificationCommunityName(notification: AppNotification): string | null {

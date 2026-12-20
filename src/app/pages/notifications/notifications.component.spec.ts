@@ -288,7 +288,8 @@ describe('NotificationsComponent', () => {
       expect(component.notificationSubject(invitation)).toBe('Invitation to the CNG community');
       expect(component.notificationMessage(invitation)).toBe(
         '@TMF14 invited you to the CNG community. Open the invitation to accept or reject.');
-      expect(component.notificationMessage(notificationFixture())).toBe('Foste promovido para participante.');
+      // A Portuguese server text we have no word-for-word translation for shows the phone's plain English text.
+      expect(component.notificationMessage(notificationFixture())).toBe('You left the waiting list: you are now signed up for the game.');
       component.openCommunityInvite(notificationFixture());
       expect(router.navigate).not.toHaveBeenCalled();
     } finally {
@@ -921,6 +922,26 @@ describe('NotificationsComponent', () => {
       component.decideFollowRequest(requestNotice(), true);
       expect(load).toHaveBeenCalled();
       expect(component.actionError).toBe('');
+    });
+  });
+
+  describe('server texts in English', () => {
+    afterEach(() => localStorage.removeItem('d24-language'));
+
+    it('shows follow requests and game reminders in English, and keeps chat previews as written', () => {
+      localStorage.setItem('d24-language', 'en');
+      const follow: any = { id: 1, type: 'SOCIAL_FOLLOW_REQUEST', relatedUsername: 'Davidfut',
+        subject: 'Novo pedido para seguir', message: '@Davidfut pediu para te seguir.', read: true, createdAt: '' };
+      expect(component.notificationMessage(follow)).toBe('@Davidfut asked to follow you.');
+      const chat: any = { id: 2, type: 'CHAT_MESSAGE', relatedUsername: 'ana', subject: 'Nova mensagem de ana',
+        message: 'Jogas amanhã?', read: true, createdAt: '' };
+      expect(component.notificationMessage(chat)).toBe('Jogas amanhã?');
+    });
+
+    it('stays in Portuguese for Portuguese users', () => {
+      const follow: any = { id: 1, type: 'SOCIAL_FOLLOW_REQUEST', relatedUsername: 'Davidfut',
+        subject: 'Novo pedido para seguir', message: '@Davidfut pediu para te seguir.', read: true, createdAt: '' };
+      expect(component.notificationMessage(follow)).toBe('@Davidfut pediu para te seguir.');
     });
   });
 });
