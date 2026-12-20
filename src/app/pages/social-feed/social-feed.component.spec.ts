@@ -28,8 +28,6 @@ class StubFirstStepsPromptComponent {}
 class StubDuePaymentsCardComponent {}
 @Component({ selector: 'app-email-confirm-banner', standalone: true, template: '' })
 class StubEmailConfirmBannerComponent {}
-@Component({ selector: 'app-instagram-banner', standalone: true, template: '' })
-class StubInstagramBannerComponent {}
 @Component({ selector: 'app-company-posts-card', standalone: true, template: '' })
 class StubCompanyPostsCardComponent {}
 @Component({ selector: 'app-feed-invites', standalone: true, template: '' })
@@ -96,7 +94,7 @@ describe('SocialFeedComponent discovery sidebar', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SocialFeedComponent],
-      imports: [JyIconComponent, StubMyLeagueCardComponent, SportNamePipe, ...TEST_IMPORTS, StubStoriesComponent, StubPostSaveShareComponent, StubFirstStepsPromptComponent, StubDuePaymentsCardComponent, StubEmailConfirmBannerComponent, StubInstagramBannerComponent, StubCompanyPostsCardComponent, StubFeedInvitesComponent, StubCommunityOpenGamesComponent, StubCommunitySuggestionsComponent, VenueSportsBadgesComponent, MovableTextComponent, ProtectedMediaDirective],
+      imports: [JyIconComponent, StubMyLeagueCardComponent, SportNamePipe, ...TEST_IMPORTS, StubStoriesComponent, StubPostSaveShareComponent, StubFirstStepsPromptComponent, StubDuePaymentsCardComponent, StubEmailConfirmBannerComponent, StubCompanyPostsCardComponent, StubFeedInvitesComponent, StubCommunityOpenGamesComponent, StubCommunitySuggestionsComponent, VenueSportsBadgesComponent, MovableTextComponent, ProtectedMediaDirective],
       providers: [
         ...TEST_PROVIDERS,
         { provide: AuthenticationService, useValue: auth },
@@ -560,7 +558,8 @@ describe('SocialFeedComponent discovery sidebar', () => {
     component.ngOnDestroy();
   }));
 
-  it('the side column always shows that Jynlo is on Instagram, opening in a new tab', () => {
+  it('the side column always shows that Jynlo is on Instagram, opening in a new tab (and no second banner on top)', () => {
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-instagram-banner')).toBeNull();
     fixture.detectChanges();
     const card = (fixture.nativeElement as HTMLElement).querySelector('.feed-v3-instagram-card a') as HTMLAnchorElement | null;
     expect(card).not.toBeNull();
