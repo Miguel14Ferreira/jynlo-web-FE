@@ -560,6 +560,14 @@ describe('SocialFeedComponent discovery sidebar', () => {
     component.ngOnDestroy();
   }));
 
+  it('the side column always shows that Jynlo is on Instagram, opening in a new tab', () => {
+    fixture.detectChanges();
+    const card = (fixture.nativeElement as HTMLElement).querySelector('.feed-v3-instagram-card a') as HTMLAnchorElement | null;
+    expect(card).not.toBeNull();
+    expect(card!.href).toBe('https://www.instagram.com/jynlosports/');
+    expect(card!.target).toBe('_blank');
+    expect(card!.rel).toContain('noopener');
+  });
   it('keeps the Feed in two content columns without duplicate site navigation', fakeAsync(() => {
     fixture.detectChanges();
     tick(351);
@@ -2140,4 +2148,5 @@ describe('SocialFeedComponent compose link', () => {
     try { component.ngOnInit(); } catch { /* other init steps need real services */ }
     expect(component.openPostComposer).toHaveBeenCalled();
   });
+
 });

@@ -1533,6 +1533,14 @@
             <a class="jynlo-premium-btn jynlo-premium-btn--primary feed-v3-join-action" routerLink="/menu/communities">{{ 'feed.v3.exploreCommunities' | t }}</a>
           </section>
         }
+        <!-- The Jynlo is on Instagram: always at the bottom of the side column, where there is room. -->
+        <section class="feed-v3-instagram-card" [attr.aria-label]="'A Jynlo está no Instagram' | t">
+          <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#27ead0" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="#27ead0"/></svg>
+          <h2>{{ 'A Jynlo está no Instagram' | t }}</h2>
+          <p>{{ 'Novidades, dicas e os melhores jogos da comunidade.' | t }}</p>
+          <a [href]="instagramUrl" target="_blank" rel="noopener noreferrer">{{ 'Seguir @jynlosports' | t }}</a>
+        </section>
       </aside>
     </div>
   </div>

@@ -149,11 +149,12 @@
 :host .feed-v3-shell .feed-v3-community-chevron {color:#39e8ce;}
 :host .feed-v3-shell .feed-v3-side-empty {font-size:.875rem;color:#b4d4d9;line-height:1.5;}
 :host .feed-v3-shell .feed-v3-side-button {display:flex;justify-content:center;text-decoration:none;color:#89f7de;}
-:host .feed-v3-shell .feed-v3-join-card {text-align:center;padding:20px 15px;border:1px solid #0fd4c985;border-radius:17px;background:radial-gradient(circle at 50% 16%,#0bb4aa40,transparent 55%),linear-gradient(145deg,#043444,#031b2e);display:grid;justify-items:center;gap:9px;}
+:host .feed-v3-shell :is(.feed-v3-join-card,.feed-v3-instagram-card) {text-align:center;padding:20px 15px;border:1px solid #0fd4c985;border-radius:17px;background:radial-gradient(circle at 50% 16%,#0bb4aa40,transparent 55%),linear-gradient(145deg,#043444,#031b2e);display:grid;justify-items:center;gap:9px;}
 :host .feed-v3-shell .feed-v3-join-card img {display:block;border-radius:16px;object-fit:contain;}
-:host .feed-v3-shell .feed-v3-join-card h2 {margin:0;font-size:1.12rem;color:#fff;max-width:20ch;}
-:host .feed-v3-shell .feed-v3-join-card p {font-size:.875rem;line-height:1.5;color:#b7d5dc;margin:0;}
-:host .feed-v3-shell .feed-v3-join-card a {display:block;width:100%;padding:11px;border-radius:12px;background:#27ead0;color:#032f34;font-weight:900;text-decoration:none;}
+:host .feed-v3-shell :is(.feed-v3-join-card,.feed-v3-instagram-card) h2 {margin:0;font-size:1.12rem;color:#fff;max-width:20ch;}
+:host .feed-v3-shell :is(.feed-v3-join-card,.feed-v3-instagram-card) p {font-size:.875rem;line-height:1.5;color:#b7d5dc;margin:0;}
+:host .feed-v3-shell :is(.feed-v3-join-card,.feed-v3-instagram-card) a {display:block;width:100%;padding:11px;border-radius:12px;background:#27ead0;color:#032f34;font-weight:900;text-decoration:none;}
+:host .feed-v3-shell .feed-v3-instagram-card {margin-top:12px;}
 :host .feed-v3-shell :is(a,button,input,textarea):focus-visible {outline:2px solid #94ffe8;outline-offset:2px;}
 @media(max-width:1120px) {
   :host .feed-page .feed-shell.feed-v3-shell {grid-template-columns:160px minmax(0,1fr);gap:10px;}

@@ -1,3 +1,4 @@
+import { JYNLO_INSTAGRAM_URL } from '../../shared/instagram-banner/instagram-banner.component';
 import { threadComments } from '../../shared/comment-threads';
 import { currentAppLanguage } from '../../i18n/i18n.service';
 import { InboxApiService } from '../../services/inbox-api.service';
@@ -49,6 +50,7 @@ export interface PostDestination { kind: 'community' | 'team'; id: number; name:
   standalone: false
 })
 export class SocialFeedComponent implements OnInit, OnDestroy {
+  readonly instagramUrl = JYNLO_INSTAGRAM_URL;
   private readonly appDialog = injectAppDialog();
   readonly t = t;
   items: FeedItem[] = [];
