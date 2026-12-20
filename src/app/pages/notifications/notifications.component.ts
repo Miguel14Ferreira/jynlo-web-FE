@@ -14,6 +14,8 @@ import { chatMediaPreviewKey } from '../../shared/chat-media-preview';
 import { JoinSessionResponse, PendingSessionInvite, SessionService } from '../../services/session.service';
 import { NotificationApiService, NotificationPreferences } from '../../services/notification-api.service';
 import { AuthenticationService } from '../../services/authethication.service';
+import { ProfilePrivacyService } from '../../services/profile-privacy.service';
+import { SocialGraphService } from '../../services/social-graph.service';
 
 
 /** A new message in a chat (not a message request): shown in «Mensagens», not in Notificações. */
@@ -299,6 +301,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
 
   openNotification(notification: AppNotification, navigate = true): void {
     this.selected = notification;
+    this.loadFollowBack(notification);
     this.actionError = '';
     this.actionSuccess = '';
     this.accountBlockConfirming = false;
@@ -429,9 +432,74 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     });
   }
 
+  private readonly privacy = (() => { try { return inject(ProfilePrivacyService); } catch { return null; } })();
+  private readonly graph = (() => { try { return inject(SocialGraphService); } catch { return null; } })();
+  followDecisionBusy = false;
+  /** Whether I already follow each new follower (undefined while unknown): drives «Seguir de volta». */
+  followBack: Record<string, boolean | undefined> = {};
+
+  /** Accept or decline right on the notice; accepted, it turns into "começou a seguir-te" like the server does. */
+  decideFollowRequest(notification: AppNotification, accept: boolean): void {
+    const username = notification.relatedUsername?.trim();
+    if (!username || !this.privacy || this.followDecisionBusy) return;
+    this.followDecisionBusy = true;
+    this.actionError = '';
+    this.privacy.decideFrom(username, accept).pipe(timeout(15_000), finalize(() => this.followDecisionBusy = false))
+      .subscribe({
+        next: () => this.followRequestDecided(notification, username, accept),
+        error: (error: HttpErrorResponse) => {
+          if (error?.status === 404) {
+            // Already decided elsewhere (the app or «Convites e pedidos»): show what is true now.
+            this.load();
+            return;
+          }
+          this.actionError = t('Não foi possível responder ao pedido. Tenta novamente.');
+        }
+      });
+  }
+
+  private followRequestDecided(notification: AppNotification, username: string, accept: boolean): void {
+    if (!accept) {
+      this.notifications = this.notifications.filter(item => item.id !== notification.id);
+      if (this.selected?.id === notification.id) this.selected = undefined;
+      return;
+    }
+    notification.type = 'SOCIAL_NEW_FOLLOWER';
+    notification.subject = t('Novo seguidor');
+    notification.message = t('@{{username}} começou a seguir-te.', { username });
+    this.loadFollowBack(notification);
+  }
+
+  loadFollowBack(notification: AppNotification): void {
+    const username = notification.relatedUsername?.trim();
+    if (!username || !this.graph || notification.type !== 'SOCIAL_NEW_FOLLOWER') return;
+    const key = username.toLowerCase();
+    if (key in this.followBack) return;
+    this.followBack[key] = undefined;
+    this.graph.status(username).pipe(timeout(10_000)).subscribe({
+      next: status => this.followBack[key] = Boolean(status.followedByMe || status.requestPending),
+      error: () => delete this.followBack[key]
+    });
+  }
+
+  needsFollowBack(notification: AppNotification): boolean {
+    const username = notification.relatedUsername?.trim().toLowerCase();
+    return !!username && this.followBack[username] === false;
+  }
+
+  followBackNow(notification: AppNotification): void {
+    const username = notification.relatedUsername?.trim();
+    if (!username || !this.graph || this.followDecisionBusy) return;
+    this.followDecisionBusy = true;
+    this.graph.follow(username).pipe(timeout(15_000), finalize(() => this.followDecisionBusy = false)).subscribe({
+      next: () => this.followBack[username.toLowerCase()] = true,
+      error: () => this.actionError = t('Não foi possível seguir de volta. Tenta novamente.')
+    });
+  }
+
   openSocialProfile(notification: AppNotification): void {
     const username = notification.relatedUsername?.trim();
-    if (!username || !['SOCIAL_POST_LIKED', 'SOCIAL_POST_COMMENTED', 'SOCIAL_NEW_FOLLOWER']
+    if (!username || !['SOCIAL_POST_LIKED', 'SOCIAL_POST_COMMENTED', 'SOCIAL_NEW_FOLLOWER', 'SOCIAL_FOLLOW_REQUEST']
           .includes(notification.type || '')) return;
     void this.router.navigate(['/menu/profiles', username], { queryParams: { from: 'feed' } });
   }

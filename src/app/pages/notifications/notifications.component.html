@@ -374,9 +374,28 @@
                   </button>
                 }
 
-                @if (selected.type === 'SOCIAL_FOLLOW_REQUEST') {
+                @if (selected.type === 'SOCIAL_FOLLOW_REQUEST' && selected.relatedUsername) {
+                  <button type="button" class="primary-action jynlo-action jynlo-action--primary"
+                          [disabled]="followDecisionBusy" (click)="decideFollowRequest(selected, true)">
+                    {{ 'Aceitar' | t }}
+                  </button>
+                  <button type="button" class="secondary-button jynlo-action jynlo-action--neutral"
+                          [disabled]="followDecisionBusy" (click)="decideFollowRequest(selected, false)">
+                    {{ 'Recusar' | t }}
+                  </button>
+                  <button type="button" class="secondary-button jynlo-action jynlo-action--neutral"
+                          (click)="openSocialProfile(selected)">
+                    {{ 'notifications.social.openProfile' | t }}
+                  </button>
+                } @else if (selected.type === 'SOCIAL_FOLLOW_REQUEST') {
                   <button type="button" class="primary-action jynlo-action jynlo-action--primary" (click)="openFollowRequests()">
                     {{ 'Ver pedidos para seguir' | t }}
+                  </button>
+                }
+                @if (selected.type === 'SOCIAL_NEW_FOLLOWER' && needsFollowBack(selected)) {
+                  <button type="button" class="primary-action jynlo-action jynlo-action--primary"
+                          [disabled]="followDecisionBusy" (click)="followBackNow(selected)">
+                    {{ 'Seguir de volta' | t }}
                   </button>
                 }
                 @if ((selected.type === 'SOCIAL_POST_LIKED'

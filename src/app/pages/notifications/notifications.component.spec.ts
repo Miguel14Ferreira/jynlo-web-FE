@@ -870,4 +870,57 @@ describe('NotificationsComponent', () => {
     expect(component.actionSuccess).toContain('inscrito');
   });
 
+
+  describe('follow request notices', () => {
+    const requestNotice = (): any => ({ id: 901, type: 'SOCIAL_FOLLOW_REQUEST', relatedUsername: 'Davidfut',
+      subject: 'Novo pedido para seguir', message: '@Davidfut pediu para te seguir.', read: true,
+      createdAt: new Date().toISOString() });
+
+    it('accepting turns the notice into a new follower and offers to follow back', () => {
+      const privacy = jasmine.createSpyObj('ProfilePrivacyService', ['decideFrom']);
+      privacy.decideFrom.and.returnValue(of(void 0));
+      const graph = jasmine.createSpyObj('SocialGraphService', ['status', 'follow']);
+      graph.status.and.returnValue(of({ followedByMe: false, followsMe: true, followers: 0, following: 0 }));
+      graph.follow.and.returnValue(of({}));
+      (component as any).privacy = privacy;
+      (component as any).graph = graph;
+      const n = requestNotice();
+      component.notifications = [n];
+
+      component.decideFollowRequest(n, true);
+
+      expect(privacy.decideFrom).toHaveBeenCalledWith('Davidfut', true);
+      expect(n.type).toBe('SOCIAL_NEW_FOLLOWER');
+      expect(component.notifications.length).toBe(1);
+      expect(component.needsFollowBack(n)).toBeTrue();
+      component.followBackNow(n);
+      expect(graph.follow).toHaveBeenCalledWith('Davidfut');
+      expect(component.needsFollowBack(n)).toBeFalse();
+    });
+
+    it('declining removes the notice', () => {
+      const privacy = jasmine.createSpyObj('ProfilePrivacyService', ['decideFrom']);
+      privacy.decideFrom.and.returnValue(of(void 0));
+      (component as any).privacy = privacy;
+      const n = requestNotice();
+      component.notifications = [n];
+      component.selected = n;
+
+      component.decideFollowRequest(n, false);
+
+      expect(privacy.decideFrom).toHaveBeenCalledWith('Davidfut', false);
+      expect(component.notifications.length).toBe(0);
+      expect(component.selected).toBeUndefined();
+    });
+
+    it('a request decided elsewhere reloads instead of showing an error', () => {
+      const privacy = jasmine.createSpyObj('ProfilePrivacyService', ['decideFrom']);
+      privacy.decideFrom.and.returnValue(throwError(() => ({ status: 404 })));
+      (component as any).privacy = privacy;
+      const load = spyOn(component, 'load');
+      component.decideFollowRequest(requestNotice(), true);
+      expect(load).toHaveBeenCalled();
+      expect(component.actionError).toBe('');
+    });
+  });
 });

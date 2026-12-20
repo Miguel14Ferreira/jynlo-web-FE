@@ -34,6 +34,10 @@ export class ProfilePrivacyService {
   decide(id:number,accept:boolean):Observable<void> {
     return this.http.post<void>(this.base+'/me/requests/'+id+'/'+(accept?'accept':'reject'),{});
   }
+  /** Accept or decline from the notification, which knows who asked but not the request id. */
+  decideFrom(username:string,accept:boolean):Observable<void> {
+    return this.http.post<void>(this.base+'/me/requests/from/'+encodeURIComponent(username)+'/'+(accept?'accept':'reject'),{});
+  }
   request(username:string):Observable<void> {
     return this.http.post<void>(this.base+'/'+encodeURIComponent(username)+'/requests',{});
   }
