@@ -387,6 +387,9 @@ selector: 'app-direct-call-overlay',
                 </div>
               }
             }
+            @if (call.phase === 'dialing' && call.peerUnreachable) {
+              <p class="call-audio-help call-peer-unreachable" role="status">{{ '{{name}} pode não receber esta chamada: não tem as notificações da Jynlo ativas no telemóvel nem a app aberta. Manda-lhe uma mensagem.' | t:{ name: call.peer } }}</p>
+            }
             @if (call.phase === 'dialing' && (calls.ringtoneBlocked$ | async)) {
               <p class="call-audio-help" role="status">{{ 'calls.ringtoneBlocked' | t }}</p>
             }

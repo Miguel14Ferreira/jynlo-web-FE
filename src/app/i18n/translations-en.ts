@@ -9253,6 +9253,7 @@ export const EN: Record<string, string> = {
   "A Jynlo está no Instagram": "Jynlo is on Instagram",
   "Novidades, dicas e os melhores jogos da comunidade.": "News, tips and the community's best games.",
   "Seguir @jynlosports": "Follow @jynlosports",
+  "{{name}} pode não receber esta chamada: não tem as notificações da Jynlo ativas no telemóvel nem a app aberta. Manda-lhe uma mensagem.": "{{name}} may not get this call: they don't have Jynlo notifications on their phone or the app open. Send them a message.",
   "Marcar todos como pago ({{n}})": "Mark everyone as paid ({{n}})",
   "Marcaste 1 pagamento.": "You marked 1 payment.",
   "Marcaste {{n}} pagamentos.": "You marked {{n}} payments.",

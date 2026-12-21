@@ -67,6 +67,8 @@ export interface DirectCallState {
   startedAt?: number;
   /** Set for a call in a group conversation (community, game, team, private group). */
   group?: { kind: string; id: string };
+  /** The server saw no phone alerts and nothing open for the callee: they may not get the call. */
+  peerUnreachable?: boolean;
 }
 interface CallSession {
   callId: string;
@@ -75,6 +77,7 @@ interface CallSession {
   serverUrl: string;
   token: string;
   expiresAt: string;
+  peerReachable?: boolean | null;
 }
 /** The authenticated pending call response contains no LiveKit credentials. */
 export interface CallMember { username: string; identity: string; }
@@ -387,7 +390,8 @@ export class DirectCallClientService implements OnDestroy {
       }
       this.state$.next({id: session.callId, peer: session.peer, media,
         phase:'dialing', micEnabled:false, cameraEnabled:false,
-        expiresAt: Date.parse(session.expiresAt)});
+        expiresAt: Date.parse(session.expiresAt),
+        ...(session.peerReachable === false ? {peerUnreachable: true} : {})});
       this.scheduleExpiry(session.callId, Date.parse(session.expiresAt));
       await this.join(session, version);
     } catch (error) {

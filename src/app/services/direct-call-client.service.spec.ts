@@ -827,6 +827,31 @@ describe('Direct calls gated by authenticated realtime and backend availability'
     http.expectOne(req=>req.url.endsWith('/api/calls/direct/empty-reconnect/end')).flush(null);
   });
 
+  it('warns the caller when the server says the callee cannot be reached', async () => {
+    http.expectOne(r => r.url.endsWith('/api/calls/direct/availability')).flush({enabled:true});
+    const room = {
+      on: jasmine.createSpy('on').and.callFake(() => room),
+      connect: jasmine.createSpy('connect').and.resolveTo(),
+      disconnect: jasmine.createSpy('disconnect').and.resolveTo(),
+      remoteParticipants: new Map(),
+      localParticipant: {
+        setMicrophoneEnabled: jasmine.createSpy('microphone').and.resolveTo(),
+        setCameraEnabled: jasmine.createSpy('camera').and.resolveTo()
+      }
+    };
+    spyOn(calls as any, 'createRoom').and.returnValue(room);
+    const starting=calls.start('monica','voice');
+    http.expectOne(r => r.url.endsWith('/api/calls/direct/monica'))
+      .flush({callId:'call-unreachable',peer:'monica',media:'voice',
+        serverUrl:'wss://livekit.example.test',token:'fixture',
+        expiresAt:new Date(Date.now()+60_000).toISOString(),peerReachable:false});
+    await starting;
+    expect(calls.state$.value?.phase).toBe('dialing');
+    expect(calls.state$.value?.peerUnreachable).toBeTrue();
+    calls.end();
+    http.expectOne(r => r.url.endsWith('/api/calls/direct/call-unreachable/end')).flush({});
+  });
+
   it('allows an established call to continue without microphone permission', async () => {
     http.expectOne(r => r.url.endsWith('/api/calls/direct/availability')).flush({enabled:true});
     const room = {

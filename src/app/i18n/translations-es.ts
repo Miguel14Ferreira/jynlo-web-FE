@@ -4399,6 +4399,7 @@ export const ES_BY_PT: Record<string, string> = {
   "A Jynlo está no Instagram": "Jynlo está en Instagram",
   "Novidades, dicas e os melhores jogos da comunidade.": "Novedades, consejos y los mejores partidos de la comunidad.",
   "Seguir @jynlosports": "Seguir a @jynlosports",
+  "{{name}} pode não receber esta chamada: não tem as notificações da Jynlo ativas no telemóvel nem a app aberta. Manda-lhe uma mensagem.": "Es posible que {{name}} no reciba esta llamada: no tiene activadas las notificaciones de Jynlo en el móvil ni la app abierta. Envíale un mensaje.",
   "Marcar todos como pago ({{n}})": "Marcar todos como pagados ({{n}})",
   "Marcar {{name}} como faltou": "Marcar a {{name}} como ausente",
   "Marcas registadas": "Marcas registradas",
