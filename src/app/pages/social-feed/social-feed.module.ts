@@ -20,6 +20,7 @@ import { VenueSportsBadgesComponent } from '../../shared/venue-sports-badges/ven
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
 import { MyLeagueCardComponent } from '../../shared/my-league-card/my-league-card.component';
+import { MvpVoteCardComponent } from '../../shared/mvp-vote-card/mvp-vote-card.component';
 
 // Load this screen only when its route is opened, not on the public home page.
 @NgModule({
@@ -38,7 +39,7 @@ import { MyLeagueCardComponent } from '../../shared/my-league-card/my-league-car
     MovableTextComponent,
     PersonalLiveRoomComponent,
     JyIconComponent,
-    MyLeagueCardComponent,
+    MyLeagueCardComponent, MvpVoteCardComponent,
     DuePaymentsCardComponent,
     EmailConfirmBannerComponent,
     CompanyPostsCardComponent,

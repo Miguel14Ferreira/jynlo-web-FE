@@ -50,6 +50,8 @@ class StubPostSaveShareComponent {
 
 @Component({ selector: 'app-my-league-card', standalone: true, template: '' })
 class StubMyLeagueCardComponent {}
+@Component({ selector: 'app-mvp-vote-card', standalone: true, template: '' })
+class StubMvpVoteCardComponent { @Input() sessionId: number | null = null; }
 
 describe('SocialFeedComponent discovery sidebar', () => {
   let fixture: ComponentFixture<SocialFeedComponent>;
@@ -94,7 +96,7 @@ describe('SocialFeedComponent discovery sidebar', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SocialFeedComponent],
-      imports: [JyIconComponent, StubMyLeagueCardComponent, SportNamePipe, ...TEST_IMPORTS, StubStoriesComponent, StubPostSaveShareComponent, StubFirstStepsPromptComponent, StubDuePaymentsCardComponent, StubEmailConfirmBannerComponent, StubCompanyPostsCardComponent, StubFeedInvitesComponent, StubCommunityOpenGamesComponent, StubCommunitySuggestionsComponent, VenueSportsBadgesComponent, MovableTextComponent, ProtectedMediaDirective],
+      imports: [JyIconComponent, StubMyLeagueCardComponent, StubMvpVoteCardComponent, SportNamePipe, ...TEST_IMPORTS, StubStoriesComponent, StubPostSaveShareComponent, StubFirstStepsPromptComponent, StubDuePaymentsCardComponent, StubEmailConfirmBannerComponent, StubCompanyPostsCardComponent, StubFeedInvitesComponent, StubCommunityOpenGamesComponent, StubCommunitySuggestionsComponent, VenueSportsBadgesComponent, MovableTextComponent, ProtectedMediaDirective],
       providers: [
         ...TEST_PROVIDERS,
         { provide: AuthenticationService, useValue: auth },
