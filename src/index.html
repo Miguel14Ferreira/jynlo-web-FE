@@ -69,14 +69,27 @@
       pointer-events: none;
     }
     /* The artwork is the approved rendered image, not an SVG recreation. */
+    /* Viewport units, not 100%: the splash has no fixed height, so 100% made the tall
+       artwork as wide as a desktop screen and only its empty top edge was visible. */
     #jynlo-startup-splash .jynlo-startup-art {
       display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      object-fit: cover;
       object-position: center center;
       user-select: none;
       pointer-events: none;
+    }
+    /* Wide screens (computers): the portrait artwork fits the height and fades into the background. */
+    @media (min-aspect-ratio: 3/4) {
+      #jynlo-startup-splash .jynlo-startup-art {
+        width: calc(100vh * 480 / 853);
+        width: calc(100dvh * 480 / 853);
+        object-fit: contain;
+        -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
+        mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
+      }
     }
     @keyframes jynlo-startup-failsafe {
       to { opacity: 0; visibility: hidden; pointer-events: none; }
