@@ -539,7 +539,7 @@ describe('SocialFeedComponent discovery sidebar', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('.feed-v3-welcome')).toBeNull();
     expect(root.querySelector('app-social-stories')).not.toBeNull();
-    expect(root.querySelector('.feed-create-prompt')).not.toBeNull();
+    expect(root.querySelector('.feed-create-prompt')).toBeNull();
     expect(root.querySelector('.week-hub')).not.toBeNull();
     component.ngOnDestroy();
   }));
@@ -579,8 +579,9 @@ describe('SocialFeedComponent discovery sidebar', () => {
     expect(shell.querySelector('.feed-rail-links')).toBeNull();
     expect(shell.querySelector('.jynlo-feed-quick-actions')).toBeNull();
     expect(shell.querySelector('app-social-stories')).not.toBeNull();
-    expect(shell.querySelector('.feed-create-prompt')).not.toBeNull();
-    expect(shell.querySelector('.feed-entry-live-action button')).not.toBeNull();
+    // Publishing and going live are in Criar (＋), not a «Em que estás a pensar?» box on Início.
+    expect(shell.querySelector('.feed-create-prompt')).toBeNull();
+    expect(shell.querySelector('.feed-entry-live-action button')).toBeNull();
     expect(shell.querySelector('.feed-main .feed-v3-welcome')).toBeNull();
     expect(shell.querySelector('.feed-main .week-hub-grid')).not.toBeNull();
     expect(shell.querySelector('.feed-main .composer textarea')).not.toBeNull();
@@ -600,7 +601,7 @@ describe('SocialFeedComponent discovery sidebar', () => {
     expect(root.querySelectorAll('.composer-actions .jp-tool, .composer-actions .jp-publish').length).toBe(4);
 
     expect(root.querySelector('.feed-hero-cta')).toBeNull();
-    expect(root.querySelector('.feed-create-prompt')).not.toBeNull();
+    expect(root.querySelector('.feed-create-prompt')).toBeNull();
 
     const secondary = root.querySelector('.week-hub-create') as HTMLAnchorElement;
     expect(secondary.classList.contains('jynlo-premium-btn--quiet')).toBeTrue();
@@ -651,21 +652,18 @@ describe('SocialFeedComponent discovery sidebar', () => {
     component.ngOnDestroy();
   }));
 
-  it('places the Story rail and compact post entry together, opening a full post dialog on demand', fakeAsync(() => {
+  it('has no «Em que estás a pensar?» box on Início; the full post dialog still opens from Criar', fakeAsync(() => {
     fixture.detectChanges();
     tick(351);
     const root = fixture.nativeElement as HTMLElement;
     const storyRail = root.querySelector('app-social-stories') as HTMLElement;
-    const quickEntry = root.querySelector('.feed-create-entry') as HTMLElement;
     const week = root.querySelector('.week-hub') as HTMLElement;
+    expect(root.querySelector('.feed-create-entry')).toBeNull();
     expect(storyRail).not.toBeNull();
-    expect(quickEntry).not.toBeNull();
-    expect(week).not.toBeNull();
-    expect(storyRail.compareDocumentPosition(quickEntry) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // Início opens with the games (próximos jogos e jogos com vagas); Stories and posting come after.
+    // Início opens with the games (próximos jogos e jogos com vagas); Stories come after.
     expect(week.compareDocumentPosition(storyRail) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(component.postComposerOpen).toBeFalse();
-    (root.querySelector('.feed-create-prompt') as HTMLButtonElement).click();
+    component.openPostComposer();
     fixture.detectChanges();
     expect(component.postComposerOpen).toBeTrue();
     const dialog = root.querySelector('.composer[role="dialog"]') as HTMLElement;
@@ -2148,6 +2146,27 @@ describe('SocialFeedComponent compose link', () => {
     spyOn<any>(component, 'loadCompletedSessions');
     try { component.ngOnInit(); } catch { /* other init steps need real services */ }
     expect(component.openPostComposer).toHaveBeenCalled();
+  });
+
+  it('opens the live composer when coming from "Criar → Direto"', () => {
+    const auth = jasmine.createSpyObj<AuthenticationService>('AuthenticationService', ['isLoggedIn']);
+    auth.isLoggedIn.and.returnValue(true);
+    const component = new SocialFeedComponent(
+      {} as SocialFeedService, {} as SessionService, auth,
+      { snapshot: { queryParamMap: convertToParamMap({ compose: 'live' }) }, queryParamMap: of(convertToParamMap({ compose: 'live' })) } as unknown as ActivatedRoute,
+      {} as Router, {} as CommunityService);
+    spyOn(component, 'load');
+    spyOn<any>(component, 'loadHiddenFeedEntries');
+    spyOn(component, 'openPostComposer');
+    spyOn(component, 'openLiveComposer');
+    spyOn<any>(component, 'connectLiveCounters');
+    spyOn<any>(component, 'loadSuggestedPeople');
+    spyOn<any>(component, 'preparePostGameMoment');
+    spyOn<any>(component, 'prepareNewSessionShare');
+    spyOn<any>(component, 'loadCompletedSessions');
+    try { component.ngOnInit(); } catch { /* other init steps need real services */ }
+    expect(component.openLiveComposer).toHaveBeenCalled();
+    expect(component.openPostComposer).not.toHaveBeenCalled();
   });
 
 });

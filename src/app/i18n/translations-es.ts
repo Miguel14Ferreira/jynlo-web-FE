@@ -4410,6 +4410,7 @@ export const ES_BY_PT: Record<string, string> = {
   "Obrigado! O MVP aparece quando a votação fechar.": "¡Gracias! El MVP aparece cuando cierre la votación.",
   "Empate entre {{v}}": "Empate entre {{v}}",
   "1 voto": "1 voto",
+  "Direto": "Directo",
   "Marcar todos como pago ({{n}})": "Marcar todos como pagados ({{n}})",
   "Marcar {{name}} como faltou": "Marcar a {{name}} como ausente",
   "Marcas registadas": "Marcas registradas",

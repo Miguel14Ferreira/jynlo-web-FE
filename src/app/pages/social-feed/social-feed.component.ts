@@ -1207,8 +1207,10 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
     this.route.queryParamMap.pipe(takeUntil(this.destroyed)).subscribe(params => {
       // "Criar → Publicação" opens the composer, also when the feed is already open.
       // The flag is removed afterwards so the same menu item works every time.
-      if (params.get('compose') === 'post') {
-        this.openPostComposer();
+      const compose = params.get('compose');
+      if (compose === 'post' || compose === 'live') {
+        if (compose === 'post') this.openPostComposer();
+        else this.openLiveComposer();
         try {
           void this.router.navigate?.([], { relativeTo: this.route, queryParams: { compose: null },
             queryParamsHandling: 'merge', replaceUrl: true })?.catch(() => undefined);

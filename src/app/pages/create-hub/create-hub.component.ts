@@ -22,6 +22,7 @@ selector: 'app-create-hub',
     <h2>{{ 'Também podes criar' | t }}</h2>
     <nav class="create-grid" [attr.aria-label]="'Também podes criar' | t">
       <a routerLink="/menu/feed" [queryParams]="{compose: 'post'}"><strong>{{ 'Publicação' | t }}</strong><span>{{ 'Partilha um momento' | t }}</span></a>
+      <a routerLink="/menu/feed" [queryParams]="{compose: 'live'}"><strong>{{ 'Direto' | t }}</strong><span>{{ 'Em direto para a Jynlo — sem comunidade obrigatória' | t }}</span></a>
       <a routerLink="/menu/communities/create"><strong>{{ 'Comunidade' | t }}</strong><span>{{ 'Junta a tua malta' | t }}</span></a>
       <a routerLink="/menu/teams" [queryParams]="{create: '1'}"><strong>{{ 'Equipa' | t }}</strong><span>{{ 'Cria a tua equipa' | t }}</span></a>
       <a routerLink="/menu/communities"><strong>{{ 'Torneio' | t }}</strong><span>{{ 'Organiza-o numa das tuas comunidades' | t }}</span></a>

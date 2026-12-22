@@ -359,7 +359,7 @@ describe('NavbarComponent', () => {
     const nav: HTMLElement = fixture.nativeElement.querySelector('.site-nav__links');
     const tabs = Array.from(nav.querySelectorAll<HTMLAnchorElement>(':scope > a.nav-tab')).map(a => a.getAttribute('href'));
     // Início, Jogar, Criar (in the middle), Comunidades, Mensagens.
-    expect(tabs).toEqual(['/menu/feed', '/menu/events', '/menu/createEvent', '/menu/communities', '/menu/messages']);
+    expect(tabs).toEqual(['/menu/feed', '/menu/events', '/menu/create', '/menu/communities', '/menu/messages']);
     expect(nav.querySelector('a.notification-link[href="/menu/notifications"]')).toBeTruthy();
     expect(nav.querySelector('.feed-v3-top-search')).toBeNull();
 
@@ -766,11 +766,11 @@ describe('NavbarComponent', () => {
 
 
 
-  it('opens "Criar jogo" straight away; the other things are on that page', () => {
+  it('opens the «Criar» page, like the app\'s ＋ (game first, then publication, live and the rest)', () => {
     component.authenticated = true;
     fixture.detectChanges();
     const create = fixture.nativeElement.querySelector('.nav-tab--create') as HTMLAnchorElement;
-    expect(create.getAttribute('href')).toBe('/menu/createEvent');
+    expect(create.getAttribute('href')).toBe('/menu/create');
     expect(fixture.nativeElement.querySelector('.create-menu')).toBeNull();
   });
 });

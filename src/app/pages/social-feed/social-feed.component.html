@@ -153,24 +153,6 @@
       </section>
     }
 
-    <section class="feed-create-entry" [attr.aria-label]="'Partilhar um momento' | t">
-      <button type="button" class="feed-create-prompt" (click)="openPostComposer()">
-        <span class="feed-create-avatar" aria-hidden="true">
-          @if (myWeekProfile && suggestedProfileImage(myWeekProfile); as avatar) {
-            <img [src]="avatar" alt="">
-          } @else {
-            {{ (currentUsername || 'J').charAt(0).toUpperCase() }}
-          }
-        </span>
-        <span>{{ 'Em que estás a pensar? Partilha um momento desportivo...' | t }}</span>
-      </button>
-      <div class="feed-entry-live-action">
-          <button type="button" (click)="openLiveComposer()">
-            <span aria-hidden="true">●</span> {{ 'Iniciar direto' | t }}
-          </button>
-          <small>{{ 'Em direto para a Jynlo — sem comunidade obrigatória' | t }}</small>
-        </div>
-    </section>
 
     @if (postShareFriendsOpen) {
       <div class="feed-confirm-backdrop" (click)="closePostFriendShare()">

@@ -9264,6 +9264,7 @@ export const EN: Record<string, string> = {
   "Obrigado! O MVP aparece quando a votação fechar.": "Thanks! The MVP shows when voting closes.",
   "Empate entre {{v}}": "Tie between {{v}}",
   "1 voto": "1 vote",
+  "Direto": "Live",
   "Marcar todos como pago ({{n}})": "Mark everyone as paid ({{n}})",
   "Marcaste 1 pagamento.": "You marked 1 payment.",
   "Marcaste {{n}} pagamentos.": "You marked {{n}} payments.",
