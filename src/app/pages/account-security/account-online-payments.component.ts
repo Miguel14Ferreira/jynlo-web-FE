@@ -1,3 +1,4 @@
+import { StripeOnboardingTipsComponent } from '../../shared/stripe-onboarding-tips/stripe-onboarding-tips.component';
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslatePipe } from 'src/app/i18n/translate.pipe';
@@ -11,7 +12,7 @@ import { FreeGamePayoutComponent } from './free-game-payout.component';
   standalone: true,
   // Angular 22 defaults to OnPush; these update plain fields from HTTP callbacks.
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [CommonModule, TranslatePipe, FreeGamePayoutComponent],
+  imports: [CommonModule, TranslatePipe, FreeGamePayoutComponent, StripeOnboardingTipsComponent],
   styles: [`
     .online-payments__fee { margin: .35rem 0 0; font-size: .82rem; opacity: .8; }
     .online-payments__actions { display: flex; margin-top: .85rem; }
@@ -33,6 +34,7 @@ import { FreeGamePayoutComponent } from './free-game-payout.component';
             ? ('Começaste a ativar mas falta terminar o registo na Stripe.' | t)
             : ('Ainda não ativaste. Para receberes pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro.' | t) }}</p>
           <p class="online-payments__fee">{{ 'A Stripe cobra 1,5% + 0,25 € por cada pagamento. A Jynlo não cobra nada.' | t }}</p>
+          <app-stripe-onboarding-tips></app-stripe-onboarding-tips>
           <div class="online-payments__actions">
             <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="activate()">
               {{ (busy ? 'A abrir…' : (status?.connected ? 'Terminar registo na Stripe' : 'Ativar pagamentos na app')) | t }} ↗</button>

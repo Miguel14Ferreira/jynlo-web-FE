@@ -630,6 +630,7 @@
                   <small class="stripe-fee-note"><jy-icon name="ion:cash-outline"></jy-icon> {{ 'A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: a {{price}} por jogador, a Stripe fica com {{fee}} e recebes {{net}} de cada um ({{ten}} com 10 jogadores). Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.' | t:fee }}</small>
                       @if (!payOnline?.chargesEnabled) {
                         <p class="stripe-account-note">⚠️ {{ 'Para usares pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro. Cria-a aqui em poucos minutos; até lá, escolhe MB WAY (fora da app) ou em mão.' | t }}</p>
+                        <app-stripe-onboarding-tips></app-stripe-onboarding-tips>
                         <button type="button" class="jynlo-action jynlo-action--primary" (click)="activateOnlinePayments()">{{ 'Ativar pagamentos na app' | t }} ↗</button>
                         <small>{{ 'Abre o formulário do Stripe noutro separador. Só tens de o fazer uma vez; quando acabares, volta aqui.' | t }}</small>
                       }

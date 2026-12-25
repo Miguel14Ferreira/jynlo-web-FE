@@ -70,6 +70,8 @@ class UnpaidJoinGuardStubComponent {
 }
 import { I18nService, appTranslate as t } from '../../i18n/i18n.service';
 
+@NgComponent({ selector: 'app-stripe-onboarding-tips', standalone: true, template: '' })
+class StubStripeTipsComponent {}
 @NgComponent({ selector: 'app-mvp-vote-card', standalone: true, template: '' })
 class StubMvpVoteCardComponent { @NgInput() sessionId: number | null = null; }
 
@@ -260,7 +262,7 @@ describe('SessionDetailsComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SessionDetailsComponent],
-      imports: [GetAppBannerComponent, JyIconComponent, SportNamePipe, ...TEST_IMPORTS, PaymentMethodGuideComponent, ChatReactionsStubComponent, SessionPaymentsPanelStubComponent, PreviousUnpaidWarningStubComponent, UnpaidJoinGuardStubComponent, SessionCourtBookingStubComponent, SessionAddressVisibilityStubComponent, MessagesCenterStubComponent, WhosGoingStubComponent, StubMvpVoteCardComponent],
+      imports: [GetAppBannerComponent, JyIconComponent, SportNamePipe, ...TEST_IMPORTS, PaymentMethodGuideComponent, ChatReactionsStubComponent, SessionPaymentsPanelStubComponent, PreviousUnpaidWarningStubComponent, UnpaidJoinGuardStubComponent, SessionCourtBookingStubComponent, SessionAddressVisibilityStubComponent, MessagesCenterStubComponent, WhosGoingStubComponent, StubMvpVoteCardComponent, StubStripeTipsComponent],
       providers: [
         ...TEST_PROVIDERS,
         { provide: ChatReadSyncService, useValue: readSync },

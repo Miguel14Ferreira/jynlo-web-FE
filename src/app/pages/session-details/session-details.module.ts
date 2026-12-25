@@ -1,3 +1,4 @@
+import { StripeOnboardingTipsComponent } from '../../shared/stripe-onboarding-tips/stripe-onboarding-tips.component';
 import { MvpVoteCardComponent } from '../../shared/mvp-vote-card/mvp-vote-card.component';
 import { UnpaidJoinGuardComponent } from '../../shared/unpaid-join-guard/unpaid-join-guard.component';
 import { PaymentMethodGuideComponent } from '../../shared/payment-method-guide/payment-method-guide.component';
@@ -30,6 +31,6 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [SessionDetailsComponent],
-  imports: [MvpVoteCardComponent, UnpaidJoinGuardComponent, PaymentMethodGuideComponent, GetAppBannerComponent, JyIconComponent, PublicSessionChatComponent, SessionAddressVisibilityComponent, JynloDateInputDirective, SportNamePipe, CommonModule, FormsModule, ReactiveFormsModule, RouterModule.forChild(routes), TranslatePipe, ChatReactionsComponent, SessionPaymentsPanelComponent, PreviousUnpaidWarningComponent, SessionCourtBookingComponent, FriendsGoingComponent, WhosGoingComponent]
+  imports: [StripeOnboardingTipsComponent, MvpVoteCardComponent, UnpaidJoinGuardComponent, PaymentMethodGuideComponent, GetAppBannerComponent, JyIconComponent, PublicSessionChatComponent, SessionAddressVisibilityComponent, JynloDateInputDirective, SportNamePipe, CommonModule, FormsModule, ReactiveFormsModule, RouterModule.forChild(routes), TranslatePipe, ChatReactionsComponent, SessionPaymentsPanelComponent, PreviousUnpaidWarningComponent, SessionCourtBookingComponent, FriendsGoingComponent, WhosGoingComponent]
 })
 export class SessionDetailsModule {}

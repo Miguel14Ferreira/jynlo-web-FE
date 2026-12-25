@@ -1,3 +1,4 @@
+import { StripeOnboardingTipsComponent } from '../stripe-onboarding-tips/stripe-onboarding-tips.component';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -33,7 +34,7 @@ export function phoneLabel(phone: string): string {
 @Component({
   selector: 'app-tournament-payments-panel',
   standalone: true,
-  imports: [FormsModule, TranslatePipe, IbanDetailsComponent],
+  imports: [FormsModule, TranslatePipe, IbanDetailsComponent, StripeOnboardingTipsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (data && (data.organiser || data.method)) {
@@ -66,6 +67,7 @@ export function phoneLabel(phone: string): string {
               <small class="tpp__muted">💸 {{ 'A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: numa inscrição de {{price}}, a Stripe fica com {{fee}} e recebes {{net}}. Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.' | t:feeExample() }}</small>
               @if (onlineAccount === false) {
                 <p class="tpp__warn">⚠️ {{ 'Para receberes na app precisas de uma conta Stripe (gratuita). Cria-a uma vez e depois volta aqui.' | t }}</p>
+                <app-stripe-onboarding-tips></app-stripe-onboarding-tips>
                 <div class="tpp__row"><button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="activateOnline()">{{ 'Ativar pagamentos na app' | t }} ↗</button></div>
               }
             }

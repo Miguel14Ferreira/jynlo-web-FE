@@ -1,3 +1,4 @@
+import { StripeOnboardingTipsComponent } from '../../shared/stripe-onboarding-tips/stripe-onboarding-tips.component';
 import { UnpaidJoinGuardComponent } from '../../shared/unpaid-join-guard/unpaid-join-guard.component';
 import { PaymentMethodGuideComponent } from '../../shared/payment-method-guide/payment-method-guide.component';
 import { JynloDateInputDirective } from '../../shared/date-input.directive';
@@ -20,6 +21,6 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [Events2Component],
-  imports: [UnpaidJoinGuardComponent, PaymentMethodGuideComponent, JyIconComponent, JynloDateInputDirective, SportNamePipe, CommonModule, FormsModule, RouterModule.forChild(routes), TranslatePipe, LocationMethodSelectorComponent, JynloSelectComponent, VenueSlotPickerComponent]
+  imports: [StripeOnboardingTipsComponent, UnpaidJoinGuardComponent, PaymentMethodGuideComponent, JyIconComponent, JynloDateInputDirective, SportNamePipe, CommonModule, FormsModule, RouterModule.forChild(routes), TranslatePipe, LocationMethodSelectorComponent, JynloSelectComponent, VenueSlotPickerComponent]
 })
 export class CreateEventModule {}
