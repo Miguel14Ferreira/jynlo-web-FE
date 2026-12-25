@@ -10,6 +10,7 @@
           { "/": "/menu/teams/claim/*", "comment": "Convite pessoal do plantel" },
           { "/": "/equipas/*", "comment": "Equipas partilhadas pelo organizador" },
           { "/": "/posts/*" },
+          { "/": "/s/*", "comment": "Links curtos de partilha (jogos, publicações, comunidades, perfis)" },
           { "/": "/venues/*" },
           { "/": "/login/resetPassword/*" },
           { "/": "/login/registerNewUser/confirmTokenRegistration/*" }

@@ -51,4 +51,20 @@ describe('Account creation route protection', () => {
     await router.navigateByUrl('/sessions/42?guest=abc');
     expect(router.url).toBe('/menu/events/42?guest=abc');
   });
+  it('short share links /s/… open the right page on jynlosports.com', () => {
+    const router = TestBed.inject(Router);
+    const cases: Array<[string, string, Record<string, string>, Record<string, string>, string]> = [
+      ['s/sessions/:id', 'id', { id: '42' }, { guest: 'abc' }, '/menu/events/42?guest=abc'],
+      ['s/posts/:id', 'id', { id: '7' }, {}, '/menu/feed?post=7'],
+      ['s/communities/:id', 'id', { id: '3' }, {}, '/menu/communities/3'],
+      ['s/profiles/:username', 'username', { username: 'Blas Manuel' }, {}, '/menu/profiles/Blas%20Manuel'],
+    ];
+    for (const [path, , params, queryParams, expected] of cases) {
+      const route = router.config.find(r => r.path === path);
+      expect(route?.redirectTo).withContext(path).toBeDefined();
+      const tree = TestBed.runInInjectionContext(() =>
+        (route!.redirectTo as (s: unknown) => unknown)({ params, queryParams, fragment: null }));
+      expect(router.serializeUrl(tree as never)).withContext(path).toBe(expected);
+    }
+  });
 });

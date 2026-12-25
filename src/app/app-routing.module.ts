@@ -48,6 +48,16 @@ const routes: Routes = [
   // Shared posts (/posts/:id, from the app and the share page) open the feed on that post.
   {path:'posts/:id',redirectTo:({params}) =>
     inject(Router).createUrlTree(['/menu/feed'], {queryParams: {post: params['id']}})},
+  // Short share links on our own domain (jynlosports.com/s/…). Link previews get their card from the
+  // API's share page (Render rewrite /s/* → api/share/*); people who open the link land here.
+  {path:'s/sessions/:id',redirectTo:({params,queryParams}) =>
+    inject(Router).createUrlTree(['/menu/events', params['id']], {queryParams})},
+  {path:'s/posts/:id',redirectTo:({params}) =>
+    inject(Router).createUrlTree(['/menu/feed'], {queryParams: {post: params['id']}})},
+  {path:'s/communities/:id',redirectTo:({params,queryParams}) =>
+    inject(Router).createUrlTree(['/menu/communities', params['id']], {queryParams})},
+  {path:'s/profiles/:username',redirectTo:({params}) =>
+    inject(Router).createUrlTree(['/menu/profiles', params['username']])},
   // Opt-in shareable tournament table and results, readable without an account.
   {path:'equipas/:id',loadComponent:() => import('./pages/public-teams/public-teams.component').then(m => m.PublicTeamsComponent),data:{seo:{index:false}}},
   {path:'rankings/:id',loadComponent:() => import('./pages/public-ranking/public-ranking.component').then(m => m.PublicRankingComponent),data:{seo:{index:false}}},
