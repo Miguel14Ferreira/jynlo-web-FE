@@ -712,3 +712,4 @@ input[type='datetime-local'],
   border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; min-height: 32px; }
 .when-chip.on { background: rgba(94, 234, 212, .18); border-color: #5eead4; font-weight: 600; }
 .when-chip:disabled { opacity: .5; cursor: default; }
+.game-when-fields input[type="time"] { padding: 12.8px 14.4px; height: 52px; box-sizing: border-box; }
