@@ -15,8 +15,6 @@ describe('RealPlaceSearchService', () => {
   it('offers the verified Benfica locality even when remote services fail', () => {
     let names:string[]=[];
     service.search('benfica').subscribe(locations=>names=locations.map(x=>x.label));
-    http.expectOne(req=>req.url.includes('/api/places/suggestions')).flush(
-      {},{status:503,statusText:'Places not configured'});
     http.expectOne(req=>req.url.includes('geocoding-api.open-meteo.com')).flush(
       {message:'provider unavailable'},{status:503,statusText:'Unavailable'});
     http.expectOne(req=>req.url.includes('photon.komoot.io')).flush(
@@ -24,17 +22,11 @@ describe('RealPlaceSearchService', () => {
     expect(names).toContain('Benfica');
   });
 
-  it('prefers worldwide Google suggestions when the server has Places configured', () => {
-    let results: import('./real-place-search.service').RealPlace[]=[];
-    service.search('Cacém','testsession123').subscribe(places=>results=places);
-    http.expectOne(req=>req.url.includes('/api/places/suggestions') &&
-      req.params.get('sessionToken')==='testsession123').flush({
-      provider:'google',places:[{id:'google:ChIJtestid',label:'Agualva-Cacém',
-        subtitle:'Sintra, Portugal'}]
-    });
-    expect(results.length).toBe(1);
-    expect(results[0].provider).toBe('google');
-    expect(results[0].label).toBe('Agualva-Cacém');
+  it('never asks the server for Google suggestions (Google Cloud is switched off)', () => {
+    service.search('Cacém','testsession123').subscribe();
+    http.expectNone(req=>req.url.includes('/api/places/'));
+    http.expectOne(req=>req.url.includes('geocoding-api.open-meteo.com')).flush({results:[]});
+    http.expectOne(req=>req.url.includes('photon.komoot.io')).flush({features:[]});
   });
 
   it('resolves Google Place Details before storing coordinates', () => {
@@ -53,8 +45,6 @@ describe('RealPlaceSearchService', () => {
   it('returns cities from GeoNames as well as OSM points of interest', () => {
     let locations:string[]=[];
     service.search('Coimbra').subscribe(results=>locations=results.map(x=>x.label));
-    http.expectOne(req=>req.url.includes('/api/places/suggestions')).flush(
-      {places:[],provider:'google'});
     http.expectOne(req=>req.url.includes('geocoding-api.open-meteo.com')).flush({
       results:[{id:2740637,name:'Coimbra',country:'Portugal',country_code:'PT',
         admin1:'Coimbra',latitude:40.21,longitude:-8.42}]

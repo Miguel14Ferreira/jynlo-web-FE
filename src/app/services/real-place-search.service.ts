@@ -1,7 +1,7 @@
 import { appTranslate } from '../i18n/i18n.service';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { catchError, forkJoin, map, Observable, of, switchMap, timeout } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, timeout } from 'rxjs';
 import { environment } from 'src/environment/environment';
 
 /** Actual geographic results from GeoNames/Open-Meteo and OpenStreetMap/Photon.
@@ -38,23 +38,11 @@ export class RealPlaceSearchService {
     );
   }
 
-  search(text:string,sessionToken?:string):Observable<RealPlace[]> {
+  search(text:string,_sessionToken?:string):Observable<RealPlace[]> {
     const query=text.trim().slice(0,100);
     if(query.length<2)return of([]);
-    // Google is primary when configured on the backend; no browser key.
-    // Older deployments and API outages fall back to the worldwide providers.
-    if(query.length>=3) {
-      let params=new HttpParams().set('q',query);
-      if(sessionToken) params=params.set('sessionToken',sessionToken);
-      return this.http.get<{provider:string;places:Array<{id:string;label:string;subtitle:string}>}>(
-        environment.apiUrl+'/api/places/suggestions',{params}).pipe(
-        timeout(8000),
-        map(data=>(data.places||[]).map(place=>({...place,latitude:0,longitude:0,
-          provider:'google' as const}))),
-        switchMap(places=>places.length?of(places):this.fallback(query)),
-        catchError(()=>this.fallback(query))
-      );
-    }
+    // Free sources only (GeoNames via Open-Meteo + OpenStreetMap/Photon). Google Places is
+    // switched off on the server since the Google Cloud trial ended.
     return this.fallback(query);
   }
 
