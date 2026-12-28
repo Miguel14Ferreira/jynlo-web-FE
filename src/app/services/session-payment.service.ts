@@ -26,6 +26,8 @@ export interface SessionPayments {
   playerCount: number;
   players: SessionPaymentPlayer[];
   lastReminderAt: string | null;
+  /** Organiser only: automatic follow-ups (day after and three days after the game) turned off for this game. */
+  autoRemindersOff?: boolean | null;
   /** Paying in the app opens after the game. */
   payOpensAt?: string | null;
   /** The organiser who receives the money (older backends omit it). */
@@ -60,6 +62,10 @@ export class SessionPaymentService {
   refund(sessionId: number, username: string): Observable<{ refunded: number }> {
     return this.http.post<{ refunded: number }>(this.url(sessionId) + '/refund', { username });
   }
+  setAutoReminders(sessionId: number, off: boolean): Observable<SessionPayments> {
+    return this.http.put<SessionPayments>(this.url(sessionId) + '/auto-reminders', { off });
+  }
+
   remind(sessionId: number): Observable<SessionPayments> {
     return this.http.post<SessionPayments>(this.url(sessionId) + '/remind', {});
   }

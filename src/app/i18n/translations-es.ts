@@ -4420,6 +4420,8 @@ export const ES_BY_PT: Record<string, string> = {
   "Não descrevas a atividade como transferências de dinheiro, angariação de fundos ou apostas.": "No describas la actividad como transferencias de dinero, recaudación de fondos o apuestas.",
   "Atalhos de dia": "Días rápidos",
   "Atalhos de hora": "Horas rápidas",
+  "Lembrar automaticamente quem falta pagar": "Recordar automáticamente a quien falta pagar",
+  "No dia seguinte e 3 dias depois do jogo, às 19h. Depois recebes um resumo.": "Al día siguiente y 3 días después del partido, a las 19 h. Después recibes un resumen.",
   "Marcar todos como pago ({{n}})": "Marcar todos como pagados ({{n}})",
   "Marcar {{name}} como faltou": "Marcar a {{name}} como ausente",
   "Marcas registadas": "Marcas registradas",

@@ -156,6 +156,14 @@ selector: 'app-session-payments-panel',
                 @if (reminderBlocked()) { <small class="session-payments__muted">{{ 'payments.remindedRecently' | t }}</small> }
               </div>
             }
+            @if (data.method) {
+              <label class="session-payments__auto">
+                <input type="checkbox" [checked]="!data.autoRemindersOff" [disabled]="busy"
+                  (change)="setAutoReminders(!$any($event.target).checked)">
+                <span>{{ 'Lembrar automaticamente quem falta pagar' | t }}
+                  <small class="session-payments__muted">{{ 'No dia seguinte e 3 dias depois do jogo, às 19h. Depois recebes um resumo.' | t }}</small></span>
+              </label>
+            }
           }
         } @else {
           @if (data.me?.confirmedAt) {
@@ -225,6 +233,9 @@ selector: 'app-session-payments-panel',
       @if (error) { <p class="session-payments__error" role="alert">{{ error }}</p> }
     </section>`,
   styles: [`
+    .session-payments__auto{display:flex;gap:.55rem;align-items:flex-start;font-size:.9rem;cursor:pointer}
+    .session-payments__auto input{margin-top:.2rem;accent-color:#3fd8b4}
+    .session-payments__auto span{display:grid;gap:.15rem}
     .session-payments{display:grid;gap:.7rem;padding:1rem 1.1rem;border-radius:18px;border:1px solid rgba(63,216,180,.28);background:rgba(7,40,49,.55);margin:1rem 0}
     .session-payments__head{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
     .session-payments__head h2{margin-right:auto}
@@ -382,6 +393,7 @@ export class SessionPaymentsPanelComponent implements OnChanges, OnDestroy {
   }
 
   remind(): void { this.run(this.payments.remind(this.sessionId)); }
+  setAutoReminders(off: boolean): void { this.run(this.payments.setAutoReminders(this.sessionId, off)); }
   reminderBlocked(): boolean {
     const last = this.data?.lastReminderAt ? Date.parse(this.data.lastReminderAt) : NaN;
     return Number.isFinite(last) && Date.now() - last < 12 * 3600_000;

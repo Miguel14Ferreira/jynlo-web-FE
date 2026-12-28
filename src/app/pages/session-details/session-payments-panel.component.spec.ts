@@ -11,7 +11,7 @@ describe('SessionPaymentsPanelComponent', () => {
     me: { claimedAt: null, confirmedAt: null }, confirmedCount: 1, playerCount: 3, players: [] };
 
   function create(data: SessionPayments, after?: SessionPayments, online = { available: false, connected: false, chargesEnabled: false }) {
-    const service = jasmine.createSpyObj<SessionPaymentService>('SessionPaymentService', ['get', 'setMethod', 'claim', 'confirm', 'confirmMany', 'remind', 'onlineStatus', 'onlineOnboarding', 'checkout']);
+    const service = jasmine.createSpyObj<SessionPaymentService>('SessionPaymentService', ['get', 'setMethod', 'claim', 'confirm', 'confirmMany', 'remind', 'setAutoReminders', 'onlineStatus', 'onlineOnboarding', 'checkout']);
     service.confirmMany.and.returnValue(of(after ?? data));
     service.onlineStatus.and.returnValue(of(online));
     service.get.and.returnValue(of(data));
@@ -19,6 +19,7 @@ describe('SessionPaymentsPanelComponent', () => {
     service.confirm.and.returnValue(of(after ?? data));
     service.setMethod.and.returnValue(of(after ?? data));
     service.remind.and.returnValue(of(after ?? data));
+    service.setAutoReminders.and.returnValue(of(after ?? data));
     TestBed.configureTestingModule({ imports: [SessionPaymentsPanelComponent],
       providers: [{ provide: SessionPaymentService, useValue: service }] });
     const fixture = TestBed.createComponent(SessionPaymentsPanelComponent);
@@ -70,6 +71,24 @@ describe('SessionPaymentsPanelComponent', () => {
     const remind = Array.from(el.querySelectorAll('button')).find(b => b.textContent?.includes('Lembrar quem falta'))!;
     remind.click();
     expect(service.remind).toHaveBeenCalledWith(903);
+  });
+
+  it('lets the organiser turn the automatic payment reminders off for this game', () => {
+    const organiser: SessionPayments = { ...base, organiser: true, me: null, autoRemindersOff: false,
+      players: [{ username: 'ana', profilePicUrl: null, claimedAt: null, confirmedAt: null }] };
+    const { fixture, service, el } = create(organiser, { ...organiser, autoRemindersOff: true });
+    const box = el.querySelector('.session-payments__auto input') as HTMLInputElement;
+    expect(box.checked).toBeTrue();
+    expect(el.textContent).toContain('Lembrar automaticamente quem falta pagar');
+    box.click();
+    fixture.detectChanges();
+    expect(service.setAutoReminders).toHaveBeenCalledWith(903, true);
+    expect((el.querySelector('.session-payments__auto input') as HTMLInputElement).checked).toBeFalse();
+  });
+
+  it('does not show the automatic reminders switch to players', () => {
+    const { el } = create(base);
+    expect(el.querySelector('.session-payments__auto')).toBeNull();
   });
 
   it('tells players to pay in person when the organiser chose that', () => {
