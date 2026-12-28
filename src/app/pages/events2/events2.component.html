@@ -359,16 +359,28 @@
       </div>
       <div class="create-step" [class.step-off]="step !== 2">
       <div class="form-grid">
-        <label>
-          <span>{{ 'createSession.dateTime' | t }} *</span>
-          <input
-            type="datetime-local"
-            name="gameDate"
-            [(ngModel)]="gameDate"
-            (ngModelChange)="onGameDateEdited()"
-            [min]="minDate"
-            [disabled]="loading">
-        </label>
+        <div class="game-when">
+          <span class="game-when-title">{{ 'createSession.dateTime' | t }} *</span>
+          <div class="game-when-fields">
+            <label>
+              <span>{{ 'Dia' | t }}</span>
+              <input type="date" name="gameDay" [(ngModel)]="gameDay" [min]="minDay" [disabled]="loading">
+            </label>
+            <label>
+              <span>{{ 'Hora' | t }}</span>
+              <input type="time" name="gameTime" [(ngModel)]="gameTime" step="300"
+                (click)="openPicker($event)" [disabled]="loading">
+            </label>
+          </div>
+          <div class="game-when-quick" role="group" [attr.aria-label]="'Atalhos de dia' | t">
+            <button type="button" *ngFor="let d of quickDayOptions" class="when-chip"
+              [class.on]="gameDay === d.value" (click)="gameDay = d.value" [disabled]="loading">{{ d.label | t }}</button>
+          </div>
+          <div class="game-when-quick" role="group" [attr.aria-label]="'Atalhos de hora' | t">
+            <button type="button" *ngFor="let h of quickTimes" class="when-chip"
+              [class.on]="gameTime === h" (click)="gameTime = h" [disabled]="loading">{{ h }}</button>
+          </div>
+        </div>
 
         <label>
           <span>{{ 'createSession.maxPlayers' | t }} *</span>

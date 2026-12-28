@@ -27,6 +27,7 @@ import { MAINLAND_PORTUGAL_DISTRICTS, SEARCH_ALL_DISTRICTS } from '../../shared/
 import { sessionSkillLevelOptions } from '../../shared/session-skill-level';
 
 import { groupIban, normaliseIban, validIban } from '../../shared/iban';
+import { QUICK_TIMES, QuickDay, dayPart, joinDayTime, openNativePicker, quickDays, timePart } from '../../shared/date-time-quick';
 @Component({
   selector: 'app-events2',
   templateUrl: './events2.component.html',
@@ -357,6 +358,26 @@ export class Events2Component implements OnInit, OnDestroy {
   photo?: File;
   photoPreview = '';
   minDate = '';
+
+  /** Day and hour as two simple fields (see shared/date-time-quick); gameDate stays the source of truth. */
+  readonly quickTimes = QUICK_TIMES;
+  quickDayOptions: QuickDay[] = quickDays(new Date());
+  private dayDraft = '';
+  private timeDraft = '';
+  readonly openPicker = openNativePicker;
+
+  get gameDay(): string { return dayPart(this.gameDate) || this.dayDraft; }
+  set gameDay(day: string) { this.setDayTime(day || '', this.gameTime); }
+  get gameTime(): string { return timePart(this.gameDate) || this.timeDraft; }
+  set gameTime(time: string) { this.setDayTime(this.gameDay, time || ''); }
+  get minDay(): string { return dayPart(this.minDate); }
+
+  setDayTime(day: string, time: string): void {
+    this.dayDraft = day;
+    this.timeDraft = time;
+    this.gameDate = joinDayTime(day, time);
+    this.onGameDateEdited();
+  }
 
   latitude: number | null = null;
   longitude: number | null = null;

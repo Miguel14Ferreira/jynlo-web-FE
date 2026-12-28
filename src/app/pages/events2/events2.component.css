@@ -700,3 +700,15 @@ input[type='datetime-local'],
   }
 }
 .create-court-booked{display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer}.create-court-booked input{width:22px;height:22px;accent-color:#2ce0c6}.create-court-booked span{display:grid;gap:2px}.create-court-booked small{color:#9fb8bb}
+
+/* Day + hour as two fields with quick picks (easier than one datetime box on phones). */
+.game-when { display: flex; flex-direction: column; gap: 8px; grid-column: 1 / -1; }
+.game-when-title { font-weight: 600; }
+.game-when-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.game-when-fields label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.game-when-fields input { width: 100%; min-width: 0; }
+.game-when-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.when-chip { border: 1px solid rgba(94, 234, 212, .35); background: transparent; color: inherit;
+  border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; min-height: 32px; }
+.when-chip.on { background: rgba(94, 234, 212, .18); border-color: #5eead4; font-weight: 600; }
+.when-chip:disabled { opacity: .5; cursor: default; }

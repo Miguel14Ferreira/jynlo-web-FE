@@ -4418,6 +4418,8 @@ export const ES_BY_PT: Record<string, string> = {
   "Organizo jogos amadores de desporto marcados com antecedência. Os jogadores pagam uma inscrição para um lugar num jogo concreto, que ajuda a pagar o aluguer do campo.": "Organizo partidos amateur de deporte programados con antelación. Los jugadores pagan una inscripción por una plaza en un partido concreto, que ayuda a pagar el alquiler de la pista.",
   "Copiar texto": "Copiar texto",
   "Não descrevas a atividade como transferências de dinheiro, angariação de fundos ou apostas.": "No describas la actividad como transferencias de dinero, recaudación de fondos o apuestas.",
+  "Atalhos de dia": "Días rápidos",
+  "Atalhos de hora": "Horas rápidas",
   "Marcar todos como pago ({{n}})": "Marcar todos como pagados ({{n}})",
   "Marcar {{name}} como faltou": "Marcar a {{name}} como ausente",
   "Marcas registadas": "Marcas registradas",

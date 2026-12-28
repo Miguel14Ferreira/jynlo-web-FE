@@ -410,12 +410,29 @@ describe('Events2Component', () => {
   });
 
 
+  it('builds the game date from the day and hour fields and the quick picks', () => {
+    component.gameDate = '';
+    component.gameDay = '2099-10-15';
+    expect(component.gameDate).toBe('');
+    component.gameTime = '20:00';
+    expect(component.gameDate).toBe('2099-10-15T20:00');
+    component.gameTime = component.quickTimes[0];
+    expect(component.gameDate).toBe('2099-10-15T18:00');
+    expect(component.quickDayOptions.map(d => d.label)).toContain('Amanhã');
+    component.gameDay = component.quickDayOptions[1].value;
+    expect(component.gameDate.endsWith('T18:00')).toBeTrue();
+    component.gameDate = '2099-12-01T19:30';
+    expect(component.gameDay).toBe('2099-12-01');
+    expect(component.gameTime).toBe('19:30');
+  });
+
   it('keeps responsive Neon Glass groups wired to real fields and actions', () => {
     const root = fixture.nativeElement as HTMLElement;
     const form = root.querySelector('form.create-card') as HTMLFormElement;
     expect(form.querySelectorAll('button.create-mode-option[aria-pressed]').length).toBe(2);
     expect(form.querySelectorAll('.create-mode-option-icon svg').length).toBe(2);
-    expect(form.querySelector('.form-grid input[name="gameDate"]')).not.toBeNull();
+    expect(form.querySelector('.form-grid input[name="gameDay"][data-date-kind="date"]')).not.toBeNull();
+    expect(form.querySelector('.form-grid input[name="gameTime"][type="time"]')).not.toBeNull();
     expect(form.querySelector('.form-grid input[name="maxParticipants"]')).not.toBeNull();
     expect(form.querySelector('app-jynlo-select[name="sport"]')).not.toBeNull();
     const upload = form.querySelector('.photo-section .upload-button') as HTMLLabelElement;

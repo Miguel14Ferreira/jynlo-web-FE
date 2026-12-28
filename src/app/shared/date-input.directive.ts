@@ -44,6 +44,8 @@ export function displayToIso(text: string, kind: DateKind): string {
  * field shows mm/dd/yyyy on browsers set to English. Applies itself to every date field that uses
  * ngModel; the value stays "aaaa-mm-dd" / "aaaa-mm-ddThh:mm", so pages need no change.
  * The calendar icon on the right (or Alt+↓) opens the browser's calendar; typing the digits also works.
+ * On touch screens a tap anywhere on the field opens the calendar and no number keyboard shows up:
+ * typing dd/mm/aaaa on a phone made people mix up the order.
  */
 @Directive({
   selector: 'input[type=date][ngModel],input[type=datetime-local][ngModel]',
@@ -56,6 +58,8 @@ export class JynloDateInputDirective implements ControlValueAccessor, OnInit, On
   private kind: DateKind = 'date';
   private picker: HTMLInputElement | null = null;
   private value = '';
+  /** Phones and tablets: the calendar is the way in, not the keyboard. */
+  private readonly touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   private onChange: (value: string) => void = () => {};
   private onTouched: () => void = () => {};
 
@@ -64,7 +68,7 @@ export class JynloDateInputDirective implements ControlValueAccessor, OnInit, On
     this.kind = el.getAttribute('type') === 'datetime-local' ? 'datetime-local' : 'date';
     el.setAttribute('data-date-kind', this.kind);
     el.type = 'text';
-    el.inputMode = 'numeric';
+    el.inputMode = this.touch ? 'none' : 'numeric';
     el.autocomplete = 'off';
     if (!el.placeholder) el.placeholder = this.kind === 'date' ? 'dd/mm/aaaa' : 'dd/mm/aaaa hh:mm';
     el.maxLength = this.kind === 'date' ? 10 : 16;
@@ -112,11 +116,11 @@ export class JynloDateInputDirective implements ControlValueAccessor, OnInit, On
     this.onTouched();
   }
 
-  /** The calendar opens from the icon at the right end of the field; clicking the rest lets the person type. */
+  /** The calendar opens from the icon at the right end of the field (anywhere on touch screens); elsewhere a click lets the person type. */
   @HostListener('click', ['$event'])
   clicked(event: MouseEvent): void {
     const el = this.host.nativeElement;
-    if (event && typeof event.offsetX === 'number' && event.offsetX < el.clientWidth - 44) return;
+    if (!this.touch && event && typeof event.offsetX === 'number' && event.offsetX < el.clientWidth - 44) return;
     this.openCalendar();
   }
 
