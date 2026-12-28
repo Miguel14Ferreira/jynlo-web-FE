@@ -54,6 +54,7 @@
     "http-proxy-middleware": "^4.2.2",
     "terser": "^5.51.4",
     "css-what": "^8.1.0",
+    "probe-image-size": "^7.5.0",
     "@livekit/throws-transformer": {
       "glob": "^14.0.6",
       "minimatch": "^11.0.8"
