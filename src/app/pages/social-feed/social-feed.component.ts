@@ -11,6 +11,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, Subject, Subscription, auditTime, catchError, finalize, forkJoin, of, retry, switchMap, takeUntil, timeout, timer, interval } from 'rxjs';
 
 import { environment } from 'src/environment/environment';
+import { sharePostUrl } from '../../shared/share-card-url';
 import { appTranslate as t } from '../../i18n/i18n.service';
 import { AuthenticationService } from '../../services/authethication.service';
 import { SocialFeedService } from '../../services/social-feed.service';
@@ -2520,7 +2521,7 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
     if (item.type !== 'POST' || item.postId == null) return;
     this.postShareTargetId = item.postId;
     // The share page gives WhatsApp the post's own picture and text, then opens the site.
-    this.postShareLink = environment.apiUrl.replace(/\/+$/, '') + '/api/share/posts/' + item.postId;
+    this.postShareLink = sharePostUrl(item.postId, environment.apiUrl);
     this.postShareFriendsOpen = true;
     this.postShareFriendsError = '';
     this.postShareSearch = '';
@@ -2665,7 +2666,7 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
   async shareFeedPost(item: FeedItem): Promise<void> {
     if (item.type !== 'POST' || item.postId == null) return;
     // This is an absolute post permalink, not a link to the generic feed.
-    const url = environment.apiUrl.replace(/\/+$/, '') + '/api/share/posts/' + item.postId;
+    const url = sharePostUrl(item.postId, environment.apiUrl);
     this.postShareTargetId = item.postId;
     this.postShareLink = url;
     this.postShareMessage = '';

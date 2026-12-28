@@ -1,4 +1,5 @@
 import { environment } from 'src/environment/environment';
+import { sharePostUrl } from '../../shared/share-card-url';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { appTranslate } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
@@ -328,7 +329,7 @@ export class ProfilePostViewerComponent implements OnChanges {
   async copyLink():Promise<void>{
     if(this.post.postId==null)return;
     // The share page gives WhatsApp the post's own picture and text, then opens the site.
-    const link=environment.apiUrl.replace(/\/+$/,'')+'/api/share/posts/'+this.post.postId;
+    const link=sharePostUrl(this.post.postId, environment.apiUrl);
     try {
       if(navigator.share)await navigator.share({url:link,title:appTranslate('Publicação na Jynlo')});
       else {await navigator.clipboard.writeText(link);this.shareMessage='Link copiado';}
