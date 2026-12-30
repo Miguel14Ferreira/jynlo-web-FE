@@ -395,3 +395,8 @@ h1 { font-size: clamp(2.1rem, 5vw, 3.5rem); }
 @media (prefers-reduced-motion: reduce) {
   .my-follow-summary button,.social-summary button { transition: none; }
 }
+
+.social-list-search { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 0 12px; min-height: 42px;
+  border: 1px solid var(--jynlo-border, rgba(120, 200, 190, .25)); border-radius: 12px; background: var(--jynlo-surface, rgba(255, 255, 255, .04)); }
+.social-list-search span { opacity: .7; font-size: .9rem; }
+.social-list-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: inherit; font: inherit; padding: 10px 0; outline: none; }

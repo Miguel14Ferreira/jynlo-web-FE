@@ -1523,3 +1523,8 @@ h1 {
 .profile-more__menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 240px; display: grid; gap: 6px; padding: 8px;
   border-radius: 14px; background: #10283a; border: 1px solid #2c5568; box-shadow: 0 12px 32px rgba(0,0,0,.45); }
 .profile-more__menu > * { width: 100%; justify-content: flex-start; }
+
+.social-list-search { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 0 12px; min-height: 42px;
+  border: 1px solid var(--jynlo-border, rgba(120, 200, 190, .25)); border-radius: 12px; background: var(--jynlo-surface, rgba(255, 255, 255, .04)); }
+.social-list-search span { opacity: .7; font-size: .9rem; }
+.social-list-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: inherit; font: inherit; padding: 10px 0; outline: none; }

@@ -868,8 +868,17 @@
           } @else if (followListProfiles.length === 0) {
             <p>{{ 'social.emptyList' | t }}</p>
           } @else {
+            <label class="social-list-search">
+              <span aria-hidden="true">🔍</span>
+              <input type="search" [value]="followQuery" (input)="followQuery = $any($event.target).value"
+                     [placeholder]="'Pesquisar por nome ou @utilizador' | t" [attr.aria-label]="'Pesquisar nesta lista' | t"
+                     autocomplete="off" autocapitalize="none" spellcheck="false">
+            </label>
+            @if (shownFollowProfiles.length === 0) {
+              <p [textContent]="'Ninguém nesta lista corresponde a «{{q}}».' | t:{ q: followQuery.trim() }"></p>
+            }
             <div class="social-list-people">
-              @for (person of followListProfiles; track person.username) {
+              @for (person of shownFollowProfiles; track person.username) {
                 <a [routerLink]="['/menu/profiles', person.username]" (click)="closeFollowList()">
                   <strong>{{ person.nickname || person.fullName || person.username }}</strong>
                   <span>@{{ person.username }}</span>

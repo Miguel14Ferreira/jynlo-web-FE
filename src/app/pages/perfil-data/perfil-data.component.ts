@@ -1,4 +1,5 @@
 import { localizeMonthYear } from '../../i18n/i18n.service';
+import { filterFollowList } from '../../shared/follow-list-search';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -83,10 +84,15 @@ export class PerfilDataComponent implements OnInit {
       });
   }
 
+  /** Search inside the open followers / following list. */
+  followQuery = '';
+  get shownFollowProfiles() { return filterFollowList(this.followListProfiles, this.followQuery); }
+
   openFollowList(mode: 'followers' | 'following'): void {
     if (!this.profile) return;
     const username = this.profile.username;
     this.followListMode = mode;
+    this.followQuery = '';
     this.followListProfiles = [];
     this.followListLoading = true;
     this.followListError = false;

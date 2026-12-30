@@ -1,4 +1,5 @@
 import { RELATION_LABEL, relationState } from './relation-label';
+import { filterFollowList } from '../../shared/follow-list-search';
 import { localizeMonthYear } from '../../i18n/i18n.service';
 import { playerAvatarInitials } from '../../shared/player-avatar';
 import { appTranslate } from '../../i18n/i18n.service';
@@ -1182,9 +1183,14 @@ export class PerfisComponent implements OnInit, OnDestroy {
   /** «Jogos» on the profile opens the list of games (upcoming and played). */
   gamesOpen = false;
 
+  /** Search inside the open followers / following list. */
+  followQuery = '';
+  get shownFollowProfiles() { return filterFollowList(this.followListProfiles, this.followQuery); }
+
   openFollowList(mode: 'followers' | 'following'): void {
     if (!this.selectedProfile || this.selectedBlocked) return;
     const username = this.selectedProfile.username;
+    this.followQuery = '';
     // Cancel the previous request before switching tabs/profiles. A late
     // response must never overwrite the active list or its loading state.
     this.followListSubscription?.unsubscribe();
