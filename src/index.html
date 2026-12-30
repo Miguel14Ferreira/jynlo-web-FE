@@ -5,7 +5,9 @@
   <script src="/assets/domain-redirect.js"></script>
   <!-- Works on Render Static Sites even before their HTTP headers are set.
        Meta CSP cannot enforce frame-ancestors/HSTS; Render headers remain required. -->
-  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+  <!-- Only Jynlo's own scripts (plus Google, Apple and Facebook sign-in) may run here: injected code from anywhere else is blocked.
+       The sha256 is Angular's small inline stylesheet loader; scripts/check-csp.mjs fails the build if it ever changes. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM=' https://accounts.google.com https://appleid.cdn-apple.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://stackpath.bootstrapcdn.com https://use.fontawesome.com https://accounts.google.com; font-src 'self' data: https://cdn.jsdelivr.net https://use.fontawesome.com https://stackpath.bootstrapcdn.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src https://www.google.com https://www.openstreetmap.org https://giphy.com https://accounts.google.com https://appleid.apple.com https://www.facebook.com https://web.facebook.com https://staticxx.facebook.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Jynlo — Join the game.</title>
   <base href="/">
