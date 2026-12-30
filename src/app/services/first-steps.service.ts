@@ -5,7 +5,6 @@ import { environment } from 'src/environment/environment';
 
 export interface FirstSteps { favoriteSports: string[]; location: string | null; needed: boolean; }
 
-export const FIRST_STEPS_MAX_SPORTS = 10;
 export const FIRST_STEPS_POPULAR = ['Futebol', 'Padel', 'Ténis', 'Corrida', 'Basquetebol', 'Voleibol', 'Futsal', 'Ciclismo', 'Ginásio', 'Natação', 'Caminhada', 'Andebol'];
 const fold = (s: unknown) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 

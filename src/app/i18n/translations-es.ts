@@ -2734,7 +2734,7 @@ export const ES_BY_PT: Record<string, string> = {
   "Escolhe antes de iniciar as provas. Os resultados e os títulos de cada torneio mantêm-se separados.": "Elige antes de empezar las pruebas. Los resultados y los títulos de cada torneo se mantienen separados.",
   "Escolhe as atividades da comunidade": "Elige las actividades de la comunidad",
   "Escolhe as tuas modalidades e cidade para veres jogos e pessoas à tua medida.": "Elige tus deportes y tu ciudad para ver partidos y personas a tu medida.",
-  "Escolhe até 10 modalidades e a tua cidade. Abrimos Explorar já com os teus jogos, e quem procura parceiros na tua modalidade passa a encontrar-te. Podes mudar tudo no perfil.": "Elige hasta 10 deportes y tu ciudad. Abrimos Explorar ya con tus partidos, y quien busque compañeros en tu deporte podrá encontrarte. Puedes cambiarlo todo en el perfil.",
+  "Escolhe as modalidades que jogas e a tua cidade. Abrimos Explorar já com os teus jogos, e quem procura parceiros na tua modalidade passa a encontrar-te. Podes mudar tudo no perfil.": "Elige los deportes que practicas y tu ciudad. Abrimos Explorar ya con tus partidos, y quien busque compañeros en tu deporte podrá encontrarte. Puedes cambiarlo todo en el perfil.",
   "Escolhe até 6 fotografias/vídeos (máximo 20 MB por ficheiro e 60 MB no total).": "Elige hasta 6 fotos/vídeos (máximo 20 MB por archivo y 60 MB en total).",
   "Escolhe como indicar o recinto": "Elige cómo indicar la instalación",
   "Escolhe como queres participar. Não precisas de criar uma conta.": "Elige cómo quieres participar. No tienes que crear una cuenta.",

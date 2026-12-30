@@ -478,7 +478,7 @@ const PT: Dictionary = {
   'communities.tournamentsLoadError': 'Não foi possível abrir as competições. Verifica a ligação e recarrega a página.',
   'firstSteps.title': "Primeiros passos",
   'firstSteps.heading': "O que gostas de jogar?",
-  'firstSteps.text': "Escolhe até 10 modalidades e a tua cidade. Abrimos Explorar já com os teus jogos, e quem procura parceiros na tua modalidade passa a encontrar-te. Podes mudar tudo no perfil.",
+  'firstSteps.text': "Escolhe as modalidades que jogas e a tua cidade. Abrimos Explorar já com os teus jogos, e quem procura parceiros na tua modalidade passa a encontrar-te. Podes mudar tudo no perfil.",
   'firstSteps.filter': "Procurar outra modalidade…",
   'firstSteps.city': "Cidade",
   'firstSteps.save': "Guardar e explorar",

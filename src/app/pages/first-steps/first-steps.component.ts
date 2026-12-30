@@ -6,7 +6,7 @@ import { forkJoin, of, catchError, finalize } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { CommunityGroupsService } from '../../services/community-groups.service';
 import { AuthenticationService } from '../../services/authethication.service';
-import { FIRST_STEPS_MAX_SPORTS, FirstStepsService, firstStepsChoices } from '../../services/first-steps.service';
+import { FirstStepsService, firstStepsChoices } from '../../services/first-steps.service';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { SportNamePipe } from '../../i18n/sport-name.pipe';
 
@@ -19,7 +19,6 @@ selector: 'app-first-steps',
   styleUrls: ['./first-steps.component.css']
 })
 export class FirstStepsComponent implements OnInit {
-  readonly max = FIRST_STEPS_MAX_SPORTS;
   catalog: string[] = [];
   selected: string[] = [];
   city = '';
@@ -53,7 +52,7 @@ export class FirstStepsComponent implements OnInit {
 
   toggle(sport: string): void {
     if (this.isOn(sport)) this.selected = this.selected.filter(s => s !== sport);
-    else if (this.selected.length < this.max) this.selected = [...this.selected, sport];
+    else this.selected = [...this.selected, sport];
   }
 
   save(): void {

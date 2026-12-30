@@ -38,7 +38,7 @@
         </button>
       }
     </div>
-    <p class="fsteps__count">{{ selected.length }}/{{ max }}</p>
+    <p class="fsteps__count">{{ selected.length }}</p>
     <label class="fsteps__label" for="fsteps-city">{{ 'firstSteps.city' | t }}</label>
     <input id="fsteps-city" class="fsteps__input" [(ngModel)]="city" maxlength="120" [placeholder]="'Porto' | t" autocomplete="address-level2">
     <div class="fsteps__actions">

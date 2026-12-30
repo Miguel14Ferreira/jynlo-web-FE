@@ -49,10 +49,10 @@ describe('First steps', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/menu/discover'], { queryParams: { sport: 'Padel', city: 'Porto' } });
   });
 
-  it('caps the selection at ten', () => {
+  it('has no limit on how many sports someone picks', () => {
     const c = TestBed.createComponent(FirstStepsComponent).componentInstance;
-    for (let i = 0; i < 12; i++) c.toggle('S' + i);
-    expect(c.selected.length).toBe(10);
+    for (let i = 0; i < 25; i++) c.toggle('S' + i);
+    expect(c.selected.length).toBe(25);
   });
 
   it('prompt shows only when needed and remembers "not now"', () => {
