@@ -2,11 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 
-/**
- * Store / beta links. Fill in when ready; an empty link hides the banner on that platform.
- * Android: the closed test (Google Play counts these testers for production access).
- * iPhone: the TestFlight public link (needs an approved iOS build).
- */
+/** The app in the stores (Google Play and the App Store). An empty link hides the banners on that platform. */
 export const APP_LINKS = {
   android: 'https://play.google.com/store/apps/details?id=com.jynlo.app',
   ios: 'https://apps.apple.com/pt/app/jynlo/id6835094526',
@@ -32,7 +28,7 @@ export function detectPlatform(ua: string, maxTouchPoints = 0): AppPlatform {
         <img src="assets/jynlo-icon-approved.webp" alt="" width="40" height="40" class="get-app__icon">
         <span class="get-app__copy">
           <strong>{{ 'Joga com a app da Jynlo' | t }}</strong>
-          <small>{{ (platform === 'ios' ? 'Para iPhone, pelo TestFlight da Apple.' : 'Para Android, pelo Google Play.') | t }}</small>
+          <small>{{ (platform === 'ios' ? 'Grátis na App Store.' : 'Grátis no Google Play.') | t }}</small>
         </span>
         <a class="get-app__cta" [href]="link" target="_blank" rel="noopener noreferrer">{{ 'Instalar' | t }}</a>
         <button type="button" class="get-app__close" (click)="dismiss()" [attr.aria-label]="'Fechar' | t">✕</button>

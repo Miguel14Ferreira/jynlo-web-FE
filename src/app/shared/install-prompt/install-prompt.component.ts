@@ -1,35 +1,26 @@
 import { ChangeDetectionStrategy, Component, NgZone, OnDestroy, OnInit, signal } from '@angular/core';
 import { TranslatePipe } from '../../i18n/translate.pipe';
-import { AppPlatform, detectPlatform } from '../get-app-banner/get-app-banner.component';
-
-/** The browser's install event (Chrome, Edge, Samsung Internet on Android). */
-interface InstallPromptEvent extends Event {
-  prompt(): Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
+import { APP_LINKS, AppPlatform, detectPlatform } from '../get-app-banner/get-app-banner.component';
 
 export const INSTALL_DISMISS_KEY = 'jynlo-install-dismissed-at';
 export const INSTALL_DISMISS_DAYS = 30;
 export const INSTALL_DELAY_MS = 8000;
 
-export type InstallMode = 'prompt' | 'ios' | null;
+export type InstallMode = 'android' | 'ios' | null;
 
 /**
- * What to offer: the browser's own install button (Android), the Share-menu
- * steps (iPhone and iPad, where Safari has no install button), or nothing
- * (computers, already installed, or dismissed in the last 30 days).
+ * Which store to send people to: Google Play on Android, the App Store on iPhone and iPad.
+ * Nothing on computers, inside the installed site, or for 30 days after "not now".
  */
 export function installMode(input: {
   platform: AppPlatform;
   standalone: boolean;
-  hasPrompt: boolean;
   dismissedAt: number | null;
   now: number;
 }): InstallMode {
-  if (input.standalone || !input.platform) return null;
+  if (input.standalone || !input.platform || !APP_LINKS[input.platform]) return null;
   if (input.dismissedAt && input.now - input.dismissedAt < INSTALL_DISMISS_DAYS * 86_400_000) return null;
-  if (input.hasPrompt) return 'prompt';
-  return input.platform === 'ios' ? 'ios' : null;
+  return input.platform;
 }
 
 /** "Install Jynlo" card on phones, so the site can sit on the home screen like an app. */
@@ -44,15 +35,9 @@ export function installMode(input: {
         <img src="assets/pwa/icon-192.png" alt="" width="44" height="44" class="install__icon">
         <div class="install__copy">
           <strong>{{ 'Instala a Jynlo no telemóvel' | t }}</strong>
-          @if (m === 'ios') {
-            <small>{{ 'Toca em Partilhar e depois em «Adicionar ao ecrã principal». Abre em ecrã inteiro, como uma app.' | t }}</small>
-          } @else {
-            <small>{{ 'Fica no ecrã principal e abre em ecrã inteiro, como uma app.' | t }}</small>
-          }
+          <small>{{ (m === 'ios' ? 'Grátis na App Store.' : 'Grátis no Google Play.') | t }}</small>
         </div>
-        @if (m === 'prompt') {
-          <button type="button" class="install__cta" (click)="install()">{{ 'Instalar' | t }}</button>
-        }
+        <a class="install__cta" [href]="link(m)" target="_blank" rel="noopener noreferrer" (click)="opened()">{{ 'Instalar' | t }}</a>
         <button type="button" class="install__close" (click)="dismiss()" [attr.aria-label]="'Agora não' | t">✕</button>
       </aside>
     }
@@ -67,7 +52,7 @@ export function installMode(input: {
     .install__copy { flex: 1; min-width: 0; display: grid; gap: 3px; }
     .install__copy strong { font-size: .95rem; }
     .install__copy small { color: #b8dce0; font-size: .8rem; line-height: 1.35; }
-    .install__cta { flex: none; padding: 9px 16px; border: 0; border-radius: 999px; background: #2ce0c6; color: #062933; font-weight: 900; cursor: pointer; }
+    .install__cta { flex: none; padding: 9px 16px; border: 0; border-radius: 999px; background: #2ce0c6; color: #062933; font-weight: 900; cursor: pointer; text-decoration: none; }
     .install__close { flex: none; width: 34px; height: 34px; border: 0; background: transparent; color: #b8dce0; cursor: pointer; font-size: 1rem; }
     @keyframes install-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { .install { animation: none; } }
@@ -75,65 +60,46 @@ export function installMode(input: {
 })
 export class InstallPromptComponent implements OnInit, OnDestroy {
   readonly mode = signal<InstallMode>(null);
-  private deferred: InstallPromptEvent | null = null;
   private timer?: ReturnType<typeof setTimeout>;
-  private ready = false;
   private readonly platform: AppPlatform = typeof navigator === 'undefined' ? null
     : detectPlatform(navigator.userAgent || '', navigator.maxTouchPoints || 0);
 
-  private readonly onBeforeInstall = (event: Event) => {
-    event.preventDefault();
-    this.deferred = event as InstallPromptEvent;
-    this.zone.run(() => this.refresh());
-  };
-  private readonly onInstalled = () => {
-    this.deferred = null;
-    this.zone.run(() => this.mode.set(null));
-  };
+  /** Keeps Chrome's own "add this site" bar away: we point people to the real app instead. */
+  private readonly onBeforeInstall = (event: Event) => event.preventDefault();
 
   constructor(private zone: NgZone) {}
 
   ngOnInit(): void {
     if (typeof window === 'undefined') return;
     window.addEventListener('beforeinstallprompt', this.onBeforeInstall);
-    window.addEventListener('appinstalled', this.onInstalled);
     // Give people a moment with the page before offering anything.
-    this.timer = setTimeout(() => { this.ready = true; this.refresh(); }, INSTALL_DELAY_MS);
+    this.timer = setTimeout(() => this.zone.run(() => this.mode.set(installMode({
+      platform: this.platform,
+      standalone: isStandalone(),
+      dismissedAt: readDismissedAt(),
+      now: Date.now(),
+    }))), INSTALL_DELAY_MS);
   }
 
   ngOnDestroy(): void {
     if (typeof window === 'undefined') return;
     window.removeEventListener('beforeinstallprompt', this.onBeforeInstall);
-    window.removeEventListener('appinstalled', this.onInstalled);
     if (this.timer) clearTimeout(this.timer);
   }
 
-  async install(): Promise<void> {
-    const event = this.deferred;
-    if (!event) { this.mode.set(null); return; }
-    this.deferred = null;
+  link(mode: Exclude<InstallMode, null>): string {
+    return APP_LINKS[mode];
+  }
+
+  /** Went to the store: don't ask again on this phone for a while. */
+  opened(): void {
+    this.remember();
     this.mode.set(null);
-    try {
-      await event.prompt();
-      const choice = await event.userChoice;
-      if (choice.outcome === 'dismissed') this.remember();
-    } catch { /* the browser refused; nothing to do */ }
   }
 
   dismiss(): void {
     this.remember();
     this.mode.set(null);
-  }
-
-  private refresh(): void {
-    if (!this.ready) return;
-    this.mode.set(installMode({
-      platform: this.platform,
-      standalone: isStandalone(),
-      hasPrompt: !!this.deferred,
-      dismissedAt: readDismissedAt(),
-      now: Date.now(),
-    }));
   }
 
   private remember(): void {
