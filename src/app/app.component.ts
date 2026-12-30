@@ -67,6 +67,10 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       .then(({ProfileLanguageSyncService}) => {
         if (!this.disposed) this.injector.get(ProfileLanguageSyncService).start();
       }).catch(() => { /* Emails then keep their previous language. */ });
+    // Alerts with the site closed, like the app (only once notifications are allowed in this browser).
+    void import('./services/web-push.service')
+      .then(({WebPushService}) => { if (!this.disposed) this.injector.get(WebPushService).start(); })
+      .catch(() => { /* in-page alerts still work */ });
     void import('./services/online-presence.service')
       .then(({OnlinePresenceService}) => {
         if (this.disposed) return;

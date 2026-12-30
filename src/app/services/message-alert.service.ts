@@ -69,6 +69,8 @@ export class MessageAlertService {
   private showDesktop(title: string, body: string, url: string, tag?: string): void {
     if (!this.desktopSupported || Notification.permission !== 'granted') return;
     if (typeof document !== 'undefined' && !document.hidden && document.hasFocus?.()) return;
+    // This browser already gets the same alert through Web Push (works with the site closed): no double pop-up.
+    try { if (localStorage.getItem('jynlo-web-push-on') === '1') return; } catch { /* show it */ }
     try {
       const note = new Notification(title, {
         body: body.slice(0, 160), tag, icon: '/assets/jynlo-icon-approved.webp', silent: true

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { JwtHelperService } from '@auth0/angular-jwt';
@@ -20,6 +20,8 @@ export class AuthenticationService {
   PerfilName: string | null = null;
 
   private readonly jwtHelper = new JwtHelperService();
+  /** Optional: tests build this service with `new`. */
+  private readonly injector: Injector | null = (() => { try { return inject(Injector); } catch { return null; } })();
 
   constructor(
     private http: HttpClient,
@@ -227,6 +229,10 @@ export class AuthenticationService {
   }
 
   public logOut(): void {
+    // The next person on this computer must never get this account's alerts with the site closed.
+    const pushToken = this.token ?? localStorage.getItem('t');
+    if (this.injector) void import('./web-push.service').then(({WebPushService}) => this.injector?.get(WebPushService).forget(pushToken))
+      .catch(() => undefined);
     this.token = null;
     this.loggedInPerfilname = null;
     this.email = null;

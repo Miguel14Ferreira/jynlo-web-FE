@@ -1,4 +1,4 @@
-import { inject } from '@angular/core';
+import { inject, Injector } from '@angular/core';
 import { MessageAlertService } from '../../services/message-alert.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { appTranslate as t, appLocale, currentAppLanguage } from '../../i18n/i18n.service';
@@ -65,6 +65,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     try {
       void Notification.requestPermission().then(state => {
         this.browserAlertsState = state;
+        if (state === 'granted') void import('../../services/web-push.service').then(({WebPushService}) => this.injector?.get(WebPushService).sync(true)).catch(() => undefined);
       });
     } catch { /* old browsers: leave as is */ }
   }
@@ -85,6 +86,9 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   actionError = '';
   actionSuccess = '';
 
+  private readonly injector: Injector | null = (() => {
+    try { return inject(Injector); } catch { return null; }
+  })();
   readonly messageAlert: MessageAlertService | null = (() => {
     try { return inject(MessageAlertService); } catch { return null; }
   })();
@@ -93,7 +97,10 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   async enableDesktopAlerts(): Promise<void> {
     if (!this.messageAlert) return;
     this.desktopState = await this.messageAlert.enableDesktop();
-    if (this.desktopState === 'granted') this.messageAlert.playSound();
+    if (this.desktopState === 'granted') {
+      this.messageAlert.playSound();
+      void import('../../services/web-push.service').then(({WebPushService}) => this.injector?.get(WebPushService).sync(true)).catch(() => undefined);
+    }
   }
 
   toggleMessageSound(): void {
