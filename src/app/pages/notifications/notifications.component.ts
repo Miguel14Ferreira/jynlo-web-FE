@@ -1,4 +1,4 @@
-import { inject, Injector } from '@angular/core';
+import { inject, Injector, ChangeDetectorRef } from '@angular/core';
 import { MessageAlertService } from '../../services/message-alert.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { appTranslate as t, appLocale, currentAppLanguage } from '../../i18n/i18n.service';
@@ -86,6 +86,9 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   actionError = '';
   actionSuccess = '';
 
+  private readonly cdr: ChangeDetectorRef | null = (() => {
+    try { return inject(ChangeDetectorRef); } catch { return null; }
+  })();
   private readonly injector: Injector | null = (() => {
     try { return inject(Injector); } catch { return null; }
   })();
@@ -93,13 +96,25 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     try { return inject(MessageAlertService); } catch { return null; }
   })();
   desktopState: string = this.messageAlert?.desktopPermission ?? 'unsupported';
+  /** Alerts with the site closed (Web Push): working, blocked by the browser (Brave), or not set up. */
+  pushStatus: 'active' | 'browser-blocked' | 'off' = 'off';
+
+  private refreshPushStatus(force = false): void {
+    if (!this.injector || this.desktopState !== 'granted') return;
+    void import('../../services/web-push.service').then(async ({WebPushService}) => {
+      const push = this.injector!.get(WebPushService);
+      await push.sync(force);
+      this.pushStatus = await push.status();
+      this.cdr?.markForCheck();
+    }).catch(() => undefined);
+  }
 
   async enableDesktopAlerts(): Promise<void> {
     if (!this.messageAlert) return;
     this.desktopState = await this.messageAlert.enableDesktop();
     if (this.desktopState === 'granted') {
       this.messageAlert.playSound();
-      void import('../../services/web-push.service').then(({WebPushService}) => this.injector?.get(WebPushService).sync(true)).catch(() => undefined);
+      this.refreshPushStatus(true);
     }
   }
 
@@ -122,6 +137,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   private realtimeSub?: Subscription;
 
   ngOnInit(): void {
+    this.refreshPushStatus();
     this.load();
     this.realtimeSub = this.realtime?.notificationsChanged$?.pipe(auditTime(400)).subscribe(() => this.load());
   }

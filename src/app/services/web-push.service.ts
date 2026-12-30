@@ -42,6 +42,8 @@ export class WebPushService {
   private readonly auth = inject(AuthenticationService);
   private started = false;
   private running?: Promise<boolean>;
+  /** The browser itself refused to register (Brave does this until Google push messaging is turned on). */
+  private pushServiceRefused = false;
 
   get supported(): boolean {
     return typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window
@@ -97,9 +99,27 @@ export class WebPushService {
       try { localStorage.setItem(SYNC_KEY, user + '|' + Date.now()); } catch { /* resync next time */ }
       this.markActive(true);
       return true;
-    } catch {
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') this.pushServiceRefused = true;
       this.markActive(false);
       return false;
+    }
+  }
+
+  /**
+   * What the notifications page should say: alerts arrive with the site closed, the browser blocks them
+   * (Brave's "Google services for push messaging" is off), or neither.
+   */
+  async status(): Promise<'active' | 'browser-blocked' | 'off'> {
+    try {
+      if (!this.supported || Notification.permission !== 'granted') return 'off';
+      const registration = await navigator.serviceWorker.getRegistration();
+      const subscription = await registration?.pushManager.getSubscription();
+      if (subscription && localStorage.getItem(WEB_PUSH_ACTIVE_KEY) === '1') return 'active';
+      const brave = typeof (navigator as any).brave?.isBrave === 'function';
+      return this.pushServiceRefused || (brave && !subscription) ? 'browser-blocked' : 'off';
+    } catch {
+      return 'off';
     }
   }
 

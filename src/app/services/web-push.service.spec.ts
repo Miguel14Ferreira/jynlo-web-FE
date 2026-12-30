@@ -98,4 +98,14 @@ describe('WebPushService', () => {
     expect(existing.unsubscribe).toHaveBeenCalled();
     expect(localStorage.getItem(WEB_PUSH_ACTIVE_KEY)).toBeNull();
   });
+
+  it('says when the browser itself blocks alerts with the site closed (Brave)', async () => {
+    spyOnProperty(Notification, 'permission', 'get').and.returnValue('granted');
+    const { pushManager } = fakePush();
+    pushManager.subscribe.and.rejectWith(new DOMException('Registration failed - push service error', 'AbortError'));
+    const done = service.sync(true);
+    http.expectOne(base + '/config').flush({ enabled: true, publicKey: key });
+    expect(await done).toBeFalse();
+    expect(await service.status()).toBe('browser-blocked');
+  });
 });

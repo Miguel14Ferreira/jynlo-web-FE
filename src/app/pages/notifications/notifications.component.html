@@ -38,7 +38,11 @@
           <strong>{{ 'Alertas de mensagens no computador' | t }}</strong>
           <span>
             @switch (desktopState) {
-              @case ('granted') { {{ 'Ativos: quando a Jynlo estiver noutro separador, recebes um aviso no computador.' | t }} }
+              @case ('granted') {
+                @if (pushStatus === 'active') { {{ 'Ativos: recebes avisos no computador mesmo com a Jynlo fechada.' | t }} }
+                @else if (pushStatus === 'browser-blocked') { {{ 'No Brave, os avisos com a Jynlo fechada precisam de uma opção: em brave://settings/privacy ativa «Usar os serviços Google para mensagens push» e reinicia o browser.' | t }} }
+                @else { {{ 'Ativos: quando a Jynlo estiver noutro separador, recebes um aviso no computador.' | t }} }
+              }
               @case ('denied') { {{ 'O browser bloqueou os avisos. Podes permiti-los nas definições do site (cadeado junto ao endereço).' | t }} }
               @case ('unsupported') { {{ 'Este browser não permite avisos no computador.' | t }} }
               @default { {{ 'Recebe um aviso no computador quando chega uma mensagem e a Jynlo está noutro separador.' | t }} }

@@ -4422,6 +4422,8 @@ export const ES_BY_PT: Record<string, string> = {
   "Atalhos de hora": "Horas rápidas",
   "Lembrar automaticamente quem falta pagar": "Recordar automáticamente a quien falta pagar",
   "No dia seguinte e 3 dias depois do jogo, às 19h. Depois recebes um resumo.": "Al día siguiente y 3 días después del partido, a las 19 h. Después recibes un resumen.",
+  "Ativos: recebes avisos no computador mesmo com a Jynlo fechada.": "Activos: recibes avisos en el ordenador incluso con Jynlo cerrada.",
+  "No Brave, os avisos com a Jynlo fechada precisam de uma opção: em brave://settings/privacy ativa «Usar os serviços Google para mensagens push» e reinicia o browser.": "En Brave, los avisos con Jynlo cerrada necesitan una opción: en brave://settings/privacy activa «Usar los servicios de Google para mensajes push» y reinicia el navegador.",
   "Marcar todos como pago ({{n}})": "Marcar todos como pagados ({{n}})",
   "Marcar {{name}} como faltou": "Marcar a {{name}} como ausente",
   "Marcas registadas": "Marcas registradas",

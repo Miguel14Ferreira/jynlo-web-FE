@@ -9277,6 +9277,8 @@ export const EN: Record<string, string> = {
   "Atalhos de hora": "Quick times",
   "Lembrar automaticamente quem falta pagar": "Automatically remind players who still owe",
   "No dia seguinte e 3 dias depois do jogo, às 19h. Depois recebes um resumo.": "The day after and 3 days after the game, at 7 pm. Then you get a summary.",
+  "Ativos: recebes avisos no computador mesmo com a Jynlo fechada.": "On: you get alerts on this computer even with Jynlo closed.",
+  "No Brave, os avisos com a Jynlo fechada precisam de uma opção: em brave://settings/privacy ativa «Usar os serviços Google para mensagens push» e reinicia o browser.": "In Brave, alerts with Jynlo closed need one setting: in brave://settings/privacy turn on “Use Google services for push messaging” and restart the browser.",
   "Marcar todos como pago ({{n}})": "Mark everyone as paid ({{n}})",
   "Marcaste 1 pagamento.": "You marked 1 payment.",
   "Marcaste {{n}} pagamentos.": "You marked {{n}} payments.",
