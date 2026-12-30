@@ -1,3 +1,4 @@
+import { FeedVideoDirective } from '../../shared/feed-video.directive';
 import { CommunityOpenGamesComponent } from './community-open-games.component';
 import { FeedInvitesComponent } from './feed-invites.component';
 import { CompanyPostsCardComponent } from '../../shared/company-posts/company-posts-card.component';
@@ -25,7 +26,7 @@ import { MvpVoteCardComponent } from '../../shared/mvp-vote-card/mvp-vote-card.c
 // Load this screen only when its route is opened, not on the public home page.
 @NgModule({
   declarations: [SocialFeedComponent],
-  imports: [
+  imports: [FeedVideoDirective, 
     CommunitySuggestionsComponent,SportNamePipe,FeedInvitesComponent, CommunityOpenGamesComponent, 
     CommonModule,
     ProtectedMediaDirective,

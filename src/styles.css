@@ -806,3 +806,13 @@ iframe[src*="accounts.google.com"] { color-scheme: light; }
 .game-summary__chip-profile:hover strong{text-decoration:underline}
 .game-summary__chip-profile:focus-visible{outline:2px solid #61edce;outline-offset:2px}
 .session-payments-anchor{scroll-margin-top:84px}
+
+/* Instagram-style feed videos (FeedVideoDirective) */
+.jynlo-feed-video { position: relative; display: block; width: 100%; height: 100%; }
+.jynlo-feed-video > video { display: block; width: 100%; height: 100%; cursor: pointer; }
+.jynlo-feed-video__sound, .jynlo-feed-video__full { position: absolute; bottom: 12px; width: 32px; height: 32px; border: 0; border-radius: 50%;
+  background: rgba(0, 0, 0, .55); color: #fff; font-size: 15px; line-height: 32px; text-align: center; cursor: pointer; padding: 0; z-index: 2; }
+.jynlo-feed-video__sound { right: 12px; }
+.jynlo-feed-video__full { left: 12px; }
+.jynlo-feed-video__track { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, .22); pointer-events: none; z-index: 2; }
+.jynlo-feed-video__bar { height: 3px; width: 0; background: #fff; }

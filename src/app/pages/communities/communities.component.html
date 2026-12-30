@@ -787,8 +787,8 @@
                               <div class="community-feed-carousel-stage">
                                 @if (postMedia[communityPostCurrentIndex(entry)]; as selectedMedia) {
                                   @if (selectedMedia.mimeType.startsWith('video/')) {
-                                    <video class="community-feed-post-media community-feed-post-video"
-                                      [src]="communityFeedMediaUrl(selectedMedia.url)" controls playsinline preload="metadata"
+                                    <video class="community-feed-post-media community-feed-post-video" jynloFeedVideo
+                                      [src]="communityFeedMediaUrl(selectedMedia.url)" playsinline preload="metadata"
                                       [attr.aria-label]="('Vídeo {{v}}' | t:{v: (communityPostCurrentIndex(entry) + 1)})"></video>
                                   } @else {
                                     <button type="button" class="community-feed-expand-photo"

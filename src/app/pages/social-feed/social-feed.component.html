@@ -938,9 +938,9 @@
                     <div class="feed-post-carousel-stage">
                       @if (postMedia[selectedPostMediaIndex(item)]; as selectedMedia) {
                         @if (selectedMedia.mimeType.startsWith('video/')) {
-                          <video class="feed-post-carousel-video"
+                          <video class="feed-post-carousel-video" jynloFeedVideo
                                  [jynloProtectedSrc]="resolvePostMedia(selectedMedia.url)"
-                                 controls playsinline preload="metadata"
+                                 playsinline preload="metadata"
                                  [attr.aria-label]="('Vídeo {{v}} de {{length}}' | t:{v: (selectedPostMediaIndex(item) + 1), length: postMedia.length})">
                           </video>
                         } @else {
