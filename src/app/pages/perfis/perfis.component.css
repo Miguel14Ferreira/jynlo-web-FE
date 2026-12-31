@@ -1528,3 +1528,6 @@ h1 {
   border: 1px solid var(--jynlo-border, rgba(120, 200, 190, .25)); border-radius: 12px; background: var(--jynlo-surface, rgba(255, 255, 255, .04)); }
 .social-list-search span { opacity: .7; font-size: .9rem; }
 .social-list-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: inherit; font: inherit; padding: 10px 0; outline: none; }
+
+.profile-publication-length { position: absolute; left: 8px; bottom: 8px; padding: 2px 7px; border-radius: 8px;
+  background: rgba(0, 0, 0, .62); color: #fff; font-size: .72rem; font-weight: 800; pointer-events: none; z-index: 2; }

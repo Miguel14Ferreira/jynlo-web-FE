@@ -1183,6 +1183,21 @@ export class PerfisComponent implements OnInit, OnDestroy {
   /** «Jogos» on the profile opens the list of games (upcoming and played). */
   gamesOpen = false;
 
+  /** Length shown on each video in the profile grid ("0:06"), filled when the video's details load. */
+  readonly publicationVideoLength = new Map<string, string>();
+
+  /** Shows a frame from half a second in (not a black first frame) and remembers the length. */
+  onPublicationVideoMeta(url: string, event: Event): void {
+    const video = event.target as HTMLVideoElement | null;
+    if (!video) return;
+    const seconds = video.duration;
+    if (Number.isFinite(seconds) && seconds > 0) {
+      const total = Math.round(seconds);
+      this.publicationVideoLength.set(url, Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0'));
+      try { video.currentTime = Math.min(0.5, seconds / 2); } catch { /* keep the first frame */ }
+    }
+  }
+
   /** Search inside the open followers / following list. */
   followQuery = '';
   get shownFollowProfiles() { return filterFollowList(this.followListProfiles, this.followQuery); }
