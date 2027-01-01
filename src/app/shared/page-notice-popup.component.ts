@@ -113,8 +113,13 @@ export class PageNoticePopupComponent implements AfterViewInit, OnDestroy {
     // Alerts already on the page when it opens are not caused by an action.
     noticesToShow(document, this.seen, false);
     this.zone.runOutsideAngular(() => {
-      this.observer = new MutationObserver(() => this.schedule());
-      this.observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+      // Some bots and old browsers ship a fake MutationObserver without observe(): skip the alerts there.
+      try {
+        const observer = new MutationObserver(() => this.schedule());
+        if (typeof observer.observe !== 'function') return;
+        observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+        this.observer = observer;
+      } catch { /* no page alerts in this browser */ }
     });
   }
 
