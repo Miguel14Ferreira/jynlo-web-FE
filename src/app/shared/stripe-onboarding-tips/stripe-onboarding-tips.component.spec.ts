@@ -10,6 +10,8 @@ describe('StripeOnboardingTipsComponent', () => {
     expect(text).toContain('«Individual»');
     expect(text).toContain('Organizo jogos amadores de desporto');
     expect(text).toContain('angariação de fundos ou apostas');
+    expect(text).toContain('O que vais precisar (5 a 10 minutos)');
+    expect(text).toContain('descrever a atividade em vez do site');
   });
 
   it('copies the suggested activity description', async () => {

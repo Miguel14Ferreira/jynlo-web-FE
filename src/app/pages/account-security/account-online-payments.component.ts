@@ -34,6 +34,7 @@ import { FreeGamePayoutComponent } from './free-game-payout.component';
             ? ('Começaste a ativar mas falta terminar o registo na Stripe.' | t)
             : ('Ainda não ativaste. Para receberes pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro.' | t) }}</p>
           <p class="online-payments__fee">{{ 'A Stripe cobra 1,5% + 0,25 € por cada pagamento. A Jynlo não cobra nada.' | t }}</p>
+          @if (!status?.connected) { <p class="online-payments__fee">{{ 'É opcional. Sem conta Stripe continuas a receber em mão ou por MB WAY fora da app e a marcar quem já pagou.' | t }}</p> }
           <app-stripe-onboarding-tips></app-stripe-onboarding-tips>
           <div class="online-payments__actions">
             <button type="button" class="jynlo-action jynlo-action--primary" [disabled]="busy" (click)="activate()">

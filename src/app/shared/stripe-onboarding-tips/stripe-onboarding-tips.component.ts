@@ -13,6 +13,7 @@ import { appTranslate } from '../../i18n/i18n.service';
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <p class="sot-need">{{ 'O que vais precisar (5 a 10 minutos): telemóvel, Cartão de Cidadão, IBAN e NIF.' | t }}</p>
     <details class="sot">
       <summary>{{ 'Antes de abrires a Stripe: como preencher' | t }}</summary>
       <ul>
@@ -22,11 +23,13 @@ import { appTranslate } from '../../i18n/i18n.service';
           <blockquote>{{ description() }}</blockquote>
           <button type="button" class="sot__copy" (click)="copy()">{{ (copied ? 'Copiado ✓' : 'Copiar texto') | t }}</button>
         </li>
+        <li>{{ 'Se a Stripe pedir um site e não tiveres, procura a opção para descrever a atividade em vez do site e usa o texto acima.' | t }}</li>
         <li>{{ 'Não descrevas a atividade como transferências de dinheiro, angariação de fundos ou apostas.' | t }}</li>
       </ul>
     </details>
   `,
   styles: [`
+    .sot-need { margin: 10px 0 0; font-size: .88rem; font-weight: 600; }
     .sot { margin: 10px 0; padding: 12px 14px; border-radius: 14px; background: rgba(46,230,200,.07); border: 1px solid rgba(46,230,200,.25); font-size: .9rem; }
     .sot summary { cursor: pointer; font-weight: 700; }
     .sot ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 8px; }
