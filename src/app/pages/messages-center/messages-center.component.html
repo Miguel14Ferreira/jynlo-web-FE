@@ -915,7 +915,7 @@
                     <span aria-hidden="true">☺</span>
                   </button>
                   @if (emojiPickerOpen) {
-                    <section app-inbox-emoji-gif-picker class="inbox-picker-panel" role="dialog"
+                    <section app-inbox-emoji-gif-picker class="inbox-picker-panel" [class.inbox-picker-panel--dock]="dock" role="dialog"
                       [attr.aria-label]="'chat.pickerTitle' | t"
                       [pickerTab]="pickerTab" [attachmentControlsReady]="attachmentControlsReady"
                       [composerEmojis]="composerEmojis" [gifQuery]="gifQuery"

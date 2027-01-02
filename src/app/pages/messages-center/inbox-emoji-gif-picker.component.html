@@ -54,7 +54,7 @@
                           <p class="inbox-picker-feedback" role="status">{{ 'chat.gifLoading' | t }}</p>
                         }
                         <div class="inbox-picker-gif-grid" role="group"
-                          [attr.aria-label]="'chat.gifResults' | t">
+                          [attr.aria-label]="'chat.gifResults' | t" (scroll)="gridScrolled($event)">
                           @for (gif of gifResults; track gif.id) {
                             <div class="inbox-gif-tile">
                               <img [src]="gif.previewUrl" [alt]="" loading="lazy" referrerpolicy="no-referrer">

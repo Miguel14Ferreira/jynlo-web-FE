@@ -92,4 +92,15 @@ describe('InboxEmojiGifPickerComponent', () => {
     items[0].click();
     expect(chosen).toHaveBeenCalledOnceWith('golo');
   });
+
+  it('loads the next GIFs by itself near the end of the list (small chat window)', async () => {
+    const f = await render({ pickerTab: 'gif', gifAvailable: true, gifHasMore: true });
+    const more = jasmine.createSpy('more');
+    f.componentInstance.moreRequested.subscribe(more);
+    f.componentInstance.gridScrolled({ target: { scrollTop: 100, clientHeight: 200, scrollHeight: 320 } } as unknown as Event);
+    expect(more).toHaveBeenCalledOnceWith(0);
+    more.calls.reset();
+    f.componentInstance.gridScrolled({ target: { scrollTop: 0, clientHeight: 200, scrollHeight: 900 } } as unknown as Event);
+    expect(more).not.toHaveBeenCalled();
+  });
 });

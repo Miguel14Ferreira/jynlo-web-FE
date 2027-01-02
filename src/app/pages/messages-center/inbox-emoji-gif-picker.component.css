@@ -79,3 +79,17 @@
 
 /* Full emoji keyboard (categories, search, skin tones). */
 .inbox-picker-catalog{display:block;padding:10px 12px 12px}
+
+/* Small floating chat window: room for two or three rows of GIFs (the list loads more by itself). */
+:host(.inbox-picker-panel--dock) { right:-4px;width:calc(100% + 8px);max-height:min(430px,70vh); }
+:host(.inbox-picker-panel--dock) .inbox-picker-tabs { padding:6px 10px 2px; }
+:host(.inbox-picker-panel--dock) .inbox-picker-tabs button { padding:7px 10px; }
+:host(.inbox-picker-panel--dock) .inbox-picker-gif-search { margin:8px 10px 6px;min-height:36px; }
+:host(.inbox-picker-panel--dock) .inbox-picker-categories { justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;
+  padding:0 10px 6px;scrollbar-width:none; }
+:host(.inbox-picker-panel--dock) .inbox-picker-categories button { flex:none;padding:3px 10px;font-size:1rem; }
+:host(.inbox-picker-panel--dock) .inbox-picker-gif-grid { min-height:176px;grid-auto-rows:84px;gap:5px;padding:4px 10px 6px; }
+:host(.inbox-picker-panel--dock) .inbox-picker-more { display:none; }
+:host(.inbox-picker-panel--dock) .inbox-picker-footer { padding:6px 10px;gap:8px; }
+:host(.inbox-picker-panel--dock) .inbox-picker-footer button { padding:4px 8px;font-size:.78rem; }
+:host(.inbox-picker-panel--dock) .inbox-picker-footer a { font-size:.75rem; }

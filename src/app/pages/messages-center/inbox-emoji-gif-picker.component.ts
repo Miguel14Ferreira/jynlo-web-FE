@@ -40,5 +40,12 @@ export class InboxEmojiGifPickerComponent {
   @Output() moreRequested = new EventEmitter<number>();
   @Output() uploadRequested = new EventEmitter<void>();
   @Output() stickerSelected = new EventEmitter<string>();
+
+  /** Near the end of the GIF list, the next page loads by itself (no need for «Ver mais» in the small window). */
+  gridScrolled(event: Event): void {
+    const el = event.target as HTMLElement | null;
+    if (!el || !this.gifHasMore || this.gifLoading || this.gifSelectingId) return;
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 60) this.moreRequested.emit(this.gifResults.length);
+  }
   readonly stickers = CHAT_STICKERS;
 }
