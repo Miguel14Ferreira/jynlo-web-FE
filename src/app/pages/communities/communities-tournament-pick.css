@@ -1,0 +1,6 @@
+/* «Criar → Torneio»: pick the community first. */
+.tournament-pick{display:grid;gap:.6rem;margin:0 0 1.2rem;padding:1rem 1.1rem;border-radius:18px;border:1px solid rgba(46,230,200,.3);background:rgba(46,230,200,.07)}
+.tournament-pick h2{margin:0;font-size:1.15rem}
+.tournament-pick p{margin:0;opacity:.85}
+.tournament-pick__list{display:flex;flex-wrap:wrap;gap:.5rem}
+.tournament-pick__notice{margin:.6rem 0;padding:.7rem .9rem;border-radius:12px;background:rgba(255,210,122,.12);color:#ffe3a8}
