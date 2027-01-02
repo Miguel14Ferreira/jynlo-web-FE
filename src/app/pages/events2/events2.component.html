@@ -676,6 +676,9 @@
         }
         }
 
+        @if (communityPlaceName) {
+          <p class="venue-current-location community-place-note" role="status">📍 {{ 'Recinto habitual de «{{name}}» já preenchido. Podes alterá-lo.' | t:{ name: communityPlaceName } }}</p>
+        }
         @if (locationMethod !== 'venue') {
           @if (locationMethod === 'maps') {
           <div class="venue-create-card">

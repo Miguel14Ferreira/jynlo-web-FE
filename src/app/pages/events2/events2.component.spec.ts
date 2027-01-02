@@ -1815,8 +1815,12 @@ describe('Events2Component', () => {
     expect(component.longitude).toBe(-9.18);
     expect(component.city).toBe('Lisboa');
     expect(component.address).toBe('Rua do Campo');
+    // The pin shows like a pasted Maps link, with a note saying where it came from.
+    expect(component.selectedVenueMapUrl).not.toBeNull();
+    expect(component.communityPlaceName).toBe('ACM');
 
     component.chooseLocationMethod('venue');
+    expect(component.communityPlaceName).toBe('');
     expect(component.locationMethod).toBe('venue');
     expect(component.locationCaptured).toBeFalse();
     component.city = 'Porto'; // Manual choices must not be overwritten.

@@ -4443,6 +4443,7 @@ export const ES_BY_PT: Record<string, string> = {
   "Cada torneio pertence a uma comunidade, onde ficam as inscrições, os jogos e a classificação. Demora menos de um minuto.": "Cada torneo pertenece a una comunidad, donde están las inscripciones, los partidos y la clasificación. Tarda menos de un minuto.",
   "Cria primeiro a tua comunidade": "Crea primero tu comunidad",
   "Só quem administra esta comunidade pode criar torneios nela.": "Solo quien administra esta comunidad puede crear torneos en ella.",
+  "Recinto habitual de «{{name}}» já preenchido. Podes alterá-lo.": "Recinto habitual de «{{name}}» ya rellenado. Puedes cambiarlo.",
   "Marcar todos como pago ({{n}})": "Marcar todos como pagados ({{n}})",
   "Marcar {{name}} como faltou": "Marcar a {{name}} como ausente",
   "Marcas registadas": "Marcas registradas",

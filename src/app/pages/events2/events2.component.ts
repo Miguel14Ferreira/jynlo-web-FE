@@ -82,7 +82,14 @@ export class Events2Component implements OnInit, OnDestroy {
   private autoCommunitySport = '';
   private autoCommunityVenueId: number | null = null;
   private autoCommunityPoint: { source: 'maps' | 'gps'; latitude: number;
-    longitude: number; city: string; address: string } | null = null;
+    longitude: number; city: string; address: string; community?: string } | null = null;
+  /** The community whose habitual place filled the location, while it is still untouched (shown as a note). */
+  get communityPlaceName(): string {
+    const p = this.autoCommunityPoint;
+    if (!p?.community || this.locationMethod !== p.source || !this.hasCoordinates
+        || this.latitude !== p.latitude || this.longitude !== p.longitude) return '';
+    return p.community;
+  }
   private communityPrefillRevision = 0;
 
   /** Apply defaults only when consistent across EVERY chosen community.
@@ -143,7 +150,10 @@ export class Events2Component implements OnInit, OnDestroy {
         this.city = agreedPoint.habitualCity ?? '';
         this.address = agreedPoint.habitualAddress ?? '';
         this.autoCommunityPoint = {source, latitude, longitude,
-          city: this.city, address: this.address};
+          city: this.city, address: this.address, community: agreedPoint.name};
+        // Show the pin like a pasted Maps link would, so the organiser sees the place was filled.
+        this.selectedVenueMapUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
+          'https://www.google.com/maps?q=' + latitude + ',' + longitude + '&z=16&output=embed');
       }
     }
     const venueIds = groups.map(group => group.defaultVenueId ?? null);

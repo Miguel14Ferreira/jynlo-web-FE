@@ -9298,6 +9298,7 @@ export const EN: Record<string, string> = {
   "Cada torneio pertence a uma comunidade, onde ficam as inscrições, os jogos e a classificação. Demora menos de um minuto.": "Each tournament belongs to a community, which holds the sign-ups, the games and the standings. It takes less than a minute.",
   "Cria primeiro a tua comunidade": "Create your community first",
   "Só quem administra esta comunidade pode criar torneios nela.": "Only people who manage this community can create tournaments in it.",
+  "Recinto habitual de «{{name}}» já preenchido. Podes alterá-lo.": "Usual place of «{{name}}» filled in. You can change it.",
   "Marcar todos como pago ({{n}})": "Mark everyone as paid ({{n}})",
   "Marcaste 1 pagamento.": "You marked 1 payment.",
   "Marcaste {{n}} pagamentos.": "You marked {{n}} payments.",
