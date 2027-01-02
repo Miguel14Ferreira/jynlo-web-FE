@@ -25,7 +25,7 @@ selector: 'app-create-hub',
       <a routerLink="/menu/feed" [queryParams]="{compose: 'live'}"><strong>{{ 'Direto' | t }}</strong><span>{{ 'Em direto para a Jynlo — sem comunidade obrigatória' | t }}</span></a>
       <a routerLink="/menu/communities/create"><strong>{{ 'Comunidade' | t }}</strong><span>{{ 'Junta a tua malta' | t }}</span></a>
       <a routerLink="/menu/teams" [queryParams]="{create: '1'}"><strong>{{ 'Equipa' | t }}</strong><span>{{ 'Cria a tua equipa' | t }}</span></a>
-      <a routerLink="/menu/communities"><strong>{{ 'Torneio' | t }}</strong><span>{{ 'Organiza-o numa das tuas comunidades' | t }}</span></a>
+      <a routerLink="/menu/communities" [queryParams]="{start: 'tournament'}"><strong>{{ 'Torneio' | t }}</strong><span>{{ 'Organiza-o numa das tuas comunidades' | t }}</span></a>
       <a routerLink="/menu/venues/new"><strong>{{ 'Recinto' | t }}</strong><span>{{ 'Sugere um campo ou regista o teu' | t }}</span></a>
     </nav>
   </main>`,

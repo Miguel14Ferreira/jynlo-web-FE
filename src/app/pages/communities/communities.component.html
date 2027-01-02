@@ -32,8 +32,25 @@
           ← {{ 'communities.title' | t }}
         </button>
       </div>
+      @if (tournamentStartNotice) { <p class="tournament-pick__notice" role="status">{{ tournamentStartNotice }}</p> }
     }
 
+    @if (!detailMode() && tournamentStartRequested() && !loading && !errorMessage) {
+      <section class="tournament-pick" aria-labelledby="tournament-pick-title">
+        <h2 id="tournament-pick-title">{{ 'Onde vais organizar o torneio?' | t }}</h2>
+        @if (tournamentCommunities().length) {
+          <p>{{ 'Cada torneio pertence a uma comunidade, onde ficam as inscrições, os jogos e a classificação. Escolhe uma das que administras.' | t }}</p>
+          <div class="tournament-pick__list">
+            @for (c of tournamentCommunities(); track c.id) {
+              <a class="jynlo-action jynlo-action--neutral" [routerLink]="['/menu/communities', c.id]" [queryParams]="{ start: 'tournament' }">{{ c.name }}</a>
+            }
+          </div>
+        } @else {
+          <p>{{ 'Cada torneio pertence a uma comunidade, onde ficam as inscrições, os jogos e a classificação. Demora menos de um minuto.' | t }}</p>
+          <a class="jynlo-action jynlo-action--primary" routerLink="/menu/communities/create">{{ 'Cria primeiro a tua comunidade' | t }}</a>
+        }
+      </section>
+    }
     @if (!detailMode() && !showMineView() && !loading && !errorMessage) {
       <app-community-discovery-pitch
         [communitySearchLoading]="communitySearchLoading"

@@ -3156,6 +3156,7 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
         this.loadCommunitySessions(full);
         if (this.activeTab === 'feed' || this.activeTab === 'chat') this.loadTimeline();
         if (openJoinRequests) this.loadPendingJoinRequests(full.id);
+        this.startTournamentIfAsked(full);
       },
       error: () => {
         if (openVersion === this.communityOpenRequestVersion) {
@@ -3191,6 +3192,22 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
     if (!this.selected?.rankingsEnabled) { this.editFeatures(); this.scrollTo('app-community-feature-settings'); return; }
     this.setTab('ranking');
     this.scrollTo('.import-wizard');
+  }
+
+  /** «Criar → Torneio»: the create menu sends people here to pick one of the communities they manage. */
+  tournamentStartRequested(): boolean {
+    return this.route.snapshot.queryParamMap.get('start') === 'tournament';
+  }
+  /** Communities where the user can create a tournament (owner or admin). */
+  tournamentCommunities(): CommunityGroup[] {
+    return this.communities.filter(c => c.myRole === 'OWNER' || c.myRole === 'ADMIN');
+  }
+  tournamentStartNotice = '';
+  private startTournamentIfAsked(full: CommunityGroup): void {
+    this.tournamentStartNotice = '';
+    if (!this.tournamentStartRequested()) return;
+    if (full.myRole === 'OWNER' || full.myRole === 'ADMIN') { this.openTournamentsStart(); return; }
+    this.tournamentStartNotice = t('Só quem administra esta comunidade pode criar torneios nela.');
   }
 
   openTournamentsStart(): void {
