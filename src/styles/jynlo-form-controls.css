@@ -173,8 +173,8 @@ body :is(input, select, textarea):is(
 
 /* Hidden browser date field that only shows its calendar under our dd/mm/aaaa field (shared/date-input.directive.ts). */
 .jynlo-date-picker-proxy {
-  position: fixed !important; height: 0 !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important;
-  border: 0 !important; opacity: 0 !important; pointer-events: none !important; overflow: hidden !important;
+  position: fixed !important; height: 1px !important; min-height: 1px !important; padding: 0 !important; margin: 0 !important;
+  border: 0 !important; opacity: 0 !important; pointer-events: none !important; z-index: -1 !important;
 }
 /* dd/mm/aaaa fields: calendar icon on the right opens the calendar. */
 input[data-date-kind] {

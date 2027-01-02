@@ -40,7 +40,10 @@ describe('dd/mm/aaaa date fields on touch screens', () => {
     const fixture = TestBed.createComponent(DateHost);
     fixture.detectChanges();
     const input = fixture.nativeElement.querySelector('input[data-date-kind="date"]') as HTMLInputElement;
-    const proxy = fixture.nativeElement.querySelector('.jynlo-date-picker-proxy') as HTMLInputElement & { showPicker: () => void };
+    // The calendar helper lives in <body> (see the directive), so it is never inside a transformed card.
+    const proxies = document.body.querySelectorAll('.jynlo-date-picker-proxy');
+    const proxy = proxies[proxies.length - 1] as HTMLInputElement & { showPicker: () => void };
+    expect(proxy.parentElement).toBe(document.body);
     proxy.showPicker = jasmine.createSpy('showPicker');
     return { input, proxy };
   }

@@ -80,8 +80,9 @@ export class JynloDateInputDirective implements ControlValueAccessor, OnInit, On
     picker.setAttribute('aria-hidden', 'true');
     picker.className = 'jynlo-date-picker-proxy';
     picker.addEventListener('change', () => this.fromPicker(picker.value));
-    const parent = el.parentNode;
-    if (parent) this.renderer.insertBefore(parent, picker, el.nextSibling);
+    // Kept in <body>, not next to the field: inside a card with a transform/filter, «position: fixed»
+    // is measured from that card, and the browser opened its calendar in the window's corner.
+    this.renderer.appendChild(document.body, picker);
     this.picker = picker;
   }
 
@@ -134,7 +135,8 @@ export class JynloDateInputDirective implements ControlValueAccessor, OnInit, On
     const picker = this.picker;
     if (!picker || el.disabled || el.readOnly || typeof picker.showPicker !== 'function') return;
     const rect = el.getBoundingClientRect();
-    Object.assign(picker.style, { left: `${rect.left}px`, top: `${rect.bottom}px`, width: `${rect.width}px` });
+    // A real (1px) box right under the field: with no size some browsers (Linux) open the calendar at the window's corner.
+    Object.assign(picker.style, { left: `${Math.round(rect.left)}px`, top: `${Math.round(rect.bottom - 1)}px`, width: `${Math.max(1, Math.round(rect.width))}px` });
     picker.min = el.getAttribute('min') ?? '';
     picker.max = el.getAttribute('max') ?? '';
     picker.value = this.value ? (this.kind === 'date' ? this.value.slice(0, 10) : this.value.slice(0, 16)) : '';
