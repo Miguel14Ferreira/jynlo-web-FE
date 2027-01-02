@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
+import { provideRouter } from '@angular/router';
 import { SessionPayments, SessionPaymentService } from '../../services/session-payment.service';
 import { SessionPaymentsPanelComponent } from './session-payments-panel.component';
 
@@ -21,7 +22,7 @@ describe('SessionPaymentsPanelComponent', () => {
     service.remind.and.returnValue(of(after ?? data));
     service.setAutoReminders.and.returnValue(of(after ?? data));
     TestBed.configureTestingModule({ imports: [SessionPaymentsPanelComponent],
-      providers: [{ provide: SessionPaymentService, useValue: service }] });
+      providers: [provideRouter([]), { provide: SessionPaymentService, useValue: service }] });
     const fixture = TestBed.createComponent(SessionPaymentsPanelComponent);
     fixture.componentRef.setInput('sessionId', 903);
     fixture.componentRef.setInput('priceAmount', 4);
@@ -139,10 +140,36 @@ describe('SessionPaymentsPanelComponent', () => {
     expect(el.textContent).not.toContain('Já paguei');
   });
 
+
+  describe('in-app payments suggestion', () => {
+    const unpaid = (n: number) => Array.from({ length: n }, (_, i) => ({ username: 'p' + i, profilePicUrl: null, claimedAt: null, confirmedAt: null })) as SessionPayments['players'];
+    const chasing: SessionPayments = { ...base, organiser: true, me: null, playerCount: 4, confirmedCount: 0, players: unpaid(4), payOpensAt: '2026-01-01T10:00:00Z' };
+    const available = { available: true, connected: false, chargesEnabled: false };
+    afterEach(() => localStorage.removeItem(SessionPaymentsPanelComponent.NUDGE_KEY));
+
+    it('suggests it to an organiser still chasing 3+ payments by hand, and hides it for 30 days on «Agora não»', () => {
+      const { fixture, el } = create(chasing, undefined, available);
+      expect(el.querySelector('.session-payments__nudge')?.textContent).toContain('Ainda faltam 4 pagamentos');
+      expect(el.querySelector('.session-payments__nudge a')?.getAttribute('href')).toBe('/menu/edit-profile#online-payments-heading');
+      Array.from(el.querySelectorAll<HTMLButtonElement>('.session-payments__nudge button')).find(b => b.textContent?.includes('Agora não'))!.dispatchEvent(new Event('click'));
+      fixture.detectChanges();
+      expect(el.querySelector('.session-payments__nudge')).toBeNull();
+      expect(Number(localStorage.getItem(SessionPaymentsPanelComponent.NUDGE_KEY))).toBeGreaterThan(Date.now() + 29 * 86400000);
+    });
+
+    it('stays away when in-app payments are on, fewer than 3 owe, or payment has not opened', () => {
+      expect(create(chasing, undefined, { ...available, chargesEnabled: true }).el.querySelector('.session-payments__nudge')).toBeNull();
+      TestBed.resetTestingModule();
+      expect(create({ ...chasing, confirmedCount: 2 }, undefined, available).el.querySelector('.session-payments__nudge')).toBeNull();
+      TestBed.resetTestingModule();
+      expect(create({ ...chasing, payOpensAt: '2999-01-01T10:00:00Z' }, undefined, available).el.querySelector('.session-payments__nudge')).toBeNull();
+      TestBed.resetTestingModule();
+      expect(create({ ...chasing, method: 'ONLINE' }, undefined, available).el.querySelector('.session-payments__nudge')).toBeNull();
+    });
+  });
 });
 
 import { PreviousUnpaidWarningComponent } from './previous-unpaid-warning.component';
-import { provideRouter } from '@angular/router';
 
 describe('PreviousUnpaidWarningComponent', () => {
   it('lists who still owes the previous game', () => {

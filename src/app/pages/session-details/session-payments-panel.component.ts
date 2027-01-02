@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { appTranslate, appLocale } from '../../i18n/i18n.service';
 import { PaymentMethodGuideComponent } from '../../shared/payment-method-guide/payment-method-guide.component';
 import { CommonModule } from '@angular/common';
@@ -18,7 +19,7 @@ import { JyIconComponent } from '../../shared/jy-icon/jy-icon.component';
   changeDetection: ChangeDetectionStrategy.Eager,
 selector: 'app-session-payments-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, IbanDetailsComponent, JyIconComponent, PaymentMethodGuideComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, IbanDetailsComponent, JyIconComponent, PaymentMethodGuideComponent],
   template: `
     <section class="session-payments" aria-labelledby="session-payments-title">
       <div class="session-payments__head">
@@ -156,6 +157,16 @@ selector: 'app-session-payments-panel',
                 @if (reminderBlocked()) { <small class="session-payments__muted">{{ 'payments.remindedRecently' | t }}</small> }
               </div>
             }
+            @if (showStripeNudge()) {
+              <div class="session-payments__nudge">
+                <strong>{{ 'Poupa trabalho a cobrar' | t }}</strong>
+                <p>{{ 'Ainda faltam {{n}} pagamentos. Com os pagamentos na app, cada jogador paga na Jynlo (MB WAY ou cartão) e fica marcado como pago sozinho.' | t:{ n: data.playerCount - data.confirmedCount } }}</p>
+                <div class="session-payments__row">
+                  <a class="jynlo-action jynlo-action--primary" routerLink="/menu/edit-profile" fragment="online-payments-heading">{{ 'Ver como ativar' | t }}</a>
+                  <button type="button" class="jynlo-action" (click)="snoozeStripeNudge()">{{ 'Agora não' | t }}</button>
+                </div>
+              </div>
+            }
             @if (data.method) {
               <label class="session-payments__auto">
                 <input type="checkbox" [checked]="!data.autoRemindersOff" [disabled]="busy"
@@ -233,6 +244,8 @@ selector: 'app-session-payments-panel',
       @if (error) { <p class="session-payments__error" role="alert">{{ error }}</p> }
     </section>`,
   styles: [`
+    .session-payments__nudge{display:grid;gap:.4rem;padding:.8rem .9rem;border-radius:14px;border:1px solid rgba(46,230,200,.3);background:rgba(46,230,200,.07)}
+    .session-payments__nudge p{margin:0;font-size:.9rem;opacity:.85}
     .session-payments__auto{display:flex;gap:.55rem;align-items:flex-start;font-size:.9rem;cursor:pointer}
     .session-payments__auto input{margin-top:.2rem;accent-color:#3fd8b4}
     .session-payments__auto span{display:grid;gap:.15rem}
@@ -391,6 +404,30 @@ export class SessionPaymentsPanelComponent implements OnChanges, OnDestroy {
     const at = opensAt ? Date.parse(opensAt) : NaN;
     return Number.isFinite(at) && Date.now() < at;
   }
+
+  /**
+   * Organiser still collecting by hand (MB WAY, transfer or in person) with 3+ places unpaid after payment
+   * opened, and in-app payments available but not on: suggest them. "Agora não" hides it for 30 days.
+   */
+  showStripeNudge(): boolean {
+    const d = this.data;
+    if (!d?.organiser || !this.online?.available || this.online.chargesEnabled) return false;
+    if (!d.method || d.method === 'ONLINE' || this.payNotYet(d.payOpensAt)) return false;
+    if (d.playerCount - d.confirmedCount < SessionPaymentsPanelComponent.NUDGE_MIN_PENDING) return false;
+    return !(this.nudgeSnoozedUntil() > Date.now());
+  }
+  snoozeStripeNudge(): void {
+    try { localStorage.setItem(SessionPaymentsPanelComponent.NUDGE_KEY, String(Date.now() + 30 * 86400000)); } catch { /* shown again next time */ }
+    this.nudgeHidden = true;
+    this.cdr.markForCheck();
+  }
+  private nudgeHidden = false;
+  private nudgeSnoozedUntil(): number {
+    if (this.nudgeHidden) return Number.MAX_SAFE_INTEGER;
+    try { return Number(localStorage.getItem(SessionPaymentsPanelComponent.NUDGE_KEY)) || 0; } catch { return 0; }
+  }
+  static readonly NUDGE_KEY = 'jynlo-stripe-nudge-until';
+  static readonly NUDGE_MIN_PENDING = 3;
 
   remind(): void { this.run(this.payments.remind(this.sessionId)); }
   setAutoReminders(off: boolean): void { this.run(this.payments.setAutoReminders(this.sessionId, off)); }
