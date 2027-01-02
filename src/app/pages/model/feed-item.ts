@@ -20,6 +20,11 @@ export interface FeedItem {
   likedByMe: boolean;
   hideLikers?: boolean;
   commentCount: number;
+  /** «Participou num jogo» with a recorded result (public games only): the author's side first. */
+  resultScoreFor?: number | null;
+  resultScoreAgainst?: number | null;
+  resultOutcome?: 'WIN' | 'DRAW' | 'LOSS' | null;
+  resultMvp?: boolean;
 }
 
 export interface SocialComment {

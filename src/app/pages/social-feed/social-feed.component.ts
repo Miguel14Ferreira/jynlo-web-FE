@@ -302,6 +302,22 @@ export class SocialFeedComponent implements OnInit, OnDestroy {
     }));
   }
 
+  /**
+   * The recorded result of the person the row is about: «Miguel ganhou 5–3» (score only when typed),
+   * plus «⭐ MVP». Empty when the game has no result.
+   */
+  attendanceResult(item: FeedItem | undefined): string {
+    if (!item?.resultOutcome) return '';
+    const name = item.authorDisplayName || item.authorUsername;
+    const a = item.resultScoreFor, b = item.resultScoreAgainst;
+    const scored = Number.isSafeInteger(a) && Number.isSafeInteger(b) && (a as number) >= 0 && (b as number) >= 0;
+    const key = item.resultOutcome === 'WIN' ? (scored ? '{{name}} ganhou {{a}}–{{b}}' : '{{name}} ganhou')
+      : item.resultOutcome === 'DRAW' ? (scored ? '{{name}} empatou {{a}}–{{b}}' : '{{name}} empatou')
+      : (scored ? '{{name}} perdeu {{a}}–{{b}}' : '{{name}} perdeu');
+    const text = appTranslate(key, { name, a: a ?? '', b: b ?? '' });
+    return item.resultMvp ? text + ' · ' + appTranslate('⭐ MVP') : text;
+  }
+
   showAllAttendance = false;
 
   get displayedAttendanceGroups() {

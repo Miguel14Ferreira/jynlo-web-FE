@@ -302,6 +302,7 @@
 .feed-attendance-summary{display:grid;gap:3px;flex:1 1 200px;min-width:0}
 .feed-attendance-summary strong{color:#ecfffb;font-size:.9rem}
 .feed-attendance-summary span{color:#b8d5da;font-size:.875rem;line-height:1.5}
+.feed-attendance-summary .feed-attendance-result{color:#7cf6df;font-weight:700}
 .feed-attendance-link,.feed-attendance-hide{
   background:transparent;border:0;color:#7be9d6;font-size:.875rem;
   font-weight:700;text-decoration:none;cursor:pointer;

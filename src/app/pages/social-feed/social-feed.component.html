@@ -705,6 +705,9 @@
                   sport: (group.item.sport || ('week.title' | t))
                 } }}</strong>
                 <span>{{ group.item.city }} · {{ group.item.gameDate | date:'dd/MM/yyyy' }}</span>
+                @if (attendanceResult(group.ownActivity || group.item); as result) {
+                  <span class="feed-attendance-result">🏆 {{ result }}</span>
+                }
               </div>
               <a class="feed-attendance-link" [routerLink]="['/menu/events', group.sessionId]">{{ 'feed.viewSession' | t }} →</a>
               <button type="button" class="feed-attendance-hide"

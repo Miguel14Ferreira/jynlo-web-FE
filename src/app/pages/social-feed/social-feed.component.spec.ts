@@ -356,7 +356,7 @@ describe('SocialFeedComponent discovery sidebar', () => {
     fixture.detectChanges();
     tick(351);
     component.items = [
-      makeItem('SESSION_ATTENDED', 'miguel', 17),
+      { ...makeItem('SESSION_ATTENDED', 'miguel', 17), resultOutcome: 'WIN', resultScoreFor: 5, resultScoreAgainst: 3, resultMvp: true },
       makeItem('SESSION_ATTENDED', 'ana', 17),
       makeItem('SESSION_ATTENDED', 'ana', 17),
       makeItem('SESSION_ATTENDED', 'joao', 18),
@@ -369,6 +369,9 @@ describe('SocialFeedComponent discovery sidebar', () => {
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelectorAll('.feed-attendance-row').length).toBe(2);
+    // The recorded result shows for the person the row is about; games without a result show nothing extra.
+    const results = Array.from(root.querySelectorAll('.feed-attendance-result')).map(el => el.textContent?.trim());
+    expect(results).toEqual(['🏆 miguel ganhou 5–3 · ⭐ MVP']);
     const summaries = Array.from(root.querySelectorAll('.feed-attendance-summary strong'))
       .map(element => element.textContent?.trim());
     expect(summaries).toContain('miguel e mais 1 participaram num jogo de Futebol');

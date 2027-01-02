@@ -24,9 +24,13 @@ describe('CommunitiesComponent «Criar → Torneio»', () => {
   it('opens the tournaments start for a manager and explains it to a member', () => {
     const c = make('tournament');
     const open = spyOn(c, 'openTournamentsStart');
+    const has = spyOn(c, 'hasCompetitions').and.returnValue(true);
     (c as any).startTournamentIfAsked(group(1, 'ADMIN'));
     expect(open).toHaveBeenCalled();
     expect(c.tournamentStartNotice).toBe('');
+    has.and.returnValue(false);
+    (c as any).startTournamentIfAsked(group(1, 'OWNER'));
+    expect(c.tournamentStartNotice).toContain('ativa primeiro «Torneios individuais» ou «Torneios por equipas»');
     open.calls.reset();
     (c as any).startTournamentIfAsked(group(2, 'MEMBER'));
     expect(open).not.toHaveBeenCalled();

@@ -3206,7 +3206,14 @@ export class CommunitiesComponent implements OnInit, OnDestroy, AfterViewChecked
   private startTournamentIfAsked(full: CommunityGroup): void {
     this.tournamentStartNotice = '';
     if (!this.tournamentStartRequested()) return;
-    if (full.myRole === 'OWNER' || full.myRole === 'ADMIN') { this.openTournamentsStart(); return; }
+    if (full.myRole === 'OWNER' || full.myRole === 'ADMIN') {
+      // Tournaments are an optional feature: say so before showing the settings to turn them on.
+      if (!this.hasCompetitions(full)) {
+        this.tournamentStartNotice = t('Para criares torneios nesta comunidade, ativa primeiro «Torneios individuais» ou «Torneios por equipas» nas funcionalidades abaixo e carrega em «Guardar funcionalidades».');
+      }
+      this.openTournamentsStart();
+      return;
+    }
     this.tournamentStartNotice = t('Só quem administra esta comunidade pode criar torneios nela.');
   }
 
